@@ -960,7 +960,7 @@
           "outcomes": [
             "Создать композицию из примитивов по требованиям"
           ],
-          "status": "planned"
+          "status": "review"
         },
         {
           "id": "beginner-practice-architecture-scene",
@@ -974,7 +974,7 @@
           "outcomes": [
             "Воссоздать пропорции здания без готовых моделей"
           ],
-          "status": "planned"
+          "status": "review"
         },
         {
           "id": "beginner-practice-camera-light-practice",
@@ -989,7 +989,7 @@
           "outcomes": [
             "Самостоятельно добиться читаемого ракурса и освещения"
           ],
-          "status": "planned"
+          "status": "review"
         },
         {
           "id": "beginner-practice-reproduce",
@@ -1007,7 +1007,7 @@
           "outcomes": [
             "Воссоздать композицию по референсу и объяснить решения"
           ],
-          "status": "planned"
+          "status": "review"
         }
       ]
     },
