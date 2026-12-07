@@ -1,0 +1,69 @@
+---
+title: Длина и расстояние
+slug: /beginner/beginner-mathematics-distance
+sidebar_position: 7
+---
+
+import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
+import LessonProgress from '@site/src/components/education/LessonProgress';
+import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
+import VectorLab from '@site/src/demonstrations/mathematics/VectorLab';
+
+# Длина и расстояние
+
+<LessonPrerequisites id="beginner-mathematics-distance" />
+
+Как узнать, насколько далеко находятся два объекта? Разница координат по одной оси недостаточна: объекты могут отличаться сразу по X, Y и Z.
+
+## Длина вектора
+
+Для смещения V = (x, y, z) евклидова длина определяется как квадратный корень из суммы квадратов трёх компонентов:
+
+```ts
+const magnitude = Math.sqrt(x*x + y*y + z*z);
+```
+
+Это пространственное обобщение теоремы Пифагора. Например, для (2, 3, 6) длина равна sqrt(4 + 9 + 36) = 7. Знаки влияют на ориентацию, но не на длину. Длина не бывает отрицательной.
+
+## Расстояние между двумя точками
+
+Сначала определяем смещение B − A, затем его длину.
+
+```ts
+const a = new Vector3(1, 2, -1);
+const b = new Vector3(2, 0, 1);
+
+const delta = b.subtract(a);
+const distance = delta.length(); // 3
+const direct = Vector3.Distance(a, b); // 3
+```
+
+Разность (1, −2, 2) имеет длину sqrt(1 + 4 + 4) = 3. Distance(a,b) равно Distance(b,a). Distance(a,a) равно 0.
+
+<VectorLab mode="distance" />
+
+Задайте A = (0, 0, 0), B = (2, 1, 2). Расстояние должно равняться 3, поскольку 4 + 1 + 4 = 9. Затем проверьте расстояние по одной оси. Перенесите обе точки на одинаковую величину: длина отрезка сохранится.
+
+## Применение: зона взаимодействия
+
+```ts
+const distance = Vector3.Distance(player.position, station.position);
+const canInteract = distance <= 2;
+```
+
+Пример предполагает, что обе позиции в одной системе координат. У объектов с родителями position может описывать разные локальные пространства, поэтому нельзя бездумно сравнивать такие значения. Здесь измеряется расстояние между позициями объектов, не минимальное расстояние между их поверхностями.
+
+## Практика
+
+Создайте проверку доступности станции радиусом 5 условных единиц. Проверьте положения игрока (3, 0, 4), (0, 6, 0), (−3, 0, −4) при станции в O. Объясните граничное условие.
+
+<details><summary>Решение</summary>Длины 5, 6, 5. При условии distance &lt;= 5 доступны первый и третий игрок; второй вне зоны. При строгом сравнении &lt; 5 обе точки на границе не пройдут.</details>
+
+<KnowledgeCheck questions={[{prompt:"Чему равна длина (2, 3, 6)?",options:["11","7","49"],answer:1,explanation:"Квадратный корень из 49 равен 7."},{prompt:"Что измеряет Distance двух позиций Mesh?",options:["Расстояние между заданными точками","Всегда расстояние между ближайшими поверхностями"],answer:0,explanation:"Метод работает с координатами, а не геометрией объектов."}]} />
+
+## Источники
+
+- [Vector3 API: length, Distance](https://doc.babylonjs.com/typedoc/classes/_babylonjs_core.Vector3)
+
+
+<LessonProgress id="beginner-mathematics-distance" />

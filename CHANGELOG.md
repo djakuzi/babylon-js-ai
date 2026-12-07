@@ -20,3 +20,5 @@
 - Добавлен Getting Started: четыре урока, отдельный TypeScript/Vite-проект, Scene Builder на общей фабрике сцены, три теста параметров и отдельная сборка примера в CI. Исправлена фильтрация доступных уроков со статусом review.
 
 - Добавлены шесть уроков Engine & Scene, Frame Controller с ручным шагом реального рендера, Canvas Resolution Lab, Lifecycle Simulator и шесть тестов моделей.
+
+- Добавлены восемь уроков 3D Mathematics, пространственная Vector Laboratory с четырьмя режимами, Handedness Explorer, Angle Lab и шесть тестов математических моделей.

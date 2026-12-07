@@ -1,0 +1,59 @@
+---
+title: Сложение и вычитание векторов
+slug: /beginner/beginner-mathematics-vector-add
+sidebar_position: 6
+---
+
+import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
+import LessonProgress from '@site/src/components/education/LessonProgress';
+import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
+import VectorLab from '@site/src/demonstrations/mathematics/VectorLab';
+
+# Сложение и вычитание векторов
+
+<LessonPrerequisites id="beginner-mathematics-vector-add" />
+
+В пространственном приложении часто нужно вычислить новое положение после нескольких перемещений. Операции над Vector3 выполняются покомпонентно, а смысл результата зависит от роли операндов.
+
+## Сложение как перенос
+
+A = (1, 2, −1) — положение, B = (2, 0, 1) — смещение. Тогда C = A + B = (3, 2, 0). Сначала оказываемся в A, затем проходим путь B из A. Вектор смещения можно переносить в пространстве параллельно самому себе.
+
+<VectorLab mode="sum" />
+
+Здесь оранжевая точка — результат C, а не координаты B. Поменяйте A, сохранив B. Оранжевый отрезок переместится вместе с A и сохранит компоненты.
+
+## API и изменение состояния
+
+```ts
+const a = new Vector3(1, 2, -1);
+const b = new Vector3(2, 0, 1);
+
+const c = a.add(b);
+// c: (3, 2, 0), a не изменён
+
+const d = c.subtract(a);
+// d: (2, 0, 1)
+
+a.addInPlace(b);
+// теперь a: (3, 2, 0)
+```
+
+add и subtract создают новые объекты. addInPlace изменяет исходный Vector3. Если нужно переместить Mesh относительно текущего положения, удобно использовать mesh.position.addInPlace(offset). Если нужно рассчитать гипотетическую позицию без изменения объекта, используйте add.
+
+Обратная операция: после перемещения на D вернуться можно, вычтя тот же D. В числах с плавающей точкой при многократных операциях возможны небольшие погрешности.
+
+## Практика
+
+В first-scene реализуйте три последовательных перемещения объекта: (2, 0, 0), (0, 1, −1), (−2, 0, 3). Начальная позиция — (0, 0, 0). Сначала вычислите результат вручную, затем выполните операции через addInPlace. Получите независимый Vector3 для исходного положения и проверьте, что он не изменился.
+
+<details><summary>Решение</summary>Конечная позиция (0, 1, 2). Сумма X равна 0, Y равна 1, Z равна 2. Чтобы сохранить исходную позицию, используйте clone() до изменений.</details>
+
+<KnowledgeCheck questions={[{prompt:"Чему равно (1, 2, 3) + (−1, 0, 2)?",options:["(0, 2, 5)","(2, 2, 1)","(0, 0, 0)"],answer:0,explanation:"Компоненты складываются независимо."},{prompt:"Какой метод изменяет исходный объект?",options:["add","addInPlace","clone"],answer:1,explanation:"InPlace означает изменение существующего вектора."}]} />
+
+## Источники
+
+- [Vector3 API: add, subtract, addInPlace](https://doc.babylonjs.com/typedoc/classes/_babylonjs_core.Vector3)
+
+
+<LessonProgress id="beginner-mathematics-vector-add" />

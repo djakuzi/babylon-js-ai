@@ -1,0 +1,61 @@
+---
+title: Положение и направление
+slug: /beginner/beginner-mathematics-position-direction
+sidebar_position: 5
+---
+
+import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
+import LessonProgress from '@site/src/components/education/LessonProgress';
+import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
+import VectorLab from '@site/src/demonstrations/mathematics/VectorLab';
+
+# Положение и направление
+
+<LessonPrerequisites id="beginner-mathematics-position-direction" />
+
+Для координаты объекта и его смещения Babylon.js использует один тип Vector3. Но математически точка и смещение выполняют разные роли. Если робот стоит в A и должен прийти в B, координаты B не отвечают сами по себе на вопрос, куда двигаться.
+
+## Точка против смещения
+
+Пусть A = (1, 2, −1), B = (2, 0, 1). Координаты точки задаются относительно начала O. Смещение из A в B равно B − A:
+
+- по X: 2 − 1 = 1;
+- по Y: 0 − 2 = −2;
+- по Z: 1 − (−1) = 2.
+
+Результат D = (1, −2, 2) описывает, как дойти из A в B. Это не координаты цели. Если перенести начало и конец пути на одинаковую величину, компоненты D не изменятся.
+
+```ts
+const a = new Vector3(1, 2, -1);
+const b = new Vector3(2, 0, 1);
+const displacement = b.subtract(a);
+```
+
+Метод subtract возвращает новый вектор; a и b остаются прежними. Смещение имеет длину. Слово «направление» иногда обозначает только ориентацию без длины; нормированные векторы будем изучать на Junior. Нулевое смещение означает отсутствие изменения положения, но не задаёт определённую ориентацию.
+
+## Эксперимент
+
+<VectorLab mode="difference" />
+
+Поставьте B в ту же точку, где находится A. Оранжевый отрезок исчезнет из-за нулевой длины. Затем измените B только по Y. Сравните знак Y смещения с визуальным направлением.
+
+## Типичные ошибки
+
+- Использовать координаты цели вместо разности: движение тогда зависит от выбранного начала.
+- Вычесть B из A, хотя нужен путь A → B.
+- Считать любую тройку единичным направлением, хотя её длина может отличаться от 1.
+
+## Самостоятельная задача
+
+Дрон находится в (−2, 1, 3), посадочная точка — (1, 1, −1). Вычислите смещение до неё. После этого переместите обе точки на (2, 0, 0) и вычислите снова.
+
+<details><summary>Решение</summary>Смещение равно (3, 0, −4) в обоих случаях. После переноса A = (0, 1, 3), B = (3, 1, −1). Вычитание устраняет общий перенос.</details>
+
+<KnowledgeCheck questions={[{prompt:"Как получить смещение из A в B?",options:["a.subtract(b)","b.subtract(a)","a.clone()"],answer:1,explanation:"Конечная точка минус начальная."},{prompt:"Что происходит со смещением при одинаковом переносе обеих точек?",options:["Оно не меняется","Оно всегда удваивается"],answer:0,explanation:"Общий перенос сокращается при вычитании."}]} />
+
+## Источники
+
+- [Vector3 API](https://doc.babylonjs.com/typedoc/classes/_babylonjs_core.Vector3)
+
+
+<LessonProgress id="beginner-mathematics-position-direction" />

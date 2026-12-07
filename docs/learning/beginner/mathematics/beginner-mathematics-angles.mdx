@@ -1,0 +1,71 @@
+---
+title: Градусы и радианы
+slug: /beginner/beginner-mathematics-angles
+sidebar_position: 8
+---
+
+import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
+import LessonProgress from '@site/src/components/education/LessonProgress';
+import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
+import AngleLab from '@site/src/demonstrations/mathematics/AngleLab';
+
+# Градусы и радианы
+
+<LessonPrerequisites id="beginner-mathematics-angles" />
+
+В интерфейсе привычно указывать 90°. Но свойства вращения Babylon.js обычно ожидают радианы. Ошибка единиц может дать неожиданный поворот даже при правильной оси.
+
+## Что такое радиан
+
+Угол в радианах равен отношению ориентированной длины дуги к радиусу. На окружности радиуса 1 числовое значение модуля угла равно длине дуги. Полный оборот имеет длину 2π радиусов, поэтому 360° = 2π рад.
+
+| Градусы | Радианы |
+| --- | --- |
+| 0° | 0 |
+| 30° | π/6 |
+| 45° | π/4 |
+| 90° | π/2 |
+| 180° | π |
+| 360° | 2π |
+
+```ts
+function toRadians(degrees: number): number {
+  return degrees * Math.PI / 180;
+}
+
+function toDegrees(radians: number): number {
+  return radians * 180 / Math.PI;
+}
+```
+
+## Интерактивный конвертер
+
+<AngleLab />
+
+Сравните −90°, 90°, 180° и 360°. Угол 360° возвращает луч к исходному направлению, но числовой угол не равен 0. На окружности значения, отличающиеся целым числом полных оборотов, дают одинаковое конечное направление. Это не означает, что весь путь вращения одинаков.
+
+## Применение
+
+```ts
+mesh.rotation.y = Math.PI / 2;
+// то же самое:
+mesh.rotation.y = toRadians(90);
+```
+
+Здесь меняется один компонент Euler-вращения. Не переносите направление стрелки из плоской математической схемы на экран без учёта оси, handedness и точки наблюдения. Порядок нескольких вращений разберём в модуле Transformations.
+
+## Практика
+
+Пусть пользовательский слайдер возвращает угол в диапазоне −180…180 градусов. Напишите функцию, которая принимает число и задаёт mesh.rotation.y в радианах. Проверьте −90, 0, 45, 180. Объясните, почему нельзя записать 90 напрямую.
+
+<details><summary>Решение</summary>Используйте mesh.rotation.y = value * Math.PI / 180. Ожидаемые результаты: −π/2, 0, π/4, π. Значение 90 в свойстве rotation означает 90 радианов, а не четверть оборота.</details>
+
+<KnowledgeCheck questions={[{prompt:"Сколько радианов в 180 градусах?",options:["π","2π","π/2"],answer:0,explanation:"Половина оборота равна π радианам."},{prompt:"Чем отличается 360° от 0°?",options:["Числовой величиной и пройденным углом, хотя конечное направление совпадает","Ничем во всех задачах"],answer:0,explanation:"Ориентация луча совпадает, но величина угла и путь различаются."}]} />
+
+## Источники
+
+- [Babylon.js: Mesh transformations](https://doc.babylonjs.com/features/featuresDeepDive/mesh/transforms/)
+- [MDN: Math.PI](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/PI)
+
+
+<LessonProgress id="beginner-mathematics-angles" />

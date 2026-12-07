@@ -9,7 +9,7 @@
 | 02 | Docusaurus, навигация, главная, поиск и темы | В работе: главная, каталог Beginner и поиск тем; ожидается browser/build |
 | 03 | Реестр, валидатор и прогресс | В работе: валидатор, каталог и локальный прогресс; проверка MDX и тесты добавлены |
 | 04 | Runtime, контролы, синхронизация кода | В работе: SceneCanvas и Transform Studio добавлены; production build с лабораторией прошёл; Playwright не поддержал Ubuntu 26.04, runner закреплён на 24.04; браузерная проверка ожидается |
-| 05 | Законченный вертикальный срез: первая сцена, Vector3, трансформации, камера | В работе: Introduction, Getting Started и Engine & Scene: 15 уроков на проверке; добавлены Frame Controller, Canvas Resolution и Lifecycle Simulator |
+| 05 | Законченный вертикальный срез: первая сцена, Vector3, трансформации, камера | В работе: Introduction, Getting Started, Engine & Scene и 3D Mathematics: 23 урока на проверке; добавлены Vector Laboratory, Handedness Explorer и Angle Lab |
 | 06 | Полный Beginner, примеры и самостоятельные задачи | Запланирован |
 | 07 | Lunar Outpost, рубрика, подсказки, эталон | Запланирован |
 | 08 | Проверки, публикация и проверка публичного URL | Запланирован |

@@ -281,7 +281,7 @@
           "outcomes": [
             "Различать точку и смещение"
           ],
-          "status": "planned"
+          "status": "review"
         },
         {
           "id": "beginner-mathematics-vector-add",
@@ -294,7 +294,7 @@
           "outcomes": [
             "Вычислять перемещение и разность координат"
           ],
-          "status": "planned"
+          "status": "review"
         },
         {
           "id": "beginner-mathematics-distance",
@@ -307,7 +307,7 @@
           "outcomes": [
             "Вычислять длину вектора и расстояние между точками"
           ],
-          "status": "planned"
+          "status": "review"
         },
         {
           "id": "beginner-mathematics-angles",
@@ -320,7 +320,7 @@
           "outcomes": [
             "Преобразовывать угловые величины"
           ],
-          "status": "planned"
+          "status": "review"
         }
       ]
     },

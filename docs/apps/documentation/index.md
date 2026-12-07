@@ -30,3 +30,7 @@ apps/documentation/examples/first-scene — отдельный Vite + TypeScript
 ## Engine & Scene labs
 
 SceneCanvas поддерживает continuous (по умолчанию true), stepRequest и onFrame. В ручном режиме запрос запускает один кадр через Engine.runRenderLoop и останавливает callback после scene.render(). Запросы могут объединяться, если кадр ещё не выполнен; невидимая сцена не рисуется. Frame Controller считает вызовы сцены, не измеряет GPU. Canvas Resolution и Lifecycle Simulator — явно обозначенные учебные модели без GPU.
+
+## 3D Mathematics labs
+
+Vector Laboratory использует SceneCanvas и единую pure-модель vectorMath. point показывает координаты и покомпонентный путь O→A; difference — смещение B−A; sum — точку A+B; distance — длину отрезка. Линии обновляются через updatable/instance без создания новых Mesh при изменении слайдеров. Handedness Explorer и Angle Lab — явно обозначенные схемы без GPU.
