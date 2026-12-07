@@ -42,3 +42,7 @@ Geometry Explorer создаёт Box, Sphere, Cylinder и Plane через MeshB
 ## Transformations labs
 
 Transform Studio используется для Position, Rotation, Scaling и Non-uniform Scaling. SpacePivotLab переиспользует одну фабрику для сравнения LOCAL/WORLD через translate и pivot через setPivotPoint/getAbsolutePivotPoint. Параметры применяются от исходного состояния. Composition Lab моделирует 2D-композицию относительно фиксированных осей и не меняет порядок TRS Babylon.js.
+
+## Cameras labs
+
+Camera Simulator использует UniversalCamera без ввода для точных сравнений. Ортографические bounds пересчитываются по aspect буфера; FOV фиксирован по вертикали. Navigation Lab использует две камеры, отключает обе при изменении режима, подключает только активную, возвращает исходный ракурс. Столкновения не включены. Обе лаборатории используют SceneCanvas.

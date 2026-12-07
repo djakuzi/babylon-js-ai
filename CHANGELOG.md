@@ -26,3 +26,5 @@
 - Добавлены шесть уроков Mesh & Geometry, Geometry Explorer с фактическими счётчиками Mesh, Index Lab и шесть тестов геометрических моделей.
 
 - Добавлены семь уроков Transformations, Space Explorer, Pivot Lab, Composition Lab, пять тестов композиции и дополнительные браузерные сценарии.
+
+- Добавлены девять уроков Cameras, Camera Simulator с реальными Perspective/Orthographic, FOV, target и clipping, Navigation Lab и шесть тестов расчётов.

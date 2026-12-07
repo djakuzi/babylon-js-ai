@@ -1,0 +1,51 @@
+---
+title: Clipping Planes
+slug: /beginner/beginner-cameras-clipping
+sidebar_position: 8
+---
+
+import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
+import LessonProgress from '@site/src/components/education/LessonProgress';
+import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
+import CameraSimulator from '@site/src/demonstrations/cameras/CameraSimulator';
+
+# Clipping Planes
+
+<LessonPrerequisites id="beginner-cameras-clipping" />
+
+Объект может исчезнуть, хотя камера направлена на него и Mesh включён. Одна из причин — отсечение за ближней или дальней границей видимого объёма.
+
+## Near и far
+
+```ts
+camera.minZ = 0.1;
+camera.maxZ = 30;
+```
+
+Для обычной перспективной камеры используйте положительное near и far больше near. Границы измеряются вдоль оси взгляда относительно камеры. Это плоскости, а не сферы с центром в наблюдателе. Поверхность, пересекающая плоскость, может быть частично отсечена; сравнивать только координату центра Mesh недостаточно.
+
+## Исследование
+
+<CameraSimulator />
+
+Сбросьте параметры. Камера находится на Z = −7 и смотрит вдоль +Z; центры кубов имеют глубины 7 и 11. Их сторона 1,5, поэтому ближний занимает диапазон примерно 6,25…7,75, дальний — 10,25…11,75. При Far = 10 дальний куб полностью за дальней плоскостью. Верните Far = 30 и выставьте Near = 8,1: ближний куб теперь перед ближней плоскостью. Затем верните Near = 0,1. Не меняйте другие параметры во время проверки.
+
+## Глубина и точность
+
+В обычном перспективном рендеринге слишком маленький near при большом far может ухудшить распределение точности буфера глубины. Близкие поверхности могут мерцать при конкуренции за глубину (z-fighting). Это не означает, что большой far всегда вызывает дефект; влияют формат буфера и метод проекции. Подробное изучение depth buffer относится к Senior.
+
+## Практика: восстановить видимость
+
+Создайте три объекта на глубинах 2, 8, 15, каждый со стороной 1. Настройте камеру так, чтобы полностью видны были только второй и третий. Затем настройте диапазон, чтобы виден был только второй. Сохраняйте одинаковые target и FOV и убедитесь, что все объекты первоначально попадают в кадр.
+
+<details><summary>Ориентир</summary>Первый вариант near = 3, far = 20; второй near = 3, far = 10. Учитывайте крайние точки объектов. Диагностируйте положение, проекцию и clipping отдельно, не удаляя Mesh.</details>
+
+<KnowledgeCheck questions={[{prompt:"Может ли плоскость far отсечь часть одного треугольника?",options:["Да, если треугольник её пересекает","Нет, только целые Mesh"],answer:0,explanation:"Отсечение работает с геометрией относительно границы видимого объёма."},{prompt:"Какой диапазон допустим для обычной перспективы?",options:["0.1…30","30…0.1","0…0"],answer:0,explanation:"Near положителен, far больше near."}]} />
+
+## Источники
+
+- [Camera API: minZ, maxZ](https://doc.babylonjs.com/typedoc/classes/_babylonjs_core.Camera)
+- [LearnOpenGL: Depth testing](https://learnopengl.com/Advanced-OpenGL/Depth-testing)
+
+
+<LessonProgress id="beginner-cameras-clipping" />

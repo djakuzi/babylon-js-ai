@@ -587,7 +587,7 @@
           "outcomes": [
             "Предсказывать изменение видимого размера с расстоянием"
           ],
-          "status": "planned"
+          "status": "review"
         },
         {
           "id": "beginner-cameras-orthographic",
@@ -600,7 +600,7 @@
           "outcomes": [
             "Сравнивать параллельную и перспективную проекции"
           ],
-          "status": "planned"
+          "status": "review"
         },
         {
           "id": "beginner-cameras-fov",
@@ -614,7 +614,7 @@
           "outcomes": [
             "Настраивать поле зрения без подмены перемещением камеры"
           ],
-          "status": "planned"
+          "status": "review"
         },
         {
           "id": "beginner-cameras-clipping",
@@ -628,7 +628,7 @@
           "outcomes": [
             "Диагностировать исчезновение объектов за пределами near/far"
           ],
-          "status": "planned"
+          "status": "review"
         },
         {
           "id": "beginner-cameras-camera-controls",
@@ -643,7 +643,7 @@
           "outcomes": [
             "Подключать и отключать встроенное управление"
           ],
-          "status": "planned"
+          "status": "review"
         }
       ]
     },
