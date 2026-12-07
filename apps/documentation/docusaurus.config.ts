@@ -18,6 +18,7 @@ const config: Config = {
     hooks: { onBrokenMarkdownLinks: 'throw' },
   },
   themes: ['@docusaurus/theme-mermaid'],
+  plugins: ['./plugins/curriculum-routes.cjs'],
   presets: [
     [
       'classic',

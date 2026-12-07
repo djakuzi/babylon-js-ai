@@ -13,3 +13,5 @@ test-results/
 .DS_Store
 
 /apps/documentation/static/search-index.json
+
+/apps/documentation/src/curriculum/generated/

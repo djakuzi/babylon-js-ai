@@ -2,11 +2,20 @@ import { useEffect, useState } from 'react';
 import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
 import useBaseUrl from '@docusaurus/useBaseUrl';
-import { lessons, modules, availableLessons, readyLessons, byId, lessonUrl, matchesLesson } from '../curriculum/catalog';
-import { isApplied, labels } from '../curriculum/progress';
-import { useProgress } from '../curriculum/useProgress';
+import { academy, byId, lessonUrl, matchesLesson } from '../../curriculum/catalog';
+import type { LevelCatalog as LevelData } from '../../../../../curriculum/core.mjs';
+import { isApplied, labels } from '../../curriculum/progress';
+import { useProgress } from '../../curriculum/useProgress';
 
-export default function Beginner() {
+export default function LevelCatalogPage({ levelId }: { levelId: string }) {
+  const level = academy.levels.get(levelId);
+  if (!level || level.status !== 'available') throw Error('Unavailable level: ' + levelId);
+  return <LevelCatalog key={levelId} level={level} />;
+}
+
+function LevelCatalog({ level }: { level: LevelData }) {
+  const { modules, lessons, availableLessons, readyLessons } = level;
+  const order = [...academy.levels.keys()].indexOf(level.id) + 1;
   const [query, setQuery] = useState('');
   const [availableOnly, setAvailableOnly] = useState(false);
   const [fullText,setFullText]=useState(false);
@@ -35,18 +44,18 @@ export default function Beginner() {
     ),
   })).filter((module) => module.lessons.length > 0);
   return (
-    <Layout title="Beginner — учебная программа" description="Основы компьютерной 3D-графики: программа, поиск, зависимости и прогресс">
+    <Layout title={level.title + " — учебная программа"} description={level.description + ": программа, поиск, зависимости и прогресс"}>
       <main className="academy-shell academy-catalog">
-        <p className="academy-kicker">LEVEL 01 / FOUNDATION</p>
-        <h1>Beginner</h1>
-        <p className="academy-intro">Научитесь создавать сцены, понимать пространство и диагностировать ошибки. Не требуется опыт 3D, но требуется знание JavaScript и TypeScript.</p>
+        <p className="academy-kicker">LEVEL {String(order).padStart(2, "0")} / {level.id === "beginner" ? "FOUNDATION" : level.title.toUpperCase()}</p>
+        <h1>{level.title}</h1>
+        <p className="academy-intro">{level.id === 'beginner' ? 'Научитесь создавать сцены, понимать пространство и диагностировать ошибки. Не требуется опыт 3D, но требуется знание JavaScript и TypeScript.' : level.description}</p>
         <div className="academy-stat-grid">
           <div><strong>{modules.length}</strong><span>модулей</span></div>
           <div><strong>{availableLessons.length}/{lessons.length}</strong><span>уроков доступны для чтения</span></div>
           <div><strong>{loaded ? applied : '—'}/{lessons.length}</strong><span>применено на практике</span></div>
         </div>
         {readyLessons.length<lessons.length&&<p className="academy-note">Проверено и доступно для учёта прогресса: {readyLessons.length}/{lessons.length}. Остальные материалы открыты для чтения в статусе «На проверке».</p>}
-        <progress className="academy-progress" max={lessons.length} value={applied} aria-label="Практический прогресс Beginner" />
+        <progress className="academy-progress" max={Math.max(1, lessons.length)} value={applied} aria-label={"Практический прогресс " + level.title} />
         <p className="academy-note" aria-live="polite">{!loaded ? 'Загрузка прогресса…' : next ? 'Продолжите с первого доступного урока без отметки о практике.' : readyLessons.length === 0 ? 'Материалы со статусом «На проверке» можно открыть; прогресс доступен после завершения проверки.' : readyLessons.length===lessons.length?'Все уроки отмечены как применённые.':'Все проверенные уроки отмечены как применённые; остальные ещё проходят приёмку.'}</p>
         {next && <Link className="button button--primary" to={lessonUrl(next.id)}>Продолжить: {next.title}</Link>}
         {!storageAvailable && <p role="status">Локальное хранилище недоступно.</p>}

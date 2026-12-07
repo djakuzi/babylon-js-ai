@@ -19,4 +19,6 @@ npm run dev
 npm run verify
 ```
 
+Снимок учебных данных генерируется автоматически перед dev/build/typecheck. После изменения реестров перезапустите dev-сервер.
+
 Учебные материалы: [curriculum](curriculum). План и критерии первого релиза: [release-plan](docs/project/workflow/release-plan.md). Стабильный [v1.0.0 Beginner](https://github.com/djakuzi/babylon-js-ai/releases/tag/v1.0.0) опубликован: [начать обучение](https://djakuzi.github.io/babylon-js-ai/). 12 модулей, 72 урока, 25 лабораторий. Следующие уровни остаются дорожной картой. Дополнительная авторизованная приёмка AI-инструментария — [Issue #3](https://github.com/djakuzi/babylon-js-ai/issues/3).

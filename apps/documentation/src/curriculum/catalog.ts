@@ -1,11 +1,10 @@
-import manifest from '../../../../curriculum/levels.json';
-import beginner from '../../../../curriculum/beginner/registry.json';
+import snapshot from './generated/academy.json';
 import { createCatalog, lessonRoute, type Lesson } from '../../../../curriculum/core.mjs';
 
 export type { Lesson } from '../../../../curriculum/core.mjs';
 
-// Static browser registry adapter. Node tools discover registries from the level manifest.
-export const academy = createCatalog(manifest, [beginner]);
+// Generated snapshot is rebuilt from the canonical manifest and registries.
+export const academy = createCatalog(snapshot.manifest, snapshot.registries);
 const beginnerCatalog = academy.levels.get('beginner');
 if (!beginnerCatalog) throw Error('Missing Beginner catalog');
 export const { modules, lessons, availableLessons, readyLessons } = beginnerCatalog;

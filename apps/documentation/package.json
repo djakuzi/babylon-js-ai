@@ -15,8 +15,10 @@
     "test": "node --experimental-strip-types --test scripts/*.test.mjs",
     "validate:curriculum": "node scripts/validate-curriculum.mjs",
     "verify": "npm run validate:curriculum && npm run test && npm run lint && npm run typecheck && npm run build",
-    "predev": "node scripts/search-index.mjs",
-    "prebuild": "node scripts/search-index.mjs"
+    "predev": "npm run generate:curriculum && node scripts/search-index.mjs",
+    "prebuild": "npm run generate:curriculum && node scripts/search-index.mjs",
+    "generate:curriculum": "node scripts/generate-curriculum.mjs",
+    "pretypecheck": "npm run generate:curriculum"
   },
   "dependencies": {
     "@babylonjs/core": "9.38.1",
