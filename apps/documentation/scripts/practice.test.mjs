@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {reference,defaults,geometry,criteria,code} from '../src/demonstrations/practice/practiceModel.ts';
+import {reference,defaults,geometry,criteria,code} from '../../../labs/practice/practiceModel.ts';
 test('reference satisfies each mode',()=>{for(const m of ['composition','architecture','presentation','reproduce'])assert.ok(criteria(m,reference).every(c=>c.pass));});
 test('all starting exercises require a correction',()=>{for(const m of ['composition','architecture','presentation','reproduce'])assert.ok(criteria(m,defaults(m)).some(c=>!c.pass));});
 test('tower rests on platform and beacon on tower',()=>{const p=reference,g=geometry(p);assert.ok(Math.abs(g.towerY-p.towerHeight/2-g.baseTop)<1e-9);assert.ok(Math.abs(g.beaconY-.2-g.towerTop)<1e-9);});

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { coverage, triangleAt } from './rasterMath';
+import { coverage, triangleAt } from '../../generated/labs/introduction/rasterMath';
 
 export default function RasterLab() {
   const [resolution,setResolution]=useState(12);

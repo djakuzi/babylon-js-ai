@@ -1,6 +1,6 @@
 import { ArcRotateCamera, Color3, Color4, MeshBuilder, Scene, StandardMaterial, Vector3 } from '@babylonjs/core';
 import type { SceneFactory } from '../../runtime/sceneContract';
-import { geometry, type VectorParameters } from './vectorMath';
+import { geometry, type VectorParameters } from '../../generated/labs/mathematics/vectorMath';
 
 export const createVectorScene: SceneFactory<VectorParameters> = (engine,canvas) => {
   const scene=new Scene(engine);

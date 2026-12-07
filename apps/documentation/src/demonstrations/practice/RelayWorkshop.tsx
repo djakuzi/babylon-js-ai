@@ -1,6 +1,6 @@
 import {useState} from 'react';
 import SceneCanvas from '../../components/laboratory/SceneCanvas';
-import {code,criteria,defaults,geometry,reference,type Mode,type Parameters} from './practiceModel';
+import {code,criteria,defaults,geometry,reference,type Mode,type Parameters} from '../../generated/labs/practice/practiceModel';
 const loadScene=()=>import('./practiceScene').then(m=>m.createPracticeScene);
 const controls=[
  {id:'baseWidth',label:'Ширина платформы',min:4,max:8,step:.5,group:'geometry'},

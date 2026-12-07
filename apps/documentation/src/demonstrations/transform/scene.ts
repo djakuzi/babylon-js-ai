@@ -1,6 +1,6 @@
 import { ArcRotateCamera, Color3, Color4, HemisphericLight, MeshBuilder, Scene, StandardMaterial, Vector3 } from '@babylonjs/core';
 import type { SceneFactory } from '../../runtime/sceneContract';
-import { transformValues, type TransformParameters } from './parameters';
+import { transformValues, type TransformParameters } from '../../generated/labs/transform/parameters';
 
 export const createTransformScene: SceneFactory<TransformParameters> = (engine, canvas) => {
   const scene = new Scene(engine);

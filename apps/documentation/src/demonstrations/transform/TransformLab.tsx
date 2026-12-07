@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import SceneCanvas from '../../components/laboratory/SceneCanvas';
-import { bounds, changeAxis, codeFor, defaults, type VectorField } from './parameters';
+import { bounds, changeAxis, codeFor, defaults, type VectorField } from '../../generated/labs/transform/parameters';
 
 const loadScene = () => import('./scene').then((module) => module.createTransformScene);
 const fields: { id: VectorField; label: string; unit: string }[] = [

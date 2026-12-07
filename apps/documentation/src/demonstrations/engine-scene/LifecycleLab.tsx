@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { initial, transition, resources, type Action } from './lifecycleModel';
+import { initial, transition, resources, type Action } from '../../generated/labs/engine-scene/lifecycleModel';
 const actions: {id:Action; label:string}[]=[
   {id:'engine',label:'Создать Engine'},{id:'scene',label:'Создать Scene и подписку'},
   {id:'start',label:'Запустить цикл'},{id:'stop',label:'Остановить цикл'},

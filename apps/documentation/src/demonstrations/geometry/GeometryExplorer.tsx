@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import SceneCanvas from '../../components/laboratory/SceneCanvas';
-import { defaults,creationCode,type Shape } from './geometryModel';
+import { defaults,creationCode,type Shape } from '../../generated/labs/geometry/geometryModel';
 import type { GeometryStats } from './geometryScene';
 const loadScene=()=>import('./geometryScene').then(m=>m.createGeometryScene);
 const shapes: {id:Shape;label:string}[]=[{id:'box',label:'Box'},{id:'sphere',label:'Sphere'},{id:'cylinder',label:'Cylinder'},{id:'plane',label:'Plane'}];

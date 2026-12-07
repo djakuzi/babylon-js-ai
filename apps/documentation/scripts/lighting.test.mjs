@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {defaults,ray,rgb,coneRadius,lightCode} from '../src/demonstrations/lighting/lightModel.ts';
+import {defaults,ray,rgb,coneRadius,lightCode} from '../../../labs/lighting/lightModel.ts';
 test('ray always points downward',()=>{for(const a of [-180,-90,0,90,180])assert.equal(ray(a)[1],-1);});
 test('opposite azimuth reverses horizontal component',()=>assert.ok(Math.abs(ray(0)[2]+ray(180)[2])<1e-9));
 test('90 degree full cone has radius equal to axial distance',()=>assert.ok(Math.abs(coneRadius(3,90)-3)<1e-9));

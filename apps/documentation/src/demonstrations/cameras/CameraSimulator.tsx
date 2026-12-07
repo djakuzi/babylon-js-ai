@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import SceneCanvas from '../../components/laboratory/SceneCanvas';
-import {defaults,perspectiveHeight,projectionCode,depthInterval,type ProjectionParameters} from './cameraMath';
+import {defaults,perspectiveHeight,projectionCode,depthInterval,type ProjectionParameters} from '../../generated/labs/cameras/cameraMath';
 const loadScene=()=>import('./cameraScene').then(m=>m.createCameraScene);
 const sliders=[
   {id:'distance',label:'Расстояние камеры',min:4,max:12,step:1},

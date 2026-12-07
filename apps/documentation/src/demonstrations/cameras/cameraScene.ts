@@ -1,6 +1,6 @@
 import { Camera, Color3, Color4, HemisphericLight, MeshBuilder, Scene, StandardMaterial, UniversalCamera, Vector3 } from '@babylonjs/core';
 import type { SceneFactory } from '../../runtime/sceneContract';
-import { defaults,orthoBounds,radians,type ProjectionParameters } from './cameraMath';
+import { defaults,orthoBounds,radians,type ProjectionParameters } from '../../generated/labs/cameras/cameraMath';
 
 export const createCameraScene:SceneFactory<ProjectionParameters>=(engine)=>{
   const scene=new Scene(engine);

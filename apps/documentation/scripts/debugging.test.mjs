@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {baseline,broken,cases,matches,frameMs,verticesForBoxes} from '../src/demonstrations/debugging/debugModel.ts';
+import {baseline,broken,cases,matches,frameMs,verticesForBoxes} from '../../../labs/debugging/debugModel.ts';
 test('each fault differs in exactly one property',()=>{for(const c of cases)assert.equal(Object.keys(baseline).filter(k=>baseline[k]!==broken(c.id)[k]).length,1);});
 test('all broken scenarios fail the contract',()=>{for(const c of cases)assert.equal(matches(broken(c.id)),false);});
 test('restoring baseline passes',()=>assert.equal(matches({...baseline}),true));

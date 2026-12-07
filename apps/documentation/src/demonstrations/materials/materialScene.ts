@@ -1,6 +1,6 @@
 import { ArcRotateCamera, Color3, Color4, MeshBuilder, PointLight, Scene, StandardMaterial, Vector3 } from '@babylonjs/core';
 import type { SceneFactory } from '../../runtime/sceneContract';
-import { channels,type Parameters } from './materialModel';
+import { channels,type Parameters } from '../../generated/labs/materials/materialModel';
 
 export const createMaterialScene:SceneFactory<Parameters>=(engine,canvas)=>{
   const scene=new Scene(engine);

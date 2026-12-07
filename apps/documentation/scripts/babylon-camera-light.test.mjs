@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {NullEngine,Scene,ArcRotateCamera,UniversalCamera,Camera,Vector3,DirectionalLight,HemisphericLight,PointLight,SpotLight,StandardMaterial} from '@babylonjs/core';
-import {defaults,depthInterval,orthoBounds} from '../src/demonstrations/cameras/cameraMath.ts';
+import {defaults,depthInterval,orthoBounds} from '../../../labs/cameras/cameraMath.ts';
 function withScene(run){const engine=new NullEngine({renderWidth:800,renderHeight:400,textureSize:512,deterministicLockstep:false,lockstepMaxSteps:4});const scene=new Scene(engine);try{return run(scene);}finally{try{scene.dispose();}finally{engine.dispose();}}}
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-5,`${a} != ${b}`);
 test('camera-space depth interval matches actual Babylon view matrix for all eight corners',()=>withScene(scene=>{

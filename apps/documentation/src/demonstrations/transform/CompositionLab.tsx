@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { transformPoint,type Order,type Point } from './spaceMath';
+import { transformPoint,type Order,type Point } from '../../generated/labs/transform/spaceMath';
 const vertices:Point[]=[[-1,-.5],[1,-.5],[1,.5],[-1,.5]];
 const draw=(p:Point)=>[140+p[0]*37,105-p[1]*37].join(',');
 export default function CompositionLab(){

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {defaults,orthoBounds,perspectiveHeight,projectionCode} from '../src/demonstrations/cameras/cameraMath.ts';
+import {defaults,orthoBounds,perspectiveHeight,projectionCode} from '../../../labs/cameras/cameraMath.ts';
 test('perspective section doubles with depth',()=>assert.equal(perspectiveHeight(10,60),2*perspectiveHeight(5,60)));
 test('90 degree section width equals twice depth',()=>assert.ok(Math.abs(perspectiveHeight(5,90)-10)<1e-9));
 test('orthographic bounds preserve aspect',()=>assert.deepEqual(orthoBounds(6,2),{left:-6,right:6,bottom:-3,top:3}));

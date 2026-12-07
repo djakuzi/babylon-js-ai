@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { positions,quadIndices,triangleCount } from './geometryModel';
+import { positions,quadIndices,triangleCount } from '../../generated/labs/geometry/geometryModel';
 const pts=[[45,145],[235,145],[235,25],[45,25]] as const;
 export default function IndexLab(){
   const [second,setSecond]=useState(true);const [reverse,setReverse]=useState(false);

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import SceneCanvas from '../../components/laboratory/SceneCanvas';
-import { defaultsFor,spaceCode,type Mode,type Snapshot } from './spaceMath';
+import { defaultsFor,spaceCode,type Mode,type Snapshot } from '../../generated/labs/transform/spaceMath';
 const loadScene=()=>import('./spaceScene').then(m=>m.createSpaceScene);
 export default function SpacePivotLab({mode}:{mode:Mode}){
   const [p,setP]=useState(()=>defaultsFor(mode));const [active,setActive]=useState(false);const [reset,setReset]=useState(0);

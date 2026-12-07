@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { radians } from './vectorMath';
+import { radians } from '../../generated/labs/mathematics/vectorMath';
 export default function AngleLab(){
   const [angle,setAngle]=useState(90);
   const r=radians(angle);

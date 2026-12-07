@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import SceneCanvas from '../../components/laboratory/SceneCanvas';
-import { defaults,geometry,vectorCode,type VectorMode,type Triple } from './vectorMath';
+import { defaults,geometry,vectorCode,type VectorMode,type Triple } from '../../generated/labs/mathematics/vectorMath';
 
 const loadScene=()=>import('./vectorScene').then(m=>m.createVectorScene);
 const axes=['X','Y','Z'] as const;

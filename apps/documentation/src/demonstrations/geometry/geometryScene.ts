@@ -1,6 +1,6 @@
 import { ArcRotateCamera, Color3, Color4, HemisphericLight, MeshBuilder, Scene, StandardMaterial, Vector3, VertexBuffer, type Mesh, type LinesMesh } from '@babylonjs/core';
 import type { SceneFactory } from '../../runtime/sceneContract';
-import type { GeometryParameters } from './geometryModel';
+import type { GeometryParameters } from '../../generated/labs/geometry/geometryModel';
 export type GeometryStats = {vertices:number;indices:number};
 export type SceneParameters = GeometryParameters & {report:(stats:GeometryStats)=>void};
 export const createGeometryScene:SceneFactory<SceneParameters>=(engine,canvas)=>{

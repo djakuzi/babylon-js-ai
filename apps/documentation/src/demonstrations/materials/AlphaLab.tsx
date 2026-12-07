@@ -1,5 +1,5 @@
 import {useState} from 'react';
-import {composite,twoLayers,type RGB} from './materialModel';
+import {composite,twoLayers,type RGB} from '../../generated/labs/materials/materialModel';
 export default function AlphaLab(){
  const [alpha,setAlpha]=useState(.5);const front:RGB=[240,110,60],back:RGB=[40,110,210];const result=composite(front,back,alpha).map(Math.round);
  const [reverse,setReverse]=useState(false);const layered=twoLayers(front,back,[30,30,30],alpha,reverse).map(Math.round);

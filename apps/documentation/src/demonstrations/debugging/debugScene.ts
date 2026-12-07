@@ -1,6 +1,6 @@
 import {Color3,Color4,HemisphericLight,MeshBuilder,Scene,StandardMaterial,UniversalCamera,Vector3} from '@babylonjs/core';
 import type {SceneFactory} from '../../runtime/sceneContract';
-import type {Values} from './debugModel';
+import type {Values} from '../../generated/labs/debugging/debugModel';
 export type Snapshot=Values&{meshes:number;vertices:number;indices:number;visible:boolean;visibility:number;worldPosition:number[];worldPivot:number[];camera:string;material:string};
 export type Stats={fps:number;meshes:number;vertices:number;indices:number;active:number};
 export type Parameters={values:Values;count:number;report:(s:Snapshot)=>void;metrics:(s:Stats)=>void};

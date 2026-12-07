@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {defaultsFor,spaceCode,transformPoint} from '../src/demonstrations/transform/spaceMath.ts';
+import {defaultsFor,spaceCode,transformPoint} from '../../../labs/transform/spaceMath.ts';
 test('world and local modes produce distinct calls',()=>{assert.match(spaceCode(defaultsFor('space')), /Space.WORLD/);assert.match(spaceCode({...defaultsFor('space'),local:true}), /Space.LOCAL/);});
 test('edge pivot uses local x = -1',()=>assert.match(spaceCode({...defaultsFor('pivot'),edge:true}), /new Vector3\(-1, 0, 0\)/));
 test('pivot is set before rotation',()=>{const c=spaceCode({...defaultsFor('pivot'),angle:90});assert.ok(c.indexOf('setPivotPoint')<c.lastIndexOf('rotation.y'));});

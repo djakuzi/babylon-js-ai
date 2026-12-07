@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import SceneCanvas from '../../components/laboratory/SceneCanvas';
-import { defaults,code,channels,type Mode } from './materialModel';
+import { defaults,code,channels,type Mode } from '../../generated/labs/materials/materialModel';
 const loadScene=()=>import('./materialScene').then(m=>m.createMaterialScene);
 const colors=[{id:'diffuse',label:'Diffuse Color'},{id:'specular',label:'Specular Color'},{id:'emissive',label:'Emissive Color'},{id:'lightColor',label:'Цвет источника'},{id:'background',label:'Цвет фона'}] as const;
 export default function MaterialStudio({mode='material'}:{mode?:Mode}){

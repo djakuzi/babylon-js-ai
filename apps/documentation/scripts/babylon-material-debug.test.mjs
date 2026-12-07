@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {NullEngine,Scene,MeshBuilder,StandardMaterial,Color3,Vector3,UniversalCamera,PointLight} from '@babylonjs/core';
-import {twoLayers} from '../src/demonstrations/materials/materialModel.ts';
+import {twoLayers} from '../../../labs/materials/materialModel.ts';
 function withScene(run){const engine=new NullEngine();const scene=new Scene(engine);try{return run(scene);}finally{try{scene.dispose();}finally{engine.dispose();}}}
 test('source-over with two layers is order-dependent without intermediate rounding',()=>{
  const red=[240,110,60],blue=[40,110,210],back=[30,30,30];

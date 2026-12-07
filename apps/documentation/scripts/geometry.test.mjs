@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { defaults,creationCode,positions,quadIndices,triangleCount } from '../src/demonstrations/geometry/geometryModel.ts';
+import { defaults,creationCode,positions,quadIndices,triangleCount } from '../../../labs/geometry/geometryModel.ts';
 test('quad has four position records',()=>assert.equal(positions.length/3,4));
 test('quad indices reuse vertices',()=>assert.deepEqual(quadIndices(true,false),[0,1,2,0,2,3]));
 test('reverse winding swaps two indices per face',()=>assert.deepEqual(quadIndices(true,true),[0,2,1,0,3,2]));

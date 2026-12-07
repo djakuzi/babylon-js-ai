@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {defaults,channels,blend,code} from '../src/demonstrations/materials/materialModel.ts';
+import {defaults,channels,blend,code} from '../../../labs/materials/materialModel.ts';
 test('hex channels normalized',()=>assert.deepEqual(channels('#ff8000'),[1,128/255,0]));
 test('opaque and transparent limits',()=>{assert.equal(blend(240,40,1),240);assert.equal(blend(240,40,0),40);});
 test('half blend interpolates channels',()=>assert.equal(blend(240,40,.5),140));

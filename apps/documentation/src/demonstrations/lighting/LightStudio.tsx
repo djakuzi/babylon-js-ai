@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import SceneCanvas from '../../components/laboratory/SceneCanvas';
-import { defaults,lightCode,coneRadius,type Kind } from './lightModel';
+import { defaults,lightCode,coneRadius,type Kind } from '../../generated/labs/lighting/lightModel';
 const loadScene=()=>import('./lightScene').then(m=>m.createLightScene);
 const kinds:Kind[]=['hemispheric','directional','point','spot'];
 const labels:Record<Kind,string>={hemispheric:'Hemispheric',directional:'Directional',point:'Point',spot:'Spot'};

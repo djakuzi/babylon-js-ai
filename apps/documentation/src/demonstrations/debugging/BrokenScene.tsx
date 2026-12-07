@@ -1,6 +1,6 @@
 import {useMemo,useState} from 'react';
 import SceneCanvas from '../../components/laboratory/SceneCanvas';
-import {baseline,broken,cases,matches,type Fault,type Values} from './debugModel';
+import {baseline,broken,cases,matches,type Fault,type Values} from '../../generated/labs/debugging/debugModel';
 import type {Snapshot,Stats} from './debugScene';
 const loadScene=()=>import('./debugScene').then(m=>m.createDebugScene);
 const ignoreMetrics=(_stats:Stats)=>{void _stats;};

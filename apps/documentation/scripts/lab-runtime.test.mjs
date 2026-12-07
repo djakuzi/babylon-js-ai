@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { shouldRender } from '../src/runtime/renderGate.ts';
-import { defaults, changeAxis, radians, transformValues, codeFor } from '../src/demonstrations/transform/parameters.ts';
+import { defaults, changeAxis, radians, transformValues, codeFor } from '../../../labs/transform/parameters.ts';
 
 test('render gate requires active visible scene and page', () => {
   for (const active of [false,true]) for (const intersecting of [false,true]) for (const documentVisible of [false,true]) {

@@ -1,5 +1,5 @@
 import type { SceneFactory } from '../../runtime/sceneContract';
-import { createWorld } from '../../../examples/first-scene/src/world';
+import { createWorld } from '../../generated/reference/first-scene/world';
 
 export type FrameParameters = { degreesPerFrame: number };
 

@@ -1,6 +1,6 @@
 import { ArcRotateCamera, Color3, Color4, DirectionalLight, HemisphericLight, MeshBuilder, PointLight, Scene, SpotLight, StandardMaterial, Vector3 } from '@babylonjs/core';
 import type { SceneFactory } from '../../runtime/sceneContract';
-import { ray, type LightParameters } from './lightModel';
+import { ray, type LightParameters } from '../../generated/labs/lighting/lightModel';
 
 export const createLightScene:SceneFactory<LightParameters>=(engine,canvas)=>{
   const scene=new Scene(engine);

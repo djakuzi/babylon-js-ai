@@ -1,6 +1,6 @@
 import {ArcRotateCamera,Color3,Color4,DirectionalLight,HemisphericLight,MeshBuilder,Scene,StandardMaterial,Vector3} from '@babylonjs/core';
 import type {SceneFactory} from '../../runtime/sceneContract';
-import {geometry,type Parameters} from './practiceModel';
+import {geometry,type Parameters} from '../../generated/labs/practice/practiceModel';
 export const createPracticeScene:SceneFactory<Parameters>=(engine)=>{
  const scene=new Scene(engine);
  try {

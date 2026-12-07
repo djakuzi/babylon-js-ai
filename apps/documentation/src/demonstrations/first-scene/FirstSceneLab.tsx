@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import SceneCanvas from '../../components/laboratory/SceneCanvas';
-import { defaults, firstSceneCode } from './parameters';
+import { defaults, firstSceneCode } from '../../generated/labs/first-scene/parameters';
 
 const loadScene = () => import('./scene').then(m => m.createFirstScene);
 export default function FirstSceneLab() {

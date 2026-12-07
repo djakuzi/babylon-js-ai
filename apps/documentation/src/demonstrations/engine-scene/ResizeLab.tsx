@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { idealBuffer } from './resizeMath';
+import { idealBuffer } from '../../generated/labs/engine-scene/resizeMath';
 
 export default function ResizeLab() {
   const [width,setWidth]=useState(640);

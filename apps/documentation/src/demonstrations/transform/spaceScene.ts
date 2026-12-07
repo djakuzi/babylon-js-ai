@@ -1,6 +1,6 @@
 import { ArcRotateCamera, Axis, Color3, Color4, HemisphericLight, MeshBuilder, Scene, Space, StandardMaterial, Vector3 } from '@babylonjs/core';
 import type { SceneFactory } from '../../runtime/sceneContract';
-import type { SceneParameters } from './spaceMath';
+import type { SceneParameters } from '../../generated/labs/transform/spaceMath';
 export const createSpaceScene: SceneFactory<SceneParameters> = (engine,canvas) => {
   const scene=new Scene(engine);
   try {
