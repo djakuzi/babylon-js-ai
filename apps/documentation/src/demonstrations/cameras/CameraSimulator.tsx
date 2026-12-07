@@ -1,0 +1,25 @@
+import { useState } from 'react';
+import SceneCanvas from '../../components/laboratory/SceneCanvas';
+import {defaults,perspectiveHeight,projectionCode,type ProjectionParameters} from './cameraMath';
+const loadScene=()=>import('./cameraScene').then(m=>m.createCameraScene);
+const sliders=[
+  {id:'distance',label:'Расстояние камеры',min:4,max:12,step:1},
+  {id:'targetX',label:'Target X',min:-2,max:2,step:.5},
+  {id:'fov',label:'FOV (°)',min:30,max:90,step:5},
+  {id:'span',label:'Высота ортографической области',min:3,max:12,step:1},
+  {id:'near',label:'Near',min:.1,max:8.1,step:1},
+  {id:'far',label:'Far',min:10,max:30,step:1},
+] as const;
+export default function CameraSimulator(){
+  const [p,setP]=useState(defaults);const [active,setActive]=useState(false);
+  return <section className="academy-lab" aria-label="Camera Simulator">
+    <div className="lab-heading"><div><p className="academy-kicker">LAB / CAMERA SIMULATOR</p><h2>Одна сцена — разные проекции</h2></div><div className="lab-actions"><button className="button button--primary" onClick={()=>setActive(a=>!a)}>{active?'Остановить 3D':'Запустить 3D'}</button><button className="button button--secondary" onClick={()=>setP(defaults())}>Сброс</button></div></div>
+    <p>Два куба имеют одинаковую сторону 1,5, но находятся на разной глубине: Z = 0 и Z = 4. Камера смотрит вдоль +Z при Target X = 0. Сравните их размер в двух режимах. Управление указателем отключено, чтобы параметры оставались точными.</p>
+    <div className="lab-layout">{active?<SceneCanvas parameters={p} loadScene={loadScene} resetVersion={0} label="Два куба в перспективной или ортографической проекции"/>:<div className="lab-viewport lab-preview"><div>WebGL не запущен.<p>Запустите сцену для сравнения проекций.</p></div></div>}
+    <div className="lab-controls"><div className="lab-tabs" role="group" aria-label="Проекция"><button aria-pressed={p.projection==='perspective'} onClick={()=>setP(v=>({...v,projection:'perspective'}))}>Perspective</button><button aria-pressed={p.projection==='orthographic'} onClick={()=>setP(v=>({...v,projection:'orthographic'}))}>Orthographic</button></div>
+    {sliders.map(({id,label,min,max,step})=><label key={id} className="lab-slider"><span>{label}<output>{p[id]}</output></span><input aria-label={label} type="range" min={min} max={max} step={step} disabled={id==='fov'&&p.projection==='orthographic'||id==='span'&&p.projection==='perspective'} value={p[id]} onChange={e=>{const value=e.target.valueAsNumber;setP(v=>({...v,[id]:value} as ProjectionParameters));}}/></label>)}</div></div>
+    <p role="status">{p.projection==='perspective'?'Высота сечения на глубине '+p.distance+': '+perspectiveHeight(p.distance,p.fov).toFixed(2):'Постоянная высота области: '+p.span.toFixed(2)} ед. Near = {p.near}, Far = {p.far}.</p>
+    <div className="lab-code"><strong>TypeScript · параметры камеры</strong><pre><code>{projectionCode(p)}</code></pre><p>Фрагмент предполагает существующие camera и engine; ортографические границы нужно обновлять при resize. Сечение рассчитывается перпендикулярно направлению взгляда.</p></div>
+    <div className="lab-challenge"><h3>Диагностика видимости</h3><p>Сбросьте параметры, затем выставьте Far = 10. Дальний куб частично или полностью отсечётся в зависимости от глубины его поверхности. Верните Far = 30. Переключите Orthographic и сравните размеры кубов.</p></div>
+  </section>;
+}
