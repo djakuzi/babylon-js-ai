@@ -1,7 +1,7 @@
 import { ArcRotateCamera, Axis, Color3, Color4, HemisphericLight, MeshBuilder, Scene, Space, StandardMaterial, Vector3 } from '@babylonjs/core';
 import type { SceneFactory } from '../../runtime/sceneContract';
-import type { Parameters } from './spaceMath';
-export const createSpaceScene: SceneFactory<Parameters> = (engine,canvas) => {
+import type { SceneParameters } from './spaceMath';
+export const createSpaceScene: SceneFactory<SceneParameters> = (engine,canvas) => {
   const scene=new Scene(engine);
   try {
     scene.clearColor=new Color4(.055,.09,.13,1);
@@ -29,7 +29,11 @@ export const createSpaceScene: SceneFactory<Parameters> = (engine,canvas) => {
       mesh.setPivotPoint(new Vector3(p.mode==='pivot'&&p.edge?-1:0,0,0),Space.LOCAL);
       mesh.rotation.y=p.angle*Math.PI/180;
       if(p.mode==='space')mesh.translate(Axis.X,p.distance,p.local?Space.LOCAL:Space.WORLD);
-      mesh.computeWorldMatrix(true);pivot.position.copyFrom(mesh.getAbsolutePivotPoint());pivot.setEnabled(p.mode==='pivot');
+      const world=mesh.computeWorldMatrix(true);
+      const center=Vector3.TransformCoordinates(Vector3.Zero(),world);
+      const absolutePivot=mesh.getAbsolutePivotPoint();
+      pivot.position.copyFrom(absolutePivot);pivot.setEnabled(p.mode==='pivot');
+      p.report({center:[center.x,center.y,center.z],pivot:[absolutePivot.x,absolutePivot.y,absolutePivot.z]});
     },resetView(){camera.setTarget(Vector3.Zero());camera.alpha=-Math.PI/2;camera.beta=Math.PI/3;camera.radius=8;camera.inertialAlphaOffset=0;camera.inertialBetaOffset=0;camera.inertialRadiusOffset=0;}};
   }catch(error){scene.dispose();throw error;}
 };

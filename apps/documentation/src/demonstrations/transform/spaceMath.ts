@@ -1,5 +1,7 @@
 export type Mode = 'space' | 'pivot';
 export type Parameters = { mode: Mode; angle: number; distance: number; local: boolean; edge: boolean };
+export type Snapshot = {center:[number,number,number];pivot:[number,number,number]};
+export type SceneParameters = Parameters & {report:(snapshot:Snapshot)=>void};
 export const defaultsFor = (mode: Mode): Parameters => ({mode,angle:0,distance:0,local:false,edge:false});
 export function spaceCode(p: Parameters) {
   const rotation='mesh.rotation.y = '+p.angle+' * Math.PI / 180;';
