@@ -1,0 +1,18 @@
+import { useState } from 'react';
+import SceneCanvas from '../../components/laboratory/SceneCanvas';
+import { defaultsFor,spaceCode,type Mode } from './spaceMath';
+const loadScene=()=>import('./spaceScene').then(m=>m.createSpaceScene);
+export default function SpacePivotLab({mode}:{mode:Mode}){
+  const [p,setP]=useState(()=>defaultsFor(mode));const [active,setActive]=useState(false);const [reset,setReset]=useState(0);
+  return <section className="academy-lab" aria-label={mode==='space'?'Space Explorer':'Pivot Lab'}>
+    <div className="lab-heading"><div><p className="academy-kicker">LAB / {mode==='space'?'LOCAL VS WORLD':'PIVOT POINT'}</p><h2>{mode==='space'?'Оси объекта и мира':'Где находится центр вращения?'}</h2></div><div className="lab-actions"><button className="button button--primary" onClick={()=>setActive(a=>!a)}>{active?'Остановить 3D':'Запустить 3D'}</button><button className="button button--secondary" onClick={()=>{setP(defaultsFor(mode));setReset(n=>n+1);}}>Сброс</button></div></div>
+    <p>{mode==='space'?'Длинные оси закреплены в мире, короткие с цветными точками связаны с объектом. Поверните объект на 90°, затем сравните перемещение вдоль мировой и локальной X.':'Золотая сфера показывает фактическую мировую позицию pivot. Сравните вращение вокруг центра и вокруг левого края двери. При изменении угла положение pivot должно сохраняться.'}</p>
+    <div className="lab-layout">{active?<SceneCanvas parameters={p} loadScene={loadScene} resetVersion={reset} label="Дверь, мировые и локальные оси"/>:<div className="lab-viewport lab-preview"><div>WebGL не запущен.<p>Запустите сцену для эксперимента.</p></div></div>}
+      <div className="lab-controls">
+        <label className="lab-slider"><span>Вращение Y <output>{p.angle}°</output></span><input aria-label="Вращение Y" type="range" min="-180" max="180" step="15" value={p.angle} onChange={e=>setP(v=>({...v,angle:e.target.valueAsNumber}))}/></label>
+        {mode==='space'?<><label className="lab-slider"><span>Смещение вдоль X <output>{p.distance}</output></span><input aria-label="Смещение вдоль X" type="range" min="-2" max="2" step=".5" value={p.distance} onChange={e=>setP(v=>({...v,distance:e.target.valueAsNumber}))}/></label><div className="lab-tabs" role="group" aria-label="Пространство"><button aria-pressed={!p.local} onClick={()=>setP(v=>({...v,local:false}))}>World</button><button aria-pressed={p.local} onClick={()=>setP(v=>({...v,local:true}))}>Local</button></div></>:<div className="lab-tabs" role="group" aria-label="Pivot"><button aria-pressed={!p.edge} onClick={()=>setP(v=>({...v,edge:false}))}>Центр</button><button aria-pressed={p.edge} onClick={()=>setP(v=>({...v,edge:true}))}>Левый край</button></div>}
+        <p>Оранжевый маркер закреплён на +X объекта. Объект не имеет родителя; масштаб равен 1.</p>
+      </div></div>
+    <div className="lab-code"><strong>TypeScript · {mode==='space'?'translate':'setPivotPoint'}</strong><pre><code>{spaceCode(p)}</code></pre><p>Параметры применяются от исходного состояния, а не накапливаются при движении слайдера. Фрагмент предполагает существующий mesh и импорт Vector3, Axis, Space.</p></div>
+  </section>;
+}
