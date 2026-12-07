@@ -427,7 +427,7 @@
           "outcomes": [
             "Размещать объекты в сцене"
           ],
-          "status": "planned"
+          "status": "review"
         },
         {
           "id": "beginner-transformations-rotation",
@@ -441,7 +441,7 @@
           "outcomes": [
             "Управлять углами вращения"
           ],
-          "status": "planned"
+          "status": "review"
         },
         {
           "id": "beginner-transformations-scaling",
@@ -455,7 +455,7 @@
           "outcomes": [
             "Масштабировать объект относительно исходного размера"
           ],
-          "status": "planned"
+          "status": "review"
         },
         {
           "id": "beginner-transformations-nonuniform",
@@ -468,7 +468,7 @@
           "outcomes": [
             "Предсказывать деформацию пропорций"
           ],
-          "status": "planned"
+          "status": "review"
         },
         {
           "id": "beginner-transformations-spaces",

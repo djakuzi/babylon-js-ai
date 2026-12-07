@@ -1,0 +1,53 @@
+---
+title: Rotation
+slug: /beginner/beginner-transformations-rotation
+sidebar_position: 2
+---
+
+import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
+import LessonProgress from '@site/src/components/education/LessonProgress';
+import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
+import TransformLab from '@site/src/demonstrations/transform/TransformLab';
+
+# Rotation
+
+<LessonPrerequisites id="beginner-transformations-rotation" />
+
+Вращение меняет ориентацию объекта. Для стандартного Mesh без родителя и смещённого pivot центр вращения совпадает с локальным началом геометрии. Положение центра не должно изменяться только из-за поворота.
+
+## Euler-углы
+
+```ts
+mesh.rotation.set(0, Math.PI / 2, 0);
+```
+
+Компоненты x, y, z соответствуют углам вокруг X, Y, Z в радианах. Babylon.js использует соглашение yaw, pitch, roll: порядок локальных вращений Y, X, Z. Три значения не являются тремя независимыми поворотами вокруг неизменных мировых осей. Смена порядка может дать другой результат. Кватернионы будут рассмотрены позднее; здесь используем Mesh без rotationQuaternion.
+
+```ts
+const degrees = 45;
+mesh.rotation.y = degrees * Math.PI / 180;
+```
+
+При вращении сферически симметричной формы без текстуры изменение бывает трудно увидеть. Поэтому в Transform Studio есть асимметричный маркер.
+
+## Исследование
+
+<TransformLab />
+
+Оставьте Position = 0, Scaling = 1. Вкладка Rotation: сравните Y = 0, 90, 180. Следите за оранжевым маркером. Затем задайте X = 45 и Y = 90, сравните с X = 90 и Y = 45. Не путайте изменение ориентации камеры с вращением объекта.
+
+## Практика: повернуть оборудование
+
+Создайте прямоугольный контейнер с отличительным маркером на его конце. Поставьте два экземпляра в разных местах; первый ориентирован вдоль X, второй повёрнут на 90° вокруг Y. Проверьте с верхнего ракурса, что длинная сторона второго направлена вдоль Z, а центры не сместились.
+
+<details><summary>Критерии</summary>rotation.y = Math.PI / 2 у второго; позиции до и после совпадают. Маркер делает видимой ориентацию. Если объект уже использует rotationQuaternion, нельзя предполагать, что изменение rotation даст ожидаемый эффект.</details>
+
+<KnowledgeCheck questions={[{prompt:"Как задать четверть оборота вокруг Y?",options:["rotation.y = Math.PI / 2","rotation.y = 90","rotation.x = Math.PI"],answer:0,explanation:"Свойство принимает радианы."},{prompt:"Гарантируют ли одинаковые значения углов одинаковый результат при произвольной смене порядка вращений?",options:["Да","Нет"],answer:1,explanation:"Вращения вокруг разных осей в общем случае не коммутируют."}]} />
+
+## Источники
+
+- [Rotation Conventions](https://doc.babylonjs.com/features/featuresDeepDive/mesh/transforms/center_origin/rotation_conventions/)
+- [Mesh Rotation](https://doc.babylonjs.com/features/featuresDeepDive/mesh/transforms/center_origin/rotation/)
+
+
+<LessonProgress id="beginner-transformations-rotation" />
