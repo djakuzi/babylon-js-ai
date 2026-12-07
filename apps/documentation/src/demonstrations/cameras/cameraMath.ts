@@ -16,3 +16,15 @@ export function projectionCode(p:ProjectionParameters){
     ...(p.projection==='perspective'?['camera.fovMode = Camera.FOVMODE_VERTICAL_FIXED;','camera.fov = '+p.fov+' * Math.PI / 180;']:['const aspect = engine.getRenderWidth() / engine.getRenderHeight();','camera.orthoTop = '+p.span+' / 2;','camera.orthoBottom = -camera.orthoTop;','camera.orthoRight = camera.orthoTop * aspect;','camera.orthoLeft = -camera.orthoRight;']),
   ].join('\n');
 }
+
+export type DepthState='before-near'|'after-far'|'intersects'|'inside';
+export function depthInterval(p:ProjectionParameters,x:number,z:number,size=1.5){
+  const length=Math.hypot(p.targetX,p.distance);
+  const fx=p.targetX/length,fz=p.distance/length;
+  const center=x*fx+(z+p.distance)*fz;
+  // Axis-aligned cube projected onto the camera's forward direction (Y component zero).
+  const extent=size/2*(Math.abs(fx)+Math.abs(fz));
+  const min=center-extent,max=center+extent;
+  const state:DepthState=max<p.near?'before-near':min>p.far?'after-far':min<p.near||max>p.far?'intersects':'inside';
+  return {min,max,center,state};
+}

@@ -19,9 +19,13 @@ export const createCameraScene:SceneFactory<ProjectionParameters>=(engine)=>{
     for(let i=-6;i<=6;i++)grid.push([new Vector3(i,0,-6),new Vector3(i,0,10)]);
     MeshBuilder.CreateLineSystem('grid',{lines:grid},scene).color=new Color3(.25,.34,.43);
     let params=defaults();
+    let lastBounds='';
     function bounds(){
-      if(params.projection!=='orthographic')return;
+      if(params.projection!=='orthographic'){lastBounds='';return;}
       const aspect=engine.getRenderWidth()/Math.max(1,engine.getRenderHeight());
+      const key=params.span+':'+aspect;
+      if(key===lastBounds)return;
+      lastBounds=key;
       const b=orthoBounds(params.span,Math.max(.01,aspect));
       camera.orthoLeft=b.left;camera.orthoRight=b.right;camera.orthoBottom=b.bottom;camera.orthoTop=b.top;
     }

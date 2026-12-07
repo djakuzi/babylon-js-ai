@@ -17,7 +17,7 @@ export const createNavigationScene:SceneFactory<NavigationParameters>=(engine,ca
       const mat=new StandardMaterial('landmark-material-'+i,scene);mat.diffuseColor=i%2===0?new Color3(.23,.72,.63):new Color3(1,.6,.25);box.material=mat;
     }
     let previous:NavigationParameters|undefined;
-    function reset(){orbit.setTarget(Vector3.Zero());orbit.alpha=-Math.PI/2;orbit.beta=Math.PI/3;orbit.radius=8;orbit.inertialAlphaOffset=0;orbit.inertialBetaOffset=0;orbit.inertialRadiusOffset=0;free.position.set(0,2,-8);free.setTarget(Vector3.Zero());free.cameraDirection.set(0,0,0);free.cameraRotation.set(0,0);}
+    function reset(){orbit.setTarget(Vector3.Zero());orbit.alpha=-Math.PI/2;orbit.beta=Math.PI/3;orbit.radius=8;orbit.inertialAlphaOffset=0;orbit.inertialBetaOffset=0;orbit.inertialRadiusOffset=0;orbit.inertialPanningX=0;orbit.inertialPanningY=0;free.position.set(0,2,-8);free.setTarget(Vector3.Zero());free.cameraDirection.set(0,0,0);free.cameraRotation.set(0,0);}
     return {scene,update(p){
       if(previous?.kind===p.kind&&previous.controls===p.controls)return;
       orbit.detachControl();free.detachControl();

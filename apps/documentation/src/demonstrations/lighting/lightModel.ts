@@ -13,7 +13,7 @@ export function coneRadius(depth:number,angle:number){return depth*Math.tan(angl
 export function lightCode(p:LightParameters){
   const direction=ray(p.azimuth).map(v=>Math.abs(v)<1e-10?0:Number(v.toFixed(5))).join(', ');
   const position='new Vector3('+p.x+', '+p.height+', -2)';
-  const dir='new Vector3('+direction+')';
+  const dir='new Vector3('+direction+').normalize()';
   const constructors:Record<Kind,string>={
     hemispheric:'new HemisphericLight("key", '+dir+'.negate(), scene)',
     directional:'new DirectionalLight("key", '+dir+', scene)',
