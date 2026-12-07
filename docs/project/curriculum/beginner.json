@@ -15,7 +15,7 @@
           "outcomes": [
             "Различать геометрию, сцену и изображение"
           ],
-          "status": "planned"
+          "status": "review"
         },
         {
           "id": "beginner-introduction-frame",
@@ -28,7 +28,7 @@
           "outcomes": [
             "Проследить путь от сцены до изображения"
           ],
-          "status": "planned"
+          "status": "review"
         },
         {
           "id": "beginner-introduction-cpu-gpu",
@@ -41,7 +41,7 @@
           "outcomes": [
             "Различать обязанности CPU и GPU"
           ],
-          "status": "planned"
+          "status": "review"
         },
         {
           "id": "beginner-introduction-graphics-apis",
@@ -54,7 +54,7 @@
           "outcomes": [
             "Различать уровень API и движка"
           ],
-          "status": "planned"
+          "status": "review"
         },
         {
           "id": "beginner-introduction-babylon",
@@ -67,7 +67,7 @@
           "outcomes": [
             "Определять подходящие сценарии использования"
           ],
-          "status": "planned"
+          "status": "review"
         }
       ]
     },

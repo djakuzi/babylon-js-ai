@@ -36,6 +36,14 @@ async function main() {
     await page.getByRole('searchbox').fill('');
     await page.getByText('Только доступные уроки').click();
 
+    await page.goto(address + 'learn/beginner/beginner-introduction-graphics/');
+    await page.getByRole('heading', { name: 'Одна форма, разные пиксели' }).waitFor();
+    await page.getByRole('slider', { name: 'Разрешение сетки' }).press('End');
+    await page.getByText(/из 1296 ячеек/).waitFor();
+    await page.getByRole('radio', { name: 'Количество образцов изображения' }).check();
+    await page.getByRole('radio', { name: 'Описания трёх точек' }).check();
+    await page.getByRole('button', { name: 'Проверить ответы' }).click();
+    await page.getByText(/Результат: 2 из 2/).waitFor();
     await page.goto(address + 'labs/transform/');
     const canvas = page.locator('.lab-canvas');
     assert.equal(await canvas.count(), 0, 'WebGL must be lazy');

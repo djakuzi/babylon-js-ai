@@ -12,7 +12,7 @@ export default function LessonPrerequisites({ id }: { id: string }) {
         <h3>Перед этим уроком</h3>
         <ul>{lesson.prerequisites.map((dependency) => {
           const previous = byId.get(dependency);
-          return <li key={dependency}>{previous?.status === 'ready'
+          return <li key={dependency}>{previous && previous.status !== 'planned'
             ? <Link to={lessonUrl(dependency)}>{previous.title}</Link>
             : previous?.title ?? dependency}</li>;
         })}</ul>

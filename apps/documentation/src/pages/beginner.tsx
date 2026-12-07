@@ -29,7 +29,7 @@ export default function Beginner() {
           <div><strong>{loaded ? applied : '—'}/{lessons.length}</strong><span>применено на практике</span></div>
         </div>
         <progress className="academy-progress" max={lessons.length} value={applied} aria-label="Практический прогресс Beginner" />
-        <p className="academy-note" aria-live="polite">{!loaded ? 'Загрузка прогресса…' : next ? 'Продолжите с первого доступного урока без отметки о практике.' : readyLessons.length === 0 ? 'Пока программа запланирована; готовые уроки будут опубликованы после проверки.' : 'Все доступные уроки отмечены как применённые.'}</p>
+        <p className="academy-note" aria-live="polite">{!loaded ? 'Загрузка прогресса…' : next ? 'Продолжите с первого доступного урока без отметки о практике.' : readyLessons.length === 0 ? 'Материалы со статусом «На проверке» можно открыть; прогресс доступен после завершения проверки.' : 'Все доступные уроки отмечены как применённые.'}</p>
         {next && <Link className="button button--primary" to={lessonUrl(next.id)}>Продолжить: {next.title}</Link>}
         {!storageAvailable && <p role="status">Локальное хранилище недоступно.</p>}
         <div className="academy-filter">
@@ -47,14 +47,14 @@ export default function Beginner() {
                 {module.lessons.map((lesson) => (
                   <li key={lesson.id}>
                     <div className="academy-lesson-heading">
-                      {lesson.status === 'ready' ? <Link to={lessonUrl(lesson.id)}>{lesson.title}</Link> : <strong>{lesson.title}</strong>}
-                      <small className="academy-status">{lesson.status !== 'ready' ? 'План' : progress[lesson.id] ? labels[progress[lesson.id] ?? 'studied'] : 'Доступен'}</small>
+                      {lesson.status !== 'planned' ? <Link to={lessonUrl(lesson.id)}>{lesson.title}</Link> : <strong>{lesson.title}</strong>}
+                      <small className="academy-status">{lesson.status === 'review' ? 'На проверке' : lesson.status !== 'ready' ? 'План' : progress[lesson.id] ? labels[progress[lesson.id] ?? 'studied'] : 'Доступен'}</small>
                     </div>
                     <p>{lesson.outcomes.join('; ')}</p>
                     {lesson.prerequisites.length > 0 && <details><summary>Предварительные знания ({lesson.prerequisites.length})</summary><ul>
                       {lesson.prerequisites.map((id) => {
                         const dependency = byId.get(id);
-                        return <li key={id}>{dependency?.status === 'ready' ? <Link to={lessonUrl(id)}>{dependency.title}</Link> : dependency?.title ?? id}</li>;
+                        return <li key={id}>{dependency && dependency.status !== 'planned' ? <Link to={lessonUrl(id)}>{dependency.title}</Link> : dependency?.title ?? id}</li>;
                       })}
                     </ul></details>}
                   </li>

@@ -11,6 +11,7 @@ export type Lesson = {
 };
 export const modules = registry.modules;
 export const lessons: Lesson[] = modules.flatMap((module) => module.lessons);
+export const availableLessons = lessons.filter((lesson) => lesson.status === 'ready' || lesson.status === 'review');
 export const readyLessons = lessons.filter((lesson) => lesson.status === 'ready');
 export const readyIds = new Set(readyLessons.map((lesson) => lesson.id));
 export const byId = new Map(lessons.map((lesson) => [lesson.id, lesson]));
