@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
+import useBaseUrl from '@docusaurus/useBaseUrl';
 import { lessons, modules, availableLessons, readyLessons, byId, lessonUrl, matchesLesson } from '../curriculum/catalog';
 import { isApplied, labels } from '../curriculum/progress';
 import { useProgress } from '../curriculum/useProgress';
@@ -8,13 +9,29 @@ import { useProgress } from '../curriculum/useProgress';
 export default function Beginner() {
   const [query, setQuery] = useState('');
   const [availableOnly, setAvailableOnly] = useState(false);
+  const [fullText,setFullText]=useState(false);
+  const [index,setIndex]=useState<Record<string,string>|null>(null);
+  const [searchError,setSearchError]=useState(false);
+  const indexUrl=useBaseUrl('/search-index.json');
+  useEffect(()=>{
+    if(!fullText||index)return;
+    const controller=new AbortController();
+    fetch(indexUrl,{signal:controller.signal}).then(response=>{
+      if(!response.ok)throw Error('Search index unavailable');
+      return response.json();
+    }).then((data:unknown)=>{
+      if(!data||typeof data!=='object'||!('version' in data)||data.version!==1||!('lessons' in data)||!data.lessons||typeof data.lessons!=='object'||Array.isArray(data.lessons)||Object.values(data.lessons).some(v=>typeof v!=='string'))throw Error('Invalid search index');
+      if(!controller.signal.aborted){setIndex(data.lessons as Record<string,string>);setSearchError(false);}
+    }).catch(()=>{if(!controller.signal.aborted)setSearchError(true);});
+    return ()=>controller.abort();
+  },[fullText,index,indexUrl]);
   const { progress, loaded, storageAvailable } = useProgress();
   const applied = readyLessons.filter((lesson) => isApplied(progress[lesson.id])).length;
   const next = readyLessons.find((lesson) => !isApplied(progress[lesson.id]));
   const filtered = modules.map((module) => ({
     ...module,
     lessons: module.lessons.filter((lesson) =>
-      (!availableOnly || lesson.status !== 'planned') && matchesLesson(lesson, query, module.title),
+      (!availableOnly || lesson.status !== 'planned') && matchesLesson(lesson, query, module.title, fullText ? index?.[lesson.id] : undefined),
     ),
   })).filter((module) => module.lessons.length > 0);
   return (
@@ -36,6 +53,9 @@ export default function Beginner() {
           <label htmlFor="lesson-search">Поиск по программе</label>
           <input id="lesson-search" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Vector3, камеры, освещение…" />
           <label className="academy-check"><input type="checkbox" checked={availableOnly} onChange={(event) => setAvailableOnly(event.target.checked)} /> Только доступные уроки</label>
+          <label className="academy-check"><input type="checkbox" checked={fullText} onChange={(event)=>{setSearchError(false);setFullText(event.target.checked);}} /> Искать в содержимом уроков и примерах кода</label>
+          {fullText&&!index&&<small role="status">{searchError?'Индекс не загрузился. Поиск по названиям остаётся доступным; выключите и включите расширенный поиск для повтора.':'Загрузка индекса…'}</small>}
+          {fullText&&index&&<small>Поиск по тексту активен.</small>}
           <small role="status">Найдено тем: {filtered.reduce((sum, module) => sum + module.lessons.length, 0)}</small>
         </div>
         {filtered.length === 0 && <p>Нет подходящих уроков. Измените запрос или фильтр.</p>}

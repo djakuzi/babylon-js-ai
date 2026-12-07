@@ -41,11 +41,11 @@ jobs:
         run: npm run verify
       - name: Build standalone first-scene example
         run: |
-          npm --prefix examples/first-scene install
+          if [ -f examples/first-scene/package-lock.json ]; then npm --prefix examples/first-scene ci; else npm --prefix examples/first-scene install; fi
           npm --prefix examples/first-scene run build
       - name: Build standalone Lunar Outpost example
         run: |
-          npm --prefix examples/lunar-outpost install
+          if [ -f examples/lunar-outpost/package-lock.json ]; then npm --prefix examples/lunar-outpost ci; else npm --prefix examples/lunar-outpost install; fi
           npm --prefix examples/lunar-outpost run build
       - name: Save preview
         uses: actions/upload-artifact@v4

@@ -17,7 +17,7 @@ export default function LessonProgress({ id }: { id: string }) {
         <option value="">Не начат</option>
         {milestones.map((milestone) => <option key={milestone} value={milestone}>{labels[milestone]}</option>)}
       </select>
-      {!storageAvailable && <p role="status">Хранилище недоступно; изменения сохраняются только до ухода со страницы.</p>}
+      {!storageAvailable && <p role="status">Хранилище недоступно; изменения остаются в памяти этой вкладки до полной перезагрузки. Сохраните результаты самостоятельно.</p>}
     </section>
   );
 }

@@ -19,6 +19,7 @@ export default function SceneCanvas<P>({ parameters, loadScene, resetVersion, la
   const latest = useRef(parameters);
   const mode = useRef({ continuous, stepRequest, onFrame });
   const control = useRef<((step: boolean) => void) | null>(null);
+  const reportFailure = useRef<((error: unknown) => void) | null>(null);
   useEffect(() => {
     const requested = stepRequest !== mode.current.stepRequest;
     mode.current = { continuous, stepRequest, onFrame };
@@ -31,11 +32,11 @@ export default function SceneCanvas<P>({ parameters, loadScene, resetVersion, la
 
   useEffect(() => {
     latest.current = parameters;
-    sceneRef.current?.update(parameters);
+    try { sceneRef.current?.update(parameters); } catch(error) { reportFailure.current?.(error); }
   }, [parameters]);
 
   useEffect(() => {
-    sceneRef.current?.resetView();
+    try { sceneRef.current?.resetView(); } catch(error) { reportFailure.current?.(error); }
   }, [resetVersion]);
 
   useEffect(() => {
@@ -67,6 +68,7 @@ export default function SceneCanvas<P>({ parameters, loadScene, resetVersion, la
       canvas.removeEventListener('webglcontextrestored', onRestored);
       sceneRef.current = null;
       control.current = null;
+      reportFailure.current = null;
       try { lab?.scene.dispose(); } finally { engine?.dispose(); }
       lab = undefined;
       engine = undefined;
@@ -116,6 +118,7 @@ export default function SceneCanvas<P>({ parameters, loadScene, resetVersion, la
       sync();
     }
 
+    reportFailure.current = fail;
     control.current = (step) => {
       if (mode.current.continuous) pendingStep = false;
       else if (step) pendingStep = true;

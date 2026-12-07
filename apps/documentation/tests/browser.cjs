@@ -35,6 +35,15 @@ async function main() {
     assert.equal(await page.getByRole('heading', { name: /Освещение/ }).count(), 0);
     await page.getByRole('searchbox').fill('');
     await page.getByText('Только доступные уроки').click();
+    await page.getByRole('checkbox',{name:'Искать в содержимом уроков и примерах кода'}).check();
+    await page.getByText('Поиск по тексту активен.',{exact:true}).waitFor();
+    await page.getByRole('searchbox').fill('getAbsolutePivotPoint');
+    await page.locator('a[href$="/beginner-transformations-pivot/"]').first().waitFor();
+    assert.ok(await page.getByRole('heading',{name:/Трансформации/}).isVisible());
+    await page.getByRole('searchbox').fill('xyzzy-unfindable-789');
+    await page.getByText('Нет подходящих уроков. Измените запрос или фильтр.').waitFor();
+    await page.getByRole('searchbox').fill('');
+    await page.getByRole('checkbox',{name:'Искать в содержимом уроков и примерах кода'}).uncheck();
 
     await page.goto(address + 'learn/beginner/beginner-introduction-graphics/');
     await page.getByRole('heading', { name: 'Одна форма, разные пиксели' }).waitFor();

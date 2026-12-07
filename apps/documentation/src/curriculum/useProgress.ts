@@ -1,57 +1,27 @@
 import { useEffect, useState } from 'react';
 import { readyIds } from './catalog';
-import { changeProgress, decodeProgress, STORAGE_KEY, type Milestone, type Progress } from './progress';
+import { STORAGE_KEY, type Milestone } from './progress';
+import { createProgressStore,type ProgressSnapshot } from './progressStore';
 
-export function useProgress() {
-  const [progress, setProgress] = useState<Progress>({});
-  const [loaded, setLoaded] = useState(false);
-  const [storageAvailable, setStorageAvailable] = useState(true);
-
-  useEffect(() => {
-    const read = () => {
-      try {
-        setProgress(decodeProgress(window.localStorage.getItem(STORAGE_KEY), readyIds));
-      } catch {
-        setStorageAvailable(false);
-      } finally {
-        setLoaded(true);
-      }
-    };
-    read();
-    const onStorage = (event: StorageEvent) => {
-      if (event.key === STORAGE_KEY || event.key === null) read();
-    };
-    window.addEventListener('storage', onStorage);
-    return () => window.removeEventListener('storage', onStorage);
-  }, []);
-
-  function update(id: string, milestone: Milestone | null) {
-    if (!loaded || !readyIds.has(id)) return;
-    let previous = progress;
-    try {
-      previous = decodeProgress(window.localStorage.getItem(STORAGE_KEY), readyIds);
-    } catch {
-      setStorageAvailable(false);
-    }
-    const next = changeProgress(previous, id, milestone, readyIds);
-    setProgress(next);
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-      setStorageAvailable(true);
-    } catch {
-      setStorageAvailable(false);
-    }
-    window.dispatchEvent(new CustomEvent('academy-progress-change'));
+const store=createProgressStore(readyIds,()=>window.localStorage);
+const CHANGE='academy-progress-change';
+export function useProgress(){
+  const [snapshot,setSnapshot]=useState<ProgressSnapshot>({progress:{},storageAvailable:true});
+  const [loaded,setLoaded]=useState(false);
+  useEffect(()=>{
+    const sync=()=>setSnapshot(store.read());
+    sync();setLoaded(true);
+    const onStorage=(event:StorageEvent)=>{if(event.key===STORAGE_KEY||event.key===null)sync();};
+    const onChange=(event:Event)=>setSnapshot((event as CustomEvent<ProgressSnapshot>).detail);
+    window.addEventListener('storage',onStorage);
+    window.addEventListener(CHANGE,onChange);
+    return ()=>{window.removeEventListener('storage',onStorage);window.removeEventListener(CHANGE,onChange);};
+  },[]);
+  function update(id:string,milestone:Milestone|null){
+    if(!loaded||!readyIds.has(id))return;
+    const next=store.update(id,milestone);
+    setSnapshot(next);
+    window.dispatchEvent(new CustomEvent<ProgressSnapshot>(CHANGE,{detail:next}));
   }
-
-  useEffect(() => {
-    const sync = () => {
-      try { setProgress(decodeProgress(window.localStorage.getItem(STORAGE_KEY), readyIds)); }
-      catch { setStorageAvailable(false); }
-    };
-    window.addEventListener('academy-progress-change', sync);
-    return () => window.removeEventListener('academy-progress-change', sync);
-  }, []);
-
-  return { progress, loaded, storageAvailable, update };
+  return {...snapshot,loaded,update};
 }

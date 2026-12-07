@@ -21,7 +21,7 @@ export function lessonUrl(id: string) {
 export function normalizeSearch(value: string) {
   return value.toLocaleLowerCase('ru').replace(/ё/g, 'е').trim();
 }
-export function matchesLesson(lesson: Lesson, query: string, moduleTitle: string) {
-  const haystack = normalizeSearch([lesson.id, lesson.title, moduleTitle, ...lesson.outcomes].join(' '));
+export function matchesLesson(lesson: Lesson, query: string, moduleTitle: string, content = '') {
+  const haystack = normalizeSearch([lesson.id, lesson.title, moduleTitle, ...lesson.outcomes, content].join(' '));
   return normalizeSearch(query).split(/\s+/).every((word) => haystack.includes(word));
 }
