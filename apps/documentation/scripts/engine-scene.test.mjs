@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { idealBuffer } from '../src/demonstrations/engine-scene/resizeMath.ts';
+import { initial, transition, resources } from '../src/demonstrations/engine-scene/lifecycleModel.ts';
+test('doubling DPR quadruples pixel count',()=>{assert.equal(idealBuffer(640,360,2,1).pixels,4*idealBuffer(640,360,1,1).pixels);});
+test('resolution scale compensates DPR',()=>assert.deepEqual(idealBuffer(640,360,2,.5),idealBuffer(640,360,1,1)));
+test('RGBA8 estimate uses four bytes per pixel',()=>assert.equal(idealBuffer(320,180,1,1).rgbaBytes,320*180*4));
+test('lifecycle rejects start without scene',()=>assert.equal(transition(initial(),'start').phase,'empty'));
+test('dispose while rendering rejected in ownership model',()=>{const s=['engine','scene','start'].reduce(transition,initial());assert.equal(transition(s,'dispose-scene').phase,'running');});
+test('complete cycle releases all owned resources',()=>{const s=['engine','scene','start','stop','dispose-scene','dispose-engine'].reduce(transition,initial());assert.equal(s.completed,true);assert.deepEqual(resources(s.phase),{engine:0,scene:0,loop:0,listener:0});});
