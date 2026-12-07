@@ -75,6 +75,8 @@ engine.runRenderLoop(() => scene.render());
 
 <details><summary>Диагностика</summary>Если фон не появляется, проверьте наличие canvas, ненулевые размеры, доступность WebGL, наличие камеры и вызов scene.render(). Цвет задаётся через компоненты RGBA в диапазоне от 0 до 1.</details>
 
+Критерии: canvas имеет ненулевые CSS-размеры, фон виден и соответствует clearColor, ошибок Console нет; в scene.meshes нет геометрии, а активная камера и вызов render присутствуют.
+
 <KnowledgeCheck questions={[{prompt:"Может ли корректная сцена показывать только фон?",options:["Нет","Да, если нет видимой геометрии","Только в WebGPU"],answer:1,explanation:"Камера и рендеринг могут работать без Mesh."},{prompt:"Что запускает вычисление изображения для сцены?",options:["querySelector","scene.render()","new Vector3()"],answer:1,explanation:"Scene.render инициирует работу по отрисовке сцены."}]} />
 
 ## Источники

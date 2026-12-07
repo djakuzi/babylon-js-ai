@@ -24,13 +24,28 @@ node --version
 npm --version
 git clone --branch development https://github.com/djakuzi/babylon-js-ai.git
 cd babylon-js-ai/apps/documentation/examples/first-scene
-npm install
+npm ci
 npm run dev
 ```
 
-Откройте адрес, который напечатает Vite. Для production-сборки используйте `npm run build`. После появления lock-файла предпочтителен `npm ci`.
+Откройте адрес, который напечатает Vite. Для production-сборки используйте `npm run build`. В репозитории уже есть lock-файл; используйте `npm ci` для воспроизводимой установки.
 
 Исходники: [first-scene](https://github.com/djakuzi/babylon-js-ai/tree/development/apps/documentation/examples/first-scene).
+
+## Как взаимодействуют инструменты
+
+```mermaid
+flowchart TD
+ A["package.json + package-lock.json"] --> B["npm ci: установленные зависимости"]
+ B --> C["TypeScript: проверка типов"]
+ B --> D["Vite: dev-сервер и сборка"]
+ E["src + index.html"] --> C
+ E --> D
+ D --> F["Браузер: JS и Canvas"]
+ F --> G["Babylon.js: Engine и Scene"]
+```
+
+TypeScript не запускает графический движок. Vite не проверяет все типы сам по себе. Только после загрузки модулей браузером Babylon.js создаёт графическую инфраструктуру.
 
 ## Как устроен проект
 
