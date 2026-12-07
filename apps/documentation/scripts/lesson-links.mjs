@@ -1,14 +1,16 @@
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
+import { lessonRoute, lessonSource } from '../../../curriculum/core.mjs';
+import { curriculumRoot, loadCurriculum } from '../../../curriculum/load.mjs';
 
-export function inspectLinks(registry, sources) {
- const ids=new Set(registry.modules.flatMap(m=>m.lessons).filter(l=>l.status!=='planned').map(l=>l.id));
+export function inspectLinks(registries, sources) {
+ const routes=new Set(registries.flatMap(r=>r.modules).flatMap(m=>m.lessons).filter(l=>l.status!=='planned').map(lessonRoute));
  const errors=[], external=new Map();
  for(const [id,source] of Object.entries(sources)){
   for(const [,url] of source.matchAll(/\]\(([^)\s]+)\)/g)){
-   if(url.startsWith('/learn/beginner/')){
-    const target=url.split(/[?#]/)[0].replace(/^\/learn\/beginner\//,'').replace(/\/$/,'');
-    if(!ids.has(target))errors.push(id+' -> '+url);
+   if(/^\/learn\/[^/]+\//.test(url)){
+    const target=url.split(/[?#]/)[0].replace(/\/?$/,'/');
+    if(!routes.has(target))errors.push(id+' -> '+url);
    }else if(/^https?:\/\//.test(url)){
     const lessons=external.get(url)||new Set();lessons.add(id);external.set(url,lessons);
    }
@@ -17,13 +19,13 @@ export function inspectLinks(registry, sources) {
  return {errors,external:[...external.entries()].sort(([a],[b])=>a.localeCompare(b)).map(([url,ids])=>({url,lessons:[...ids]}))};
 }
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
- const registry=JSON.parse(readFileSync(new URL('../../../curriculum/beginner/registry.json',import.meta.url),'utf8'));
+ const { registries } = loadCurriculum();
  const sources={};
- for(const m of registry.modules)for(const l of m.lessons){
+ for(const registry of registries)for(const m of registry.modules)for(const l of m.lessons){
   if(l.status==='planned')continue;
-  sources[l.id]=readFileSync(new URL('../../../curriculum/beginner/'+m.id+'/'+l.id+'.mdx',import.meta.url),'utf8');
+  sources[l.id]=readFileSync(new URL(lessonSource(l),curriculumRoot),'utf8');
  }
- const report=inspectLinks(registry,sources);
+ const report=inspectLinks(registries,sources);
  if(process.argv.includes('--json'))console.log(JSON.stringify(report,null,2));
  else console.log('Checked '+Object.keys(sources).length+' lessons; '+report.external.length+' distinct external URLs inventoried.');
  if(report.errors.length){console.error(report.errors.join('\n'));process.exitCode=1;}

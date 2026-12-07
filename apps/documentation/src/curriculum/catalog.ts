@@ -1,22 +1,20 @@
-import registry from '../../../../curriculum/beginner/registry.json';
+import manifest from '../../../../curriculum/levels.json';
+import beginner from '../../../../curriculum/beginner/registry.json';
+import { createCatalog, lessonRoute, type Lesson } from '../../../../curriculum/core.mjs';
 
-export type Lesson = {
-  id: string;
-  level: string;
-  module: string;
-  title: string;
-  prerequisites: string[];
-  outcomes: string[];
-  status: string;
-};
-export const modules = registry.modules;
-export const lessons: Lesson[] = modules.flatMap((module) => module.lessons);
-export const availableLessons = lessons.filter((lesson) => lesson.status === 'ready' || lesson.status === 'review');
-export const readyLessons = lessons.filter((lesson) => lesson.status === 'ready');
-export const readyIds = new Set(readyLessons.map((lesson) => lesson.id));
-export const byId = new Map(lessons.map((lesson) => [lesson.id, lesson]));
+export type { Lesson } from '../../../../curriculum/core.mjs';
+
+// Static browser registry adapter. Node tools discover registries from the level manifest.
+export const academy = createCatalog(manifest, [beginner]);
+const beginnerCatalog = academy.levels.get('beginner');
+if (!beginnerCatalog) throw Error('Missing Beginner catalog');
+export const { modules, lessons, availableLessons, readyLessons } = beginnerCatalog;
+export const { byId, readyIds } = academy;
+
 export function lessonUrl(id: string) {
-  return '/learn/beginner/' + id + '/';
+  const lesson = byId.get(id);
+  if (!lesson) throw Error('Unknown lesson ID: ' + id);
+  return lessonRoute(lesson);
 }
 export function normalizeSearch(value: string) {
   return value.toLocaleLowerCase('ru').replace(/ё/g, 'е').trim();

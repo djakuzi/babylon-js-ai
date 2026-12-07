@@ -1,5 +1,7 @@
 import {readFile,mkdir,writeFile} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
+import { lessonSource } from '../../../curriculum/core.mjs';
+import { curriculumRoot, loadCurriculum } from '../../../curriculum/load.mjs';
 
 // Index lesson prose and code, not MDX imports, quiz answers embedded in JSX, or source URLs.
 export function extractLessonText(source){
@@ -13,11 +15,11 @@ export function extractLessonText(source){
    .replace(/\s+/g,' ').trim();
 }
 export async function buildSearchIndex(){
- const registry=JSON.parse(await readFile(new URL('../../../curriculum/beginner/registry.json',import.meta.url),'utf8'));
+ const { registries } = loadCurriculum();
  const index={};
- for(const m of registry.modules)for(const l of m.lessons){
+ for(const registry of registries)for(const m of registry.modules)for(const l of m.lessons){
   if(l.status==='planned')continue;
-  const source=await readFile(new URL('../../../curriculum/beginner/'+m.id+'/'+l.id+'.mdx',import.meta.url),'utf8');
+  const source=await readFile(new URL(lessonSource(l),curriculumRoot),'utf8');
   index[l.id]=extractLessonText(source);
  }
  const dir=new URL('../static/',import.meta.url);await mkdir(dir,{recursive:true});
