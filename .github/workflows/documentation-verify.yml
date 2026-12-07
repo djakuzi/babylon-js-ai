@@ -24,28 +24,17 @@ jobs:
           node-version: '22'
       - name: Validate curriculum without dependencies
         run: npm run validate:curriculum && npm test
-      - name: Install dependencies
-        run: |
-          if [ -f package-lock.json ]; then
-            npm ci
-          else
-            npm install
-          fi
-      - name: Save generated lock
-        uses: actions/upload-artifact@v4
-        with:
-          name: documentation-package-lock
-          path: apps/documentation/package-lock.json
-          if-no-files-found: error
+      - name: Install locked dependencies
+        run: npm ci
       - name: Verify
         run: npm run verify
       - name: Build standalone first-scene example
         run: |
-          if [ -f examples/first-scene/package-lock.json ]; then npm --prefix examples/first-scene ci; else npm --prefix examples/first-scene install; fi
+          npm --prefix examples/first-scene ci
           npm --prefix examples/first-scene run build
       - name: Build standalone Lunar Outpost example
         run: |
-          if [ -f examples/lunar-outpost/package-lock.json ]; then npm --prefix examples/lunar-outpost ci; else npm --prefix examples/lunar-outpost install; fi
+          npm --prefix examples/lunar-outpost ci
           npm --prefix examples/lunar-outpost run build
       - name: Save preview
         uses: actions/upload-artifact@v4
@@ -75,4 +64,12 @@ jobs:
       - name: Browser verification
         env:
           PREVIEW_DIR: ${{ runner.temp }}/academy-preview
+          QA_DIR: ${{ runner.temp }}/academy-qa
         run: NODE_PATH="$RUNNER_TEMP/academy-browser/node_modules" node apps/documentation/tests/browser.cjs
+      - name: Save browser audit evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: documentation-qa
+          path: ${{ runner.temp }}/academy-qa
+          if-no-files-found: warn

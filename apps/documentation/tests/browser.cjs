@@ -3,6 +3,8 @@ const assert = require('node:assert/strict');
 const http = require('node:http');
 const fs = require('node:fs/promises');
 const path = require('node:path');
+const {auditRoutes}=require('./route-audit.cjs');
+const qaDir=process.env.QA_DIR||path.join(__dirname,'../test-results/qa');
 
 const root = path.resolve(process.env.PREVIEW_DIR || path.join(__dirname, '../build'));
 const base = '/babylon-js-ai/';
@@ -26,6 +28,7 @@ async function main() {
   try {
     browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
     const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+    await fs.mkdir(qaDir,{recursive:true});
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.goto(address + 'beginner/');
@@ -291,11 +294,11 @@ async function main() {
     assert.equal(await outpost.locator('.lab-overlay[role=alert]').count(),0);
     await outpostCanvas.scrollIntoViewIfNeeded();
     await page.waitForTimeout(500);
-    const dayShot=await outpostCanvas.screenshot();
+    const dayShot=await outpostCanvas.screenshot({path:path.join(qaDir,'outpost-day.png')});
     await outpost.getByRole('button',{name:'Ночь',exact:true}).click();
     await outpostCanvas.scrollIntoViewIfNeeded();
     await page.waitForTimeout(500);
-    assert.notDeepEqual(dayShot,await outpostCanvas.screenshot());
+    assert.notDeepEqual(dayShot,await outpostCanvas.screenshot({path:path.join(qaDir,'outpost-night.png')}));
     await outpost.getByRole('checkbox',{name:'Открыть шлюз'}).check();
     assert.match(await outpost.locator('.lab-code pre').innerText(),/door.rotation.y = Math.PI \/ 2/);
     await outpost.getByRole('button',{name:'Сверху',exact:true}).click();
@@ -345,6 +348,7 @@ async function main() {
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth), false, 'Mobile overflow');
     assert.deepEqual(errors, [], 'Browser runtime errors');
     console.log('Browser checks passed: catalog, lazy WebGL, challenge, changed canvas, reset, restart, mobile overflow.');
+    await auditRoutes(browser,address,qaDir);
   } finally {
     await browser?.close();
     await new Promise(resolve => server.close(resolve));

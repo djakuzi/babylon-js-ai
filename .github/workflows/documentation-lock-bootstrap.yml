@@ -1,14 +1,8 @@
 name: Documentation / Bootstrap locks
 on:
-  push:
-    branches: [development]
-    paths: ['.github/workflows/documentation-lock-bootstrap.yml']
   workflow_dispatch:
 permissions:
   contents: write
-concurrency:
-  group: docs-lock-bootstrap
-  cancel-in-progress: false
 jobs:
   locks:
     if: github.ref == 'refs/heads/development'

@@ -20,7 +20,19 @@ export function createOutpost(engine:Engine,canvas:HTMLCanvasElement){
   const {platform,habitat,lab,mast,solar:panel,rover}=layout,top=platform.height;
   box('platform',platform.width,top,platform.depth,0,top/2,0,deck);
   for(const [name,b] of [['habitat',habitat],['laboratory',lab]] as const){
-    box(name,b.width,b.height,b.depth,b.x,restingCenter(top,b.height),b.z,shell);
+    if(name==='habitat'){
+      // Hollow module with an actual front doorway, rather than a door on a solid wall.
+      const wall=.16,doorWidth=.9,doorHeight=1.8;
+      const sideWidth=(b.width-doorWidth)/2;
+      for(const sign of [-1,1]){
+        box(name+'-side-'+sign,wall,b.height,b.depth,b.x+sign*(b.width-wall)/2,restingCenter(top,b.height),b.z,shell);
+        box(name+'-facade-'+sign,sideWidth,b.height,wall,b.x+sign*(doorWidth/2+sideWidth/2),restingCenter(top,b.height),b.z-b.depth/2+wall/2,shell);
+      }
+      box(name+'-rear',b.width,b.height,wall,b.x,restingCenter(top,b.height),b.z+b.depth/2-wall/2,shell);
+      box(name+'-lintel',doorWidth,b.height-doorHeight,wall,b.x,top+doorHeight+(b.height-doorHeight)/2,b.z-b.depth/2+wall/2,shell);
+    }else{
+      box(name,b.width,b.height,b.depth,b.x,restingCenter(top,b.height),b.z,shell);
+    }
     box(name+'-roof',b.width+.3,.25,b.depth+.3,b.x,top+b.height+.125,b.z,roof);
     for(const offset of [-1.15,1.15]){
       box(name+'-window-frame',.9,.65,.1,b.x+offset,top+1.65,b.z-b.depth/2-.04,dark);

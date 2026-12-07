@@ -3,7 +3,7 @@
 Самостоятельное приложение из модуля Getting Started. Node 22.12+, npm, WebGL.
 
 ```bash
-npm install
+npm ci
 npm run dev
 npm run build
 ```
