@@ -233,6 +233,11 @@ async function main() {
     await materialLab.getByRole('button',{name:'Остановить 3D'}).click();
     await page.getByRole('slider',{name:'Alpha blend',exact:true}).press('Home');
     await page.getByText('RGB результата: 40, 110, 210',{exact:true}).waitFor();
+    const alphaBlend=page.getByRole('region',{name:'Alpha Blend Lab'});
+    for(let i=0;i<10;i++)await alphaBlend.getByRole('slider',{name:'Alpha blend',exact:true}).press('ArrowRight');
+    await alphaBlend.getByText('RGB двух слоёв: 138, 90, 90',{exact:true}).waitFor();
+    await alphaBlend.getByRole('checkbox',{name:'Синий слой спереди'}).check();
+    await alphaBlend.getByText('RGB двух слоёв: 88, 90, 128',{exact:true}).waitFor();
     await page.goto(address + 'learn/beginner/beginner-debugging-invisible-scene/');
     const brokenLab=page.getByRole('region',{name:'Broken Scene'});
     await brokenLab.getByRole('button',{name:'Запустить 3D'}).click();
@@ -272,9 +277,15 @@ async function main() {
     await metricsCanvas.scrollIntoViewIfNeeded();
     const meshCount=metricsLab.locator('.academy-stat-grid > div').filter({hasText:'Mesh в сцене'}).locator('strong');
     await meshCount.filter({hasText:/^3$/}).waitFor();
+    const vertexCount=metricsLab.locator('.academy-stat-grid > div').filter({hasText:'Вершинные записи (сумма Mesh)'}).locator('strong');
+    const indexCount=metricsLab.locator('.academy-stat-grid > div').filter({hasText:'Индексы (сумма Mesh)'}).locator('strong');
+    const baseVertices=Number(await vertexCount.innerText()),baseIndices=Number(await indexCount.innerText());
+    assert.ok(baseVertices>0&&baseIndices>0);
     await metricsLab.getByRole('slider',{name:'Дополнительные кубы'}).press('End');
     await metricsCanvas.scrollIntoViewIfNeeded();
     await meshCount.filter({hasText:/^203$/}).waitFor();
+    assert.equal(Number(await vertexCount.innerText()),baseVertices+4800);
+    assert.equal(Number(await indexCount.innerText()),baseIndices+7200);
     await metricsLab.getByRole('button',{name:'Сброс',exact:true}).click();
     await metricsCanvas.scrollIntoViewIfNeeded();
     await meshCount.filter({hasText:/^3$/}).waitFor();

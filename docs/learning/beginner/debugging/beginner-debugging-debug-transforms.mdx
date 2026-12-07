@@ -24,14 +24,14 @@ import BrokenScene from '@site/src/demonstrations/debugging/BrokenScene';
 | Неожиданный угол | градусы, радианы, rotationQuaternion |
 | Объект вращается не вокруг нужной точки | pivot и выбранное пространство |
 
-Для Mesh без родителя и смещённого pivot position описывает положение начала объекта. При наличии родителя position выражена в его пространстве, а мировую позицию можно узнать через getAbsolutePosition(). Для актуального результата после изменения свойств можно принудительно вычислить мировую матрицу.
+Для Mesh без родителя и без смещения pivot свойство position описывает положение локального начала. При смещённом pivot не приравнивайте position к геометрическому центру: вычислите мировую позицию и точку вращения отдельно. При наличии родителя position выражена в его пространстве, а мировую позицию можно узнать через getAbsolutePosition(). Для актуального результата после изменения свойств можно принудительно вычислить мировую матрицу.
 
 ```ts
 mesh.computeWorldMatrix(true);
 console.table({
   local: mesh.position.toString(),
   world: mesh.getAbsolutePosition().toString(),
-  rotationYDegrees: mesh.rotation.y * 180 / Math.PI,
+  rotationYDegrees: mesh.rotationQuaternion ? null : mesh.rotation.y * 180 / Math.PI,
   scale: mesh.scaling.toString(),
   pivot: mesh.getPivotPoint().toString(),
   worldPivot: mesh.getAbsolutePivotPoint().toString(),

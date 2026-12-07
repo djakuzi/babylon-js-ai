@@ -767,7 +767,7 @@
           "outcomes": [
             "Различать форму и свойства поверхности"
           ],
-          "status": "review"
+          "status": "ready"
         },
         {
           "id": "beginner-materials-standard",
@@ -780,7 +780,7 @@
           "outcomes": [
             "Создавать и назначать базовый материал"
           ],
-          "status": "review"
+          "status": "ready"
         },
         {
           "id": "beginner-materials-color",
@@ -793,7 +793,7 @@
           "outcomes": [
             "Интерпретировать компоненты цвета и альфа-канал"
           ],
-          "status": "review"
+          "status": "ready"
         },
         {
           "id": "beginner-materials-diffuse",
@@ -807,7 +807,7 @@
           "outcomes": [
             "Настраивать диффузный цвет"
           ],
-          "status": "review"
+          "status": "ready"
         },
         {
           "id": "beginner-materials-specular",
@@ -821,7 +821,7 @@
           "outcomes": [
             "Исследовать влияние бликов и их выраженности"
           ],
-          "status": "review"
+          "status": "ready"
         },
         {
           "id": "beginner-materials-emissive",
@@ -835,7 +835,7 @@
           "outcomes": [
             "Отличать видимое свечение материала от источника света"
           ],
-          "status": "review"
+          "status": "ready"
         },
         {
           "id": "beginner-materials-alpha",
@@ -849,7 +849,7 @@
           "outcomes": [
             "Настраивать прозрачность и распознавать базовые ограничения"
           ],
-          "status": "review"
+          "status": "ready"
         },
         {
           "id": "beginner-materials-wireframe",
@@ -863,7 +863,7 @@
           "outcomes": [
             "Использовать каркасное отображение для диагностики"
           ],
-          "status": "review"
+          "status": "ready"
         }
       ]
     },
@@ -883,7 +883,7 @@
           "outcomes": [
             "Открывать инспектор и находить основные разделы"
           ],
-          "status": "review"
+          "status": "ready"
         },
         {
           "id": "beginner-debugging-inspect-objects",
@@ -897,7 +897,7 @@
           "outcomes": [
             "Находить свойства объектов и проверять состояние"
           ],
-          "status": "review"
+          "status": "ready"
         },
         {
           "id": "beginner-debugging-invisible-scene",
@@ -912,7 +912,7 @@
           "outcomes": [
             "Локализовать ошибки Engine, камеры, света и материалов"
           ],
-          "status": "review"
+          "status": "ready"
         },
         {
           "id": "beginner-debugging-debug-transforms",
@@ -926,7 +926,7 @@
           "outcomes": [
             "Исправлять неверные координаты и pivot"
           ],
-          "status": "review"
+          "status": "ready"
         },
         {
           "id": "beginner-debugging-basic-metrics",
@@ -940,7 +940,7 @@
           "outcomes": [
             "Интерпретировать FPS и число объектов без оптимизации"
           ],
-          "status": "review"
+          "status": "ready"
         }
       ]
     },
