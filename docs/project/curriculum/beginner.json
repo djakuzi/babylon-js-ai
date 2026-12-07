@@ -1,0 +1,1064 @@
+{
+  "schemaVersion": 1,
+  "level": "beginner",
+  "modules": [
+    {
+      "id": "introduction",
+      "title": "Введение",
+      "lessons": [
+        {
+          "id": "beginner-introduction-graphics",
+          "level": "beginner",
+          "module": "introduction",
+          "title": "Что такое компьютерная 3D-графика",
+          "prerequisites": [],
+          "outcomes": [
+            "Различать геометрию, сцену и изображение"
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "beginner-introduction-frame",
+          "level": "beginner",
+          "module": "introduction",
+          "title": "Как формируется кадр",
+          "prerequisites": [
+            "beginner-introduction-graphics"
+          ],
+          "outcomes": [
+            "Проследить путь от сцены до изображения"
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "beginner-introduction-cpu-gpu",
+          "level": "beginner",
+          "module": "introduction",
+          "title": "CPU и GPU",
+          "prerequisites": [
+            "beginner-introduction-frame"
+          ],
+          "outcomes": [
+            "Различать обязанности CPU и GPU"
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "beginner-introduction-graphics-apis",
+          "level": "beginner",
+          "module": "introduction",
+          "title": "WebGL, WebGPU и движки",
+          "prerequisites": [
+            "beginner-introduction-cpu-gpu"
+          ],
+          "outcomes": [
+            "Различать уровень API и движка"
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "beginner-introduction-babylon",
+          "level": "beginner",
+          "module": "introduction",
+          "title": "Что такое Babylon.js",
+          "prerequisites": [
+            "beginner-introduction-graphics-apis"
+          ],
+          "outcomes": [
+            "Определять подходящие сценарии использования"
+          ],
+          "status": "planned"
+        }
+      ]
+    },
+    {
+      "id": "getting-started",
+      "title": "Первый проект",
+      "lessons": [
+        {
+          "id": "beginner-getting-started-setup",
+          "level": "beginner",
+          "module": "getting-started",
+          "title": "Подготовка TypeScript-проекта",
+          "prerequisites": [
+            "beginner-introduction-babylon"
+          ],
+          "outcomes": [
+            "Создать проект и установить зависимости"
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "beginner-getting-started-first-scene",
+          "level": "beginner",
+          "module": "getting-started",
+          "title": "Canvas и первая сцена",
+          "prerequisites": [
+            "beginner-getting-started-setup"
+          ],
+          "outcomes": [
+            "Запустить минимальную сцену с готовой камерой и светом"
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "beginner-getting-started-first-mesh",
+          "level": "beginner",
+          "module": "getting-started",
+          "title": "Первый Mesh",
+          "prerequisites": [
+            "beginner-getting-started-first-scene"
+          ],
+          "outcomes": [
+            "Добавить видимый объект и изменить размер примитива"
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "beginner-getting-started-minimal-app",
+          "level": "beginner",
+          "module": "getting-started",
+          "title": "Разбор минимального приложения",
+          "prerequisites": [
+            "beginner-getting-started-first-mesh"
+          ],
+          "outcomes": [
+            "Проследить порядок вызовов без углубления в lifecycle"
+          ],
+          "status": "planned"
+        }
+      ]
+    },
+    {
+      "id": "engine-scene",
+      "title": "Engine и Scene",
+      "lessons": [
+        {
+          "id": "beginner-engine-scene-engine",
+          "level": "beginner",
+          "module": "engine-scene",
+          "title": "Engine",
+          "prerequisites": [
+            "beginner-getting-started-minimal-app"
+          ],
+          "outcomes": [
+            "Объяснить ответственность Engine"
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "beginner-engine-scene-scene",
+          "level": "beginner",
+          "module": "engine-scene",
+          "title": "Scene",
+          "prerequisites": [
+            "beginner-engine-scene-engine"
+          ],
+          "outcomes": [
+            "Различать данные сцены и механизм рендеринга"
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "beginner-engine-scene-render-loop",
+          "level": "beginner",
+          "module": "engine-scene",
+          "title": "Render loop",
+          "prerequisites": [
+            "beginner-engine-scene-scene"
+          ],
+          "outcomes": [
+            "Управлять запуском и остановкой кадров"
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "beginner-engine-scene-lifecycle",
+          "level": "beginner",
+          "module": "engine-scene",
+          "title": "Жизненный цикл сцены",
+          "prerequisites": [
+            "beginner-engine-scene-render-loop"
+          ],
+          "outcomes": [
+            "Определить порядок создания и уничтожения ресурсов"
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "beginner-engine-scene-resize",
+          "level": "beginner",
+          "module": "engine-scene",
+          "title": "Resize и Canvas",
+          "prerequisites": [
+            "beginner-engine-scene-engine"
+          ],
+          "outcomes": [
+            "Согласовать размеры canvas и буфера рендеринга"
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "beginner-engine-scene-dispose",
+          "level": "beginner",
+          "module": "engine-scene",
+          "title": "Dispose",
+          "prerequisites": [
+            "beginner-engine-scene-lifecycle",
+            "beginner-engine-scene-resize"
+          ],
+          "outcomes": [
+            "Освободить ресурсы и подписки"
+          ],
+          "status": "planned"
+        }
+      ]
+    },
+    {
+      "id": "mathematics",
+      "title": "Математика 3D",
+      "lessons": [
+        {
+          "id": "beginner-mathematics-space",
+          "level": "beginner",
+          "module": "mathematics",
+          "title": "Трёхмерное пространство",
+          "prerequisites": [
+            "beginner-getting-started-first-mesh"
+          ],
+          "outcomes": [
+            "Определять положение точки в пространстве"
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "beginner-mathematics-axes",
+          "level": "beginner",
+          "module": "mathematics",
+          "title": "Координатные оси",
+          "prerequisites": [
+            "beginner-mathematics-space"
+          ],
+          "outcomes": [
+            "Интерпретировать X, Y, Z и знаки"
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "beginner-mathematics-handedness",
+          "level": "beginner",
+          "module": "mathematics",
+          "title": "Left-handed и right-handed системы",
+          "prerequisites": [
+            "beginner-mathematics-axes"
+          ],
+          "outcomes": [
+            "Различать ориентацию координатных систем"
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "beginner-mathematics-vector3",
+          "level": "beginner",
+          "module": "mathematics",
+          "title": "Vector3",
+          "prerequisites": [
+            "beginner-mathematics-axes"
+          ],
+          "outcomes": [
+            "Создавать и читать трёхкомпонентные векторы"
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "beginner-mathematics-position-direction",
+          "level": "beginner",
+          "module": "mathematics",
+          "title": "Положение и направление",
+          "prerequisites": [
+            "beginner-mathematics-vector3"
+          ],
+          "outcomes": [
+            "Различать точку и смещение"
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "beginner-mathematics-vector-add",
+          "level": "beginner",
+          "module": "mathematics",
+          "title": "Сложение и вычитание векторов",
+          "prerequisites": [
+            "beginner-mathematics-position-direction"
+          ],
+          "outcomes": [
+            "Вычислять перемещение и разность координат"
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "beginner-mathematics-distance",
+          "level": "beginner",
+          "module": "mathematics",
+          "title": "Длина и расстояние",
+          "prerequisites": [
+            "beginner-mathematics-vector-add"
+          ],
+          "outcomes": [
+            "Вычислять длину вектора и расстояние между точками"
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "beginner-mathematics-angles",
+          "level": "beginner",
+          "module": "mathematics",
+          "title": "Градусы и радианы",
+          "prerequisites": [
+            "beginner-mathematics-axes"
+          ],
+          "outcomes": [
+            "Преобразовывать угловые величины"
+          ],
+          "status": "planned"
+        }
+      ]
+    },
+    {
+      "id": "geometry",
+      "title": "Mesh и Geometry",
+      "lessons": [
+        {
+          "id": "beginner-geometry-mesh",
+          "level": "beginner",
+          "module": "geometry",
+          "title": "Mesh и Geometry",
+          "prerequisites": [
+            "beginner-getting-started-first-mesh",
+            "beginner-mathematics-vector3"
+          ],
+          "outcomes": [
+            "Различать экземпляр объекта и данные геометрии"
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "beginner-geometry-vertices",
+          "level": "beginner",
+          "module": "geometry",
+          "title": "Вершины и рёбра",
+          "prerequisites": [
+            "beginner-geometry-mesh"
+          ],
+          "outcomes": [
+            "Объяснять топологию поверхности"
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "beginner-geometry-triangles",
+          "level": "beginner",
+          "module": "geometry",
+          "title": "Треугольники и индексы",
+          "prerequisites": [
+            "beginner-geometry-vertices"
+          ],
+          "outcomes": [
+            "Читать индексы граней и понимать порядок вершин"
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "beginner-geometry-normals",
+          "level": "beginner",
+          "module": "geometry",
+          "title": "Нормали поверхности",
+          "prerequisites": [
+            "beginner-geometry-triangles",
+            "beginner-mathematics-position-direction"
+          ],
+          "outcomes": [
+            "Интерпретировать направление нормали"
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "beginner-geometry-primitives",
+          "level": "beginner",
+          "module": "geometry",
+          "title": "Геометрические примитивы",
+          "prerequisites": [
+            "beginner-geometry-mesh"
+          ],
+          "outcomes": [
+            "Выбирать примитив по форме и назначению"
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "beginner-geometry-meshbuilder",
+          "level": "beginner",
+          "module": "geometry",
+          "title": "Параметры MeshBuilder",
+          "prerequisites": [
+            "beginner-geometry-primitives",
+            "beginner-geometry-triangles"
+          ],
+          "outcomes": [
+            "Управлять размерами и детализацией примитивов"
+          ],
+          "status": "planned"
+        }
+      ]
+    },
+    {
+      "id": "transformations",
+      "title": "Трансформации",
+      "lessons": [
+        {
+          "id": "beginner-transformations-position",
+          "level": "beginner",
+          "module": "transformations",
+          "title": "Position",
+          "prerequisites": [
+            "beginner-mathematics-vector3",
+            "beginner-geometry-mesh"
+          ],
+          "outcomes": [
+            "Размещать объекты в сцене"
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "beginner-transformations-rotation",
+          "level": "beginner",
+          "module": "transformations",
+          "title": "Rotation",
+          "prerequisites": [
+            "beginner-mathematics-angles",
+            "beginner-transformations-position"
+          ],
+          "outcomes": [
+            "Управлять углами вращения"
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "beginner-transformations-scaling",
+          "level": "beginner",
+          "module": "transformations",
+          "title": "Scaling",
+          "prerequisites": [
+            "beginner-geometry-mesh",
+            "beginner-transformations-position"
+          ],
+          "outcomes": [
+            "Масштабировать объект относительно исходного размера"
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "beginner-transformations-nonuniform",
+          "level": "beginner",
+          "module": "transformations",
+          "title": "Неравномерный масштаб",
+          "prerequisites": [
+            "beginner-transformations-scaling"
+          ],
+          "outcomes": [
+            "Предсказывать деформацию пропорций"
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "beginner-transformations-spaces",
+          "level": "beginner",
+          "module": "transformations",
+          "title": "Локальное и мировое пространство",
+          "prerequisites": [
+            "beginner-transformations-rotation",
+            "beginner-mathematics-handedness"
+          ],
+          "outcomes": [
+            "Различать оси объекта и сцены на простом примере"
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "beginner-transformations-pivot",
+          "level": "beginner",
+          "module": "transformations",
+          "title": "Pivot Point",
+          "prerequisites": [
+            "beginner-transformations-spaces",
+            "beginner-transformations-rotation"
+          ],
+          "outcomes": [
+            "Предсказывать вращение вокруг смещённой точки"
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "beginner-transformations-composition",
+          "level": "beginner",
+          "module": "transformations",
+          "title": "Комбинирование трансформаций",
+          "prerequisites": [
+            "beginner-transformations-position",
+            "beginner-transformations-rotation",
+            "beginner-transformations-nonuniform",
+            "beginner-transformations-pivot"
+          ],
+          "outcomes": [
+            "Предсказывать результат последовательности преобразований без матриц"
+          ],
+          "status": "planned"
+        }
+      ]
+    },
+    {
+      "id": "cameras",
+      "title": "Камеры",
+      "lessons": [
+        {
+          "id": "beginner-cameras-camera",
+          "level": "beginner",
+          "module": "cameras",
+          "title": "Назначение камеры",
+          "prerequisites": [
+            "beginner-introduction-frame",
+            "beginner-transformations-position"
+          ],
+          "outcomes": [
+            "Объяснять связь наблюдателя и изображения"
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "beginner-cameras-target",
+          "level": "beginner",
+          "module": "cameras",
+          "title": "Положение камеры и target",
+          "prerequisites": [
+            "beginner-cameras-camera",
+            "beginner-mathematics-position-direction"
+          ],
+          "outcomes": [
+            "Размещать наблюдателя и задавать направление взгляда"
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "beginner-cameras-arcrotate",
+          "level": "beginner",
+          "module": "cameras",
+          "title": "ArcRotateCamera",
+          "prerequisites": [
+            "beginner-cameras-target",
+            "beginner-mathematics-angles"
+          ],
+          "outcomes": [
+            "Настраивать орбитальную камеру"
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "beginner-cameras-universal",
+          "level": "beginner",
+          "module": "cameras",
+          "title": "UniversalCamera",
+          "prerequisites": [
+            "beginner-cameras-target"
+          ],
+          "outcomes": [
+            "Настраивать камеру свободного перемещения"
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "beginner-cameras-perspective",
+          "level": "beginner",
+          "module": "cameras",
+          "title": "Perspective Projection",
+          "prerequisites": [
+            "beginner-cameras-camera",
+            "beginner-mathematics-distance"
+          ],
+          "outcomes": [
+            "Предсказывать изменение видимого размера с расстоянием"
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "beginner-cameras-orthographic",
+          "level": "beginner",
+          "module": "cameras",
+          "title": "Orthographic Projection",
+          "prerequisites": [
+            "beginner-cameras-perspective"
+          ],
+          "outcomes": [
+            "Сравнивать параллельную и перспективную проекции"
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "beginner-cameras-fov",
+          "level": "beginner",
+          "module": "cameras",
+          "title": "Field of View",
+          "prerequisites": [
+            "beginner-cameras-perspective",
+            "beginner-mathematics-angles"
+          ],
+          "outcomes": [
+            "Настраивать поле зрения без подмены перемещением камеры"
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "beginner-cameras-clipping",
+          "level": "beginner",
+          "module": "cameras",
+          "title": "Clipping Planes",
+          "prerequisites": [
+            "beginner-cameras-perspective",
+            "beginner-mathematics-distance"
+          ],
+          "outcomes": [
+            "Диагностировать исчезновение объектов за пределами near/far"
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "beginner-cameras-camera-controls",
+          "level": "beginner",
+          "module": "cameras",
+          "title": "Управление камерой",
+          "prerequisites": [
+            "beginner-cameras-arcrotate",
+            "beginner-cameras-universal",
+            "beginner-engine-scene-dispose"
+          ],
+          "outcomes": [
+            "Подключать и отключать встроенное управление"
+          ],
+          "status": "planned"
+        }
+      ]
+    },
+    {
+      "id": "lighting",
+      "title": "Освещение",
+      "lessons": [
+        {
+          "id": "beginner-lighting-light",
+          "level": "beginner",
+          "module": "lighting",
+          "title": "Как свет влияет на поверхность",
+          "prerequisites": [
+            "beginner-geometry-normals",
+            "beginner-introduction-frame"
+          ],
+          "outcomes": [
+            "Связывать ориентацию поверхности и видимое освещение"
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "beginner-lighting-hemispheric",
+          "level": "beginner",
+          "module": "lighting",
+          "title": "HemisphericLight",
+          "prerequisites": [
+            "beginner-lighting-light"
+          ],
+          "outcomes": [
+            "Настраивать полусферическое освещение"
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "beginner-lighting-directional",
+          "level": "beginner",
+          "module": "lighting",
+          "title": "DirectionalLight",
+          "prerequisites": [
+            "beginner-lighting-light",
+            "beginner-mathematics-position-direction"
+          ],
+          "outcomes": [
+            "Настраивать направленный свет"
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "beginner-lighting-point",
+          "level": "beginner",
+          "module": "lighting",
+          "title": "PointLight",
+          "prerequisites": [
+            "beginner-lighting-light",
+            "beginner-transformations-position"
+          ],
+          "outcomes": [
+            "Размещать локальный источник света"
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "beginner-lighting-spot",
+          "level": "beginner",
+          "module": "lighting",
+          "title": "SpotLight",
+          "prerequisites": [
+            "beginner-lighting-point",
+            "beginner-mathematics-angles"
+          ],
+          "outcomes": [
+            "Настраивать направление и угол конуса"
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "beginner-lighting-light-color",
+          "level": "beginner",
+          "module": "lighting",
+          "title": "Цвет и интенсивность света",
+          "prerequisites": [
+            "beginner-lighting-light",
+            "beginner-lighting-hemispheric"
+          ],
+          "outcomes": [
+            "Управлять RGB и интенсивностью освещения"
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "beginner-lighting-light-combination",
+          "level": "beginner",
+          "module": "lighting",
+          "title": "Комбинирование источников",
+          "prerequisites": [
+            "beginner-lighting-directional",
+            "beginner-lighting-spot",
+            "beginner-lighting-light-color"
+          ],
+          "outcomes": [
+            "Создавать читаемое освещение из нескольких источников"
+          ],
+          "status": "planned"
+        }
+      ]
+    },
+    {
+      "id": "materials",
+      "title": "Материалы",
+      "lessons": [
+        {
+          "id": "beginner-materials-material",
+          "level": "beginner",
+          "module": "materials",
+          "title": "Назначение материала",
+          "prerequisites": [
+            "beginner-geometry-mesh",
+            "beginner-lighting-light"
+          ],
+          "outcomes": [
+            "Различать форму и свойства поверхности"
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "beginner-materials-standard",
+          "level": "beginner",
+          "module": "materials",
+          "title": "StandardMaterial",
+          "prerequisites": [
+            "beginner-materials-material"
+          ],
+          "outcomes": [
+            "Создавать и назначать базовый материал"
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "beginner-materials-color",
+          "level": "beginner",
+          "module": "materials",
+          "title": "Color3 и Color4",
+          "prerequisites": [
+            "beginner-materials-standard"
+          ],
+          "outcomes": [
+            "Интерпретировать компоненты цвета и альфа-канал"
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "beginner-materials-diffuse",
+          "level": "beginner",
+          "module": "materials",
+          "title": "Diffuse",
+          "prerequisites": [
+            "beginner-materials-color",
+            "beginner-lighting-light"
+          ],
+          "outcomes": [
+            "Настраивать диффузный цвет"
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "beginner-materials-specular",
+          "level": "beginner",
+          "module": "materials",
+          "title": "Specular",
+          "prerequisites": [
+            "beginner-materials-diffuse",
+            "beginner-cameras-camera"
+          ],
+          "outcomes": [
+            "Исследовать влияние бликов и их выраженности"
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "beginner-materials-emissive",
+          "level": "beginner",
+          "module": "materials",
+          "title": "Emissive",
+          "prerequisites": [
+            "beginner-materials-color",
+            "beginner-lighting-light"
+          ],
+          "outcomes": [
+            "Отличать видимое свечение материала от источника света"
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "beginner-materials-alpha",
+          "level": "beginner",
+          "module": "materials",
+          "title": "Alpha и прозрачность",
+          "prerequisites": [
+            "beginner-materials-color",
+            "beginner-materials-standard"
+          ],
+          "outcomes": [
+            "Настраивать прозрачность и распознавать базовые ограничения"
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "beginner-materials-wireframe",
+          "level": "beginner",
+          "module": "materials",
+          "title": "Wireframe",
+          "prerequisites": [
+            "beginner-materials-standard",
+            "beginner-geometry-triangles"
+          ],
+          "outcomes": [
+            "Использовать каркасное отображение для диагностики"
+          ],
+          "status": "planned"
+        }
+      ]
+    },
+    {
+      "id": "debugging",
+      "title": "Отладка",
+      "lessons": [
+        {
+          "id": "beginner-debugging-inspector",
+          "level": "beginner",
+          "module": "debugging",
+          "title": "Babylon.js Inspector",
+          "prerequisites": [
+            "beginner-engine-scene-scene",
+            "beginner-materials-standard"
+          ],
+          "outcomes": [
+            "Открывать инспектор и находить основные разделы"
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "beginner-debugging-inspect-objects",
+          "level": "beginner",
+          "module": "debugging",
+          "title": "Исследование объектов сцены",
+          "prerequisites": [
+            "beginner-debugging-inspector",
+            "beginner-transformations-composition"
+          ],
+          "outcomes": [
+            "Находить свойства объектов и проверять состояние"
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "beginner-debugging-invisible-scene",
+          "level": "beginner",
+          "module": "debugging",
+          "title": "Почему сцена не отображается",
+          "prerequisites": [
+            "beginner-debugging-inspect-objects",
+            "beginner-cameras-clipping",
+            "beginner-engine-scene-render-loop"
+          ],
+          "outcomes": [
+            "Локализовать ошибки Engine, камеры, света и материалов"
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "beginner-debugging-debug-transforms",
+          "level": "beginner",
+          "module": "debugging",
+          "title": "Диагностика трансформаций",
+          "prerequisites": [
+            "beginner-debugging-inspect-objects",
+            "beginner-transformations-pivot"
+          ],
+          "outcomes": [
+            "Исправлять неверные координаты и pivot"
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "beginner-debugging-basic-metrics",
+          "level": "beginner",
+          "module": "debugging",
+          "title": "Базовые показатели производительности",
+          "prerequisites": [
+            "beginner-debugging-inspector",
+            "beginner-engine-scene-render-loop"
+          ],
+          "outcomes": [
+            "Интерпретировать FPS и число объектов без оптимизации"
+          ],
+          "status": "planned"
+        }
+      ]
+    },
+    {
+      "id": "practice",
+      "title": "Практика",
+      "lessons": [
+        {
+          "id": "beginner-practice-geometry-composition",
+          "level": "beginner",
+          "module": "practice",
+          "title": "Геометрическая композиция",
+          "prerequisites": [
+            "beginner-geometry-meshbuilder",
+            "beginner-transformations-composition"
+          ],
+          "outcomes": [
+            "Создать композицию из примитивов по требованиям"
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "beginner-practice-architecture-scene",
+          "level": "beginner",
+          "module": "practice",
+          "title": "Архитектурная сцена",
+          "prerequisites": [
+            "beginner-practice-geometry-composition",
+            "beginner-materials-standard"
+          ],
+          "outcomes": [
+            "Воссоздать пропорции здания без готовых моделей"
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "beginner-practice-camera-light-practice",
+          "level": "beginner",
+          "module": "practice",
+          "title": "Настройка камеры и света",
+          "prerequisites": [
+            "beginner-practice-architecture-scene",
+            "beginner-cameras-camera-controls",
+            "beginner-lighting-light-combination"
+          ],
+          "outcomes": [
+            "Самостоятельно добиться читаемого ракурса и освещения"
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "beginner-practice-reproduce",
+          "level": "beginner",
+          "module": "practice",
+          "title": "Восстановление сцены по изображению",
+          "prerequisites": [
+            "beginner-practice-camera-light-practice",
+            "beginner-debugging-debug-transforms",
+            "beginner-materials-diffuse",
+            "beginner-materials-specular",
+            "beginner-materials-emissive",
+            "beginner-materials-alpha"
+          ],
+          "outcomes": [
+            "Воссоздать композицию по референсу и объяснить решения"
+          ],
+          "status": "planned"
+        }
+      ]
+    },
+    {
+      "id": "final-project",
+      "title": "Итоговый проект",
+      "lessons": [
+        {
+          "id": "beginner-final-project-brief",
+          "level": "beginner",
+          "module": "final-project",
+          "title": "Техническое задание Lunar Outpost",
+          "prerequisites": [
+            "beginner-practice-reproduce",
+            "beginner-debugging-invisible-scene",
+            "beginner-engine-scene-dispose",
+            "beginner-debugging-basic-metrics",
+            "beginner-materials-wireframe"
+          ],
+          "outcomes": [
+            "Составить план собственной сцены по ограничениям"
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "beginner-final-project-build",
+          "level": "beginner",
+          "module": "final-project",
+          "title": "Самостоятельная реализация",
+          "prerequisites": [
+            "beginner-final-project-brief"
+          ],
+          "outcomes": [
+            "Реализовать лунную станцию с камерой, светом и материалами"
+          ],
+          "status": "planned"
+        },
+        {
+          "id": "beginner-final-project-review",
+          "level": "beginner",
+          "module": "final-project",
+          "title": "Проверка и разбор результата",
+          "prerequisites": [
+            "beginner-final-project-build"
+          ],
+          "outcomes": [
+            "Подтвердить компетенции по рубрике и исправить дефекты"
+          ],
+          "status": "planned"
+        }
+      ]
+    }
+  ]
+}
