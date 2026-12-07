@@ -16,7 +16,7 @@ export function createOutpost(engine:Engine,canvas:HTMLCanvasElement){
   glass.alpha=.6;glass.useSpecularOverAlpha=false;signal.emissiveColor=new Color3(.95,.42,.055);
   const structuralMaterials=[deck,shell,roof,dark,solar,glass,signal];
   function box(name:string,w:number,h:number,d:number,x:number,y:number,z:number,m:StandardMaterial){const mesh=MeshBuilder.CreateBox(name,{width:w,height:h,depth:d},scene);mesh.position.set(x,y,z);mesh.material=m;return mesh;}
-  const ground=MeshBuilder.CreateGround('terrain',{width:110,height:110},scene);ground.material=rock;ground.position.y=-.02;
+  const ground=MeshBuilder.CreateGround('terrain',{width:110,height:110},scene);ground.material=rock;ground.position.y=0;
   const {platform,habitat,lab,mast,solar:panel,rover}=layout,top=platform.height;
   box('platform',platform.width,top,platform.depth,0,top/2,0,deck);
   // A pair of low perimeter rails separates the platform from the terrain.
@@ -38,10 +38,10 @@ export function createOutpost(engine:Engine,canvas:HTMLCanvasElement){
     }
     box(name+'-roof',b.width+.3,.25,b.depth+.3,b.x,top+b.height+.125,b.z,roof);
     for(const offset of [-1.15,1.15]){
-      box(name+'-window-frame',.9,.65,.1,b.x+offset,top+1.65,b.z-b.depth/2-.04,dark);
-      box(name+'-window',.7,.45,.08,b.x+offset,top+1.65,b.z-b.depth/2-.11,glass);
+      box(name+'-window-frame-'+offset,.9,.65,.1,b.x+offset,top+1.65,b.z-b.depth/2-.04,dark);
+      box(name+'-window-'+offset,.7,.45,.08,b.x+offset,top+1.65,b.z-b.depth/2-.11,glass);
     }
-    for(const offset of [-1.8,1.8])box(name+'-rib',.12,b.height,.12,b.x+offset,restingCenter(top,b.height),b.z-b.depth/2-.06,dark);
+    for(const offset of [-1.8,1.8])box(name+'-rib-'+offset,.12,b.height,.12,b.x+offset,restingCenter(top,b.height),b.z-b.depth/2-.06,dark);
   }
   box('connection',1,1.5,1.6,-.5,restingCenter(top,1.5),0,roof);
   const door=box('airlock',.9,1.8,.16,habitat.x,restingCenter(top,1.8),-1.6,dark);
@@ -61,7 +61,7 @@ export function createOutpost(engine:Engine,canvas:HTMLCanvasElement){
     const wheel=MeshBuilder.CreateCylinder('wheel-'+x+'-'+z,{diameter:.65,height:.28,tessellation:16},scene);
     wheel.rotation.x=Math.PI/2;wheel.position.set(rover.x+x,top+.325,rover.z+z);wheel.material=dark;
   }
-  for(const x of [-7,-2,3,7])box('deck-marker',.22,.04,.5,x,top+.02,-5,signal);
+  for(const x of [-7,-2,3,7])box('deck-marker-'+x,.22,.04,.5,x,top+.02,-5,signal);
   let current=defaults();
   function setView(view:Settings['view']){
     const v=views[view];camera.setTarget(target);camera.alpha=v.alpha*Math.PI/180;camera.beta=v.beta*Math.PI/180;camera.radius=v.radius;

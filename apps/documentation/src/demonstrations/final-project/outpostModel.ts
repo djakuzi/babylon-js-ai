@@ -27,3 +27,24 @@ export function evaluate(ratings:Ratings){
  const missing=rubric.filter(c=>c.critical&&ratings[c.id]!==2).map(c=>c.id);
  return {score,missing,pass:score>=80&&missing.length===0};
 }
+
+export type RubricDraft={ratings:Ratings;evidence:string};
+export const rubricStorageKey='babylon-academy:capstone:v1';
+export function decodeRubricDraft(raw:string|null):RubricDraft{
+ const empty:RubricDraft={ratings:{},evidence:''};
+ if(!raw)return empty;
+ try{
+  const value:unknown=JSON.parse(raw);
+  if(!value||typeof value!=='object'||!('ratings' in value)||!value.ratings||typeof value.ratings!=='object')return empty;
+  const ratings:Ratings={};
+  for(const criterion of rubric){
+   const rating=(value.ratings as Record<string,unknown>)[criterion.id];
+   if(rating===0||rating===1||rating===2)ratings[criterion.id]=rating;
+  }
+  return {ratings,evidence:'evidence' in value&&typeof value.evidence==='string'?value.evidence:''};
+ }catch{return empty;}
+}
+export function reportFor(draft:RubricDraft):string{
+ const result=evaluate(draft.ratings);
+ return ['Lunar Outpost — самооценка',...rubric.map(c=>c.label+': '+(draft.ratings[c.id]??0)+'/2'),'Баллы: '+result.score+'/100','Критические пробелы: '+(result.missing.join(', ')||'нет'),'Доказательства: '+draft.evidence].join('\n');
+}
