@@ -1,0 +1,62 @@
+---
+title: Базовые показатели производительности
+slug: /beginner/beginner-debugging-basic-metrics
+sidebar_position: 5
+---
+
+import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
+import LessonProgress from '@site/src/components/education/LessonProgress';
+import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
+import MetricsLab from '@site/src/demonstrations/debugging/MetricsLab';
+
+# Базовые показатели производительности
+
+<LessonPrerequisites id="beginner-debugging-basic-metrics" />
+
+Перед оптимизацией нужно измерять. На Beginner цель — правильно читать простые показатели и понимать их ограничения, а не искать универсальные пороги числа полигонов или FPS.
+
+## Что показывают метрики
+
+| Метрика | Смысл |
+| --- | --- |
+| FPS | Оценка числа кадров в секунду |
+| 1000 / FPS | Оценка среднего интервала между кадрами в мс |
+| scene.meshes.length | Число зарегистрированных Mesh |
+| scene.getActiveMeshes().length | Число активных Mesh в текущей оценке сцены |
+| scene.getTotalVertices() | Суммарное число вершинных записей по счётчику сцены |
+
+60 FPS соответствует примерно 16,67 мс между кадрами; 30 FPS — 33,33 мс. Это не время работы GPU. На интервал влияют монитор, планирование браузера, CPU, GPU и другие факторы. Active Mesh не равен draw call: один Mesh может требовать несколько команд, а различные методы рендеринга меняют соотношение. Профилирование CPU/GPU и оптимизация относятся к Expert.
+
+```ts
+const fps = engine.getFps();
+console.table({
+  fps,
+  estimatedFrameInterval: fps > 0 ? 1000 / fps : null,
+  meshes: scene.meshes.length,
+  active: scene.getActiveMeshes().length,
+  vertices: scene.getTotalVertices(),
+});
+```
+
+Снимайте значения после нескольких кадров, а не сразу после создания сцены. Слишком частый console.log сам влияет на измерение.
+
+<MetricsLab />
+
+Запустите сцену, дождитесь стабильных показателей. Запишите значения при 0, 100 и 200 дополнительных кубах. Сохраняйте окно, браузер и настройки одинаковыми. Для стандартного куба дополнительные 100 экземпляров с отдельной геометрией дают 2400 вершинных записей и 3600 индексов. Реальные значения считываются из Engine и Scene; базовые объекты тоже входят в счётчик. Если FPS не падает, это не означает, что дополнительная работа ничего не стоит.
+
+## Практика: базовый отчёт
+
+Сделайте таблицу трёх конфигураций с количеством объектов, вершинами, активными Mesh, FPS и интервалом кадра. Для каждой отметьте устройство, браузер и размер canvas. Повторите замеры при неизменных параметрах. Не сравнивайте данные из фоновой вкладки с активной.
+
+<details><summary>Критерии</summary>Количественные изменения проверены реальными счётчиками. FPS записан как наблюдение, а не гарантия. Учащийся различает интервал кадра и время GPU, количество объектов и команд отрисовки. Предложения об оптимизации не нужны без выявленной проблемы.</details>
+
+<KnowledgeCheck questions={[{prompt:"Какой средний интервал соответствует 50 FPS?",options:["20 мс","50 мс","5 мс"],answer:0,explanation:"1000 / 50 = 20 мс."},{prompt:"Равняется ли число активных Mesh числу draw calls?",options:["Нет","Всегда"],answer:0,explanation:"Связь зависит от материала, проходов и способа рендеринга."}]} />
+
+## Источники
+
+- [Engine API](https://doc.babylonjs.com/typedoc/classes/BABYLON.Engine)
+- [Scene API](https://doc.babylonjs.com/typedoc/classes/BABYLON.Scene)
+- [Optimizing Your Scene](https://doc.babylonjs.com/features/featuresDeepDive/scene/optimize_your_scene/)
+
+
+<LessonProgress id="beginner-debugging-basic-metrics" />

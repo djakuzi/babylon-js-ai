@@ -883,7 +883,7 @@
           "outcomes": [
             "Открывать инспектор и находить основные разделы"
           ],
-          "status": "planned"
+          "status": "review"
         },
         {
           "id": "beginner-debugging-inspect-objects",
@@ -897,7 +897,7 @@
           "outcomes": [
             "Находить свойства объектов и проверять состояние"
           ],
-          "status": "planned"
+          "status": "review"
         },
         {
           "id": "beginner-debugging-invisible-scene",
@@ -912,7 +912,7 @@
           "outcomes": [
             "Локализовать ошибки Engine, камеры, света и материалов"
           ],
-          "status": "planned"
+          "status": "review"
         },
         {
           "id": "beginner-debugging-debug-transforms",
@@ -926,7 +926,7 @@
           "outcomes": [
             "Исправлять неверные координаты и pivot"
           ],
-          "status": "planned"
+          "status": "review"
         },
         {
           "id": "beginner-debugging-basic-metrics",
@@ -940,7 +940,7 @@
           "outcomes": [
             "Интерпретировать FPS и число объектов без оптимизации"
           ],
-          "status": "planned"
+          "status": "review"
         }
       ]
     },
