@@ -10,6 +10,7 @@ sidebar_position: 1
 | src/curriculum/generated/academy.json | curriculum/levels.json и реестры | npm run generate:curriculum |
 | src/generated/reference/ | три исходника сцен и модели в examples | npm run generate:references |
 | src/generated/labs/ | чистые модели labs | npm run generate:labs |
+| src/generated/project-docs/metadata.json и static/project-sources/ | проектные Markdown и Git-история | npm run generate:project-sources |
 | static/search-index.json | доступные учебные MDX | node scripts/search-index.mjs |
 
 Пути производных файлов указаны относительно apps/documentation. Не редактировать и не добавлять производные артефакты в Git. Генераторы запускаются штатными npm lifecycle-скриптами перед соответствующими проверками и сборкой. Если канонический источник изменён во время dev, перезапустить dev-сервер.

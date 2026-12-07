@@ -36,6 +36,15 @@ async function main() {
     await fs.mkdir(qaDir,{recursive:true});
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
+    // Exercise copying without depending on the host clipboard permissions.
+    await page.addInitScript(()=>{
+      Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>{window.__copiedMarkdown=text;}}});
+    });
+    await page.goto(address+'docs/');
+    const sourceInfo=page.getByRole('region',{name:'Исходный документ'});
+    await sourceInfo.getByRole('button',{name:'Копировать Markdown'}).click();
+    await sourceInfo.getByRole('status').filter({hasText:'Markdown скопирован.'}).waitFor();
+    assert.equal(await page.evaluate(()=>window.__copiedMarkdown),await fs.readFile(path.join(__dirname,'../../../docs/index.md'),'utf8'));
     await page.goto(address + 'beginner/');
     await page.getByRole('heading', { name: 'Beginner', exact: true }).waitFor();
     await page.getByRole('searchbox').fill('Vector3');

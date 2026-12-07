@@ -39,6 +39,18 @@ async function auditRoutes(browser,address,output){
       row.editHref=await edit.getAttribute('href',{timeout:10000});
       row.editValid=row.editHref==='https://github.com/djakuzi/babylon-js-ai/edit/main/'+(route.scope==='project'?'docs/':'curriculum/')+route.source;
      }
+     if(route.scope==='project'){
+      const panel=page.getByRole('region',{name:'Исходный документ'});
+      await panel.waitFor({state:'visible',timeout:10000});
+      const raw=panel.getByRole('link',{name:'Скачать Markdown'});
+      const href=await raw.getAttribute('href');
+      assert.ok(href?.endsWith('/project-sources/'+route.source));
+      const response=await page.request.get(new URL(href,address).href);
+      assert.equal(response.status(),200);
+      const expected=await fs.readFile(path.join(__dirname,'../../../docs',route.source));
+      assert.deepEqual(await response.body(),expected);
+      row.sourceValid=true;
+     }
      row.errors=[...errors];
      if(screenshots.has(route.id)||row.overflow||row.errors.length||row.http!==200){
       if(screenshots.has(route.id)){const experiment=page.locator('.academy-lab,.academy-experiment').first();if(await experiment.count())await experiment.scrollIntoViewIfNeeded();}

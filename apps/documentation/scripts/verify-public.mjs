@@ -1,5 +1,6 @@
 import {loadRouteManifest,availableSearchIds} from './route-manifest.mjs';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 const base=new URL(process.env.PUBLIC_URL||'https://djakuzi.github.io/babylon-js-ai/');
 const sha=process.env.EXPECTED_SHA;
 assert.match(sha??'',/^[a-f0-9]{40}$/);
@@ -29,5 +30,9 @@ for(let start=0;start<routes.length;start+=6){
   assert.match(html,/<h1(?:\s|>)/i,route+' missing heading');
   assert.match(html,/babylon-js-ai\//,route+' missing project base path');
  }));
+}
+for(const route of manifest.filter(r=>r.scope==='project')){
+ const raw=await get('project-sources/'+route.source);
+ assert.deepEqual(Buffer.from(await raw.arrayBuffer()),readFileSync(new URL('../../../docs/'+route.source,import.meta.url)),'Source snapshot mismatch: '+route.source);
 }
 console.log('Public release verified: '+sha+', '+routes.length+' routes, search index.');

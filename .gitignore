@@ -19,3 +19,6 @@ test-results/
 /apps/documentation/src/generated/reference/
 
 /apps/documentation/src/generated/labs/
+
+/apps/documentation/src/generated/project-docs/
+/apps/documentation/static/project-sources/
