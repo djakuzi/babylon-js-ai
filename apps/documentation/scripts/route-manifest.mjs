@@ -10,6 +10,7 @@ export function buildRouteManifest(manifest,registries,projectDocs=[]){
   {id:'roadmap',url:'roadmap/'},
   {id:'transform-lab',url:'labs/transform/'},
   {id:'learning',url:'learn/',source:'index.md'},
+  {id:'project-search',url:'docs/search/'},
  ];
  for(const level of catalog.levels.values()){
   if(level.status!=='available')continue;

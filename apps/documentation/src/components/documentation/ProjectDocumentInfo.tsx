@@ -56,6 +56,7 @@ function DocumentInfo({ source, baseUrl }: { source: DocumentSource; baseUrl: st
     </p>
     <div className={styles.actions}>
       {sourceUrl && <a href={sourceUrl}>Исходник на GitHub</a>}
+      <a href={baseUrl + "docs/search/"}>Поиск по документации</a>
       <a href={rawUrl} download>Скачать Markdown</a>
       <button type="button" className="button button--secondary button--sm" disabled={busy} onClick={copyMarkdown}>Копировать Markdown</button>
     </div>

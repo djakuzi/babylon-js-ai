@@ -22,3 +22,5 @@ test-results/
 
 /apps/documentation/src/generated/project-docs/
 /apps/documentation/static/project-sources/
+
+/apps/documentation/static/project-search.json

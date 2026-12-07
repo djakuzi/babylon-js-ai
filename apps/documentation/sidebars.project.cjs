@@ -3,6 +3,7 @@ const section=(label,dirName)=>({type:'category',label,items:[{type:'autogenerat
 module.exports={
  project:[
   'index',
+  {type:'link',label:'Поиск по документации',href:'/docs/search/'},
   section('Архитектура','project/architecture'),
   {type:'category',label:'Правила кода',items:['project/code/index',section('Правила','project/code/rules')]},
   section('Учебная программа','project/curriculum'),

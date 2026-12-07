@@ -59,7 +59,10 @@ const config: Config = {
         { to: '/beginner/', label: 'Beginner', position: 'left' },
         { to: '/learn/', label: 'Уроки', position: 'left' },
         { to: '/roadmap/', label: 'Дорожная карта', position: 'left' },
-        { to: '/docs/', label: 'Документация проекта', position: 'left' },
+        { type: 'dropdown', label: 'Документация проекта', position: 'left', items: [
+          { to: '/docs/', label: 'Обзор проекта' },
+          { to: '/docs/search/', label: 'Поиск по документации' },
+        ] },
         { href: 'https://github.com/djakuzi/babylon-js-ai', label: 'GitHub', position: 'right' },
       ],
     },

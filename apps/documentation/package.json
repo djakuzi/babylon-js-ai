@@ -15,15 +15,16 @@
     "test": "node --experimental-strip-types --test scripts/*.test.mjs",
     "validate:curriculum": "node scripts/validate-curriculum.mjs",
     "verify": "npm run validate:curriculum && npm run test && npm run lint && npm run typecheck && npm run build",
-    "predev": "npm run generate:project-sources && npm run generate:labs && npm run generate:references && npm run generate:curriculum && node scripts/search-index.mjs",
+    "predev": "npm run generate:project-search && npm run generate:project-sources && npm run generate:labs && npm run generate:references && npm run generate:curriculum && node scripts/search-index.mjs",
     "prebuild": "npm run generate:project-sources && npm run generate:labs && npm run generate:references && npm run generate:curriculum && node scripts/search-index.mjs",
     "generate:curriculum": "node scripts/generate-curriculum.mjs",
     "pretypecheck": "npm run generate:project-sources && npm run generate:labs && npm run generate:references && npm run generate:curriculum",
-    "postbuild": "node scripts/check-build-routes.mjs",
+    "postbuild": "node scripts/check-build-routes.mjs && node scripts/project-search-index.mjs --build",
     "generate:references": "node scripts/generate-references.mjs",
     "pretest": "npm run generate:labs && npm run generate:references",
     "generate:labs": "node scripts/generate-lab-models.mjs",
-    "generate:project-sources": "node scripts/generate-project-sources.mjs"
+    "generate:project-sources": "node scripts/generate-project-sources.mjs",
+    "generate:project-search": "node scripts/project-search-index.mjs --dev"
   },
   "dependencies": {
     "@babylonjs/core": "9.38.1",
@@ -47,6 +48,7 @@
     "eslint": "9.39.1",
     "typescript-eslint": "8.46.3",
     "prettier": "3.6.2",
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "cheerio": "1.0.0-rc.12"
   }
 }

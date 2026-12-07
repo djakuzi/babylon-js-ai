@@ -1,0 +1,8 @@
+.main { width:min(100% - 2rem, 54rem); margin:0 auto; padding:2rem 0 4rem; overflow-wrap:anywhere; }
+.input { display:block; width:100%; min-width:0; margin:.5rem 0 1.25rem; padding:.75rem; font:inherit; border:1px solid var(--ifm-color-emphasis-500); border-radius:.5rem; color:var(--ifm-font-color-base); background:var(--ifm-background-surface-color); }
+.results { list-style:none; padding:0; }
+.results li { border-bottom:1px solid var(--ifm-color-emphasis-300); padding:1rem 0; }
+.results p { margin:.5rem 0; }
+.path,.note { font-size:.85rem; color:var(--ifm-color-emphasis-700); }
+.heading { font-weight:normal; }
+.results mark { background:var(--ifm-color-warning-contrast-background); color:var(--ifm-color-warning-contrast-foreground); }

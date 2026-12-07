@@ -10,3 +10,5 @@
 Проектные Markdown из корневого docs подключаются отдельным plugin instance project (/docs/). Для каждого опубликованного .md указывать стабильный slug; route manifest проверяет все такие документы. AGENTS.md не публикуются. Новые разделы добавлять в sidebars.project.cjs; не смешивать учебный и проектный индекс поиска.
 
 Каноническая документация приложения: [обзор](../../docs/apps/documentation/index.md), [генерируемые исходники](../../docs/apps/documentation/rules/generated-sources.md), [проверки](../../docs/apps/documentation/sections/verification.md). Новые правила и описания помещать в соответствующие rules/sections.
+
+Проектный поиск — отдельный от учебного индекса маршрут /docs/search/. Production индекс строится после сборки из фактического HTML; dev — из Markdown без якорей. Не добавлять уроки в project-search.json и не коммитить производные индексы.

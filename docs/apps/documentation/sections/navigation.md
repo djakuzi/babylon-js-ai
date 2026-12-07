@@ -5,7 +5,7 @@ sidebar_position: 2
 
 # Навигация и источники контента
 
-Отдельный экземпляр docs plugin project читает корневой docs/; /docs/ содержит [проектные знания](../../../index.md), не учебные MDX. Навигация в sidebars.project.cjs; явный slug в каждом Markdown стабилизирует URL. Edit ведёт в main/docs; AGENTS.md исключены. Общий route manifest включает обе области, но search-index.json остаётся индексом уроков. Поиск по проектной документации реализуется отдельным шагом F04.
+Отдельный экземпляр docs plugin project читает корневой docs/; /docs/ содержит [проектные знания](../../../index.md), не учебные MDX. Навигация в sidebars.project.cjs; явный slug в каждом Markdown стабилизирует URL. Edit ведёт в main/docs; AGENTS.md исключены. Общий route manifest включает обе области, но search-index.json остаётся индексом уроков. [Поиск по проектной документации](/docs/search/) использует отдельный индекс project-search.json, формируемый из HTML после production build.
 
 ## Учебная навигация
 

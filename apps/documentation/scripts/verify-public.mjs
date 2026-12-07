@@ -35,4 +35,10 @@ for(const route of manifest.filter(r=>r.scope==='project')){
  const raw=await get('project-sources/'+route.source);
  assert.deepEqual(Buffer.from(await raw.arrayBuffer()),readFileSync(new URL('../../../docs/'+route.source,import.meta.url)),'Source snapshot mismatch: '+route.source);
 }
+const projectIndex=await (await get('project-search.json')).json();
+assert.equal(projectIndex.version,1);
+assert.equal(projectIndex.mode,'build');
+const projectRoutes=manifest.filter(r=>r.scope==='project').map(r=>r.url).sort();
+assert.deepEqual([...new Set(projectIndex.entries.map(e=>e.url))].sort(),projectRoutes);
+assert.ok(projectIndex.entries.every(e=>typeof e.title==='string'&&typeof e.text==='string'&&typeof e.heading==='string'&&typeof e.anchor==='string'));
 console.log('Public release verified: '+sha+', '+routes.length+' routes, search index.');

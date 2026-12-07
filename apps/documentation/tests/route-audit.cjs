@@ -5,6 +5,9 @@ async function auditRoutes(browser,address,output){
  const {loadRouteManifest}=await import('../scripts/route-manifest.mjs');
  const routes=loadRouteManifest();
  const report=[];
+ const projectIndex=JSON.parse(await fs.readFile(path.join(process.env.PREVIEW_DIR||path.join(__dirname,'../build'),'project-search.json'),'utf8'));
+ assert.equal(projectIndex.version,1);assert.equal(projectIndex.mode,'build');
+ assert.deepEqual([...new Set(projectIndex.entries.map(e=>e.url))].sort(),routes.filter(r=>r.scope==='project').map(r=>r.url).sort());
  const screenshots=new Set([
   'beginner-introduction-graphics','beginner-getting-started-first-scene',
   'beginner-engine-scene-render-loop','beginner-mathematics-vector-add',
@@ -50,6 +53,11 @@ async function auditRoutes(browser,address,output){
       const expected=await fs.readFile(path.join(__dirname,'../../../docs',route.source));
       assert.deepEqual(await response.body(),expected);
       row.sourceValid=true;
+      const anchors=projectIndex.entries.filter(e=>e.url===route.url&&e.anchor).map(e=>e.anchor);
+      const actual=await page.locator('.theme-doc-markdown :is(h2,h3,h4,h5,h6)[id]').evaluateAll(nodes=>nodes.map(node=>node.id));
+      assert.deepEqual([...new Set(anchors)].sort(),[...new Set(actual)].sort());
+      assert.equal(new Set(anchors).size,anchors.length,'Duplicate indexed heading');
+      row.searchAnchors=anchors.length;
      }
      row.errors=[...errors];
      if(screenshots.has(route.id)||row.overflow||row.errors.length||row.http!==200){
