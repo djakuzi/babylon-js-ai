@@ -53,6 +53,8 @@ export default function SceneCanvas<P>({ parameters, loadScene, resetVersion, la
     let running = false;
     let contextLost = false;
     let pendingStep = false;
+    let rendered = false;
+    canvas.removeAttribute('data-rendered');
 
     const stop = () => {
       if (running) engine?.stopRenderLoop(render);
@@ -82,7 +84,9 @@ export default function SceneCanvas<P>({ parameters, loadScene, resetVersion, la
     }
     function render() {
       try {
-        lab?.scene.render();
+        if (!lab) return;
+        lab.scene.render();
+        if (!rendered) { rendered = true; canvas.dataset.rendered = 'true'; }
         mode.current.onFrame?.();
         if (!mode.current.continuous) {
           pendingStep = false;
@@ -111,6 +115,8 @@ export default function SceneCanvas<P>({ parameters, loadScene, resetVersion, la
     function onLost(event: Event) {
       event.preventDefault();
       contextLost = true;
+      rendered = false;
+      canvas.removeAttribute('data-rendered');
       sync();
     }
     function onRestored() {

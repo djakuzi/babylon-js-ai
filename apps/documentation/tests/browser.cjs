@@ -4,6 +4,7 @@ const http = require('node:http');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const {auditRoutes}=require('./route-audit.cjs');
+const {auditLabs}=require('./lab-audit.cjs');
 const qaDir=process.env.QA_DIR||path.join(__dirname,'../test-results/qa');
 
 const root = path.resolve(process.env.PREVIEW_DIR || path.join(__dirname, '../build'));
@@ -27,6 +28,8 @@ async function main() {
   let browser;
   try {
     browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+    if(process.argv.includes('--routes-only')){await auditRoutes(browser,address,qaDir);return;}
+    if(process.argv.includes('--labs-only')){await auditLabs(browser,address,qaDir);return;}
     const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
     await fs.mkdir(qaDir,{recursive:true});
     const errors = [];
@@ -353,7 +356,7 @@ async function main() {
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth), false, 'Mobile overflow');
     assert.deepEqual(errors, [], 'Browser runtime errors');
     console.log('Browser checks passed: catalog, lazy WebGL, challenge, changed canvas, reset, restart, mobile overflow.');
-    await auditRoutes(browser,address,qaDir);
+
   } finally {
     await browser?.close();
     await new Promise(resolve => server.close(resolve));

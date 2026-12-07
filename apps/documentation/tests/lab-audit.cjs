@@ -1,0 +1,88 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs/promises');
+const path=require('node:path');
+// One representative route for every demonstration component; SpacePivotLab has two modes.
+const demos=[
+ ['raster','beginner-introduction-graphics','Лаборатория растеризации',false],
+ ['frame-explorer','beginner-introduction-frame',null,false],
+ ['first-scene','beginner-getting-started-first-scene',null,true],
+ ['frame-controller','beginner-engine-scene-render-loop','Frame Controller',true],
+ ['resize','beginner-engine-scene-resize','Canvas Resolution Lab',false],
+ ['lifecycle','beginner-engine-scene-lifecycle','Lifecycle Simulator',false],
+ ['vector','beginner-mathematics-vector-add','Vector Laboratory',true],
+ ['handedness','beginner-mathematics-handedness','Handedness Explorer',false],
+ ['angles','beginner-mathematics-angles','Angle Lab',false],
+ ['geometry','beginner-geometry-meshbuilder','Geometry Explorer',true],
+ ['indices','beginner-geometry-triangles','Index Lab',false],
+ ['transform','/labs/transform/','Transform Studio',true],
+ ['space','beginner-transformations-spaces','Space Explorer',true],
+ ['pivot','beginner-transformations-pivot','Pivot Lab',true],
+ ['composition','beginner-transformations-composition','Composition Lab',false],
+ ['camera-projection','beginner-cameras-perspective','Camera Simulator',true],
+ ['camera-navigation','beginner-cameras-camera-controls','Camera Navigation Lab',true],
+ ['light','beginner-lighting-light-combination','Light Studio',true],
+ ['material','beginner-materials-alpha','Material Studio',true],
+ ['alpha','beginner-materials-alpha','Alpha Blend Lab',false],
+ ['broken-scene','beginner-debugging-invisible-scene','Broken Scene',true],
+ ['metrics','beginner-debugging-basic-metrics','Metrics Lab',true],
+ ['relay','beginner-practice-reproduce','Relay Workshop',true],
+ ['outpost','beginner-final-project-brief','Lunar Outpost Reference',true],
+ ['rubric','beginner-final-project-review','Рубрика Lunar Outpost',false]
+];
+async function auditLabs(browser,address,output){
+ const report=[];
+ await fs.mkdir(output,{recursive:true});
+ for(const mode of [{name:'desktop-dark',theme:'dark',width:1440,height:1000},{name:'mobile-light',theme:'light',width:390,height:844}]){
+  const context=await browser.newContext({viewport:{width:mode.width,height:mode.height},colorScheme:mode.theme});
+  await context.addInitScript(theme=>localStorage.setItem('theme',theme),mode.theme);
+  const page=await context.newPage();
+  let errors=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  try{
+   for(const [id,route,label,webgl] of demos){
+    errors=[];
+    const row={mode:mode.name,id,webgl};
+    try{
+     const response=await page.goto(address+(route.startsWith('/')?route.slice(1):'learn/beginner/'+route+'/'),{waitUntil:'load',timeout:45000});
+     assert.equal(response?.status(),200);
+     const lab=label?page.getByRole('region',{name:label,exact:true}):page.locator(webgl?'.academy-lab':'.academy-experiment').first();
+     await lab.waitFor({state:'visible'});
+     await page.waitForFunction(theme=>document.documentElement.dataset.theme===theme,mode.theme);
+     if(webgl){
+      const manual=id==='frame-controller';
+      await lab.getByRole('button',{name:manual?'Создать сцену':'Запустить 3D',exact:true}).click();
+      const canvas=lab.locator('.lab-canvas');
+      await canvas.waitFor({state:'visible'});
+      await lab.locator('.lab-overlay[role=status]').waitFor({state:'hidden',timeout:60000});
+      assert.equal(await lab.locator('.lab-overlay[role=alert]').count(),0);
+      if(manual)await lab.getByRole('button',{name:'Следующий кадр',exact:true}).click();
+      await canvas.scrollIntoViewIfNeeded();
+      await lab.locator('.lab-canvas[data-rendered=true]').waitFor({state:'visible',timeout:30000});
+      row.rendered=true;
+      row.canvasSize=await canvas.evaluate(c=>[c.width,c.height]);
+      assert.ok(row.canvasSize.every(n=>n>0));
+      await canvas.screenshot({path:path.join(output,mode.name+'-'+id+'-canvas.png'),animations:'disabled'});
+      await lab.screenshot({path:path.join(output,mode.name+'-'+id+'-lab.png'),animations:'disabled'});
+      await lab.getByRole('button',{name:manual?'Освободить сцену':'Остановить 3D',exact:true}).click();
+      assert.equal(await canvas.count(),0);
+      row.unmounted=true;
+     }else{
+      await lab.scrollIntoViewIfNeeded();
+      assert.equal(await page.locator('.lab-canvas').count(),0);
+      await lab.screenshot({path:path.join(output,mode.name+'-'+id+'-lab.png'),animations:'disabled'});
+     }
+     row.overflow=await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth+1);
+     row.errors=[...errors];
+     assert.equal(row.overflow,false);
+     assert.deepEqual(row.errors,[]);
+    }catch(error){row.failed=true;row.error=String(error);try{await page.screenshot({path:path.join(output,mode.name+'-'+id+'-error.png')});}catch{}}
+    report.push(row);
+    console.log(mode.name+' / '+id+': '+(row.failed?'FAIL':'OK'));
+   }
+  }finally{await context.close();await fs.writeFile(path.join(output,'labs.json'),JSON.stringify(report,null,2));}
+ }
+ const failed=report.filter(r=>r.failed);
+ console.log('Lab audit: '+report.length+' checks, '+failed.length+' failures');
+ assert.deepEqual(failed,[],'Lab smoke checks failed');
+}
+module.exports={auditLabs};
