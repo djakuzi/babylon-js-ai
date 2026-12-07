@@ -31,7 +31,7 @@ export default function FrameLoopLab() {
     <h2>Один кадр за раз</h2>
     <p>Поверните куб на 10° за каждый фактически отрисованный кадр. Запустите сцену в ручном режиме, сделайте три шага, затем включите непрерывный цикл и остановите его.</p>
     <div className="lab-layout">
-      {active ? <SceneCanvas parameters={{degreesPerFrame}} loadScene={loadScene} resetVersion={0} label="Куб с управляемым циклом кадров" continuous={continuous} stepRequest={step} onFrame={onFrame} /> : <div className="lab-viewport lab-preview"><div>GPU не запущен.<p>Активируйте лабораторию.</p></div></div>}
+      {active ? <SceneCanvas parameters={{degreesPerFrame}} loadScene={loadScene} resetVersion={0} label="Куб с управляемым циклом кадров" continuous={continuous} retainFrame stepRequest={step} onFrame={onFrame} /> : <div className="lab-viewport lab-preview"><div>GPU не запущен.<p>Активируйте лабораторию.</p></div></div>}
       <div className="lab-controls">
         <button className="button button--primary" onClick={startOrStop}>{active ? 'Освободить сцену' : 'Создать сцену'}</button>
         <button className="button button--secondary" disabled={!active || continuous} onClick={() => setStep(n => n+1)}>Следующий кадр</button>
@@ -42,6 +42,6 @@ export default function FrameLoopLab() {
       </div>
     </div>
     <div className="lab-code"><strong>Концептуальный код цикла</strong><pre><code>{'const render = () => scene.render();\nscene.onBeforeRenderObservable.add(() => {\n  mesh.rotation.y += '+degreesPerFrame+' * Math.PI / 180;\n});\n'+(continuous?'engine.runRenderLoop(render);':'engine.stopRenderLoop(render);\n// Один шаг: запланировать один кадр.')}</code></pre></div>
-    <p className="academy-note">Угол намеренно зависит от количества кадров, чтобы показать механизм. Это не корректная анимация реального времени; delta time изучается на Junior. Счётчик вызовов не измеряет время GPU.</p>
+    <p className="academy-note">Угол намеренно зависит от количества кадров, чтобы показать механизм. Это не корректная анимация реального времени; delta time изучается на Junior. Счётчик вызовов не измеряет время GPU. В этой лаборатории последний кадр сохраняется в буфере, а первый шаг ждёт готовности сцены. Изменение размера буфера может очистить изображение: выполните следующий шаг для нового кадра.</p>
   </section>;
 }

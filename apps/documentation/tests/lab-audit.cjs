@@ -58,6 +58,20 @@ async function auditLabs(browser,address,output){
       if(manual)await lab.getByRole('button',{name:'Следующий кадр',exact:true}).click();
       await canvas.scrollIntoViewIfNeeded();
       await lab.locator('.lab-canvas[data-rendered=true]').waitFor({state:'visible',timeout:30000});
+      if(manual){
+       // A completed callback alone is insufficient: the cube must be visible after pausing.
+       await page.waitForFunction(()=>{
+        const source=document.querySelector('.lab-canvas[data-rendered=true]');
+        if(!source)return false;
+        const copy=document.createElement('canvas');copy.width=64;copy.height=64;
+        const ctx=copy.getContext('2d');if(!ctx)return false;
+        ctx.drawImage(source,0,0,64,64);
+        const pixels=ctx.getImageData(0,0,64,64).data;let teal=0;
+        for(let i=0;i<pixels.length;i+=4)if(pixels[i+3]>200&&pixels[i+1]>65&&pixels[i+1]-pixels[i]>25)teal++;
+        return teal>40;
+       },{},{timeout:20000});
+       row.manualFrameVisible=true;
+      }
       row.rendered=true;
       row.canvasSize=await canvas.evaluate(c=>[c.width,c.height]);
       assert.ok(row.canvasSize.every(n=>n>0));

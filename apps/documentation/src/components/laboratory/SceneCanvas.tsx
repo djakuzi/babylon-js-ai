@@ -9,11 +9,12 @@ type Props<P> = {
   resetVersion: number;
   label: string;
   continuous?: boolean;
+  retainFrame?: boolean;
   stepRequest?: number;
   onFrame?: () => void;
 };
 
-export default function SceneCanvas<P>({ parameters, loadScene, resetVersion, label, continuous = true, stepRequest = 0, onFrame }: Props<P>) {
+export default function SceneCanvas<P>({ parameters, loadScene, resetVersion, label, continuous = true, retainFrame = false, stepRequest = 0, onFrame }: Props<P>) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const sceneRef = useRef<LabScene<P> | null>(null);
   const latest = useRef(parameters);
@@ -85,6 +86,8 @@ export default function SceneCanvas<P>({ parameters, loadScene, resetVersion, la
     function render() {
       try {
         if (!lab) return;
+        // A manual step must not be consumed while materials are still compiling.
+        if (retainFrame && !rendered && !lab.scene.isReady()) return;
         lab.scene.render();
         if (!rendered) { rendered = true; canvas.dataset.rendered = 'true'; }
         mode.current.onFrame?.();
@@ -138,7 +141,7 @@ export default function SceneCanvas<P>({ parameters, loadScene, resetVersion, la
         ]);
         if (cancelled) return;
         if (!Engine.isSupported()) throw new Error('WebGL недоступен в этом браузере.');
-        engine = new Engine(canvas, true, { preserveDrawingBuffer: false, stencil: true }, true);
+        engine = new Engine(canvas, true, { preserveDrawingBuffer: retainFrame, stencil: true }, true);
         lab = createScene(engine, canvas);
         sceneRef.current = lab;
         lab.update(latest.current);
@@ -163,7 +166,7 @@ export default function SceneCanvas<P>({ parameters, loadScene, resetVersion, la
     setStatus('loading');
     void initialize();
     return () => { cancelled = true; cleanup(); };
-  }, [loadScene]);
+  }, [loadScene, retainFrame]);
 
   return (
     <div className="lab-viewport">
