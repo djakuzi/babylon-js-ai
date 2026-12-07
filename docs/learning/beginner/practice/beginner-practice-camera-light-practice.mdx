@@ -33,7 +33,7 @@ camera.beta = 55 * Math.PI / 180;
 camera.radius = 12;
 
 const azimuth = -45 * Math.PI / 180;
-key.direction.set(Math.sin(azimuth), -1, Math.cos(azimuth));
+key.direction.set(Math.sin(azimuth), -1, Math.cos(azimuth)).normalize();
 key.intensity = 1;
 fill.intensity = 0.35;
 ```

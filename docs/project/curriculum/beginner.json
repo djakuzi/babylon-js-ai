@@ -960,7 +960,7 @@
           "outcomes": [
             "Создать композицию из примитивов по требованиям"
           ],
-          "status": "review"
+          "status": "ready"
         },
         {
           "id": "beginner-practice-architecture-scene",
@@ -974,7 +974,7 @@
           "outcomes": [
             "Воссоздать пропорции здания без готовых моделей"
           ],
-          "status": "review"
+          "status": "ready"
         },
         {
           "id": "beginner-practice-camera-light-practice",
@@ -989,7 +989,7 @@
           "outcomes": [
             "Самостоятельно добиться читаемого ракурса и освещения"
           ],
-          "status": "review"
+          "status": "ready"
         },
         {
           "id": "beginner-practice-reproduce",
@@ -1007,7 +1007,7 @@
           "outcomes": [
             "Воссоздать композицию по референсу и объяснить решения"
           ],
-          "status": "review"
+          "status": "ready"
         }
       ]
     },
@@ -1030,7 +1030,7 @@
           "outcomes": [
             "Составить план собственной сцены по ограничениям"
           ],
-          "status": "review"
+          "status": "ready"
         },
         {
           "id": "beginner-final-project-build",
@@ -1043,7 +1043,7 @@
           "outcomes": [
             "Реализовать лунную станцию с камерой, светом и материалами"
           ],
-          "status": "review"
+          "status": "ready"
         },
         {
           "id": "beginner-final-project-review",
@@ -1056,7 +1056,7 @@
           "outcomes": [
             "Подтвердить компетенции по рубрике и исправить дефекты"
           ],
-          "status": "review"
+          "status": "ready"
         }
       ]
     }

@@ -349,6 +349,10 @@ async function main() {
     assert.equal(await ratings.count(),7);
     for(let i=0;i<7;i++)await ratings.nth(i).selectOption('2');
     await rubricRegion.getByText(/100\/100. Порог самооценки достигнут/).waitFor();
+    await rubricRegion.getByRole('textbox').fill('Evidence: build and screenshots');
+    await page.reload();
+    await rubricRegion.getByText(/100\/100. Порог самооценки достигнут/).waitFor();
+    assert.equal(await rubricRegion.getByRole('textbox').inputValue(),'Evidence: build and screenshots');
     await ratings.nth(1).selectOption('1');
     await rubricRegion.getByText(/92.5\/100. Требуется доработка/).waitFor();
     await page.goto(address + 'labs/transform/');
