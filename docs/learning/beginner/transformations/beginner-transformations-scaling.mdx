@@ -1,0 +1,51 @@
+---
+title: Scaling
+slug: /beginner/beginner-transformations-scaling
+sidebar_position: 3
+---
+
+import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
+import LessonProgress from '@site/src/components/education/LessonProgress';
+import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
+import TransformLab from '@site/src/demonstrations/transform/TransformLab';
+
+# Scaling
+
+<LessonPrerequisites id="beginner-transformations-scaling" />
+
+Scaling — коэффициент изменения размеров относительно исходной геометрии. Это не абсолютный размер и не координата. Значение 1 сохраняет размер, 2 удваивает, 0,5 уменьшает вдвое.
+
+## Равномерный масштаб
+
+```ts
+const mesh = MeshBuilder.CreateBox('crate', {
+  width: 2, height: 1, depth: 3,
+}, scene);
+mesh.scaling.setAll(2);
+```
+
+Итоговые локальные размеры вдоль преобразованных осей равны 4, 2, 6. Массив исходных позиций и число вершин не изменяются. В примерах предполагаем положительный масштаб и отсутствие родительских трансформаций.
+
+Для центрированной коробки без наклона вокруг X/Z и со стандартным pivot, стоящей на горизонтальном полу, после масштабирования высота центра должна соответствовать половине новой высоты. Масштаб не поднимает центр автоматически.
+
+## Исследование
+
+<TransformLab />
+
+Вкладка Scaling: выставьте все три коэффициента в 2. Затем в 0,5. Сравните с сеткой. Измерьте длину исходной стороны 1,6 в X: ожидаются 3,2 и 0,8. Не оценивайте размер только по пикселям: перспектива и камера влияют на изображение.
+
+## Практика
+
+В first-scene создайте куб со стороной 1,5. Сделайте его итоговую сторону 3 без пересоздания геометрии. Поднимите центр так, чтобы куб касался пола. Выведите getTotalVertices() до и после. Затем верните исходный масштаб и заново вычислите высоту.
+
+<details><summary>Решение</summary>scaling.setAll(2), position.y = 1,5. Для возврата scaling.setAll(1), position.y = 0,75. Число вершин остаётся неизменным.</details>
+
+<KnowledgeCheck questions={[{prompt:"Какой масштаб даёт сторону 6 для исходной стороны 3?",options:["2","6","0,5"],answer:0,explanation:"Итоговый размер = исходный размер × коэффициент."},{prompt:"Что происходит с числом вершин при scaling?",options:["Обычно остаётся прежним","Удваивается вместе с размером"],answer:0,explanation:"Scaling меняет трансформацию, а не геометрические данные."}]} />
+
+## Источники
+
+- [Mesh transformations](https://doc.babylonjs.com/features/featuresDeepDive/mesh/transforms/)
+- [TransformNode API](https://doc.babylonjs.com/typedoc/classes/_babylonjs_core.TransformNode)
+
+
+<LessonProgress id="beginner-transformations-scaling" />

@@ -1,0 +1,51 @@
+---
+title: SpotLight
+slug: /beginner/beginner-lighting-spot
+sidebar_position: 5
+---
+
+import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
+import LessonProgress from '@site/src/components/education/LessonProgress';
+import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
+import LightStudio from '@site/src/demonstrations/lighting/LightStudio';
+
+# SpotLight
+
+<LessonPrerequisites id="beginner-lighting-spot" />
+
+Прожектор шлюза освещает ограниченную область. SpotLight совмещает позицию локального источника с направлением и угловой областью излучения. Это не просто PointLight с меньшей интенсивностью.
+
+## Положение, направление и конус
+
+```ts
+import { SpotLight, Vector3 } from '@babylonjs/core';
+
+const position = new Vector3(0, 4, -2);
+const target = new Vector3(0, 0, 2);
+const direction = target.subtract(position).normalize();
+const spot = new SpotLight('projector', position, direction,
+  55 * Math.PI / 180, 2, scene);
+spot.range = 10;
+```
+
+Angle задаёт полный угол конуса в радианах, exponent влияет на угловое распределение вклада. Range ограничивает дальность. Не путайте угол с радиусом освещённого пятна. На плоскости, перпендикулярной оси конуса, идеальная геометрическая граница имеет радиус r = d × tan(angle / 2), где d — расстояние вдоль оси. Реальная яркость внутри пятна зависит от falloff, exponent, материала, ориентации поверхности и других факторов.
+
+<LightStudio kind="spot" />
+
+Начните с 55°, затем установите 20° и 100°, не меняя позицию. Сравните область света на полу. Поверните азимут и наблюдайте перемещение пятна. Пол расположен горизонтально, а направление источника наклонено, поэтому пятно не обязано быть кругом.
+
+## Практика: свет шлюза
+
+Создайте два прожектора на высоте 4, направленных на две разные точки пола. Для первого используйте угол 30°, для второго 75°. Перед запуском предскажите, какой даст более широкую область на перпендикулярном сечении. Затем поменяйте только направление первого.
+
+<details><summary>Критерии</summary>Оба источника направлены на свои цели через разность координат. Углы переводятся в радианы. При одинаковой осевой глубине d = 3 идеальные радиусы для 30° и 75° составляют примерно 0,80 и 2,30 единицы; это не измерение реальной освещённой области на наклонной поверхности. При смене направления первого его позиция сохраняется. Объясните различие геометрической границы конуса и видимой яркости.</details>
+
+<KnowledgeCheck questions={[{prompt:"Что задаёт angle?",options:["Полный угол конуса","Координату источника","Диаметр Mesh"],answer:0,explanation:"Это угловой параметр в радианах."},{prompt:"Как направить прожектор из A в B?",options:["B.subtract(A).normalize()","A.subtract(B).normalize()"],answer:0,explanation:"Направление распространения света ведёт от источника к цели."}]} />
+
+## Источники
+
+- [Introduction to Lights](https://doc.babylonjs.com/features/featuresDeepDive/lights/lights_introduction/)
+- [SpotLight API](https://doc.babylonjs.com/typedoc/classes/_babylonjs_core.SpotLight)
+
+
+<LessonProgress id="beginner-lighting-spot" />

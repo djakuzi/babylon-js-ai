@@ -1,0 +1,15 @@
+node_modules/
+build/
+dist/
+.docusaurus/
+.cache/
+coverage/
+playwright-report/
+test-results/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+
+/apps/documentation/static/search-index.json

@@ -1,0 +1,71 @@
+---
+title: Engine
+slug: /beginner/beginner-engine-scene-engine
+sidebar_position: 1
+---
+
+import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
+import LessonProgress from '@site/src/components/education/LessonProgress';
+import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
+
+
+# Engine
+
+<LessonPrerequisites id="beginner-engine-scene-engine" />
+
+Engine связывает приложение с графической инфраструктурой браузера. Он управляет контекстом, ресурсами backend, размером области рендеринга и планированием кадров. Сцена использует эту инфраструктуру, а не заменяет её.
+
+## От Canvas до GPU
+
+```mermaid
+flowchart LR
+  A["Canvas: область вывода"] --> B["Engine: управление backend"]
+  C["Scene: данные мира"] --> B
+  B --> D["WebGL"]
+  D --> E["GPU"]
+```
+
+Создание Engine — не создание мира. На одном Engine может существовать несколько сцен, но для первого приложения обычно нужен один Engine на canvas. Не создавайте новый Engine каждый раз, когда пользователь двигает слайдер.
+
+```ts
+import { Engine } from '@babylonjs/core';
+
+function createEngine(canvas: HTMLCanvasElement): Engine {
+  if (!Engine.isSupported()) {
+    throw new Error('WebGL unavailable');
+  }
+  return new Engine(canvas, true);
+}
+```
+
+Второй аргумент запрашивает antialiasing. Это не обещание конкретного качества: доступность зависит от контекста и backend. Проверка поддержки также не гарантирует, что создание контекста успешно в текущих условиях, поэтому обработка исключений необходима.
+
+## Диагностический снимок
+
+После создания Engine можно узнать фактические размеры буфера и версию WebGL:
+
+```ts
+console.table({
+  width: engine.getRenderWidth(),
+  height: engine.getRenderHeight(),
+  webGLVersion: engine.webGLVersion,
+});
+```
+
+Этот код выполняйте в самостоятельном first-scene после создания Engine. Числа описывают графический контекст, а не размер объекта или камеру.
+
+## Практика
+
+В first-scene измените второй аргумент Engine с true на false. Сравните края куба при одинаковом размере окна. Не делайте вывод, что разницы всегда не будет или что сглаживание всегда доступно. Затем выведите версию WebGL и размеры буфера.
+
+<details><summary>Критерии и подсказка</summary>В проекте один Engine, созданный вне render callback; диагностика показывает ненулевой буфер. Объясните, почему создание нового Engine при каждом изменении цвета ошибочно: контекст и ресурсы имеют собственный жизненный цикл.</details>
+
+<KnowledgeCheck questions={[{prompt:"Что является ответственностью Engine?",options:["Хранение товарной корзины","Управление графическим backend","Определение всех объектов мира"],answer:1,explanation:"Engine предоставляет графическую инфраструктуру; мир описывает Scene."},{prompt:"Нужно ли пересоздавать Engine при смене цвета материала?",options:["Да","Нет","Только при 60 FPS"],answer:1,explanation:"Меняется состояние материала, а не владелец графического контекста."}]} />
+
+## Источники
+
+- [Babylon.js Engine API](https://doc.babylonjs.com/typedoc/classes/_babylonjs_core.Engine)
+- [AbstractEngine](https://doc.babylonjs.com/typedoc/classes/_babylonjs_core.AbstractEngine)
+
+
+<LessonProgress id="beginner-engine-scene-engine" />

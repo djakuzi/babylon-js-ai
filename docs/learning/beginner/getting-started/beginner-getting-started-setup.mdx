@@ -1,0 +1,108 @@
+---
+title: Подготовка TypeScript-проекта
+slug: /beginner/beginner-getting-started-setup
+sidebar_position: 1
+---
+
+import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
+import LessonProgress from '@site/src/components/education/LessonProgress';
+import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
+
+
+# Подготовка TypeScript-проекта
+
+<LessonPrerequisites id="beginner-getting-started-setup" />
+
+Цель — запустить 3D-приложение без React и без учебной оболочки. Тогда вы сможете отделить жизненный цикл графики от жизненного цикла UI.
+
+## Инструменты
+
+Node.js 22.12 или выше в пределах 22-й ветки, npm, современный браузер с WebGL, редактор. Vite нужен для запуска модульного TypeScript-проекта и сборки браузерных файлов; он не рисует 3D. TypeScript проверяет типы, Babylon.js создаёт графическую сцену.
+
+```bash
+node --version
+npm --version
+git clone --branch development https://github.com/djakuzi/babylon-js-ai.git
+cd babylon-js-ai/apps/documentation/examples/first-scene
+npm ci
+npm run dev
+```
+
+Откройте адрес, который напечатает Vite. Для production-сборки используйте `npm run build`. В репозитории уже есть lock-файл; используйте `npm ci` для воспроизводимой установки.
+
+Исходники: [first-scene](https://github.com/djakuzi/babylon-js-ai/tree/development/apps/documentation/examples/first-scene).
+
+## Как взаимодействуют инструменты
+
+```mermaid
+flowchart TD
+ A["package.json + package-lock.json"] --> B["npm ci: установленные зависимости"]
+ B --> C["TypeScript: проверка типов"]
+ B --> D["Vite: dev-сервер и сборка"]
+ E["src + index.html"] --> C
+ E --> D
+ D --> F["Браузер: JS и Canvas"]
+ F --> G["Babylon.js: Engine и Scene"]
+```
+
+TypeScript не запускает графический движок. Vite не проверяет все типы сам по себе. Только после загрузки модулей браузером Babylon.js создаёт графическую инфраструктуру.
+
+## Как устроен проект
+
+```text
+first-scene/
+  index.html
+  package.json
+  package-lock.json
+  tsconfig.json
+  src/
+    main.ts
+    world.ts
+    style.css
+```
+
+HTML содержит canvas и модульный вход. main.ts подключает движок к DOM, world.ts создаёт содержимое сцены, CSS определяет размер области вывода. Такое разделение позволяет проверять и переиспользовать создание мира независимо от UI.
+
+### Зависимости и команды
+
+В package.json указаны точные версии @babylonjs/core, TypeScript и Vite. npm install разрешает также транзитивные зависимости и создаёт package-lock.json. npm run dev запускает сервер разработки; npm run build сначала выполняет проверку типов, затем сборку. Сам Vite транспилирует TS, но не заменяет проверку tsc.
+
+## Если создаёте проект с нуля
+
+```bash
+mkdir first-scene
+cd first-scene
+npm init -y
+npm install --save-exact @babylonjs/core@9.38.1
+npm install -D --save-exact typescript@5.9.3 vite@7.2.2
+npm pkg set type=module scripts.dev=vite "scripts.build=tsc --noEmit && vite build"
+```
+
+Скопируйте HTML, TS, CSS и tsconfig из примера. Запустите dev. Не открывайте index.html через file://: сервер разработки обеспечивает корректную загрузку модулей.
+
+## Диагностика
+
+| Симптом | Что проверить |
+| --- | --- |
+| npm не найден | Установку Node.js и PATH |
+| Unsupported engine | Версию Node |
+| Failed to resolve import | Установку зависимости и имя импорта |
+| Браузер показывает ошибку WebGL | Поддержку WebGL, настройки браузера и консоль |
+| Пустая страница | Ошибки JS и наличие canvas |
+
+## Самостоятельная задача
+
+Запустите проект, затем выполните production build. Найдите папку dist и объясните, почему браузеру больше не требуется исходный TypeScript. Измените title в HTML и убедитесь, что меняется заголовок вкладки, а не геометрия сцены.
+
+Критерий: проект запускается и собирается, вы различаете обязанности npm, Vite, TypeScript и Babylon.js.
+
+<KnowledgeCheck questions={[{prompt:"Что проверяет tsc --noEmit?",options:["Типы без генерации JS","Поддержку WebGL","Частоту кадров"],answer:0,explanation:"Компилятор проверяет типы; Vite отдельно собирает браузерные файлы."},{prompt:"Зачем dev-сервер?",options:["Создаёт GPU","Обслуживает модули и ресурсы","Заменяет Scene"],answer:1,explanation:"Сервер обеспечивает загрузку приложения, а не графические вычисления."}]} />
+
+## Источники
+
+- [Vite: Getting Started](https://vite.dev/guide/)
+- [Babylon.js: ES6 packages](https://doc.babylonjs.com/setup/frameworkPackages/es6Support/)
+- [TypeScript: tsconfig](https://www.typescriptlang.org/docs/handbook/tsconfig-json.html)
+
+
+<LessonProgress id="beginner-getting-started-setup" />

@@ -1,0 +1,53 @@
+---
+title: Локальное и мировое пространство
+slug: /beginner/beginner-transformations-spaces
+sidebar_position: 5
+---
+
+import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
+import LessonProgress from '@site/src/components/education/LessonProgress';
+import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
+import SpacePivotLab from '@site/src/demonstrations/transform/SpacePivotLab';
+
+# Локальное и мировое пространство
+
+<LessonPrerequisites id="beginner-transformations-spaces" />
+
+Представьте аппарат на поверхности Луны. Команда «двигаться вперёд» зависит от его ориентации, а команда «двигаться на восток» — от выбранных осей мира. Это два различных способа описания перемещения.
+
+## Два базиса
+
+Мировые оси закреплены в сцене. Локальные оси связаны с объектом и поворачиваются вместе с ним. В начальном состоянии без вращения они совпадают по направлениям, но после поворота вокруг Y локальная X может смотреть вдоль мировой Z.
+
+```ts
+import { Axis, Space } from '@babylonjs/core';
+
+mesh.rotation.y = Math.PI / 2;
+mesh.translate(Axis.X, 2, Space.WORLD);
+```
+
+Эта команда перемещает объект на две единицы вдоль мировой X. Если заменить WORLD на LOCAL, команда использует локальную X объекта. Здесь предполагаются единичный масштаб и отсутствие родителя. В лаборатории перед каждым экспериментом позиция возвращается в начало, чтобы сравнить одинаковые исходные условия.
+
+<SpacePivotLab mode="space" />
+
+Установите вращение Y = 90° и смещение 2. Сравните World и Local. Длинные цветные линии закреплены в мире; короткие с цветными точками поворачиваются вместе с дверью. Оранжевый маркер закреплён на положительном конце локальной X. Затем верните угол 0°: оба направления совпадут. Снимите показания мирового центра в каждом режиме. Для исходной LH-сцены, угла +90° вокруг Y и смещения 2 ожидаются World = (2; 0; 0), Local = (0; 0; −2).
+
+## Положение не равно локальному движению
+
+Для объекта без родителя увеличение mesh.position.x изменяет его положение вдоль мировой X. Это не то же самое, что движение вдоль повернутой локальной X. У дочерних узлов position относится к пространству родителя, а преобразование в мировое пространство учитывает иерархию. Подробный scene graph и матрицы — Middle.
+
+## Практика
+
+В first-scene создайте вытянутый транспорт с маркером спереди. Поверните его на четверть оборота вокруг Y, затем выполните translate вдоль локальной X и отдельно вдоль мировой X из одинакового начального положения. Запишите итоговые позиции и объясните различие.
+
+<details><summary>Критерии</summary>При 90° и единичном масштабе два перемещения перпендикулярны. При нулевом угле совпадают. Смена камеры не меняет ни одну конечную позицию. Перед повтором обязательно восстановите исходное состояние.</details>
+
+<KnowledgeCheck questions={[{prompt:"Какие оси поворачиваются вместе с объектом?",options:["Локальные","Мировые"],answer:0,explanation:"Локальный базис связан с ориентацией объекта."},{prompt:"Как переместиться вдоль мировой X независимо от поворота?",options:["translate(Axis.X, 2, Space.WORLD)","translate(Axis.X, 2, Space.LOCAL)"],answer:0,explanation:"WORLD задаёт мировое направление."}]} />
+
+## Источники
+
+- [TransformNode API: translate](https://doc.babylonjs.com/typedoc/classes/_babylonjs_core.TransformNode)
+- [Rotation Conventions](https://doc.babylonjs.com/features/featuresDeepDive/mesh/transforms/center_origin/rotation_conventions/)
+
+
+<LessonProgress id="beginner-transformations-spaces" />

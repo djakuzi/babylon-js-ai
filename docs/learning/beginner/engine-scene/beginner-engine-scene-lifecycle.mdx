@@ -1,0 +1,67 @@
+---
+title: Жизненный цикл сцены
+slug: /beginner/beginner-engine-scene-lifecycle
+sidebar_position: 4
+---
+
+import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
+import LessonProgress from '@site/src/components/education/LessonProgress';
+import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
+import LifecycleLab from '@site/src/demonstrations/engine-scene/LifecycleLab';
+
+# Жизненный цикл сцены
+
+<LessonPrerequisites id="beginner-engine-scene-lifecycle" />
+
+Frontend-разработчик привык к mount и unmount. Графический контекст требует дополнительной дисциплины: удаление React-компонента или DOM-элемента само по себе не означает корректное освобождение созданных ресурсов.
+
+## Последовательность владения
+
+```mermaid
+flowchart TD
+  A["Canvas доступен"] --> B["Engine создан"]
+  B --> C["Scene и объекты созданы"]
+  C --> D["Подписки и цикл подключены"]
+  D --> E["Работа / пауза / возобновление"]
+  E --> F["Остановить цикл и убрать внешние подписки"]
+  F --> G["Освободить Scene"]
+  G --> H["Освободить Engine, если он принадлежит приложению"]
+```
+
+Ресурс имеет владельца: код, который отвечает за его создание и завершение. В самостоятельном first-scene точка входа владеет Engine и сценой. В лабораториях владелец — SceneCanvas. Сама фабрика сцены не запускает цикл, поэтому не конкурирует с владельцем.
+
+## Сценарий повторного входа
+
+Если пользователь переходит между страницами, новый экземпляр может создаваться после удаления прежнего. Ошибка возникает, когда старый callback продолжает ссылаться на старую сцену, а новый уже создаёт свои ресурсы.
+
+```ts
+type Stop = () => void;
+
+function subscribeResize(engine: import('@babylonjs/core').Engine): Stop {
+  const resize = () => engine.resize();
+  window.addEventListener('resize', resize);
+  return () => window.removeEventListener('resize', resize);
+}
+```
+
+Здесь функция возвращает операцию очистки. Владелец сохраняет её и выполняет перед освобождением Engine.
+
+<LifecycleLab />
+
+Модель намеренно требует явной остановки перед удалением сцены. Это дисциплина проекта, а не утверждение, что все иные последовательности запрещены API.
+
+## Практика
+
+Нарисуйте жизненный цикл компонента 3D-просмотрщика, который открывается в модальном окне. Обозначьте владельца canvas, Engine, Scene, цикла и resize-подписки. Пользователь открывает окно дважды: сколько экземпляров каждого ресурса должно оставаться после закрытия?
+
+<details><summary>Критерии</summary>Для одного активного окна — один набор ресурсов. После закрытия — ноль принадлежащих ему Engine, Scene, callbacks и внешних подписок. Если Engine общий, окно не уничтожает его, а освобождает только принадлежащую ему сцену и подписки.</details>
+
+<KnowledgeCheck questions={[{prompt:"Кто отвечает за удаление внешней DOM-подписки?",options:["Код, который ею владеет","Материал","GPU автоматически"],answer:0,explanation:"Внешняя подписка — ресурс приложения."},{prompt:"Должна ли фабрика мира самостоятельно запускать второй цикл?",options:["Да","Нет, если цикл принадлежит внешнему владельцу"],answer:1,explanation:"Единый владелец предотвращает конфликт управления кадрами."}]} />
+
+## Источники
+
+- [Babylon.js and React](https://doc.babylonjs.com/communityExtensions/Babylon.js%2BExternalLibraries/BabylonJS_and_ReactJS/)
+- [MDN: removeEventListener](https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/removeEventListener)
+
+
+<LessonProgress id="beginner-engine-scene-lifecycle" />

@@ -1,0 +1,13 @@
+{
+  "extraKnownMarketplaces": {
+    "babylon-academy-local": {
+      "source": {
+        "source": "directory",
+        "path": "./.ai-core"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "babylon-academy@babylon-academy-local": true
+  }
+}

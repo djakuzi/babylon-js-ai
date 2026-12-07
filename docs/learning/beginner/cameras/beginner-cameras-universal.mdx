@@ -1,0 +1,54 @@
+---
+title: UniversalCamera
+slug: /beginner/beginner-cameras-universal
+sidebar_position: 4
+---
+
+import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
+import LessonProgress from '@site/src/components/education/LessonProgress';
+import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
+import NavigationLab from '@site/src/demonstrations/cameras/NavigationLab';
+
+# UniversalCamera
+
+<LessonPrerequisites id="beginner-cameras-universal" />
+
+В орбитальном просмотрщике мы вращаемся вокруг объекта. Для осмотра интерьера, прохода между модулями станции или исследования местности требуется свободное перемещение самого наблюдателя.
+
+## Настройка
+
+```ts
+import { UniversalCamera, Vector3 } from '@babylonjs/core';
+
+const camera = new UniversalCamera('walk', new Vector3(0, 2, -8), scene);
+camera.setTarget(Vector3.Zero());
+camera.speed = 0.3;
+scene.activeCamera = camera;
+camera.attachControl(canvas, true);
+```
+
+UniversalCamera поддерживает встроенные способы ввода, в том числе клавиатуру и указатель. Speed влияет на скорость перемещения, но не следует считать его физической скоростью в метрах в секунду без проверки модели движения. Для просмотра интерьера высота position.y определяет исходный уровень наблюдателя.
+
+<NavigationLab />
+
+Выберите Universal, щёлкните canvas и используйте стрелки. Перетаскивайте указатель для изменения взгляда. Сравните с ArcRotate: при свободном перемещении наблюдатель не обязан сохранять объект в центре. В лаборатории нет коллизий, поэтому можно проходить сквозь объекты; это ожидаемо.
+
+## Что камера не делает автоматически
+
+Камера сама по себе не является персонажем, физическим телом или системой навигации. Стены из Mesh не ограничивают её движение автоматически. Столкновения, гравитация и физические системы относятся к последующим уровням.
+
+## Практика
+
+В first-scene замените орбитальную камеру на UniversalCamera. Создайте два ряда ориентиров, оставив проход шириной 3 единицы. Настройте начальную позицию на высоте 1,7. Добавьте возврат позиции и направления взгляда. Проверьте вход и выход из canvas с клавиатуры.
+
+<details><summary>Критерии</summary>Свободное перемещение и обзор работают; кнопка возврата восстанавливает ракурс без пересоздания камеры; управление не захватывает клавиатуру после удаления сцены. Отсутствие столкновений явно обозначено.</details>
+
+<KnowledgeCheck questions={[{prompt:"Какая камера подходит для свободного осмотра интерьера?",options:["UniversalCamera","Только ArcRotateCamera"],answer:0,explanation:"Свободная камера не привязана к орбите вокруг цели."},{prompt:"Появляются ли столкновения только из-за создания стен MeshBuilder?",options:["Нет","Да"],answer:0,explanation:"Геометрия сама по себе не включает систему столкновений."}]} />
+
+## Источники
+
+- [UniversalCamera API](https://doc.babylonjs.com/typedoc/classes/_babylonjs_core.UniversalCamera)
+- [Cameras](https://doc.babylonjs.com/features/featuresDeepDive/cameras/)
+
+
+<LessonProgress id="beginner-cameras-universal" />

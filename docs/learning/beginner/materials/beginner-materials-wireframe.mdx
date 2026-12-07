@@ -1,0 +1,49 @@
+---
+title: Wireframe
+slug: /beginner/beginner-materials-wireframe
+sidebar_position: 8
+---
+
+import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
+import LessonProgress from '@site/src/components/education/LessonProgress';
+import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
+import MaterialStudio from '@site/src/demonstrations/materials/MaterialStudio';
+
+
+# Wireframe
+
+<LessonPrerequisites id="beginner-materials-wireframe" />
+
+Каркасный режим позволяет увидеть линии треугольников, из которых построена поверхность. Это полезный инструмент для проверки детализации, диагоналей и изменений геометрии, но не способ автоматически улучшить производительность или заменить инспектор.
+
+## Включение каркаса
+
+```ts
+material.wireframe = true;
+// Вернуть обычный режим:
+material.wireframe = false;
+```
+
+Это свойство материала. Если несколько Mesh используют один материал, переключение затронет все такие объекты. Геометрия при этом не пересоздаётся. Каркас может показывать рёбра триангуляции, включая диагонали квадратных граней; это не то же самое, что контур объекта.
+
+<MaterialStudio mode="wireframe" />
+
+Сравните сферу в двух режимах. Включите общий материал сферы и куба. Оба переходят в wireframe. Верните отдельный материал кубу: каркас остаётся только у сферы. Сохраните тот же масштаб и ракурс.
+
+Для сравнения детализации используйте [Geometry Explorer](/learn/beginner/beginner-geometry-meshbuilder/): там доступны фактические счётчики вершин и индексов. Здесь исследуется именно свойство Material, а не параметр построения геометрии.
+
+## Практика: диагностический режим
+
+В first-scene добавьте кнопку «Показать каркас». В сцене есть три Mesh, из которых два используют общий материал. Реализуйте сначала общий переключатель материала, затем независимый режим для одного Mesh через отдельный материал. Выведите getTotalVertices и getTotalIndices до и после.
+
+<details><summary>Критерии</summary>Числа геометрии совпадают. Каркас включается и отключается без создания нового Engine или Mesh. При независимом переключении остальные объекты не меняются. Объясните, почему wireframe не является отдельным алгоритмом упрощения геометрии.</details>
+
+<KnowledgeCheck questions={[{prompt:"Изменяется ли исходная Geometry при material.wireframe = true?",options:["Нет","Да, удаляются все треугольники"],answer:0,explanation:"Меняется режим отображения."},{prompt:"Почему два Mesh могут одновременно перейти в каркас?",options:["У них общий Material","У них одинаковая позиция"],answer:0,explanation:"Wireframe — свойство материала, которым они делятся."}]} />
+
+## Источники
+
+- [Introduction to Materials](https://doc.babylonjs.com/features/featuresDeepDive/materials/using/materials_introduction)
+- [StandardMaterial API](https://doc.babylonjs.com/typedoc/classes/_babylonjs_core.StandardMaterial/)
+
+
+<LessonProgress id="beginner-materials-wireframe" />

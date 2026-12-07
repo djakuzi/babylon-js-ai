@@ -1,0 +1,61 @@
+---
+title: Диагностика трансформаций
+slug: /beginner/beginner-debugging-debug-transforms
+sidebar_position: 4
+---
+
+import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
+import LessonProgress from '@site/src/components/education/LessonProgress';
+import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
+import BrokenScene from '@site/src/demonstrations/debugging/BrokenScene';
+
+# Диагностика трансформаций
+
+<LessonPrerequisites id="beginner-debugging-debug-transforms" />
+
+Если объект виден, но расположен или ориентирован неверно, сравните исходную геометрию, фактическое состояние трансформаций и ожидаемый результат. Неправильный ракурс камеры может маскировать ошибку, поэтому проверяйте координаты и вид с нескольких сторон.
+
+## Четыре распространённые причины
+
+| Симптом | Проверка |
+| --- | --- |
+| Объект за пределами кадра | position и мировая позиция |
+| Объект схлопнулся | scaling, особенно нулевые значения |
+| Неожиданный угол | градусы, радианы, rotationQuaternion |
+| Объект вращается не вокруг нужной точки | pivot и выбранное пространство |
+
+Для Mesh без родителя и без смещения pivot свойство position описывает положение локального начала. При смещённом pivot не приравнивайте position к геометрическому центру: вычислите мировую позицию и точку вращения отдельно. При наличии родителя position выражена в его пространстве, а мировую позицию можно узнать через getAbsolutePosition(). Для актуального результата после изменения свойств можно принудительно вычислить мировую матрицу.
+
+```ts
+mesh.computeWorldMatrix(true);
+console.table({
+  local: mesh.position.toString(),
+  world: mesh.getAbsolutePosition().toString(),
+  rotationYDegrees: mesh.rotationQuaternion ? null : mesh.rotation.y * 180 / Math.PI,
+  scale: mesh.scaling.toString(),
+  pivot: mesh.getPivotPoint().toString(),
+  worldPivot: mesh.getAbsolutePivotPoint().toString(),
+});
+```
+
+Здесь вывод угла применим, если используется Euler rotation, а не активный rotationQuaternion. Проверяйте единицы. rotation.y = 90 означает 90 радианов, а не 90 градусов.
+
+<BrokenScene />
+
+Выберите сценарии 04–06. Для высоты используйте эталон Y = 1, для масштаба — 1, для ориентации — π/2. Найдите неверное значение в JSON до изменения. Восстановите только его и объясните эффект. Для pivot вернитесь в [Pivot Lab](/learn/beginner/beginner-transformations-pivot/) и сравните фактический центр вращения с ожидаемой петлёй.
+
+## Практика: сломанный шлюз
+
+Создайте дверь шириной 2 и заданной петлёй на левом крае. Намеренно установите pivot в центре, поверните дверь на 90°. Выведите локальный и абсолютный pivot. Затем исправьте центр трансформации, начиная с нулевого угла, и сравните положения петли при 0°, 45°, 90°.
+
+<details><summary>Критерии</summary>Указана ошибочная точка вращения и её исправление через setPivotPoint в локальном пространстве. Мировая позиция петли после исправления стабильна с небольшой числовой погрешностью. При проверке не путайте движение геометрического центра с ошибкой pivot.</details>
+
+<KnowledgeCheck questions={[{prompt:"Какой угол соответствует 90°?",options:["Math.PI / 2","90","Math.PI"],answer:0,explanation:"Babylon.js ожидает радианы."},{prompt:"Как проверить мировой pivot?",options:["getAbsolutePivotPoint()","getTotalIndices()"],answer:0,explanation:"Метод возвращает точку в мировом пространстве."}]} />
+
+## Источники
+
+- [TransformNode API](https://doc.babylonjs.com/typedoc/classes/_babylonjs_core.TransformNode/)
+- [Pivots](https://doc.babylonjs.com/features/featuresDeepDive/mesh/transforms/parent_pivot/pivots/)
+
+
+<LessonProgress id="beginner-debugging-debug-transforms" />

@@ -1,0 +1,49 @@
+---
+title: DirectionalLight
+slug: /beginner/beginner-lighting-directional
+sidebar_position: 3
+---
+
+import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
+import LessonProgress from '@site/src/components/education/LessonProgress';
+import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
+import LightStudio from '@site/src/demonstrations/lighting/LightStudio';
+
+# DirectionalLight
+
+<LessonPrerequisites id="beginner-lighting-directional" />
+
+Солнце настолько далеко от небольшого объекта, что направления падающих лучей можно считать почти параллельными. DirectionalLight моделирует этот случай: для базового освещения важно направление, а не удалённость от условной позиции источника.
+
+## Направление лучей
+
+```ts
+import { DirectionalLight, Vector3 } from '@babylonjs/core';
+
+const sun = new DirectionalLight('sun', new Vector3(0, -1, 1), scene);
+sun.intensity = 1;
+```
+
+Vector3 (0, −1, 1) описывает направление распространения света вниз и вдоль +Z. Это отличается от HemisphericLight, где направление задаёт сторону условного неба. Вектор не должен быть нулевым; для ясности можно использовать normalize().
+
+Если требуется направить луч из условной точки A к B, используйте B.subtract(A).normalize(). Сам DirectionalLight не превращается от этого в локальный источник. Свойство position существует и может иметь значение для других механизмов, например теневой камеры, но обычный направленный вклад не зависит от расстояния до position.
+
+<LightStudio kind="directional" />
+
+При неизменной интенсивности сравните азимуты −90° и +90°. Какие грани стали светлее? Поверните камеру, не меняя свет. Включите заполняющий источник и сравните читаемость тёмной стороны.
+
+## Практика
+
+Для лунной станции создайте три одинаковых куба в разных точках, с одинаковой ориентацией и материалом. Добавьте один DirectionalLight. Установите направление (−1, −1, 0), затем (1, −1, 0). Сравните диффузное освещение соответствующих граней.
+
+<details><summary>Критерии</summary>У одинаково ориентированных поверхностей одинаковый направленный диффузный вклад независимо от позиции. При смене знака X светлая сторона меняется. Для чистого сравнения отключите зеркальный вклад материала и не используйте тени.</details>
+
+<KnowledgeCheck questions={[{prompt:"Что определяет базовое освещение DirectionalLight?",options:["Направление лучей","Расстояние до position"],answer:0,explanation:"Направленный источник моделирует параллельные лучи."},{prompt:"Что означает direction (0, −1, 0)?",options:["Свет распространяется вниз","Свет распространяется вверх"],answer:0,explanation:"Отрицательная Y соответствует направлению вниз."}]} />
+
+## Источники
+
+- [Introduction to Lights](https://doc.babylonjs.com/features/featuresDeepDive/lights/lights_introduction/)
+- [DirectionalLight API](https://doc.babylonjs.com/typedoc/classes/_babylonjs_core.DirectionalLight)
+
+
+<LessonProgress id="beginner-lighting-directional" />

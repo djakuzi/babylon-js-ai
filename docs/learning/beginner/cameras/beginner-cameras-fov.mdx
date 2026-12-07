@@ -1,0 +1,56 @@
+---
+title: Field of View
+slug: /beginner/beginner-cameras-fov
+sidebar_position: 7
+---
+
+import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
+import LessonProgress from '@site/src/components/education/LessonProgress';
+import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
+import CameraSimulator from '@site/src/demonstrations/cameras/CameraSimulator';
+
+# Field of View
+
+<LessonPrerequisites id="beginner-cameras-fov" />
+
+FOV — угол поля зрения перспективной камеры. Узкий угол показывает меньший участок мира крупнее; широкий охватывает больше пространства. FOV не является расстоянием до объекта и не задаётся в пикселях.
+
+## Вертикальный и горизонтальный углы
+
+В режиме FOVMODE_VERTICAL_FIXED свойство fov задаёт вертикальный угол. Горизонтальный зависит от пропорций области вывода. При aspect = width / height:
+
+```ts
+const vertical = 60 * Math.PI / 180;
+const aspect = 16 / 9;
+const horizontal = 2 * Math.atan(Math.tan(vertical / 2) * aspect);
+```
+
+Результат около 91,5° по горизонтали. Это не простое умножение угла на aspect. Для обычной симметричной перспективы значения связаны через тангенс половины угла.
+
+```ts
+camera.fovMode = Camera.FOVMODE_VERTICAL_FIXED;
+camera.fov = 45 * Math.PI / 180;
+```
+
+## Изменить FOV или переместить камеру?
+
+<CameraSimulator />
+
+При фиксированном Distance сравните FOV 30° и 90°. Узкий угол увеличивает изображение обоих кубов, но их относительный размер при неизменном положении наблюдателя сохраняется (если нет отсечения). Теперь верните FOV = 55° и измените Distance. Меняется точка наблюдения и отношение глубин объектов. Это причина, по которой перемещение камеры и оптическое приближение не эквивалентны.
+
+При широком FOV объекты вблизи краёв могут выглядеть сильно растянутыми на плоскости изображения. Не путайте обычную перспективную проекцию с радиальными искажениями реального объектива.
+
+## Практика
+
+В сцене с ближней и дальней плоскими табличками, перпендикулярными направлению взгляда, настройте FOV 35°, 55° и 80° из одной позиции. Для каждого измерьте отношение видимых высот. Затем измените расстояние до сцены при одном FOV. Объясните, почему положение камеры важно для перспективных отношений.
+
+<details><summary>Критерии</summary>При смене угла размеры обеих полностью видимых плоских табличек изменяются с общим коэффициентом; отношение глубин не меняется. При перемещении камеры отношение меняется. Значения в UI конвертируются в радианы.</details>
+
+<KnowledgeCheck questions={[{prompt:"Какие единицы принимает camera.fov?",options:["Радианы","Пиксели","Метры"],answer:0,explanation:"Угол задаётся в радианах."},{prompt:"Эквивалентно ли изменение FOV перемещению камеры для всех объектов?",options:["Нет","Да"],answer:0,explanation:"Перемещение меняет относительные глубины."}]} />
+
+## Источники
+
+- [Camera API: fov, fovMode](https://doc.babylonjs.com/typedoc/classes/_babylonjs_core.Camera)
+
+
+<LessonProgress id="beginner-cameras-fov" />

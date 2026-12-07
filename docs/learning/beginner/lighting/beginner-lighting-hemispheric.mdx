@@ -1,0 +1,54 @@
+---
+title: HemisphericLight
+slug: /beginner/beginner-lighting-hemispheric
+sidebar_position: 2
+---
+
+import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
+import LessonProgress from '@site/src/components/education/LessonProgress';
+import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
+import LightStudio from '@site/src/demonstrations/lighting/LightStudio';
+
+# HemisphericLight
+
+<LessonPrerequisites id="beginner-lighting-hemispheric" />
+
+Когда на модели есть только один жёсткий направленный источник, часть поверхности может оказаться слишком тёмной. HemisphericLight удобно использовать для приближённого освещения от окружения, например от неба и земли.
+
+## Направление и два цвета
+
+```ts
+import { Color3, HemisphericLight, Vector3 } from '@babylonjs/core';
+
+const sky = new HemisphericLight('sky', new Vector3(0, 1, 0), scene);
+sky.diffuse = new Color3(0.8, 0.9, 1);
+sky.groundColor = new Color3(0.2, 0.15, 0.1);
+sky.specular = Color3.Black();
+sky.intensity = 0.8;
+```
+
+Direction задаёт направление условного неба. При +Y поверхность, обращённая вверх, получает преимущественно diffuse, а поверхность, обращённая вниз, — groundColor. Для промежуточных нормалей вклад смешивается. Это не позиционный источник и не реальная карта окружения; физически корректное освещение окружением изучается на Middle.
+
+<LightStudio kind="hemispheric" />
+
+Установите белый цвет света и тёмный цвет земли. Осмотрите сферу снизу и сверху. Затем задайте яркий цвет земли. Измените азимут, сохраняя цвета, и наблюдайте перемещение цветового перехода. В лаборатории направление наклонено, чтобы различие было заметно даже при исходной камере.
+
+## Почему это не солнце
+
+У HemisphericLight нет единственной точки, из которой исходят лучи, и нет конуса освещения. Он удобен для равномерно читаемой сцены, но не заменяет направленный свет, если нужно подчеркнуть форму за счёт контраста сторон.
+
+## Практика
+
+Создайте сцену с серым кубом, расположенным выше пола, и сферой. Оставьте только HemisphericLight. Сделайте условное небо холодным, землю тёплой. Затем задайте обоим цветам одинаковые значения и сравните диффузный контраст. Не меняйте материал между опытами.
+
+<details><summary>Критерии</summary>Верх и низ поверхности различаются по цвету, пока параметры неба и земли различны. При одинаковых цветах этот диффузный градиент исчезает; для чистого сравнения оставьте только этот источник и отключите specular у света и материала. Вы объясняете, почему direction не является положением лампы.</details>
+
+<KnowledgeCheck questions={[{prompt:"Что определяет groundColor?",options:["Вклад противоположной полусферы","Цвет Mesh пола","Положение камеры"],answer:0,explanation:"Это параметр света, а не материала пола."},{prompt:"Какой источник подходит для простого заполнения теневых сторон?",options:["HemisphericLight","MeshBuilder"],answer:0,explanation:"Полусферическая модель приближает свет окружения."}]} />
+
+## Источники
+
+- [Introduction to Lights](https://doc.babylonjs.com/features/featuresDeepDive/lights/lights_introduction/)
+- [HemisphericLight API](https://doc.babylonjs.com/typedoc/classes/_babylonjs_core.HemisphericLight)
+
+
+<LessonProgress id="beginner-lighting-hemispheric" />

@@ -1,0 +1,73 @@
+---
+title: Vector3
+slug: /beginner/beginner-mathematics-vector3
+sidebar_position: 4
+---
+
+import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
+import LessonProgress from '@site/src/components/education/LessonProgress';
+import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
+import VectorLab from '@site/src/demonstrations/mathematics/VectorLab';
+
+# Vector3
+
+<LessonPrerequisites id="beginner-mathematics-vector3" />
+
+Vector3 — класс Babylon.js для хранения трёх числовых компонентов. Он используется для координат точек, направлений, смещений, размеров и других величин. Тип данных один, смысл определяется задачей.
+
+## Создание и чтение
+
+```ts
+import { Vector3 } from '@babylonjs/core';
+
+const p = new Vector3(1, 2, -1);
+console.log(p.x, p.y, p.z);
+const origin = Vector3.Zero();
+```
+
+Zero создаёт вектор (0, 0, 0). Он может представлять начало координат или нулевое смещение. Числа Vector3 не обязательно целые.
+
+## Ссылки и копирование
+
+Vector3 — изменяемый объект JavaScript, а не примитив.
+
+```ts
+const a = new Vector3(1, 2, 3);
+const alias = a;
+alias.x = 9;
+// a.x тоже 9
+
+const copy = a.clone();
+copy.y = 0;
+// a.y по-прежнему 2
+```
+
+Присваивание ссылки не создаёт независимый экземпляр. Для изменения существующего вектора из другого используйте copyFrom; для отдельной копии — clone. В Babylon.js это важно, когда свойства объекта хранят Vector3.
+
+```ts
+const target = new Vector3(2, 1, -3);
+mesh.position.copyFrom(target);
+```
+
+Код сохраняет существующий объект position и копирует компоненты target. Не путайте копирование значений с общим владением ссылкой.
+
+## Исследование
+
+<VectorLab mode="point" />
+
+Задайте A = (−2, 3, 1), затем прочитайте сгенерированный код. Объясните, какие числа попадут в position. Поверните камеру и проверьте, что строка кода не меняется.
+
+## Самостоятельная задача
+
+Создайте позицию spawn = (1, 0, 2). Получите независимую копию, измените её Z на −3 и назначьте копию второму объекту. Исходная позиция должна остаться неизменной.
+
+<details><summary>Решение</summary>Используйте spawn.clone(), затем copy.z = -3; второму mesh назначьте компоненты через mesh.position.copyFrom(copy). Проверьте spawn.z === 2.</details>
+
+<KnowledgeCheck questions={[{prompt:"Что создаёт a.clone()?",options:["Независимую копию вектора","Ещё одно имя той же ссылки","Материал"],answer:0,explanation:"clone создаёт новый объект с теми же компонентами."},{prompt:"Какие компоненты у Vector3.Zero()?",options:["(1, 1, 1)","(0, 0, 0)"],answer:1,explanation:"Все три компонента равны нулю."}]} />
+
+## Источники
+
+- [Vector3 API](https://doc.babylonjs.com/typedoc/classes/_babylonjs_core.Vector3)
+
+
+<LessonProgress id="beginner-mathematics-vector3" />

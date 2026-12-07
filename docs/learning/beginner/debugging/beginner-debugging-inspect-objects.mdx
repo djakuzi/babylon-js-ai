@@ -1,0 +1,58 @@
+---
+title: Исследование объектов сцены
+slug: /beginner/beginner-debugging-inspect-objects
+sidebar_position: 2
+---
+
+import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
+import LessonProgress from '@site/src/components/education/LessonProgress';
+import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
+import BrokenScene from '@site/src/demonstrations/debugging/BrokenScene';
+
+# Исследование объектов сцены
+
+<LessonPrerequisites id="beginner-debugging-inspect-objects" />
+
+Ошибка становится диагностируемой, когда вместо предположений появляются фактические данные. Например, Mesh с именем container может быть зарегистрирован в сцене, но отключён, вынесен за границы кадра или иметь прозрачный материал.
+
+## Снимок состояния
+
+```ts
+const mesh = scene.getMeshByName('container');
+if (mesh) {
+  console.table({
+    enabled: mesh.isEnabled(),
+    visible: mesh.isVisible,
+    visibility: mesh.visibility,
+    x: mesh.position.x,
+    y: mesh.position.y,
+    z: mesh.position.z,
+    vertices: mesh.getTotalVertices(),
+    material: mesh.material?.name,
+    alpha: mesh.material?.alpha,
+    camera: scene.activeCamera?.name,
+  });
+}
+```
+
+Проверяйте отсутствие объекта: getMeshByName может вернуть null. Имена не обязаны быть уникальными, поэтому в приложении надёжнее хранить ссылку или собственный идентификатор. isEnabled(), isVisible и visibility — различные свойства; материал может иметь собственный alpha. Число вершин ничего не говорит о попадании объекта в кадр.
+
+<BrokenScene inspect={true} />
+
+Запустите сцену. Панель читает свойства существующих объектов Babylon.js, а не только значения HTML-контролов. Отключите контейнер, сравните meshes, vertices и enabled. Включите его обратно. Измените alpha и положение. Найдите свойства камеры и материала в JSON. Сравните visible, visibility, worldPosition и worldPivot с enabled и локальной координатой y. Установив новые параметры, дождитесь нового снимка; прежний снимок больше не отображается. В официальном Inspector аналогичные данные ищут по соответствующей сущности.
+
+## Практика: инвентаризация сцены
+
+В first-scene создайте два Mesh с разными именами. Выведите таблицу scene.meshes.map с именем, состоянием, числом вершин и позицией. Отключите один объект и повторите таблицу. Затем удалите его через dispose и повторите ещё раз.
+
+<details><summary>Критерии</summary>При отключении Mesh остаётся в коллекции; при dispose его запись исчезает. Не обращайтесь к освобождённому объекту как к действующему. Таблица позволяет различить отсутствие объекта и выключенное состояние. Для следующей диагностики сохраняйте только необходимые данные, а не логируйте весь Scene каждый кадр.</details>
+
+<KnowledgeCheck questions={[{prompt:"Гарантирует ли наличие Mesh в scene.meshes его видимость?",options:["Нет","Да"],answer:0,explanation:"Объект может быть отключён или не попадать в кадр."},{prompt:"Что проверить перед чтением результата getMeshByName?",options:["Что объект найден","Что FPS равен 60"],answer:0,explanation:"Поиск может вернуть null."}]} />
+
+## Источники
+
+- [Scene API](https://doc.babylonjs.com/typedoc/classes/_babylonjs_core.Scene/)
+- [AbstractMesh API](https://doc.babylonjs.com/typedoc/classes/_babylonjs_core.AbstractMesh/)
+
+
+<LessonProgress id="beginner-debugging-inspect-objects" />

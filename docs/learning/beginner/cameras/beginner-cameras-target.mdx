@@ -1,0 +1,49 @@
+---
+title: Положение камеры и target
+slug: /beginner/beginner-cameras-target
+sidebar_position: 2
+---
+
+import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
+import LessonProgress from '@site/src/components/education/LessonProgress';
+import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
+import CameraSimulator from '@site/src/demonstrations/cameras/CameraSimulator';
+
+# Положение камеры и target
+
+<LessonPrerequisites id="beginner-cameras-target" />
+
+Положение наблюдателя отвечает на вопрос «откуда смотрим?», target — «куда смотрим?». Для одного положения камеры возможны разные изображения. Target является точкой, а не вектором направления.
+
+## От точки к направлению
+
+Пусть камера расположена в C = (0, 1, −7), цель T = (0, 1, 0). Смещение от наблюдателя до цели равно T − C = (0, 0, 7). При T = (2, 1, 0) смещение становится (2, 0, 7), и взгляд отклоняется в сторону X.
+
+```ts
+const camera = new UniversalCamera('observer', new Vector3(0, 1, -7), scene);
+camera.setTarget(new Vector3(2, 1, 0));
+```
+
+У UniversalCamera вызов setTarget задаёт ориентацию на момент вызова. Это не автоматическое слежение за движущимся объектом. При изменении позиции наблюдателя повторите setTarget, если требуется сохранить взгляд на точку. У ArcRotateCamera target одновременно является центром орбиты, поэтому его семантика отличается.
+
+Избегайте target, совпадающего с position: разность нулевая, направление взгляда не определено. Для получения ориентации требуется также соглашение о направлении «вверх».
+
+<CameraSimulator />
+
+При Distance = 7 измените Target X от −2 до 2. Положение наблюдателя остаётся (0, 1, −7). Затем верните target в (0, 1, 0), измените Distance и сравните результат. Поворот и перемещение камеры дают разные эффекты.
+
+## Практика
+
+Разместите две станции в (−2, 0, 0) и (2, 0, 0). Из одной фиксированной позиции камеры (0, 2, −8) переключайте взгляд между ними, используя setTarget. В консоли выводите разность target − position.
+
+<details><summary>Критерии</summary>Направления (−2, −2, 8) и (2, −2, 8). Позиция не изменяется. Цель не совпадает с камерой. Переключение не создаёт новую сцену.</details>
+
+<KnowledgeCheck questions={[{prompt:"Как получить смещение от камеры к цели?",options:["target.subtract(position)","position.subtract(target)"],answer:0,explanation:"Из конечной точки вычитается начальная."},{prompt:"Гарантирует ли setTarget у UniversalCamera постоянное слежение?",options:["Нет, вызов задаёт текущую ориентацию","Да, всегда"],answer:0,explanation:"Для слежения нужна отдельная логика обновления."}]} />
+
+## Источники
+
+- [TargetCamera API](https://doc.babylonjs.com/typedoc/classes/_babylonjs_core.TargetCamera)
+- [Cameras](https://doc.babylonjs.com/features/featuresDeepDive/cameras/)
+
+
+<LessonProgress id="beginner-cameras-target" />

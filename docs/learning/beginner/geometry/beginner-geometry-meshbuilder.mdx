@@ -1,0 +1,72 @@
+---
+title: Параметры MeshBuilder
+slug: /beginner/beginner-geometry-meshbuilder
+sidebar_position: 6
+---
+
+import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
+import LessonProgress from '@site/src/components/education/LessonProgress';
+import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
+import GeometryExplorer from '@site/src/demonstrations/geometry/GeometryExplorer';
+
+# Параметры MeshBuilder
+
+<LessonPrerequisites id="beginner-geometry-meshbuilder" />
+
+MeshBuilder строит исходную геометрию по набору параметров. Размер определяет пространственные размеры, а детализация — дискретное представление поверхности. Эти две характеристики не следует смешивать.
+
+## Параметры зависят от примитива
+
+```ts
+const box = MeshBuilder.CreateBox('box', {
+  width: 3, height: 1, depth: 2,
+}, scene);
+
+const sphere = MeshBuilder.CreateSphere('sphere', {
+  diameter: 2, segments: 8,
+}, scene);
+
+const cylinder = MeshBuilder.CreateCylinder('cylinder', {
+  height: 2, diameterTop: 1, diameterBottom: 2,
+  tessellation: 12,
+}, scene);
+```
+
+У сферы segments управляет детализацией, у цилиндра tessellation — разбиением окружности. Разные параметры верхнего и нижнего диаметра позволяют получить усечённый конус. При diameterTop = 0 получается конус. Не передавайте параметры одного примитива другому без проверки его API.
+
+## Измеряйте данные, а не угадывайте
+
+<GeometryExplorer />
+
+Запустите сцену. Выберите Sphere, установите детализацию 4 и запишите числа вершин и треугольников. Повторите для 16 и 32 при неизменном диаметре. Затем измените размер при той же детализации. Для Cylinder повторите аналогичное исследование. Не ожидайте одинакового роста числа записей у разных алгоритмов.
+
+```ts
+console.table({
+  vertices: sphere.getTotalVertices(),
+  indices: sphere.getTotalIndices(),
+  triangles: sphere.getTotalIndices() / 3,
+});
+```
+
+Последняя формула применяется здесь к индексированной геометрии со списком треугольников. Счётчики не равны draw calls и не измеряют скорость GPU. Более детальная модель может выглядеть лучше вблизи, но универсального оптимального числа сегментов не существует. Измерение стоимости изучим на Expert.
+
+## Изменить размер или пересоздать форму?
+
+Если нужно сделать объект в два раза больше, обычно достаточно scaling. Если необходимо изменить число сегментов, требуется другое геометрическое представление. Лаборатория пересоздаёт Mesh при изменении параметров построения и освобождает старый; общий материал остаётся. Не переносите такую реализацию на каждое изменение обычной позиции.
+
+## Практика
+
+Сделайте таблицу для трёх уровней детализации двух примитивов: сферы и цилиндра. Запишите фактические счётчики из API. Выберите одну конфигурацию для близкого и одну для далёкого объекта, аргументируя выбор наблюдаемым силуэтом, а не предполагаемым FPS.
+
+<details><summary>Критерии</summary>Размер фиксирован во всех трёх экспериментах. Для каждой формы используются правильные параметры; счётчики сняты с реального Mesh. Вы объясняете различие между изменением геометрии и масштабированием. Не утверждаете, что число треугольников само по себе доказывает конкретную производительность.</details>
+
+<KnowledgeCheck questions={[{prompt:"Как изменить разбиение окружности цилиндра?",options:["tessellation","position","diameter только"],answer:0,explanation:"tessellation задаёт детализацию окружности."},{prompt:"Нужно ли пересоздавать сферу для обычного равномерного масштабирования?",options:["Да","Нет"],answer:1,explanation:"scaling изменяет трансформацию существующей геометрии."}]} />
+
+## Источники
+
+- [Creating a Sphere](https://doc.babylonjs.com/features/featuresDeepDive/mesh/creation/set/sphere)
+- [Creating a Cylinder](https://doc.babylonjs.com/features/featuresDeepDive/mesh/creation/set/cylinder/)
+- [Mesh API](https://doc.babylonjs.com/typedoc/classes/_babylonjs_core.Mesh)
+
+
+<LessonProgress id="beginner-geometry-meshbuilder" />

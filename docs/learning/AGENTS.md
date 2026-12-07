@@ -1,0 +1,2 @@
+# Учебные материалы
+Перед созданием урока прочитать [учебную архитектуру](../project/curriculum/index.md), [стандарт урока](../project/content/lesson-standard.md) и запись темы. Выбрать соответствующие skills curriculum-architect, lesson-author, computer-graphics, assessment-design, interactive-demo и review по задаче. Не создавать уроки Junior–Boss до первого релиза. Один ID — одна тема, один канонический файл. Проверять prerequisites, API и учебные результаты.

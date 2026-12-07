@@ -1,0 +1,20 @@
+{
+  "name": "babylon-academy-local",
+  "interface": {
+    "displayName": "Babylon.js AI"
+  },
+  "plugins": [
+    {
+      "name": "babylon-academy",
+      "source": {
+        "source": "local",
+        "path": "./.ai-core/academy"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

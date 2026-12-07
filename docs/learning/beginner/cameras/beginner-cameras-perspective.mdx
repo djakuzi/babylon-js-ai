@@ -1,0 +1,80 @@
+---
+title: Perspective Projection
+slug: /beginner/beginner-cameras-perspective
+sidebar_position: 5
+---
+
+import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
+import LessonProgress from '@site/src/components/education/LessonProgress';
+import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
+import CameraSimulator from '@site/src/demonstrations/cameras/CameraSimulator';
+
+# Perspective Projection
+
+<LessonPrerequisites id="beginner-cameras-perspective" />
+
+На фотографии две одинаковые машины выглядят разного размера, если одна находится дальше. Перспективная камера воспроизводит эту закономерность: угловой размер объекта уменьшается с глубиной. Геометрия при этом не меняется.
+
+## Сечение области видимости
+
+Для симметричной перспективной камеры с вертикальным FOV угол θ определяет высоту H видимой области на глубине d:
+
+```ts
+const fov = 60 * Math.PI / 180;
+const d = 5;
+const height = 2 * d * Math.tan(fov / 2);
+```
+
+При d = 5 и FOV 60° высота сечения около 5,77; при d = 10 — около 11,55. Объект высотой 1 на плоскости, перпендикулярной взгляду, занимает соответственно около 17,3% и 8,7% высоты изображения. Глубина измеряется вдоль направления взгляда, не как расстояние до произвольной точки сбоку. Формула предполагает обычную симметричную проекцию.
+
+<figure style={{margin: '1.5rem 0', textAlign: 'center'}}>
+  <svg viewBox="0 0 480 240" width="100%" role="img" aria-label="Перспективная проекция: высота сечения H на глубине d и 2H на глубине 2d" style={{maxWidth: 640, height: 'auto', display: 'block', margin: '0 auto'}}>
+    <path d="M36 120 L396 30 L396 210 Z" fill="currentColor" fillOpacity="0.05" stroke="currentColor" strokeOpacity="0.65" strokeWidth="1.5" />
+    <path d="M36 120 H416" stroke="currentColor" strokeDasharray="5 5" strokeOpacity="0.6" />
+    <path d="M216 75 V165 M396 30 V210" stroke="currentColor" strokeWidth="3" />
+    <circle cx="36" cy="120" r="5" fill="currentColor" />
+    <g fill="currentColor" fontSize="16" textAnchor="middle">
+      <text x="36" y="146">Камера</text>
+      <text x="216" y="64">H</text>
+      <text x="396" y="21">2H</text>
+      <text x="216" y="230">d</text>
+      <text x="396" y="230">2d</text>
+    </g>
+    <path d="M216 168 V212 M396 212 V220" stroke="currentColor" strokeDasharray="3 4" strokeOpacity="0.5" />
+  </svg>
+  <figcaption>Сечение в вертикальной плоскости: при удвоении глубины сечение становится вдвое выше. Угол раскрытия неизменен.</figcaption>
+</figure>
+
+## Реальный эксперимент
+
+<CameraSimulator />
+
+При исходных настройках одинаковые кубы расположены на разных глубинах. Сравните мятный и оранжевый. Измените Distance с 7 до 12 при неизменном FOV и target. Оба станут меньше, но отношение их видимых размеров также изменится. Куб объёмный, поэтому вычисление для плоского объекта служит приближением, а не точным измерением его силуэта.
+
+## Код
+
+```ts
+import { Camera } from '@babylonjs/core';
+
+camera.mode = Camera.PERSPECTIVE_CAMERA;
+camera.fovMode = Camera.FOVMODE_VERTICAL_FIXED;
+camera.fov = Math.PI / 3;
+```
+
+Перспектива подходит для естественного изображения пространства, но не для прямого измерения размеров в пикселях без учёта глубины. При изменении размера окна горизонтальная область видимости может меняться, даже если вертикальный угол фиксирован.
+
+## Практика
+
+В first-scene разместите две одинаковые плоские таблички, перпендикулярные взгляду камеры, на глубинах 4 и 8, со смещением по X, чтобы они не перекрывались. Предскажите отношение высот на изображении, затем сделайте снимок и измерьте его.
+
+<details><summary>Критерии</summary>Ближняя табличка примерно вдвое выше дальней. При сохранении FOV и глубины отношение не меняется из-за перемещения таблички в сторону, пока она находится в кадре. Проверяйте именно высоту плоских табличек, а не габариты произвольно повернутых объёмных объектов.</details>
+
+<KnowledgeCheck questions={[{prompt:"Что происходит с высотой сечения при удвоении глубины и постоянном FOV?",options:["Удваивается","Остаётся неизменной","Уменьшается вдвое"],answer:0,explanation:"H пропорциональна d."},{prompt:"Меняет ли Perspective размер геометрии?",options:["Нет, меняется её проекция","Да"],answer:0,explanation:"Мировые данные объекта сохраняются."}]} />
+
+## Источники
+
+- [Camera API](https://doc.babylonjs.com/typedoc/classes/_babylonjs_core.Camera)
+- [LearnOpenGL: Coordinate Systems](https://learnopengl.com/Getting-started/Coordinate-Systems)
+
+
+<LessonProgress id="beginner-cameras-perspective" />

@@ -1,0 +1,61 @@
+---
+title: StandardMaterial
+slug: /beginner/beginner-materials-standard
+sidebar_position: 2
+---
+
+import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
+import LessonProgress from '@site/src/components/education/LessonProgress';
+import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
+import MaterialStudio from '@site/src/demonstrations/materials/MaterialStudio';
+
+# StandardMaterial
+
+<LessonPrerequisites id="beginner-materials-standard" />
+
+StandardMaterial — базовый материал Babylon.js с классической моделью освещения. Он удобен для учебной сцены, где необходимо явно управлять диффузным цветом, зеркальным вкладом и emissive. Это не PBR-модель с metallic и roughness.
+
+## Настройка поверхности
+
+```ts
+import { Color3, StandardMaterial } from '@babylonjs/core';
+
+const material = new StandardMaterial('panel', scene);
+material.diffuseColor = new Color3(0.25, 0.65, 0.6);
+material.specularColor = new Color3(0.4, 0.4, 0.4);
+material.specularPower = 32;
+material.emissiveColor = Color3.Black();
+material.alpha = 1;
+mesh.material = material;
+```
+
+| Свойство | Роль |
+| --- | --- |
+| diffuseColor | Диффузный цвет поверхности |
+| specularColor | Цвет зеркального вклада |
+| specularPower | Форма и концентрация блика |
+| emissiveColor | Собственный видимый вклад материала |
+| alpha | Прозрачность |
+| wireframe | Каркасный режим |
+
+Каждый параметр исследуется отдельно далее. Не меняйте все одновременно: иначе сложно установить причину результата. При создании материала передавайте конкретную Scene; назначайте его через mesh.material. Для обычных изменений не нужен новый экземпляр.
+
+<MaterialStudio mode="standard" />
+
+Измените только diffuse, верните исходное значение. Затем измените specularPower при белом зеркальном цвете. Вращайте камеру. Наблюдайте, что цвет поверхности и положение блика — разные признаки.
+
+## Практика
+
+Напишите функцию createPanelMaterial(scene: Scene, name: string), которая возвращает StandardMaterial с явно заданными параметрами. Создайте два материала с разными именами и назначьте двум кубам. Объясните, почему фабрика не должна создавать Engine или запускать render loop.
+
+<details><summary>Критерии</summary>Функция создаёт только материал, не изменяет сцену за пределами его регистрации. Проверьте имена и ссылки обоих материалов, затем измените diffuseColor только одного. Материалы можно настроить независимо. Владелец сцены освобождает принадлежащие ей ресурсы. PBR, текстуры и шейдеры не требуются.</details>
+
+<KnowledgeCheck questions={[{prompt:"Как назначить материал объекту?",options:["mesh.material = material","scene.activeCamera = material"],answer:0,explanation:"Mesh хранит ссылку на материал."},{prompt:"Эквивалентен ли specularPower параметру roughness PBR?",options:["Нет, это разные модели","Да, всегда"],answer:0,explanation:"StandardMaterial использует классическую модель блика."}]} />
+
+## Источники
+
+- [Introduction to Materials](https://doc.babylonjs.com/features/featuresDeepDive/materials/using/materials_introduction)
+- [StandardMaterial API](https://doc.babylonjs.com/typedoc/classes/_babylonjs_core.StandardMaterial/)
+
+
+<LessonProgress id="beginner-materials-standard" />

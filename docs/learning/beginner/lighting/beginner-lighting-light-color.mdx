@@ -1,0 +1,54 @@
+---
+title: Цвет и интенсивность света
+slug: /beginner/beginner-lighting-light-color
+sidebar_position: 6
+---
+
+import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
+import LessonProgress from '@site/src/components/education/LessonProgress';
+import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
+import LightStudio from '@site/src/demonstrations/lighting/LightStudio';
+
+# Цвет и интенсивность света
+
+<LessonPrerequisites id="beginner-lighting-light-color" />
+
+Цвет материала и цвет света — разные параметры. Белая поверхность под красным источником выглядит красной, а красный материал под синим может выглядеть очень тёмным, если его диффузный вклад не отражает синий канал.
+
+## RGB и множитель интенсивности
+
+```ts
+import { Color3 } from '@babylonjs/core';
+
+light.diffuse = new Color3(1, 0.4, 0.1);
+light.intensity = 0.8;
+light.specular = Color3.Black();
+```
+
+Color3 хранит три компонента. Для обычных нормированных цветов используем диапазон 0…1; интенсивность — отдельный множитель. Значение интенсивности 2 не означает автоматически удвоенную воспринимаемую яркость или физически измеряемое число люкс. На итог влияют материал, цветовое пространство, другие источники и преобразование изображения.
+
+```ts
+light.diffuse = Color3.FromHexString('#ff8040');
+```
+
+Так удобно переносить числовые компоненты из HTML color input. Но кодирование sRGB и линейные значения — не одно и то же. FromHexString переводит шестнадцатеричные каналы в числа, не обещая физически корректную конверсию для любого рендеринга. Цветовые пространства изучаются на Senior.
+
+<LightStudio kind="directional" />
+
+Сначала отключите fill. Сравните intensity 0, 0,5, 1 и 2 при белом цвете. Затем оставьте 1 и поменяйте цвет. Не меняйте материал: изучаем вклад источника. Установите чёрный diffuse и сравните с отключением источника; в лаборатории зеркальный вклад отсутствует. Счётчик включённых источников показывает setEnabled, а не наличие ненулевого светового вклада.
+
+## Практика
+
+Осветите один нейтральный и один красный куб одним PointLight. Последовательно задайте белый, красный и синий цвет. Для каждого сохраните снимок при одинаковой позиции источника. Объясните различия без изменения материала. Затем оставьте белый цвет и изменяйте intensity.
+
+<details><summary>Критерии</summary>Цвет источника изменяется независимо от материала, а интенсивность — независимо от RGB. Сравнение проводится при фиксированной геометрии, камере и других параметрах. Не делайте вывод о физических единицах по цвету пикселя.</details>
+
+<KnowledgeCheck questions={[{prompt:"Что задаёт light.diffuse?",options:["Цвет диффузного вклада света","Цвет геометрических вершин","Положение камеры"],answer:0,explanation:"Это свойство источника."},{prompt:"Гарантирует ли intensity = 2 удвоение воспринимаемой яркости?",options:["Нет","Да"],answer:0,explanation:"Итоговый цвет проходит дополнительные вычисления и преобразования."}]} />
+
+## Источники
+
+- [Introduction to Lights](https://doc.babylonjs.com/features/featuresDeepDive/lights/lights_introduction/)
+- [Color3 API](https://doc.babylonjs.com/typedoc/classes/_babylonjs_core.Color3)
+
+
+<LessonProgress id="beginner-lighting-light-color" />

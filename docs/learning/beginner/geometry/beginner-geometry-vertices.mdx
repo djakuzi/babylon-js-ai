@@ -1,0 +1,57 @@
+---
+title: Вершины и рёбра
+slug: /beginner/beginner-geometry-vertices
+sidebar_position: 2
+---
+
+import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
+import LessonProgress from '@site/src/components/education/LessonProgress';
+import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
+import GeometryExplorer from '@site/src/demonstrations/geometry/GeometryExplorer';
+
+# Вершины и рёбра
+
+<LessonPrerequisites id="beginner-geometry-vertices" />
+
+Геометрическая вершина — точка, определяющая форму. Ребро соединяет две вершины, а грань ограничивает участок поверхности. В графическом API вершина обычно означает запись атрибутов: положение может быть одинаковым у нескольких записей.
+
+## Почему куб имеет не только восемь записей
+
+У математического куба восемь углов, двенадцать рёбер и шесть квадратных граней. В типичном MeshBuilder.CreateBox каждую грань представляют четыре вершинные записи, поскольку соседние грани имеют различные нормали и могут иметь разные UV. Всего обычно 24 записи, хотя уникальных пространственных углов восемь. Каждая квадратная грань разбита на два треугольника, всего 12 треугольников.
+
+<GeometryExplorer />
+
+Выберите Box и включите Wireframe. Найдите диагонали квадратных граней. Затем выберите Sphere и уменьшите детализацию. Геометрия сферы состоит из конечного числа треугольников, даже если выглядит гладкой.
+
+## Чтение вершинных данных
+
+```ts
+import { VertexBuffer } from '@babylonjs/core';
+
+const positions = mesh.getVerticesData(VertexBuffer.PositionKind);
+if (positions) {
+  for (let i = 0; i < positions.length; i += 3) {
+    console.log(positions[i], positions[i + 1], positions[i + 2]);
+  }
+}
+```
+
+Каждая тройка чисел — позиция одной записи. Позиции относятся к локальному пространству геометрии. Изменение mesh.position не переписывает этот массив. Рёбра треугольников задаются связями индексов; отдельный список математических рёбер не обязателен.
+
+## Самостоятельная задача
+
+Создайте куб, выведите число вершинных записей, затем посчитайте уникальные тройки координат с помощью Set и строкового ключа. Для стандартного куба сравните результат с восемью углами. Объясните, почему нельзя бездумно объединить записи с одинаковой позицией: можно потерять другие атрибуты.
+
+<details><summary>Подсказка</summary>Используйте Array.from(positions.slice(i, i + 3)).join(',') как ключ для точных совпадений в простом кубе. Для произвольной геометрии сравнение чисел требует учёта погрешности и всех нужных атрибутов.</details>
+
+Критерии: у стандартного куба получены 24 записи, 8 различных троек и 12 треугольников; объяснено, почему одинаковые позиции не означают одинаковые нормали и UV. Сравнение проводится на исходной геометрии, не на проекции.
+
+<KnowledgeCheck questions={[{prompt:"Почему у куба может быть 24 записи вместо 8?",options:["Повторные позиции нужны для разных атрибутов граней","Куб всегда имеет 24 угла"],answer:0,explanation:"Один геометрический угол может соответствовать нескольким графическим вершинам."},{prompt:"Что показывает диагональ квадрата в wireframe?",options:["Триангуляцию поверхности","Направление камеры"],answer:0,explanation:"Квадрат представлен двумя треугольниками."}]} />
+
+## Источники
+
+- [Vertex Normals](https://doc.babylonjs.com/features/featuresDeepDive/mesh/creation/custom/vertexNormals/)
+- [Updating Vertices](https://doc.babylonjs.com/features/featuresDeepDive/mesh/creation/custom/updatingVertices/)
+
+
+<LessonProgress id="beginner-geometry-vertices" />

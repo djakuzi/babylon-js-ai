@@ -1,0 +1,80 @@
+---
+title: Разбор минимального приложения
+slug: /beginner/beginner-getting-started-minimal-app
+sidebar_position: 4
+---
+
+import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
+import LessonProgress from '@site/src/components/education/LessonProgress';
+import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
+
+
+# Разбор минимального приложения
+
+<LessonPrerequisites id="beginner-getting-started-minimal-app" />
+
+Вы уже видели canvas, Engine, Scene, камеру, свет и Mesh. Теперь соберём это в причинно-следственную модель приложения: что должно существовать до запуска первого кадра, что обновляется позже и где искать проблему.
+
+## Два файла — две ответственности
+
+В [самостоятельном примере](https://github.com/djakuzi/babylon-js-ai/tree/development/apps/documentation/examples/first-scene) функция createWorld возвращает содержимое сцены. main.ts подключает это содержимое к браузерному жизненному циклу.
+
+```mermaid
+flowchart TD
+    A["HTML: canvas"] --> B["main.ts: Engine"]
+    B --> C["world.ts: createWorld"]
+    C --> D["Scene + Camera + Light + Mesh"]
+    D --> E["main.ts: runRenderLoop"]
+    E --> F["scene.render()"]
+```
+
+Функция создания мира не должна вызывать render loop сама: тогда приложение может решать, когда рисовать сцену. В лаборатории курса используется та же фабрика, а управление кадрами остаётся у SceneCanvas.
+
+## Точка входа
+
+```ts
+import { Engine } from '@babylonjs/core';
+import { createWorld } from './world';
+
+const canvas = document.querySelector<HTMLCanvasElement>('#renderCanvas');
+if (!canvas) throw new Error('Canvas not found');
+const engine = new Engine(canvas, true);
+const { scene } = createWorld(engine, canvas);
+
+const render = () => scene.render();
+engine.runRenderLoop(render);
+const resize = () => engine.resize();
+window.addEventListener('resize', resize);
+```
+
+Код выполняется последовательно до регистрации цикла. Создание Engine и Scene происходит один раз для этого экземпляра приложения, а callback render вызывается многократно. Resize синхронизирует буфер с областью вывода.
+
+При завершении приложения нужно снять обработчик resize, остановить цикл и освободить сцену и движок. Показанный фрагмент намеренно опускает завершение работы. В полном примере createWorld защищает частично созданную Scene при исключении, main.ts освобождает Engine при ошибке фабрики, а идемпотентный dispose снимает оба обработчика и останавливает цикл. Детали разберём в следующих уроках.
+
+## Разбор ошибок
+
+| Изменение кода | Ожидаемый симптом |
+| --- | --- |
+| Удалить canvas из HTML | Исключение Canvas not found |
+| Не создать Mesh | Только фон |
+| Отключить свет | Объект не получает этот вклад освещения |
+| Не вызвать runRenderLoop и не рендерить вручную | Нет новых кадров |
+| Убрать attachControl | Встроенное управление камерой не подключено |
+
+## Практика: сломайте приложение осознанно
+
+По очереди внесите изменения из таблицы, каждый раз возвращая исходное состояние. Для каждого запишите предсказание, фактическое наблюдение и минимальное исправление. При появлении ошибки откройте консоль, прочитайте её и найдите строку исходника.
+
+Затем добавьте второй объект в createWorld, не меняя main.ts. Это проверяет, что содержимое сцены действительно отделено от управления рендерингом.
+
+<details><summary>Критерии решения</summary>Вторая геометрия появляется без изменения render loop; все пять неисправностей воспроизводятся и устраняются по отдельности. Вы можете объяснить, что относится к HTML, графическим данным и механизму формирования кадра.</details>
+
+<KnowledgeCheck questions={[{prompt:"Что происходит при каждом вызове render callback?",options:["Создаётся новый Engine","Отрисовывается существующая сцена","Пересоздаётся DOM"],answer:1,explanation:"Engine и сцена созданы ранее; callback вызывает scene.render()."},{prompt:"Куда добавить второй Mesh?",options:["В функцию создания мира","В CSS","В обработчик resize"],answer:0,explanation:"Содержимое сцены относится к createWorld, а не к управлению canvas."}]} />
+
+## Источники
+
+- [Babylon.js: First Scene](https://doc.babylonjs.com/features/introductionToFeatures/chap1/first_scene/)
+- [Babylon.js: Scene API](https://doc.babylonjs.com/typedoc/classes/_babylonjs_core.Scene)
+
+
+<LessonProgress id="beginner-getting-started-minimal-app" />

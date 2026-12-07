@@ -1,0 +1,74 @@
+---
+title: Babylon.js Inspector
+slug: /beginner/beginner-debugging-inspector
+sidebar_position: 1
+---
+
+import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
+import LessonProgress from '@site/src/components/education/LessonProgress';
+import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
+
+
+# Babylon.js Inspector
+
+<LessonPrerequisites id="beginner-debugging-inspector" />
+
+Если объект не отображается, не начинайте с переписывания сцены. Сначала установите, существует ли объект, какие свойства он имеет и какая камера активна. Inspector — официальный визуальный инструмент диагностики Babylon.js, позволяющий исследовать и изменять живую сцену.
+
+## Интерфейс и порядок исследования
+
+Откройте [Babylon.js Playground](https://playground.babylonjs.com/) с любым примером, содержащим Mesh. Включите Inspector на панели инструментов. В Scene Explorer найдите объекты, камеры, источники и материалы. Выберите Mesh: панель Properties покажет доступные свойства. В Stats доступны показатели сцены, а Debug содержит диагностические инструменты. Названия и расположение отдельных панелей зависят от версии.
+
+```mermaid
+flowchart LR
+ A["Scene Explorer: найти объект"] --> B["Properties: прочитать значения"]
+ B --> C["Изменить один параметр"]
+ C --> D["Проверить эффект"]
+ D --> E["Перенести исправление в исходный код"]
+```
+
+Редактирование живой сцены — эксперимент, а не автоматическое исправление исходного TypeScript. После перезагрузки изменения обычно исчезают, если вы не используете отдельный механизм сохранения.
+
+## Подключение в собственном проекте
+
+В standalone first-scene установите Inspector V2 той же версии, что и Babylon.js Core:
+
+```bash
+npm install --save-exact @babylonjs/inspector@9.38.1
+```
+
+Добавьте в main.ts после создания scene:
+
+```ts
+import { ShowInspector } from '@babylonjs/inspector';
+
+const inspector = ShowInspector(scene, { layoutMode: 'overlay' });
+```
+
+В существующей идемпотентной функции dispose после проверки, что приложение ещё не освобождено, но до scene.dispose(), добавьте очистку:
+
+```ts
+if (!inspector.isDisposed) inspector.dispose();
+```
+
+Не вызывайте ShowInspector в render callback. Для нового кода V2 предоставляет токен владения; прежние Inspector.Show и debugLayer.show поддерживаются совместимым слоем, но в этом курсе используем новый API. В рабочем приложении подключайте диагностический инструмент по необходимости, а не в каждый пользовательский просмотрщик.
+
+:::note
+Установка Inspector в standalone — отдельное практическое задание. Выполняйте её в собственной копии примера: npm install меняет package.json и package-lock.json. После установки воспроизводимый запуск этой копии снова использует npm ci. Основной сайт не включает тяжёлый пакет Inspector в зависимости. В следующем уроке встроена упрощённая учебная панель чтения свойств, которая не является интерфейсом официального Inspector.
+:::
+
+## Практика
+
+В Playground или локальном first-scene откройте Inspector. Найдите куб, измените position.x на 2, затем scaling на 1,5; выберите его материал и измените diffuseColor. Найдите активную камеру и прочитайте minZ/maxZ. Закройте Inspector и убедитесь, что сцена продолжает рендериться.
+
+<details><summary>Критерии</summary>Учащийся умеет найти Mesh по имени, отличить свойства Mesh от свойств материала и камеры, изменить одно значение, вернуть его и перенести исправление в код. Inspector закрывается независимо от сцены. В локальном варианте токен освобождается до scene.dispose(). Если используется Playground, отметьте, что локальная установка отдельно не проверена.</details>
+
+<KnowledgeCheck questions={[{prompt:"Что следует проверить первым при исчезновении одного Mesh?",options:["Наличие и состояние объекта в Scene Explorer","Переустановить все зависимости"],answer:0,explanation:"Сначала локализуйте проблему."},{prompt:"Как закрыть Inspector V2, созданный через ShowInspector?",options:["inspector.dispose()","engine.dispose() обязательно"],answer:0,explanation:"Токен Inspector управляет собственным жизненным циклом."}]} />
+
+## Источники
+
+- [Inspector V2](https://doc.babylonjs.com/toolsAndResources/inspectorv2/)
+- [Inspector V2: ShowInspector и InspectorToken](https://doc.babylonjs.com/toolsAndResources/inspectorv2/extensibilityAPI)
+
+
+<LessonProgress id="beginner-debugging-inspector" />

@@ -1,0 +1,61 @@
+---
+title: Mesh и Geometry
+slug: /beginner/beginner-geometry-mesh
+sidebar_position: 1
+---
+
+import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
+import LessonProgress from '@site/src/components/education/LessonProgress';
+import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
+import GeometryExplorer from '@site/src/demonstrations/geometry/GeometryExplorer';
+
+# Mesh и Geometry
+
+<LessonPrerequisites id="beginner-geometry-mesh" />
+
+Представьте десять одинаковых солнечных панелей. Форма каждой может быть одной и той же, но положение, ориентация и внешний вид различаются. Для этого полезно отделять данные формы от объекта, который их использует.
+
+## Два уровня представления
+
+| Сущность | Ответственность |
+| --- | --- |
+| Geometry | Вершинные данные и индексы |
+| Mesh | Объект сцены, использующий геометрию, трансформации и материал |
+| Material | Свойства внешнего вида поверхности |
+
+Geometry не задаёт положение объекта в мире. Mesh хранит положение и другие свойства объекта. Два Mesh могут использовать общую геометрию; это не означает, что их трансформации совпадают.
+
+```ts
+const original = MeshBuilder.CreateBox('panel', { size: 2 }, scene);
+const copy = original.clone('panel-2');
+if (copy) {
+  copy.position.x = 3;
+  console.log(original.geometry === copy.geometry);
+}
+```
+
+clone создаёт отдельный Mesh, обычно с той же Geometry. Изменение position копии не изменяет position оригинала. Изменение общих вершинных данных — другая операция; не считайте clone глубокой копией всех ресурсов. Совместное владение изучается на Middle. В этом эксперименте сравнивайте ссылки через original.geometry === copy.geometry до и после copy.makeGeometryUnique(); отдельная геометрия не означает автоматически отдельный материал.
+
+## Что находится внутри
+
+Вершинные данные содержат координаты, а часто и нормали, UV и другие атрибуты. Индексы определяют соединение записей в примитивы. Материал и преобразования не являются частью массива координат.
+
+<GeometryExplorer />
+
+Сравните куб и сферу. Изменение wireframe не меняет счётчики: это режим отображения существующей геометрии, а не новый набор треугольников.
+
+## Практика
+
+В first-scene создайте куб и его clone. Поместите копию в другую точку, сравните getTotalVertices() и свойство geometry. Измените масштаб только копии. Опишите, какие данные остались общими и какие изменились.
+
+<details><summary>Критерии</summary>Два Mesh, две позиции, исходная форма совпадает, число вершин не меняется при scaling. Если нужен независимый редактируемый набор вершин, изучите makeGeometryUnique() перед изменением данных, а не после.</details>
+
+<KnowledgeCheck questions={[{prompt:"Что описывает Geometry?",options:["Форму и данные вершин","Положение наблюдателя","Правила интерфейса"],answer:0,explanation:"Geometry хранит геометрические данные."},{prompt:"Изменяет ли position копии координаты оригинального Mesh?",options:["Всегда","Нет, отдельные Mesh имеют свои трансформации"],answer:1,explanation:"Общая Geometry не делает трансформации общими."}]} />
+
+## Источники
+
+- [Mesh API](https://doc.babylonjs.com/typedoc/classes/_babylonjs_core.Mesh)
+- [Geometry API](https://doc.babylonjs.com/typedoc/classes/_babylonjs_core.Geometry)
+
+
+<LessonProgress id="beginner-geometry-mesh" />

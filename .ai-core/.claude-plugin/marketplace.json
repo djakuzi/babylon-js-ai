@@ -1,0 +1,13 @@
+{
+  "name": "babylon-academy-local",
+  "owner": {
+    "name": "Babylon.js AI"
+  },
+  "plugins": [
+    {
+      "name": "babylon-academy",
+      "source": "./academy",
+      "description": "Project skills"
+    }
+  ]
+}
