@@ -1,3 +1,7 @@
+---
+slug: /project/agents/setup
+---
+
 # Подключение Skills
 
 Источник: .ai-core/academy/skills. Codex использует .agents/plugins/marketplace.json и манифест .codex-plugin/plugin.json; Claude Code — .ai-core/.claude-plugin/marketplace.json и .claude/settings.json. В Claude Code CLAUDE.md импортирует корневой AGENTS.md.

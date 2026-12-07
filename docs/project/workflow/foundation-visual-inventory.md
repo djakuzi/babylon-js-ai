@@ -1,3 +1,7 @@
+---
+slug: /project/workflow/foundation-visual-inventory
+---
+
 # F01 — Инвентарь визуализаций Beginner
 
 Первичный срез исходников: 744ff0d1a0584b455082c2fc0d9d7961f4679bd0. Инвентарь пополняется при чтении уроков. Статус «найдено» не означает «визуально принято». Баллы до просмотра фактического рендера не выставляются.
@@ -30,7 +34,7 @@
 
 ## Найденные места
 
-Пути: docs/learning/beginner/<module>/beginner-<module>-<suffix>.mdx. Компоненты — apps/documentation/src/demonstrations/<area>/, если не указано иное.
+Пути: `docs/learning/beginner/<module>/beginner-<module>-<suffix>.mdx`. Компоненты — `apps/documentation/src/demonstrations/<area>/`, если не указано иное.
 
 | ID | Урок (module/suffix) | Строка | Реализация / режим | Что проверить |
 | --- | --- | ---: | --- | --- |

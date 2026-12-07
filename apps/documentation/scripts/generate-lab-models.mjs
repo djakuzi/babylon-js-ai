@@ -1,4 +1,4 @@
-import {mkdirSync,copyFileSync,readdirSync} from 'node:fs';
+import {mkdirSync,copyFileSync,readdirSync,rmSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 
 const labsRoot=new URL('../../../labs/',import.meta.url);
@@ -17,6 +17,8 @@ export function listModels(root=labsRoot){
 export function generateLabModels({root=labsRoot,output=outputRoot}={}){
  const files=listModels(root);
  if(!files.length)throw Error('No canonical lab models');
+ if(output.href===root.href||root.href.startsWith(output.href))throw Error('Generated output overlaps canonical models');
+ rmSync(output,{recursive:true,force:true});
  for(const path of files){
   const destination=new URL(path,output);
   mkdirSync(new URL('./',destination),{recursive:true});

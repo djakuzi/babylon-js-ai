@@ -1,3 +1,7 @@
+---
+slug: /project/workflow/foundation-blind-research
+---
+
 # F02 — Исследование Blind
 
 Референс: [djakuzi/blind @ e0637b1](https://github.com/djakuzi/blind/tree/e0637b12a1c0c6e156130f248f1866cee99ffa58). Дерево Git: 849 blobs, truncated=false. Blind изучается только на чтение; его код не изменяется и не копируется автоматически. Решения ниже основаны на конкретных исходниках; это не утверждение, что вся функциональность Blind проверена в браузере.

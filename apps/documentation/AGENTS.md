@@ -6,3 +6,5 @@
 `src/generated/reference/` генерируется из корневых examples командой `npm run generate:references` перед dev/build/test/typecheck. Не редактировать или коммитить копии. При изменении канонической сцены перезапустить dev.
 
 `src/generated/labs/` создаётся из `labs/` перед dev/build/test/typecheck. Не редактировать generated; при изменении модели перезапустить dev. Unit-тесты импортируют канонические модели напрямую.
+
+Проектные Markdown из корневого docs подключаются отдельным plugin instance project (/docs/). Для каждого опубликованного .md указывать стабильный slug; route manifest проверяет все такие документы. AGENTS.md не публикуются. Новые разделы добавлять в sidebars.project.cjs; не смешивать учебный и проектный индекс поиска.

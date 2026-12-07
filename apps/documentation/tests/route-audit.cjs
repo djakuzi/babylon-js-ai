@@ -11,7 +11,7 @@ async function auditRoutes(browser,address,output){
   'beginner-geometry-meshbuilder','beginner-transformations-pivot',
   'beginner-cameras-perspective','beginner-lighting-light-combination',
   'beginner-materials-alpha','beginner-debugging-invisible-scene',
-  'beginner-practice-reproduce','beginner-final-project-brief'
+  'beginner-practice-reproduce','beginner-final-project-brief','project-doc:index.md','project-doc:project/architecture/index.md'
  ]);
  await fs.mkdir(output,{recursive:true});
  for(const mode of [{name:'desktop-dark',theme:'dark',width:1440,height:1000},{name:'mobile-light',theme:'light',width:390,height:844}]){
@@ -37,15 +37,15 @@ async function auditRoutes(browser,address,output){
      if(route.source){
       const edit=page.locator('a.theme-edit-this-page');
       row.editHref=await edit.getAttribute('href',{timeout:10000});
-      row.editValid=row.editHref==='https://github.com/djakuzi/babylon-js-ai/edit/main/curriculum/'+route.source;
+      row.editValid=row.editHref==='https://github.com/djakuzi/babylon-js-ai/edit/main/'+(route.scope==='project'?'docs/':'curriculum/')+route.source;
      }
      row.errors=[...errors];
      if(screenshots.has(route.id)||row.overflow||row.errors.length||row.http!==200){
       if(screenshots.has(route.id)){const experiment=page.locator('.academy-lab,.academy-experiment').first();if(await experiment.count())await experiment.scrollIntoViewIfNeeded();}
-      await page.screenshot({path:path.join(output,mode.name+'-'+route.id+'.png'),animations:'disabled'});
+      await page.screenshot({path:path.join(output,mode.name+'-'+route.id.replace(/[^a-zA-Z0-9_-]/g,'-')+'.png'),animations:'disabled'});
      }
      if(row.http!==200||row.overflow||row.canvasCount!==0||row.errors.length||row.editValid===false)row.failed=true;
-    }catch(error){row.failed=true;row.error=String(error);try{await page.screenshot({path:path.join(output,mode.name+'-'+route.id+'-error.png')});}catch{}}
+    }catch(error){row.failed=true;row.error=String(error);try{await page.screenshot({path:path.join(output,mode.name+'-'+route.id.replace(/[^a-zA-Z0-9_-]/g,'-')+'-error.png')});}catch{}}
     report.push(row);
    }
   }finally{await context.close();await fs.writeFile(path.join(output,'routes.json'),JSON.stringify(report,null,2));}

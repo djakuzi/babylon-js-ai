@@ -18,7 +18,20 @@ const config: Config = {
     hooks: { onBrokenMarkdownLinks: 'throw' },
   },
   themes: ['@docusaurus/theme-mermaid'],
-  plugins: ['./plugins/curriculum-routes.cjs'],
+  plugins: [
+    './plugins/curriculum-routes.cjs',
+    ['@docusaurus/plugin-content-docs', {
+      id: 'project',
+      path: '../../docs',
+      routeBasePath: 'docs',
+      include: ['**/*.md'],
+      exclude: ['**/AGENTS.md'],
+      sidebarPath: './sidebars.project.cjs',
+      sidebarCollapsible: true,
+      sidebarCollapsed: true,
+      editUrl: ({docPath}: {docPath: string}) => `https://github.com/djakuzi/babylon-js-ai/edit/main/docs/${docPath}`,
+    }],
+  ],
   presets: [
     [
       'classic',
@@ -46,6 +59,7 @@ const config: Config = {
         { to: '/beginner/', label: 'Beginner', position: 'left' },
         { to: '/learn/', label: 'Уроки', position: 'left' },
         { to: '/roadmap/', label: 'Дорожная карта', position: 'left' },
+        { to: '/docs/', label: 'Документация проекта', position: 'left' },
         { href: 'https://github.com/djakuzi/babylon-js-ai', label: 'GitHub', position: 'right' },
       ],
     },

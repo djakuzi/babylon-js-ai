@@ -23,3 +23,15 @@ test('new available level adds catalog and available lessons only',()=>{
  assert.ok(!routes.some(r=>r.id==='junior-fixture-c'||r.url==='middle/'));
  assert.equal(availableSearchIds(routes).length,74);
 });
+
+test('combined route manifest includes project docs without polluting lesson search',async()=>{
+ const {listProjectDocs}=await import('./project-doc-routes.mjs');
+ const {manifest,registries}=load();
+ const docs=listProjectDocs();
+ const routes=buildRouteManifest(manifest,registries,docs);
+ assert.ok(docs.length>=16);
+ assert.equal(routes.length,77+docs.length);
+ assert.ok(routes.some(r=>r.url==='docs/'&&r.scope==='project'));
+ assert.ok(routes.some(r=>r.url==='docs/project/architecture/'&&r.source==='project/architecture/index.md'));
+ assert.equal(availableSearchIds(routes).length,72);
+});

@@ -1,3 +1,7 @@
+---
+slug: /project/curriculum/advanced-roadmap
+---
+
 # Дорожная карта после Beginner
 
 На первом релизе только план; не публиковать фиктивные уроки.

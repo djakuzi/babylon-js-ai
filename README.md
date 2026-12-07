@@ -26,3 +26,5 @@ npm run verify
 Самостоятельные примеры: [First Scene](examples/first-scene/README.md) и [Lunar Outpost](examples/lunar-outpost/README.md). Каждый имеет собственный package.json и lock-файл; сайт генерирует копии канонических сцен перед dev/build/test/typecheck.
 
 Чистые модели лабораторий: [labs/](labs/AGENTS.md). Сборка сайта автоматически генерирует их копии; изменения вносить в канонические файлы.
+
+Проектная документация: [docs/](docs/index.md). Отдельный раздел /docs/ подключён к сборке Foundation; опубликованный v1.0.0 остаётся прежним.
