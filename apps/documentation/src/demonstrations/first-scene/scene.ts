@@ -1,6 +1,6 @@
 import { Color4, Vector3 } from '@babylonjs/core';
 import type { SceneFactory } from '../../runtime/sceneContract';
-import { createWorld } from '../../../examples/first-scene/src/world';
+import { createWorld } from '../../generated/reference/first-scene/world';
 import { sizeScale, type FirstSceneParameters } from './parameters';
 
 export const createFirstScene: SceneFactory<FirstSceneParameters> = (engine, canvas) => {

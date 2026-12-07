@@ -52,7 +52,7 @@ apps/documentation/
     styles/
   scripts/
   tests/
-examples/             # после проверки путей и автономности
+examples/             # M05.1: First Scene и Lunar Outpost
 labs/                 # после проверки границ
 .ai-core/
 .github/
@@ -71,6 +71,8 @@ levels.json: schemaVersion и упорядоченные descriptors (id, title,
 Progress: ключ babylon-academy:progress:v1 и значения studied/practiced/applied/mastered остаются совместимыми. Store использует полный набор ready ID всех уровней, а не выбранный уровень; фильтры UI не удаляют чужие записи. Проверить чтение старого сохранения, переключение уровней, неизвестные и недоступные уроки, отказ LocalStorage и отдельный capstone key. Если нужен новый формат, предусмотреть миграцию и тест старых данных.
 
 ## Миграция
+
+M05.1: оба standalone-примера перемещены в корневой `examples/`, канонические world.ts/outpostWorld.ts/outpostModel.ts принадлежат примерам. Сайт генерирует точные копии в `src/generated/reference/` перед dev/build/test/typecheck; это сохраняет локальное разрешение Babylon.js без workspaces и зависимости примеров от сайта. CI отдельно собирает оба проекта. Проверка автономных сборок и браузера ожидается; выделение чистых моделей и общих сцен — M05.2.
 
 M04: `apps/documentation/release/manifest.json` задаёт требования конкретного релиза и отдельный `publicationApproved` (false до F11). `route-manifest.mjs` строит единый список ожидаемых маршрутов из реестров и статических страниц; `check-build-routes.mjs` сравнивает его с production HTML (404 fallback исключён), browser/public проверки используют тот же список. Проверка публичного индекса сверяет точные ID доступных уроков. Store сохраняет прежний ключ и семантику фильтрации ready ID; добавлен тест межуровневых записей и отдельного capstone key. Реальный браузерный тест двух уровней остаётся F10.
 

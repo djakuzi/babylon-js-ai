@@ -36,12 +36,12 @@ jobs:
         run: npm run verify
       - name: Build standalone first-scene example
         run: |
-          npm --prefix examples/first-scene ci
-          npm --prefix examples/first-scene run build
+          npm --prefix ../../examples/first-scene ci
+          npm --prefix ../../examples/first-scene run build
       - name: Build standalone Lunar Outpost example
         run: |
-          npm --prefix examples/lunar-outpost ci
-          npm --prefix examples/lunar-outpost run build
+          npm --prefix ../../examples/lunar-outpost ci
+          npm --prefix ../../examples/lunar-outpost run build
       - name: Write build identity
         run: node -e 'require("node:fs").writeFileSync("build/release-info.json", JSON.stringify({sha:process.env.GITHUB_SHA}))'
       - name: Save preview

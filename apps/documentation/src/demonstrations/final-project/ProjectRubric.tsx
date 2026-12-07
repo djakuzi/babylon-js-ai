@@ -1,5 +1,5 @@
 import {useEffect,useState} from 'react';
-import {decodeRubricDraft,evaluate,reportFor,rubric,rubricStorageKey,type Rating,type RubricDraft} from './outpostModel';
+import {decodeRubricDraft,evaluate,reportFor,rubric,rubricStorageKey,type Rating,type RubricDraft} from '../../generated/reference/lunar-outpost/outpostModel';
 export default function ProjectRubric(){
  const [draft,setDraft]=useState<RubricDraft>({ratings:{},evidence:''});
  const [loaded,setLoaded]=useState(false),[storageAvailable,setStorageAvailable]=useState(true),[copyStatus,setCopyStatus]=useState('');

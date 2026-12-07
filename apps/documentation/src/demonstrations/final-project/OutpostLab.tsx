@@ -1,7 +1,7 @@
 import {useState} from 'react';
 import SceneCanvas from '../../components/laboratory/SceneCanvas';
-import {code,defaults,type View} from './outpostModel';
-const loadScene=()=>import('./outpostWorld').then(m=>m.createOutpost);
+import {code,defaults,type View} from '../../generated/reference/lunar-outpost/outpostModel';
+const loadScene=()=>import('../../generated/reference/lunar-outpost/outpostWorld').then(m=>m.createOutpost);
 const viewOptions:{id:View;label:string}[]=[{id:'overview',label:'Обзор'},{id:'front',label:'Фасад'},{id:'top',label:'Сверху'}];
 export default function OutpostLab(){
  const [p,setP]=useState(defaults);const [active,setActive]=useState(false);const [reset,setReset]=useState(0);

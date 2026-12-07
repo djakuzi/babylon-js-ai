@@ -1,6 +1,6 @@
 import {Engine} from '@babylonjs/core';
-import {createOutpost} from './generated/outpostWorld';
-import {defaults,type View} from './generated/outpostModel';
+import {createOutpost} from './outpostWorld';
+import {defaults,type View} from './outpostModel';
 import './style.css';
 
 const canvas=document.querySelector<HTMLCanvasElement>('#renderCanvas');

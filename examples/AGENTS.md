@@ -1,0 +1,3 @@
+# AGENTS — Самостоятельные примеры
+
+Прочитать корневой AGENTS.md и docs/project/architecture/index.md. Каждый пример — автономный Vite/TypeScript проект с собственным package.json и lock-файлом. Не импортировать сайт, React, Docusaurus или его generated. `first-scene/src/world.ts`, `lunar-outpost/src/outpostModel.ts` и `lunar-outpost/src/outpostWorld.ts` — канонические источники соответствующих сцен и модели; сайт копирует их перед dev/build/test/typecheck. После изменения проверить автономную сборку и потребителей в сайте. Не добавлять общую зависимость или workspace без обоснованного потребителя.

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {defaults,layout,lighting,views,restingCenter,gap,code,rubric,evaluate,decodeRubricDraft,reportFor} from '../src/demonstrations/final-project/outpostModel.ts';
+import {defaults,layout,lighting,views,restingCenter,gap,code,rubric,evaluate,decodeRubricDraft,reportFor} from '../src/generated/reference/lunar-outpost/outpostModel.ts';
 test('modules are separated by one unit',()=>assert.equal(gap(layout.habitat.x,layout.habitat.width,layout.lab.x,layout.lab.width),1));
 test('resting centers preserve contacts',()=>assert.ok(Math.abs(restingCenter(.4,2.6)-1.3-.4)<1e-9));
 test('day and night use different primary and entrance light',()=>{assert.ok(lighting.day.key>lighting.night.key);assert.ok(lighting.night.entrance>lighting.day.entrance);});
