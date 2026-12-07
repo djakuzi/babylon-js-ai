@@ -144,7 +144,7 @@
           "outcomes": [
             "Объяснить ответственность Engine"
           ],
-          "status": "planned"
+          "status": "review"
         },
         {
           "id": "beginner-engine-scene-scene",
@@ -157,7 +157,7 @@
           "outcomes": [
             "Различать данные сцены и механизм рендеринга"
           ],
-          "status": "planned"
+          "status": "review"
         },
         {
           "id": "beginner-engine-scene-render-loop",
@@ -170,7 +170,7 @@
           "outcomes": [
             "Управлять запуском и остановкой кадров"
           ],
-          "status": "planned"
+          "status": "review"
         },
         {
           "id": "beginner-engine-scene-lifecycle",

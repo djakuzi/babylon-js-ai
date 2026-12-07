@@ -1,0 +1,71 @@
+---
+title: Scene
+slug: /beginner/beginner-engine-scene-scene
+sidebar_position: 2
+---
+
+import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
+import LessonProgress from '@site/src/components/education/LessonProgress';
+import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
+
+
+# Scene
+
+<LessonPrerequisites id="beginner-engine-scene-scene" />
+
+Scene — контейнер графического мира и систем, участвующих в его обновлении и рендеринге. Она связана с Engine и содержит камеры, источники света, объекты, материалы и другие ресурсы. Создание сцены не гарантирует, что в ней есть что рисовать.
+
+## Состояние мира
+
+В самостоятельном примере после createWorld вы можете проверить коллекции:
+
+```ts
+console.table({
+  meshes: scene.meshes.length,
+  lights: scene.lights.length,
+  cameras: scene.cameras.length,
+  materials: scene.materials.length,
+});
+```
+
+Это количества зарегистрированных объектов, а не количество видимых объектов или draw calls. Отключённый Mesh может оставаться в scene.meshes.
+
+```ts
+const box = scene.getMeshByName('box');
+if (box) {
+  box.setEnabled(false);
+}
+```
+
+Имя используется для поиска, но не гарантирует уникальность. Ссылка box — объект JavaScript, а не DOM-элемент. В больших приложениях ссылки и идентичность организуются отдельно.
+
+## Сравнение операций
+
+| Операция | Что меняется |
+| --- | --- |
+| mesh.setEnabled(false) | Участие объекта в работе сцены; объект сохраняется |
+| mesh.dispose() | Жизненный цикл конкретного объекта завершается |
+| scene.render() | Формируется очередной кадр текущего мира |
+| scene.dispose() | Завершается жизненный цикл сцены |
+
+Dispose не равен hide. Управление общими материалами требует учёта владельца, который мы изучим в конце модуля.
+
+## Исследование
+
+Откройте [Scene Builder](/learn/beginner/beginner-getting-started-first-scene/). Выключите Mesh, верните его, измените фон. Затем в самостоятельном приложении добавьте проверку scene.meshes.length до и после setEnabled(false). Количество не должно меняться только из-за отключения.
+
+## Самостоятельная задача
+
+Добавьте второй куб с другим именем. Получите его через getMeshByName, отключите, выведите число Mesh, включите обратно. Проверьте, что первый куб не меняется.
+
+<details><summary>Критерий</summary>Оба объекта находятся в одной Scene; только второй перестаёт отображаться; число зарегистрированных Mesh остаётся прежним. Вы объясняете отличие коллекции объектов от результата рендеринга.</details>
+
+<KnowledgeCheck questions={[{prompt:"Что показывает scene.meshes.length?",options:["Число зарегистрированных Mesh","Число пикселей","Число draw calls"],answer:0,explanation:"Коллекция сцены не является счётчиком команд отрисовки."},{prompt:"Уничтожает ли setEnabled(false) объект?",options:["Да","Нет"],answer:1,explanation:"Отключение обратимо и не является освобождением ресурса."}]} />
+
+## Источники
+
+- [Scene API](https://doc.babylonjs.com/typedoc/classes/_babylonjs_core.Scene)
+- [AbstractMesh API](https://doc.babylonjs.com/typedoc/classes/_babylonjs_core.AbstractMesh)
+
+
+<LessonProgress id="beginner-engine-scene-scene" />

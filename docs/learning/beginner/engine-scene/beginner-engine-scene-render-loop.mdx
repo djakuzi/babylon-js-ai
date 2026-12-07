@@ -1,0 +1,61 @@
+---
+title: Render loop
+slug: /beginner/beginner-engine-scene-render-loop
+sidebar_position: 3
+---
+
+import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
+import LessonProgress from '@site/src/components/education/LessonProgress';
+import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
+import FrameLoopLab from '@site/src/demonstrations/engine-scene/FrameLoopLab';
+
+# Render loop
+
+<LessonPrerequisites id="beginner-engine-scene-render-loop" />
+
+Веб-приложение может хранить состояние, не выводя новый кадр. Чтобы изображение обновлялось, нужно вызвать scene.render(). Engine предоставляет механизм регулярного вызова callback.
+
+## Один callback, много кадров
+
+```ts
+const render = () => {
+  scene.render();
+};
+
+engine.runRenderLoop(render);
+
+// Когда нужно остановить именно этот callback:
+engine.stopRenderLoop(render);
+```
+
+Сохраните ссылку на функцию. Новый callback с тем же текстом — другой объект JavaScript, поэтому передача новой стрелочной функции не является корректной отменой старой.
+
+Render loop не гарантирует 60 FPS. Частота зависит от браузера, видимости, дисплея и нагрузки. Несколько зарегистрированных callback могут выполняться в цикле Engine; не добавляйте их повторно при каждом UI-событии.
+
+## Интерактивный эксперимент
+
+<FrameLoopLab />
+
+В ручном режиме каждый завершённый вызов render поворачивает объект на заданный угол. Если угол равен 10°, после трёх кадров добавлено 30°. При непрерывном цикле накопление угла зависит от количества кадров. Мы сознательно используем такое поведение для демонстрации; на Junior введём независимое от частоты кадров движение.
+
+## Что именно останавливается
+
+stopRenderLoop останавливает указанный callback, но не уничтожает Scene. Вы можете продолжать изменять свойства объекта в JavaScript. Изменения станут видны при следующем кадре; старое содержимое canvas при остановке не следует считать гарантированно сохранённым на всех конфигурациях буфера и браузера.
+
+## Практика
+
+В самостоятельном проекте добавьте две кнопки HTML: Pause и Resume. Используйте один render callback и флаг running, чтобы не регистрировать лишние циклы. При pause измените положение куба в коде; затем возобновите рендеринг.
+
+<details><summary>Подсказка</summary>Храните render как именованную функцию. При pause вызовите stopRenderLoop(render), при resume — runRenderLoop(render). Флаг должен изменяться вместе с операцией. Обработчики кнопок освобождайте при завершении приложения.</details>
+
+Критерий: повторные нажатия не создают дополнительных callback; сцена остаётся доступной между паузой и возобновлением.
+
+<KnowledgeCheck questions={[{prompt:"Что делает stopRenderLoop(render)?",options:["Уничтожает Scene","Останавливает указанный callback","Удаляет canvas"],answer:1,explanation:"Это управление кадрами, а не освобождение мира."},{prompt:"Почему нельзя передать новую стрелочную функцию вместо прежней?",options:["У функций разная идентичность","TypeScript запрещает стрелочные функции","GPU не поддерживает числа"],answer:0,explanation:"Отмена использует ссылку на зарегистрированную функцию."}]} />
+
+## Источники
+
+- [AbstractEngine: runRenderLoop и stopRenderLoop](https://doc.babylonjs.com/typedoc/classes/_babylonjs_core.AbstractEngine)
+- [MDN: requestAnimationFrame](https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame)
+
+
+<LessonProgress id="beginner-engine-scene-render-loop" />
