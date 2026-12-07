@@ -1,0 +1,71 @@
+---
+title: Треугольники и индексы
+slug: /beginner/beginner-geometry-triangles
+sidebar_position: 3
+---
+
+import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
+import LessonProgress from '@site/src/components/education/LessonProgress';
+import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
+import IndexLab from '@site/src/demonstrations/geometry/IndexLab';
+
+# Треугольники и индексы
+
+<LessonPrerequisites id="beginner-geometry-triangles" />
+
+Три неколлинеарные точки однозначно задают плоский треугольник. Сложные поверхности можно представить набором таких участков. В индексированной геометрии массив позиций хранит записи, а массив индексов указывает, какие записи соединить.
+
+## Четыре точки, два треугольника
+
+Для квадрата можно хранить четыре позиции и шесть индексов, повторно используя две вершины на общей диагонали.
+
+<IndexLab />
+
+Уберите второй треугольник: число позиций не изменится, но половина поверхности исчезнет. Обратите порядок обхода: координаты и площадь сохранятся, ориентация граней изменится. При back-face culling одна сторона может не рисоваться; это зависит от соглашения сцены и материала.
+
+## Создаём собственную поверхность
+
+Следующий фрагмент добавьте в уже созданную сцену с камерой и светом. Это первый собственный Mesh без MeshBuilder.
+
+```ts
+import { Mesh, VertexData, StandardMaterial } from '@babylonjs/core';
+
+const positions = [-1,-1,0, 1,-1,0, 1,1,0, -1,1,0];
+const indices = [0,1,2, 0,2,3];
+const normals: number[] = [];
+VertexData.ComputeNormals(positions, indices, normals);
+
+const data = new VertexData();
+data.positions = positions;
+data.indices = indices;
+data.normals = normals;
+
+const quad = new Mesh('quad', scene);
+data.applyToMesh(quad);
+
+const material = new StandardMaterial('quad-material', scene);
+material.backFaceCulling = false;
+quad.material = material;
+```
+
+ComputeNormals подготавливает направления для освещения; подробно изучим их в следующем уроке. backFaceCulling = false позволяет смотреть на поверхность с обеих сторон в этом эксперименте. Это не делает сам материал физически двусторонним во всех аспектах освещения.
+
+## Ошибки
+
+Индексы считаются с нуля и должны ссылаться на существующие записи. Длина массива для списка треугольников кратна трём. Три одинаковые или коллинеарные точки образуют вырожденный треугольник нулевой площади. Количество индексов, делённое на три, считает индексные тройки, а не обязательно видимые невырожденные грани.
+
+## Практика
+
+Создайте поверхность из четырёх точек, удалите вторую тройку индексов, затем восстановите её. Включите backFaceCulling и поменяйте порядок двух индексов одного треугольника. Сравните вид с обеих сторон, используя орбитальную камеру.
+
+<details><summary>Критерии</summary>Один треугольник исчезает при удалении его индексов; при обратном обходе с отсечением меняется видимая сторона. После изменения индексов пересоздайте данные и пересчитайте нормали.</details>
+
+<KnowledgeCheck questions={[{prompt:"Сколько индексных троек содержат шесть индексов?",options:["2","6","4"],answer:0,explanation:"Каждая тройка описывает треугольник."},{prompt:"Что меняет перестановка двух индексов треугольника?",options:["Ориентацию обхода","Координаты вершин","Размер Canvas"],answer:0,explanation:"Порядок обхода становится противоположным."}]} />
+
+## Источники
+
+- [Create Custom Meshes From Scratch](https://doc.babylonjs.com/features/featuresDeepDive/mesh/creation/custom/custom)
+- [VertexData API](https://doc.babylonjs.com/typedoc/classes/_babylonjs_core.VertexData)
+
+
+<LessonProgress id="beginner-geometry-triangles" />

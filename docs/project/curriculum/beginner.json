@@ -340,7 +340,7 @@
           "outcomes": [
             "Различать экземпляр объекта и данные геометрии"
           ],
-          "status": "planned"
+          "status": "review"
         },
         {
           "id": "beginner-geometry-vertices",
@@ -353,7 +353,7 @@
           "outcomes": [
             "Объяснять топологию поверхности"
           ],
-          "status": "planned"
+          "status": "review"
         },
         {
           "id": "beginner-geometry-triangles",
@@ -366,7 +366,7 @@
           "outcomes": [
             "Читать индексы граней и понимать порядок вершин"
           ],
-          "status": "planned"
+          "status": "review"
         },
         {
           "id": "beginner-geometry-normals",
