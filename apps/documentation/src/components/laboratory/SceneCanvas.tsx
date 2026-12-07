@@ -8,12 +8,23 @@ type Props<P> = {
   loadScene: SceneLoader<P>;
   resetVersion: number;
   label: string;
+  continuous?: boolean;
+  stepRequest?: number;
+  onFrame?: () => void;
 };
 
-export default function SceneCanvas<P>({ parameters, loadScene, resetVersion, label }: Props<P>) {
+export default function SceneCanvas<P>({ parameters, loadScene, resetVersion, label, continuous = true, stepRequest = 0, onFrame }: Props<P>) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const sceneRef = useRef<LabScene<P> | null>(null);
   const latest = useRef(parameters);
+  const mode = useRef({ continuous, stepRequest, onFrame });
+  const control = useRef<((step: boolean) => void) | null>(null);
+  useEffect(() => {
+    const requested = stepRequest !== mode.current.stepRequest;
+    mode.current = { continuous, stepRequest, onFrame };
+    control.current?.(requested && !continuous);
+  }, [continuous, stepRequest, onFrame]);
+
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const [paused, setPaused] = useState(false);
   const [message, setMessage] = useState('');
@@ -40,6 +51,7 @@ export default function SceneCanvas<P>({ parameters, loadScene, resetVersion, la
     let intersecting = typeof IntersectionObserver === 'undefined';
     let running = false;
     let contextLost = false;
+    let pendingStep = false;
 
     const stop = () => {
       if (running) engine?.stopRenderLoop(render);
@@ -54,6 +66,7 @@ export default function SceneCanvas<P>({ parameters, loadScene, resetVersion, la
       canvas.removeEventListener('webglcontextlost', onLost);
       canvas.removeEventListener('webglcontextrestored', onRestored);
       sceneRef.current = null;
+      control.current = null;
       try { lab?.scene.dispose(); } finally { engine?.dispose(); }
       lab = undefined;
       engine = undefined;
@@ -66,12 +79,20 @@ export default function SceneCanvas<P>({ parameters, loadScene, resetVersion, la
       cleanup();
     }
     function render() {
-      try { lab?.scene.render(); } catch (error) { fail(error); }
+      try {
+        lab?.scene.render();
+        mode.current.onFrame?.();
+        if (!mode.current.continuous) {
+          pendingStep = false;
+          stop();
+          setPaused(true);
+        }
+      } catch (error) { fail(error); }
     }
     function sync() {
       if (cancelled || failed || !engine || !lab) return;
       const active = shouldRender({
-        active: !contextLost,
+        active: !contextLost && (mode.current.continuous || pendingStep),
         intersecting,
         documentVisible: document.visibilityState === 'visible',
       });
@@ -94,6 +115,12 @@ export default function SceneCanvas<P>({ parameters, loadScene, resetVersion, la
       contextLost = false;
       sync();
     }
+
+    control.current = (step) => {
+      if (mode.current.continuous) pendingStep = false;
+      else if (step) pendingStep = true;
+      sync();
+    };
 
     async function initialize() {
       try {
