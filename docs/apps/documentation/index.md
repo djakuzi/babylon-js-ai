@@ -26,3 +26,7 @@ npm run verify
 ## Самостоятельные примеры
 
 apps/documentation/examples/first-scene — отдельный Vite + TypeScript проект. Его createWorld используется лабораторией Scene Builder, чтобы код создания сцены не расходился с примером. CI отдельно устанавливает и собирает пример. Учебная оболочка изменяет существующие mesh и light; самостоятельное приложение не зависит от React или Docusaurus.
+
+## Engine & Scene labs
+
+SceneCanvas поддерживает continuous (по умолчанию true), stepRequest и onFrame. В ручном режиме запрос запускает один кадр через Engine.runRenderLoop и останавливает callback после scene.render(). Запросы могут объединяться, если кадр ещё не выполнен; невидимая сцена не рисуется. Frame Controller считает вызовы сцены, не измеряет GPU. Canvas Resolution и Lifecycle Simulator — явно обозначенные учебные модели без GPU.

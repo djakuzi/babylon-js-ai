@@ -183,7 +183,7 @@
           "outcomes": [
             "Определить порядок создания и уничтожения ресурсов"
           ],
-          "status": "planned"
+          "status": "review"
         },
         {
           "id": "beginner-engine-scene-resize",
@@ -196,7 +196,7 @@
           "outcomes": [
             "Согласовать размеры canvas и буфера рендеринга"
           ],
-          "status": "planned"
+          "status": "review"
         },
         {
           "id": "beginner-engine-scene-dispose",
@@ -210,7 +210,7 @@
           "outcomes": [
             "Освободить ресурсы и подписки"
           ],
-          "status": "planned"
+          "status": "review"
         }
       ]
     },

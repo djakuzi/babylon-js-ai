@@ -18,3 +18,5 @@
 - Browser CI закреплён на Ubuntu 24.04 после подтверждённой ошибки установки Chromium на Ubuntu 26.04.
 
 - Добавлен Getting Started: четыре урока, отдельный TypeScript/Vite-проект, Scene Builder на общей фабрике сцены, три теста параметров и отдельная сборка примера в CI. Исправлена фильтрация доступных уроков со статусом review.
+
+- Добавлены шесть уроков Engine & Scene, Frame Controller с ручным шагом реального рендера, Canvas Resolution Lab, Lifecycle Simulator и шесть тестов моделей.
