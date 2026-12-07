@@ -24,3 +24,5 @@
 - Добавлены восемь уроков 3D Mathematics, пространственная Vector Laboratory с четырьмя режимами, Handedness Explorer, Angle Lab и шесть тестов математических моделей.
 
 - Добавлены шесть уроков Mesh & Geometry, Geometry Explorer с фактическими счётчиками Mesh, Index Lab и шесть тестов геометрических моделей.
+
+- Добавлены семь уроков Transformations, Space Explorer, Pivot Lab, Composition Lab, пять тестов композиции и дополнительные браузерные сценарии.

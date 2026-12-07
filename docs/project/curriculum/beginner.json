@@ -482,7 +482,7 @@
           "outcomes": [
             "Различать оси объекта и сцены на простом примере"
           ],
-          "status": "planned"
+          "status": "review"
         },
         {
           "id": "beginner-transformations-pivot",
@@ -496,7 +496,7 @@
           "outcomes": [
             "Предсказывать вращение вокруг смещённой точки"
           ],
-          "status": "planned"
+          "status": "review"
         },
         {
           "id": "beginner-transformations-composition",
@@ -512,7 +512,7 @@
           "outcomes": [
             "Предсказывать результат последовательности преобразований без матриц"
           ],
-          "status": "planned"
+          "status": "review"
         }
       ]
     },

@@ -1,0 +1,60 @@
+---
+title: Pivot Point
+slug: /beginner/beginner-transformations-pivot
+sidebar_position: 6
+---
+
+import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
+import LessonProgress from '@site/src/components/education/LessonProgress';
+import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
+import SpacePivotLab from '@site/src/demonstrations/transform/SpacePivotLab';
+
+# Pivot Point
+
+<LessonPrerequisites id="beginner-transformations-pivot" />
+
+Обычная дверь вращается вокруг петли, а не вокруг геометрического центра. Если просто изменить rotation.y у центрированного прямоугольника, дверь будет поворачиваться вокруг середины. Для правильного поведения нужно изменить центр трансформации.
+
+## Выбираем центр вращения
+
+У стандартного куба шириной 2 локальные границы X лежат в −1 и +1. Для двери с петлёй слева зададим pivot в (−1, 0, 0) до поворота.
+
+```ts
+import { Vector3, Space } from '@babylonjs/core';
+
+mesh.rotation.set(0, 0, 0);
+mesh.setPivotPoint(new Vector3(-1, 0, 0), Space.LOCAL);
+mesh.rotation.y = Math.PI / 2;
+```
+
+Код предполагает центрированную геометрию, отсутствие родителя и единичный масштаб. Теперь локальная точка петли остаётся неподвижной при изменении угла, а геометрический центр движется по дуге. Локальная точка pivot не равна мировым координатам петли.
+
+<SpacePivotLab mode="pivot" />
+
+Сначала оставьте pivot в центре и поверните дверь на 90°. Затем выберите левый край и сравните тот же угол. Золотая сфера берёт положение из getAbsolutePivotPoint(), а не из вручную рассчитанного смещения. Поверните камеру, чтобы увидеть геометрию сверху.
+
+## Диагностика
+
+```ts
+mesh.computeWorldMatrix(true);
+console.log(mesh.getPivotPoint());
+console.log(mesh.getAbsolutePivotPoint());
+```
+
+Первый результат — локальные координаты pivot, второй — мировые. Не считайте mesh.position универсальным способом узнать положение геометрического центра после смещения pivot. Если меняете pivot уже повернутого объекта, сохранение прежней мировой позы требует отдельного решения.
+
+## Практика: шлюз станции
+
+Создайте дверь шириной 2, высотой 2 и глубиной 0,15. Установите pivot на левый край до поворота. Сделайте закрытое и открытое положение. Сравните абсолютный pivot при углах 0°, 45°, 90°. Не требуется анимация: достаточно ручного переключения.
+
+<details><summary>Критерии</summary>Мировая точка петли совпадает в пределах небольшой числовой погрешности для всех трёх углов. Свободный край движется; дверь не вращается вокруг середины. Объясните, почему координата петли задана в локальном пространстве.</details>
+
+<KnowledgeCheck questions={[{prompt:"Где должен быть pivot обычной двери?",options:["На оси петли","Всегда в центре","В камере"],answer:0,explanation:"Петля задаёт центр вращения двери."},{prompt:"Как получить мировую позицию pivot?",options:["getAbsolutePivotPoint()","getPivotPoint() всегда","getTotalVertices()"],answer:0,explanation:"Абсолютная позиция выражена в мире."}]} />
+
+## Источники
+
+- [Babylon.js: Pivots](https://doc.babylonjs.com/features/featuresDeepDive/mesh/transforms/parent_pivot/pivots/)
+- [TransformNode API](https://doc.babylonjs.com/typedoc/classes/_babylonjs_core.TransformNode)
+
+
+<LessonProgress id="beginner-transformations-pivot" />

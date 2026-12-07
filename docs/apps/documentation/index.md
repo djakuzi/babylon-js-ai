@@ -38,3 +38,7 @@ Vector Laboratory использует SceneCanvas и единую pure-моде
 ## Geometry labs
 
 Geometry Explorer создаёт Box, Sphere, Cylinder и Plane через MeshBuilder. При изменении параметров построения освобождаются старый Mesh и линии нормалей, сохраняется общий материал. Изменение wireframe и видимости нормалей не пересоздаёт геометрию. Счётчики читаются из фактического Mesh, вспомогательные линии исключены. Нормали показаны выборкой до 180 записей. Index Lab — схема индексов в XY без WebGL.
+
+## Transformations labs
+
+Transform Studio используется для Position, Rotation, Scaling и Non-uniform Scaling. SpacePivotLab переиспользует одну фабрику для сравнения LOCAL/WORLD через translate и pivot через setPivotPoint/getAbsolutePivotPoint. Параметры применяются от исходного состояния. Composition Lab моделирует 2D-композицию относительно фиксированных осей и не меняет порядок TRS Babylon.js.
