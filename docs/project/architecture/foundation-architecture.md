@@ -72,6 +72,8 @@ Progress: ключ babylon-academy:progress:v1 и значения studied/pract
 
 ## Миграция
 
+M01 и M02 внесены в main; результат CI следует проверить на соответствующих SHA. M02 сохраняет исходные blob SHA всех 72 MDX и реестра, меняет только пути и связанные потребители. Старые пути в исторических аудитах описывают их исходный срез.
+
 | Шаг | Изменение | Gate |
 | --- | --- | --- |
 | M01 | Корневой levels.json, Roadmap использует каталог; Edit main; включить standalone Transform в route/public checks | Unit и CI; 6 уровней, 77 маршрутов × 2 режима в route audit |

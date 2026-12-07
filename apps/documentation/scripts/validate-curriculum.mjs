@@ -40,11 +40,11 @@ export function validateCurriculum(registry) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const registry = JSON.parse(readFileSync(new URL('../../../docs/project/curriculum/beginner.json', import.meta.url), 'utf8'));
+  const registry = JSON.parse(readFileSync(new URL('../../../curriculum/beginner/registry.json', import.meta.url), 'utf8'));
   const errors = validateCurriculum(registry);
   for (const module of registry.modules) for (const lesson of module.lessons) {
     if (lesson.status === 'planned') continue;
-    const path = new URL('../../../docs/learning/beginner/' + module.id + '/' + lesson.id + '.mdx', import.meta.url);
+    const path = new URL('../../../curriculum/beginner/' + module.id + '/' + lesson.id + '.mdx', import.meta.url);
     if (!existsSync(path)) errors.push('Ready lesson has no MDX file: ' + lesson.id);
     else if (!readFileSync(path, 'utf8').split(/\r?\n/).includes('slug: /beginner/' + lesson.id)) errors.push('Wrong lesson slug: ' + lesson.id);
   }

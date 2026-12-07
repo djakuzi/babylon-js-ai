@@ -23,14 +23,14 @@ const config: Config = {
       'classic',
       {
         docs: {
-          path: '../../docs/learning',
+          path: '../../curriculum',
           routeBasePath: 'learn',
           exclude: ['**/AGENTS.md'],
           sidebarPath: './sidebars.ts',
           sidebarCollapsible: true,
           sidebarCollapsed: true,
           // Docs live outside the Docusaurus app; the edit link must be rooted at the repository.
-          editUrl: ({docPath}) => `https://github.com/djakuzi/babylon-js-ai/edit/main/docs/learning/${docPath}`,
+          editUrl: ({docPath}) => `https://github.com/djakuzi/babylon-js-ai/edit/main/curriculum/${docPath}`,
         },
         blog: false,
         theme: { customCss: './src/styles/custom.css' },

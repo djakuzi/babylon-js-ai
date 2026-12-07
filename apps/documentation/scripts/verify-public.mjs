@@ -1,6 +1,6 @@
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
-const registry=JSON.parse(readFileSync(new URL('../../../docs/project/curriculum/beginner.json',import.meta.url),'utf8'));
+const registry=JSON.parse(readFileSync(new URL('../../../curriculum/beginner/registry.json',import.meta.url),'utf8'));
 const base=new URL(process.env.PUBLIC_URL||'https://djakuzi.github.io/babylon-js-ai/');
 const sha=process.env.EXPECTED_SHA;
 assert.match(sha??'',/^[a-f0-9]{40}$/);

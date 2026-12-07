@@ -13,11 +13,11 @@ export function extractLessonText(source){
    .replace(/\s+/g,' ').trim();
 }
 export async function buildSearchIndex(){
- const registry=JSON.parse(await readFile(new URL('../../../docs/project/curriculum/beginner.json',import.meta.url),'utf8'));
+ const registry=JSON.parse(await readFile(new URL('../../../curriculum/beginner/registry.json',import.meta.url),'utf8'));
  const index={};
  for(const m of registry.modules)for(const l of m.lessons){
   if(l.status==='planned')continue;
-  const source=await readFile(new URL('../../../docs/learning/beginner/'+m.id+'/'+l.id+'.mdx',import.meta.url),'utf8');
+  const source=await readFile(new URL('../../../curriculum/beginner/'+m.id+'/'+l.id+'.mdx',import.meta.url),'utf8');
   index[l.id]=extractLessonText(source);
  }
  const dir=new URL('../static/',import.meta.url);await mkdir(dir,{recursive:true});

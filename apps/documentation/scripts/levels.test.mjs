@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 
 const readJson = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
 const manifest = readJson('../../../curriculum/levels.json');
-const registry = readJson('../../../docs/project/curriculum/beginner.json');
+const registry = readJson('../../../curriculum/beginner/registry.json');
 
 test('academy declares exactly six levels in competency order', () => {
   assert.equal(manifest.schemaVersion, 1);

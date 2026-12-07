@@ -1,4 +1,4 @@
-import registry from '../../../../docs/project/curriculum/beginner.json';
+import registry from '../../../../curriculum/beginner/registry.json';
 
 export type Lesson = {
   id: string;

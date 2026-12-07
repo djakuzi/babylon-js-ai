@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs/promises');
 const path=require('node:path');
-const registry=require('../../../docs/project/curriculum/beginner.json');
+const registry=require('../../../curriculum/beginner/registry.json');
 const lessons=registry.modules.flatMap(m=>m.lessons).filter(l=>l.status!=='planned');
 async function auditRoutes(browser,address,output){
  const report=[];
@@ -38,7 +38,7 @@ async function auditRoutes(browser,address,output){
      if(route.source){
       const edit=page.locator('a.theme-edit-this-page');
       row.editHref=await edit.getAttribute('href',{timeout:10000});
-      row.editValid=row.editHref==='https://github.com/djakuzi/babylon-js-ai/edit/main/docs/learning/'+route.source;
+      row.editValid=row.editHref==='https://github.com/djakuzi/babylon-js-ai/edit/main/curriculum/'+route.source;
      }
      row.errors=[...errors];
      if(screenshots.has(route.id)||row.overflow||row.errors.length||row.http!==200){

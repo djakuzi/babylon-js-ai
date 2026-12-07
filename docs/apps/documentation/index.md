@@ -11,13 +11,13 @@ npm run dev
 npm run verify
 ```
 
-Когда lock существует, замените npm install на npm ci. npm run preview обслуживает production build. Базовый путь /babylon-js-ai/ одинаков в development и production. Публикация только из main после release gate; текущее состояние не опубликовано.
+Когда lock существует, замените npm install на npm ci. npm run preview обслуживает production build. Базовый путь /babylon-js-ai/ одинаков в development и production. Публикация только из main после release gate и явного workflow_dispatch с publish=true; стабильный v1.0.0 опубликован, Foundation пока нет.
 
 Источники: https://docusaurus.io/docs/installation и https://www.npmjs.com/package/@babylonjs/core. Совместимость подтверждается только реальной установкой и сборкой.
 
 ## Учебная навигация
 
-/beginner/ — каталог, поиск по названиям, ID и результатам обучения, раскрываемые prerequisites и практический прогресс. /learn/ — документация готовых уроков. Запланированные уроки не имеют активных ссылок. Состояние progress:v1 хранится по стабильным ID, проверяется при чтении, не синхронизируется с сервером и представляет самооценку. Компоненты LessonPrerequisites и LessonProgress подключаются к готовым MDX-урокам. Полнотекстовый поиск по содержимому ещё не реализован.
+/beginner/ — каталог, поиск по названиям, ID и результатам обучения, раскрываемые prerequisites и практический прогресс. /learn/ — учебные материалы из корневого curriculum/; метаданные Beginner находятся в curriculum/beginner/registry.json. Запланированные уроки не имеют активных ссылок. Состояние progress:v1 хранится по стабильным ID, проверяется при чтении, не синхронизируется с сервером и представляет самооценку. Компоненты LessonPrerequisites и LessonProgress подключаются к готовым MDX-урокам. Полнотекстовый поиск по содержимому доступен в расширенном режиме каталога.
 
 ## Лаборатории
 
