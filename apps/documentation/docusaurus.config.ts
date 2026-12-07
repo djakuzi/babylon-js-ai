@@ -1,0 +1,54 @@
+import type { Config } from '@docusaurus/types';
+import type { Options, ThemeConfig } from '@docusaurus/preset-classic';
+import { themes } from 'prism-react-renderer';
+
+const config: Config = {
+  title: 'Babylon.js AI',
+  tagline: 'Компьютерная графика — от первого объекта до устройства GPU',
+  url: 'https://djakuzi.github.io',
+  baseUrl: '/babylon-js-ai/',
+  organizationName: 'djakuzi',
+  projectName: 'babylon-js-ai',
+  trailingSlash: true,
+  onBrokenLinks: 'throw',
+  i18n: { defaultLocale: 'ru', locales: ['ru'] },
+  markdown: {
+    format: 'detect',
+    mermaid: true,
+    hooks: { onBrokenMarkdownLinks: 'throw' },
+  },
+  themes: ['@docusaurus/theme-mermaid'],
+  presets: [
+    [
+      'classic',
+      {
+        docs: {
+          path: '../../docs/learning',
+          routeBasePath: 'learn',
+          exclude: ['**/AGENTS.md'],
+          sidebarPath: './sidebars.ts',
+          sidebarCollapsible: true,
+          sidebarCollapsed: true,
+          editUrl: 'https://github.com/djakuzi/babylon-js-ai/edit/development/',
+        },
+        blog: false,
+        theme: { customCss: './src/styles/custom.css' },
+      } satisfies Options,
+    ],
+  ],
+  themeConfig: {
+    colorMode: { defaultMode: 'dark', respectPrefersColorScheme: true },
+    navbar: {
+      title: 'Babylon.js AI',
+      items: [
+        { to: '/learn/', label: 'Обучение', position: 'left' },
+        { to: '/roadmap/', label: 'Дорожная карта', position: 'left' },
+        { href: 'https://github.com/djakuzi/babylon-js-ai', label: 'GitHub', position: 'right' },
+      ],
+    },
+    footer: { style: 'dark', copyright: 'Babylon.js AI · Независимый образовательный проект' },
+    prism: { theme: themes.github, darkTheme: themes.dracula, additionalLanguages: ['bash'] },
+  } satisfies ThemeConfig,
+};
+
+export default config;

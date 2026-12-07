@@ -1,0 +1,6 @@
+{
+  "name": "babylon-academy",
+  "version": "0.1.0",
+  "description": "Babylon.js AI curriculum, graphics, interactive labs and technical review",
+  "skills": "./skills/"
+}

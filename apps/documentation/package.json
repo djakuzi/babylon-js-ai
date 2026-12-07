@@ -1,0 +1,41 @@
+{
+  "name": "babylon-js-ai-documentation",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.12.0 <23"
+  },
+  "scripts": {
+    "dev": "docusaurus start",
+    "build": "docusaurus build",
+    "preview": "docusaurus serve",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src docusaurus.config.ts sidebars.ts",
+    "format": "prettier --write src scripts docusaurus.config.ts sidebars.ts",
+    "test": "node --test scripts/*.test.mjs",
+    "validate:curriculum": "node scripts/validate-curriculum.mjs",
+    "verify": "npm run validate:curriculum && npm run test && npm run lint && npm run typecheck && npm run build"
+  },
+  "dependencies": {
+    "@babylonjs/core": "9.38.1",
+    "@docusaurus/core": "3.10.2",
+    "@docusaurus/preset-classic": "3.10.2",
+    "@docusaurus/theme-mermaid": "3.10.2",
+    "@mdx-js/react": "3.1.1",
+    "prism-react-renderer": "2.3.1",
+    "react": "19.2.0",
+    "react-dom": "19.2.0"
+  },
+  "devDependencies": {
+    "@docusaurus/module-type-aliases": "3.10.2",
+    "@docusaurus/tsconfig": "3.10.2",
+    "@docusaurus/types": "3.10.2",
+    "@types/node": "22.15.3",
+    "@types/react": "19.2.2",
+    "@types/react-dom": "19.2.2",
+    "eslint": "9.39.1",
+    "typescript-eslint": "8.46.3",
+    "prettier": "3.6.2",
+    "typescript": "5.9.3"
+  }
+}
