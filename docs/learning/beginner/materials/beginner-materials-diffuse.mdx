@@ -1,0 +1,49 @@
+---
+title: Diffuse
+slug: /beginner/beginner-materials-diffuse
+sidebar_position: 4
+---
+
+import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
+import LessonProgress from '@site/src/components/education/LessonProgress';
+import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
+import MaterialStudio from '@site/src/demonstrations/materials/MaterialStudio';
+
+# Diffuse Color
+
+<LessonPrerequisites id="beginner-materials-diffuse" />
+
+Диффузный вклад описывает базовую реакцию матовой поверхности на освещение. Это не итоговый цвет пикселя: он зависит также от света, нормали и других вкладов материала.
+
+## Цвет поверхности и цвет источника
+
+В упрощённой модели канал диффузного вклада пропорционален произведению цвета материала, цвета света, интенсивности и геометрического коэффициента. Например, красный канал материала под чисто синим источником не получает красного диффузного вклада. Это модель, а не полная формула Babylon.js.
+
+```ts
+material.diffuseColor = new Color3(1, 0.2, 0.1);
+material.specularColor = Color3.Black();
+material.emissiveColor = Color3.Black();
+light.diffuse = new Color3(0, 0, 1);
+```
+
+Отключение specular и emissive позволяет наблюдать именно диффузный вклад. Не меняйте одновременно diffuseColor и light.diffuse, если хотите установить причину изменения.
+
+<MaterialStudio mode="diffuse" />
+
+Сначала установите белый свет, затем чисто красный и синий при одном и том же diffuse. Выключите свет. Сфера с нулевым emissive и specular должна потерять основной световой вклад. Полосы за ней остаются видимыми, потому что используют независимые материалы.
+
+## Практика
+
+Создайте рядом красный и белый кубы. Осветите их одним источником с одинаковыми условиями для сравниваемых граней. Проведите три опыта с красным, зелёным и белым светом. Сохраните настройки и наблюдения.
+
+<details><summary>Критерии</summary>Материалы не изменяются между опытами. При сравнении объясняется поканальное взаимодействие, а не просто название цвета. Остальные вклады отключены; фон и камера фиксированы.</details>
+
+<KnowledgeCheck questions={[{prompt:"Гарантирует ли красный diffuseColor красный пиксель при любом освещении?",options:["Нет","Да"],answer:0,explanation:"Итог зависит от источника и геометрии."},{prompt:"Как изолировать диффузный вклад в простом эксперименте?",options:["Обнулить specular и emissive","Изменить размер Canvas"],answer:0,explanation:"Так убираются два дополнительных вклада."}]} />
+
+## Источники
+
+- [Introduction to Materials](https://doc.babylonjs.com/features/featuresDeepDive/materials/using/materials_introduction)
+- [StandardMaterial API](https://doc.babylonjs.com/typedoc/classes/BABYLON.StandardMaterial)
+
+
+<LessonProgress id="beginner-materials-diffuse" />

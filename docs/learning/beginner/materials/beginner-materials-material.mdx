@@ -1,0 +1,48 @@
+---
+title: Назначение материала
+slug: /beginner/beginner-materials-material
+sidebar_position: 1
+---
+
+import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
+import LessonProgress from '@site/src/components/education/LessonProgress';
+import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
+import MaterialStudio from '@site/src/demonstrations/materials/MaterialStudio';
+
+# Назначение материала
+
+<LessonPrerequisites id="beginner-materials-material" />
+
+Два одинаковых куба могут выглядеть как окрашенный металл, пластик или стекло, не меняя форму. Geometry описывает поверхность, Mesh размещает её в сцене, а Material определяет правила отображения. На этом уровне используем StandardMaterial без текстур, чтобы исследовать каждый вклад отдельно. Физически основанные материалы изучаются на Middle.
+
+## Материал — отдельный объект
+
+```ts
+import { StandardMaterial, Color3 } from '@babylonjs/core';
+
+const paint = new StandardMaterial('paint', scene);
+paint.diffuseColor = new Color3(0.2, 0.6, 0.8);
+mesh.material = paint;
+```
+
+Материал можно назначить нескольким Mesh. Тогда изменение свойства материала влияет на все объекты, использующие именно эту ссылку. Это полезно для единой окраски оборудования, но становится ошибкой, когда нужно перекрасить только один объект.
+
+<MaterialStudio mode="material" />
+
+Измените Diffuse Color: сначала реагирует сфера. Включите общий материал сферы и куба, измените цвет снова. Оба объекта теперь используют один материал; их геометрия и положения остаются прежними. Отключите общий материал: куб возвращается к независимому образцу.
+
+## Самостоятельная задача
+
+Создайте три контейнера. Первые два используют paint, третий — отдельный материал warning. Измените цвет paint один раз. Затем назначьте второму независимую копию через paint.clone('paint-2') с проверкой результата. Измените цвет копии и проверьте, что первый контейнер сохранил прежний цвет.
+
+<details><summary>Критерии</summary>До копирования первые два Mesh имеют одну ссылку material, после — разные. Смена цвета не меняет позиции, индексы и нормали. При удалении Mesh не уничтожайте материал, если он ещё используется другими объектами.</details>
+
+<KnowledgeCheck questions={[{prompt:"Что определяет Material?",options:["Правила отображения поверхности","Положение камеры","Число вершин"],answer:0,explanation:"Материал описывает свойства поверхности и её отображение."},{prompt:"Что произойдёт при изменении общего материала?",options:["Изменятся все использующие его Mesh","Только первый Mesh"],answer:0,explanation:"Свойства меняются у одного общего объекта."}]} />
+
+## Источники
+
+- [Introduction to Materials](https://doc.babylonjs.com/features/featuresDeepDive/materials/using/materials_introduction)
+- [StandardMaterial API](https://doc.babylonjs.com/typedoc/classes/BABYLON.StandardMaterial)
+
+
+<LessonProgress id="beginner-materials-material" />

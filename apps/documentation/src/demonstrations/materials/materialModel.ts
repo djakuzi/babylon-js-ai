@@ -18,5 +18,7 @@ export function code(p:Parameters){return [
   'box.material = '+(p.shared?'material':'referenceMaterial')+';',
   'light.diffuse = Color3.FromHexString("'+p.lightColor+'");',
   'light.setEnabled('+p.light+');',
+  'const angle = '+p.azimuth+' * Math.PI / 180;',
+  'light.position.set(4 * Math.sin(angle), 4, -4 * Math.cos(angle));',
   'scene.clearColor = new Color4('+channels(p.background).map(v=>v.toFixed(5)).join(', ')+', 1);',
 ].join('\n');}

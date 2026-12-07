@@ -14,11 +14,11 @@ export default function MaterialStudio({mode='material'}:{mode?:Mode}){
     <label className="lab-slider"><span>Specular Power <output>{p.power}</output></span><input aria-label="Specular Power" type="range" min="4" max="128" step="4" value={p.power} onChange={e=>{const value=e.target.valueAsNumber;setP(v=>({...v,power:value}));}}/></label>
     <label className="lab-slider"><span>Alpha <output>{p.alpha.toFixed(2)}</output></span><input aria-label="Alpha" type="range" min="0" max="1" step=".05" value={p.alpha} onChange={e=>{const value=e.target.valueAsNumber;setP(v=>({...v,alpha:value}));}}/></label>
     <label className="lab-slider"><span>Азимут света <output>{p.azimuth}°</output></span><input aria-label="Азимут света" type="range" min="-180" max="180" step="15" value={p.azimuth} onChange={e=>{const value=e.target.valueAsNumber;setP(v=>({...v,azimuth:value}));}}/></label>
-    <label><input type="checkbox" checked={p.light} onChange={e=>setP(v=>({...v,light:!v.light}))}/> Основной свет</label>
+    <label><input type="checkbox" checked={p.light} onChange={()=>setP(v=>({...v,light:!v.light}))}/> Основной свет</label>
     <label><input type="checkbox" checked={p.shared} onChange={()=>setP(v=>({...v,shared:!v.shared}))}/> Общий материал сферы и куба</label>
     <label><input type="checkbox" checked={p.wireframe} onChange={()=>setP(v=>({...v,wireframe:!v.wireframe}))}/> Wireframe</label></div></div>
     <div className="academy-stat-grid"><div><strong>{channels(p.diffuse).map(n=>n.toFixed(2)).join(' / ')}</strong><span>Diffuse RGB</span></div><div><strong>{p.alpha.toFixed(2)}</strong><span>Alpha материала</span></div><div><strong>{p.shared?'1':'2'}</strong><span>Материалов у пары объектов</span></div></div>
-    <div className="lab-code"><strong>TypeScript · настройки материала</strong><pre><code>{code(p)}</code></pre><p>Фрагмент предполагает импорты и созданные scene, sphere, box, light и referenceMaterial. Азимут источника в этом фрагменте не показан; он задаётся отдельно. В лаборатории материал не пересоздаётся при изменении свойств.</p></div>
+    <div className="lab-code"><strong>TypeScript · настройки материала</strong><pre><code>{code(p)}</code></pre><p>Фрагмент предполагает импорты и созданные scene, sphere, box, light и referenceMaterial. В лаборатории материал не пересоздаётся при изменении свойств.</p></div>
     <p className="academy-note">Emissive не освещает соседний объект и не создаёт ореол автоматически. Alpha — не симуляция стекла. Порядок прозрачных поверхностей может влиять на результат.</p>
   </section>;
 }

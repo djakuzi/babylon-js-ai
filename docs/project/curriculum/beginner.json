@@ -767,7 +767,7 @@
           "outcomes": [
             "Различать форму и свойства поверхности"
           ],
-          "status": "planned"
+          "status": "review"
         },
         {
           "id": "beginner-materials-standard",
@@ -780,7 +780,7 @@
           "outcomes": [
             "Создавать и назначать базовый материал"
           ],
-          "status": "planned"
+          "status": "review"
         },
         {
           "id": "beginner-materials-color",
@@ -793,7 +793,7 @@
           "outcomes": [
             "Интерпретировать компоненты цвета и альфа-канал"
           ],
-          "status": "planned"
+          "status": "review"
         },
         {
           "id": "beginner-materials-diffuse",
@@ -807,7 +807,7 @@
           "outcomes": [
             "Настраивать диффузный цвет"
           ],
-          "status": "planned"
+          "status": "review"
         },
         {
           "id": "beginner-materials-specular",

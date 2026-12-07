@@ -1,0 +1,56 @@
+---
+title: Color3 и Color4
+slug: /beginner/beginner-materials-color
+sidebar_position: 3
+---
+
+import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
+import LessonProgress from '@site/src/components/education/LessonProgress';
+import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
+import MaterialStudio from '@site/src/demonstrations/materials/MaterialStudio';
+
+# Color3 и Color4
+
+<LessonPrerequisites id="beginner-materials-color" />
+
+Цвет можно представить числами, а не только CSS-строкой. Babylon.js использует Color3 для RGB и Color4 для RGBA. В обычных учебных примерах каналы задаются от 0 до 1, но эти классы не являются универсальным ограничителем диапазона.
+
+## Числовые компоненты
+
+```ts
+import { Color3, Color4 } from '@babylonjs/core';
+
+const orange = new Color3(1, 0.5, 0);
+const fromHex = Color3.FromHexString('#ff8000');
+const background = new Color4(0.05, 0.09, 0.13, 1);
+scene.clearColor = background;
+```
+
+Из 8-битного значения 128 получаем 128 / 255 ≈ 0,502. Поэтому fromHex.g не в точности равен 0,5. Color4 добавляет компонент a, но его смысл зависит от свойства, которому передан цвет. Например, alpha цвета очистки буфера не делает Mesh прозрачным.
+
+```ts
+material.diffuseColor = new Color3(1, 0.5, 0);
+material.alpha = 0.6;
+```
+
+DiffuseColor ожидает Color3; прозрачность данного материала задаётся отдельным alpha. Кодирование RGB и преобразования между линейным цветом и sRGB будут изучены на Senior; числовое деление на 255 само по себе не является гамма-коррекцией.
+
+<MaterialStudio mode="color" />
+
+Меняйте Diffuse Color и фон отдельно. Сравните показанные нормированные компоненты с исходным HEX. Затем установите Alpha = 0,5: это изменение материала, а не четвёртый канал diffuseColor.
+
+## Практика
+
+Преобразуйте #4080ff в нормированные RGB. Напишите функцию для передачи цвета из HTML input type="color" в material.diffuseColor. Сделайте второй input для фона и назначьте scene.clearColor через Color4, сохраняя a = 1.
+
+<details><summary>Решение</summary>RGB = (64/255, 128/255, 255/255), примерно (0,251; 0,502; 1). Для материала используйте Color3.FromHexString(value); для фона возьмите r, g, b из Color3 и создайте Color4(r,g,b,1).</details>
+
+<KnowledgeCheck questions={[{prompt:"Сколько каналов содержит Color4?",options:["4","3","8"],answer:0,explanation:"RGB и дополнительный alpha."},{prompt:"Является ли Color3.FromHexString полной конвертацией sRGB в линейный цвет?",options:["Нет","Да"],answer:0,explanation:"Метод переводит HEX-компоненты в числовое представление."}]} />
+
+## Источники
+
+- [Color3 API](https://doc.babylonjs.com/typedoc/classes/BABYLON.Color3)
+- [Color4 API](https://doc.babylonjs.com/typedoc/classes/BABYLON.Color4)
+
+
+<LessonProgress id="beginner-materials-color" />
