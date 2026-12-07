@@ -1,0 +1,60 @@
+---
+title: Координатные оси
+slug: /beginner/beginner-mathematics-axes
+sidebar_position: 2
+---
+
+import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
+import LessonProgress from '@site/src/components/education/LessonProgress';
+import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
+import VectorLab from '@site/src/demonstrations/mathematics/VectorLab';
+
+# Координатные оси
+
+<LessonPrerequisites id="beginner-mathematics-axes" />
+
+Ось — прямая с выбранным положительным направлением. В трёхмерной декартовой системе координаты описывают три независимых компонента. Отрицательная координата означает противоположную сторону от начала, а не ошибку или отрицательное расстояние.
+
+## Оси в Babylon.js
+
+| Ось | Ориентир в исходной системе мира |
+| --- | --- |
+| X | Горизонтальная |
+| Y | Вертикальная |
+| Z | Глубина |
+
+При стандартном соглашении +Y направлена вверх. «Вправо» и «вперёд» имеют смысл только относительно заданного базиса: при орбитальном движении камеры +X может выглядеть на экране влево.
+
+В учебных сценах красная линия соответствует X, зелёная — Y, синяя — Z. Цвет — лишь соглашение визуализации. Сферы в Vector Laboratory отмечают положительные концы осей.
+
+## Компонентное перемещение
+
+```ts
+mesh.position.set(0, 0, 0);
+mesh.position.x = -2;
+mesh.position.y = 1;
+// Z по-прежнему 0
+```
+
+Положение стало (−2, 1, 0). Меняя только одну компоненту, мы движемся вдоль соответствующей оси. Если X и Z одновременно отличны от нуля, проекция точки на плоскость XZ находится вне этих осей.
+
+## Эксперимент
+
+<VectorLab mode="point" />
+
+Поставьте A в (−3, 0, 2). Сначала определите нужные знаки, затем поверните камеру. Найдите мятную точку относительно положительных концов осей. Сравните с (3, 0, −2).
+
+## Практика
+
+Создайте четыре куба на горизонтальной плоскости Y = 0 в координатах (2, 0, 2), (−2, 0, 2), (−2, 0, −2), (2, 0, −2). Назовите их NE, NW, SW, SE, явно выбрав +Z за условный север. Поднимите только NE на две единицы. Проверьте координаты через консоль.
+
+<details><summary>Проверка</summary>Изменяется только Y у NE. Все четыре исходные точки имеют одинаковое расстояние от O. Смена ракурса не меняет выбранные названия направлений.</details>
+
+<KnowledgeCheck questions={[{prompt:"Как поднять объект на две единицы, не меняя X и Z?",options:["position.y += 2","position.z = 2","position.x -= 2"],answer:0,explanation:"Y определяет вертикальную компоненту в принятом базисе."},{prompt:"Может ли положительная X на экране смотреть влево?",options:["Нет","Да, при другом ракурсе"],answer:1,explanation:"Ориентация экрана зависит от камеры."}]} />
+
+## Источники
+
+- [Coordinate Systems and Handedness](https://doc.babylonjs.com/features/featuresDeepDive/mesh/transforms/coordinateSystems/)
+
+
+<LessonProgress id="beginner-mathematics-axes" />

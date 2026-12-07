@@ -1,0 +1,60 @@
+---
+title: Left-handed и right-handed системы
+slug: /beginner/beginner-mathematics-handedness
+sidebar_position: 3
+---
+
+import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
+import LessonProgress from '@site/src/components/education/LessonProgress';
+import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
+import HandednessLab from '@site/src/demonstrations/mathematics/HandednessLab';
+
+# Left-handed и right-handed системы
+
+<LessonPrerequisites id="beginner-mathematics-handedness" />
+
+Три оси можно ориентировать двумя способами. Если на листе +X направлена вправо и +Y вверх, остаётся выбор положительного Z: от нас или к нам. Это два разных соглашения ориентации пространства, а не разные физические миры.
+
+## Соглашения
+
+| Система | +X | +Y | +Z при указанном виде |
+| --- | --- | --- | --- |
+| Left-handed | вправо | вверх | от наблюдателя |
+| Right-handed | вправо | вверх | к наблюдателю |
+
+Babylon.js по умолчанию использует left-handed систему. Для right-handed сцены задайте настройку до создания камер и объектов:
+
+```ts
+const scene = new Scene(engine);
+scene.useRightHandedSystem = true;
+```
+
+Эта настройка не переписывает уже созданные координаты и геометрию. Она меняет соглашение интерпретации сцены.
+
+<HandednessLab />
+
+## Преобразование точки
+
+Если системы отличаются только ориентацией Z, то одна и та же физическая точка с координатами (2, 1, 3) в LH имеет координаты (2, 1, −3) в RH.
+
+```ts
+const pLH = new Vector3(2, 1, 3);
+const pRH = new Vector3(pLH.x, pLH.y, -pLH.z);
+```
+
+Инверсия одной оси — отражение, не обычное вращение. Полное преобразование модели сложнее: нужно учитывать ориентацию поверхности, вращения и другие данные. При импорте форматов используйте штатный загрузчик, не применяйте отражение повторно наугад. Импорт изучим на Junior.
+
+## Практика
+
+Запишите координаты точек (0, 2, 4), (−2, 0, −1), (3, 0, 0) после перехода к системе с противоположной осью Z. Какая из них не изменила числового описания? Почему?
+
+<details><summary>Решение</summary>(0, 2, −4), (−2, 0, 1), (3, 0, 0). Последняя лежит в плоскости Z = 0, поэтому смена знака Z не меняет число.</details>
+
+<KnowledgeCheck questions={[{prompt:"Какая система используется в Babylon.js по умолчанию?",options:["Left-handed","Right-handed"],answer:0,explanation:"Right-handed включается явной настройкой сцены."},{prompt:"Когда следует выбирать handedness сцены?",options:["Перед созданием и загрузкой содержимого","При каждом кадре","После каждого вращения"],answer:0,explanation:"Система координат — базовое соглашение всей сцены."}]} />
+
+## Источники
+
+- [Coordinate Systems and Handedness](https://doc.babylonjs.com/features/featuresDeepDive/mesh/transforms/coordinateSystems/)
+
+
+<LessonProgress id="beginner-mathematics-handedness" />

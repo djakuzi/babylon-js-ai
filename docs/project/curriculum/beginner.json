@@ -229,7 +229,7 @@
           "outcomes": [
             "Определять положение точки в пространстве"
           ],
-          "status": "planned"
+          "status": "review"
         },
         {
           "id": "beginner-mathematics-axes",
@@ -242,7 +242,7 @@
           "outcomes": [
             "Интерпретировать X, Y, Z и знаки"
           ],
-          "status": "planned"
+          "status": "review"
         },
         {
           "id": "beginner-mathematics-handedness",
@@ -255,7 +255,7 @@
           "outcomes": [
             "Различать ориентацию координатных систем"
           ],
-          "status": "planned"
+          "status": "review"
         },
         {
           "id": "beginner-mathematics-vector3",
@@ -268,7 +268,7 @@
           "outcomes": [
             "Создавать и читать трёхкомпонентные векторы"
           ],
-          "status": "planned"
+          "status": "review"
         },
         {
           "id": "beginner-mathematics-position-direction",
