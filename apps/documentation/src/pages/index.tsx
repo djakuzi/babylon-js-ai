@@ -1,6 +1,6 @@
 import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
-import { lessons, modules, availableLessons } from '../curriculum/catalog';
+import { lessons, modules, availableLessons, readyLessons } from '../curriculum/catalog';
 
 export default function Home() {
   return (
@@ -16,7 +16,7 @@ export default function Home() {
               <Link className="button button--outline button--secondary button--lg" to="/roadmap/">Все уровни</Link>
             </div>
             <p><Link to="/labs/transform/">Попробовать Transform Studio →</Link></p>
-            <p className="academy-note">{availableLessons.length} из {lessons.length} уроков доступны для чтения. Первый уровень в разработке.</p>
+            <p className="academy-note">{availableLessons.length} из {lessons.length} уроков доступны для чтения. {readyLessons.length===lessons.length?'Первый уровень готов.':'Материалы проходят проверку перед релизом.'}</p>
           </div>
           <figure className="academy-hero-art">
             <svg viewBox="0 0 400 320" role="img" aria-labelledby="hero-title">
@@ -30,7 +30,7 @@ export default function Home() {
               <g fill="#e0f6f1">{[[112,103],[205,57],[288,100],[195,148],[112,199],[195,245],[288,196]].map(([x,y],i) => <circle key={i} cx={x} cy={y} r="3" />)}</g>
               <text x="18" y="26" fill="#b9c9d6" fontSize="10" fontFamily="monospace">OBJECT / WORLD SPACE</text>
             </svg>
-            <figcaption>Схема, не рендер Babylon.js. Интерактивные лаборатории появятся в уроках.</figcaption>
+            <figcaption>Схема, не рендер Babylon.js. В уроках уже доступны интерактивные эксперименты на Babylon.js.</figcaption>
           </figure>
         </section>
         <section className="academy-home-method">
@@ -44,7 +44,7 @@ export default function Home() {
               ['04', 'Диагностировать', 'Найти причину ошибки и объяснить решение.'],
             ].map(([number,title,description]) => <article key={number}><span className="academy-kicker">{number}</span><h3>{title}</h3><p>{description}</p></article>)}
           </div>
-          <p>Beginner: {modules.length} модулей, от первой сцены до самостоятельного проекта Lunar Outpost.</p>
+          <section className="academy-capstone"><p className="academy-kicker">CAPSTONE / LUNAR OUTPOST</p><h2>Постройте собственную лунную станцию</h2><p>Beginner: {modules.length} модулей, от первой сцены до самостоятельного TypeScript-приложения. Итоговый проект объединяет геометрию, камеру, свет, материалы и управление ресурсами.</p><Link className="button button--primary" to="/learn/beginner/beginner-final-project-brief/">Посмотреть итоговый проект</Link></section>
         </section>
       </main>
     </Layout>

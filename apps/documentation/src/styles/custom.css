@@ -68,3 +68,21 @@
 .intro-controls { display:grid; gap:.7rem; }
 .intro-controls input[type=range] { display:block; width:100%; accent-color:var(--ifm-color-primary); }
 @media(max-width:480px) { .intro-raster { grid-template-columns:1fr; } }
+
+/* Shared educational controls and explicit course navigation. */
+.academy-lesson-nav {margin:2rem 0 1rem;}
+.academy-lesson-nav-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem;}
+.academy-lesson-nav-grid a {display:grid;gap:.3rem;border:1px solid var(--ifm-color-emphasis-300);border-radius:.7rem;padding:1rem;text-decoration:none;overflow-wrap:anywhere;}
+.academy-lesson-nav-grid a:hover {border-color:var(--ifm-color-primary);background:var(--ifm-background-surface-color);}
+.academy-lesson-nav-grid small {color:var(--ifm-color-emphasis-700);}
+.academy-lab select,.academy-experiment select,.academy-experiment textarea {font:inherit;color:var(--ifm-font-color-base);background:var(--ifm-background-color);border:1px solid var(--ifm-color-emphasis-400);border-radius:.4rem;padding:.45rem;max-width:100%;min-width:0;}
+.academy-experiment textarea {display:block;width:100%;}
+.lab-controls,.lab-controls>* {min-width:0;}
+.lab-controls label {overflow-wrap:anywhere;}
+.lab-slider span {gap:.4rem;}
+.academy-lab,.academy-experiment,.academy-prerequisites,.academy-progress-control {overflow-wrap:anywhere;}
+.academy-lab pre,.academy-experiment pre {overflow-wrap:normal;}
+.academy-stat-grid strong {overflow-wrap:anywhere;}
+@media(max-width:480px){.academy-lesson-nav-grid{grid-template-columns:1fr;}.academy-lab .button,.academy-experiment .button{min-height:44px;white-space:normal;}.lab-tabs button{min-height:44px;}}
+
+.academy-capstone {margin-top:3rem;padding:clamp(1rem,3vw,2rem);border:1px solid var(--ifm-color-emphasis-300);border-radius:1rem;background:var(--ifm-background-surface-color);}

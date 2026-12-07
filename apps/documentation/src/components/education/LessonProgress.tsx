@@ -1,11 +1,13 @@
 import { byId } from '../../curriculum/catalog';
 import { labels, milestones, type Milestone } from '../../curriculum/progress';
 import { useProgress } from '../../curriculum/useProgress';
+import LessonNavigation from './LessonNavigation';
 
 export default function LessonProgress({ id }: { id: string }) {
   const { progress, loaded, storageAvailable, update } = useProgress();
-  if (byId.get(id)?.status !== 'ready') return null;
+  if (byId.get(id)?.status !== 'ready') return <LessonNavigation id={id} />;
   return (
+    <>
     <section className="academy-progress-control" aria-label="Прогресс урока">
       <h2>Зафиксировать результат</h2>
       <p>Оценивайте фактический результат, а не только чтение страницы. Это самооценка, не сертификат.</p>
@@ -19,5 +21,7 @@ export default function LessonProgress({ id }: { id: string }) {
       </select>
       {!storageAvailable && <p role="status">Хранилище недоступно; изменения остаются в памяти этой вкладки до полной перезагрузки. Сохраните результаты самостоятельно.</p>}
     </section>
+    <LessonNavigation id={id} />
+    </>
   );
 }
