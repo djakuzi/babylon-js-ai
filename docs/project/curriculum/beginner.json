@@ -532,7 +532,7 @@
           "outcomes": [
             "Объяснять связь наблюдателя и изображения"
           ],
-          "status": "review"
+          "status": "ready"
         },
         {
           "id": "beginner-cameras-target",
@@ -546,7 +546,7 @@
           "outcomes": [
             "Размещать наблюдателя и задавать направление взгляда"
           ],
-          "status": "review"
+          "status": "ready"
         },
         {
           "id": "beginner-cameras-arcrotate",
@@ -560,7 +560,7 @@
           "outcomes": [
             "Настраивать орбитальную камеру"
           ],
-          "status": "review"
+          "status": "ready"
         },
         {
           "id": "beginner-cameras-universal",
@@ -573,7 +573,7 @@
           "outcomes": [
             "Настраивать камеру свободного перемещения"
           ],
-          "status": "review"
+          "status": "ready"
         },
         {
           "id": "beginner-cameras-perspective",
@@ -587,7 +587,7 @@
           "outcomes": [
             "Предсказывать изменение видимого размера с расстоянием"
           ],
-          "status": "review"
+          "status": "ready"
         },
         {
           "id": "beginner-cameras-orthographic",
@@ -600,7 +600,7 @@
           "outcomes": [
             "Сравнивать параллельную и перспективную проекции"
           ],
-          "status": "review"
+          "status": "ready"
         },
         {
           "id": "beginner-cameras-fov",
@@ -614,7 +614,7 @@
           "outcomes": [
             "Настраивать поле зрения без подмены перемещением камеры"
           ],
-          "status": "review"
+          "status": "ready"
         },
         {
           "id": "beginner-cameras-clipping",
@@ -628,7 +628,7 @@
           "outcomes": [
             "Диагностировать исчезновение объектов за пределами near/far"
           ],
-          "status": "review"
+          "status": "ready"
         },
         {
           "id": "beginner-cameras-camera-controls",
@@ -643,7 +643,7 @@
           "outcomes": [
             "Подключать и отключать встроенное управление"
           ],
-          "status": "review"
+          "status": "ready"
         }
       ]
     },
@@ -663,7 +663,7 @@
           "outcomes": [
             "Связывать ориентацию поверхности и видимое освещение"
           ],
-          "status": "review"
+          "status": "ready"
         },
         {
           "id": "beginner-lighting-hemispheric",
@@ -676,7 +676,7 @@
           "outcomes": [
             "Настраивать полусферическое освещение"
           ],
-          "status": "review"
+          "status": "ready"
         },
         {
           "id": "beginner-lighting-directional",
@@ -690,7 +690,7 @@
           "outcomes": [
             "Настраивать направленный свет"
           ],
-          "status": "review"
+          "status": "ready"
         },
         {
           "id": "beginner-lighting-point",
@@ -704,7 +704,7 @@
           "outcomes": [
             "Размещать локальный источник света"
           ],
-          "status": "review"
+          "status": "ready"
         },
         {
           "id": "beginner-lighting-spot",
@@ -718,7 +718,7 @@
           "outcomes": [
             "Настраивать направление и угол конуса"
           ],
-          "status": "review"
+          "status": "ready"
         },
         {
           "id": "beginner-lighting-light-color",
@@ -732,7 +732,7 @@
           "outcomes": [
             "Управлять RGB и интенсивностью освещения"
           ],
-          "status": "review"
+          "status": "ready"
         },
         {
           "id": "beginner-lighting-light-combination",
@@ -747,7 +747,7 @@
           "outcomes": [
             "Создавать читаемое освещение из нескольких источников"
           ],
-          "status": "review"
+          "status": "ready"
         }
       ]
     },

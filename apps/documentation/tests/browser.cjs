@@ -170,6 +170,16 @@ async function main() {
     await page.waitForTimeout(500);
     assert.notDeepEqual(perspectiveImage,await projectionCanvas.screenshot());
     await page.getByRole('button',{name:'Остановить 3D'}).click();
+    await page.goto(address + 'learn/beginner/beginner-cameras-clipping/');
+    const clipping=page.getByRole('region',{name:'Camera Simulator'});
+    await clipping.getByText('10.25…11.75',{exact:true}).waitFor();
+    await clipping.getByRole('slider',{name:'Far',exact:true}).press('Home');
+    await clipping.getByText('Оранжевый куб: За Far',{exact:true}).waitFor();
+    await clipping.getByRole('slider',{name:'Far',exact:true}).press('ArrowRight');
+    await clipping.getByText('Оранжевый куб: Пересекает границу',{exact:true}).waitFor();
+    await clipping.getByRole('slider',{name:'Far',exact:true}).press('End');
+    await clipping.getByRole('slider',{name:'Near',exact:true}).press('End');
+    await clipping.getByText('Мятный куб: Перед Near',{exact:true}).waitFor();
     await page.goto(address + 'learn/beginner/beginner-cameras-camera-controls/');
     await page.getByRole('button',{name:'Запустить 3D'}).click();
     await page.locator('.lab-canvas').waitFor({state:'visible'});
@@ -191,7 +201,7 @@ async function main() {
     const litImage=await lightCanvas.screenshot();
     await page.getByRole('checkbox',{name:'Основной свет',exact:true}).uncheck();
     await page.getByRole('checkbox',{name:'Холодный заполняющий свет'}).uncheck();
-    await page.getByText('Активных источников: 0.',{exact:true}).waitFor();
+    await page.getByText('Включённых источников: 0.',{exact:true}).waitFor();
     await lightCanvas.scrollIntoViewIfNeeded();
     await page.waitForTimeout(500);
     assert.notDeepEqual(litImage,await lightCanvas.screenshot());
