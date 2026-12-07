@@ -144,7 +144,7 @@
           "outcomes": [
             "Объяснить ответственность Engine"
           ],
-          "status": "review"
+          "status": "ready"
         },
         {
           "id": "beginner-engine-scene-scene",
@@ -157,7 +157,7 @@
           "outcomes": [
             "Различать данные сцены и механизм рендеринга"
           ],
-          "status": "review"
+          "status": "ready"
         },
         {
           "id": "beginner-engine-scene-render-loop",
@@ -170,7 +170,7 @@
           "outcomes": [
             "Управлять запуском и остановкой кадров"
           ],
-          "status": "review"
+          "status": "ready"
         },
         {
           "id": "beginner-engine-scene-lifecycle",
@@ -183,7 +183,7 @@
           "outcomes": [
             "Определить порядок создания и уничтожения ресурсов"
           ],
-          "status": "review"
+          "status": "ready"
         },
         {
           "id": "beginner-engine-scene-resize",
@@ -196,7 +196,7 @@
           "outcomes": [
             "Согласовать размеры canvas и буфера рендеринга"
           ],
-          "status": "review"
+          "status": "ready"
         },
         {
           "id": "beginner-engine-scene-dispose",
@@ -210,7 +210,7 @@
           "outcomes": [
             "Освободить ресурсы и подписки"
           ],
-          "status": "review"
+          "status": "ready"
         }
       ]
     },
@@ -229,7 +229,7 @@
           "outcomes": [
             "Определять положение точки в пространстве"
           ],
-          "status": "review"
+          "status": "ready"
         },
         {
           "id": "beginner-mathematics-axes",
@@ -242,7 +242,7 @@
           "outcomes": [
             "Интерпретировать X, Y, Z и знаки"
           ],
-          "status": "review"
+          "status": "ready"
         },
         {
           "id": "beginner-mathematics-handedness",
@@ -255,7 +255,7 @@
           "outcomes": [
             "Различать ориентацию координатных систем"
           ],
-          "status": "review"
+          "status": "ready"
         },
         {
           "id": "beginner-mathematics-vector3",
@@ -268,7 +268,7 @@
           "outcomes": [
             "Создавать и читать трёхкомпонентные векторы"
           ],
-          "status": "review"
+          "status": "ready"
         },
         {
           "id": "beginner-mathematics-position-direction",
@@ -281,7 +281,7 @@
           "outcomes": [
             "Различать точку и смещение"
           ],
-          "status": "review"
+          "status": "ready"
         },
         {
           "id": "beginner-mathematics-vector-add",
@@ -294,7 +294,7 @@
           "outcomes": [
             "Вычислять перемещение и разность координат"
           ],
-          "status": "review"
+          "status": "ready"
         },
         {
           "id": "beginner-mathematics-distance",
@@ -307,7 +307,7 @@
           "outcomes": [
             "Вычислять длину вектора и расстояние между точками"
           ],
-          "status": "review"
+          "status": "ready"
         },
         {
           "id": "beginner-mathematics-angles",
@@ -320,7 +320,7 @@
           "outcomes": [
             "Преобразовывать угловые величины"
           ],
-          "status": "review"
+          "status": "ready"
         }
       ]
     },

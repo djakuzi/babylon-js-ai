@@ -63,7 +63,7 @@ mesh.position.copyFrom(target);
 
 <details><summary>Решение</summary>Используйте spawn.clone(), затем copy.z = -3; второму mesh назначьте компоненты через mesh.position.copyFrom(copy). Проверьте spawn.z === 2.</details>
 
-<KnowledgeCheck questions={[{prompt:"Что создаёт a.clone()?",options:["Независимую копию вектора","Ещё одно имя той же ссылки","Материал"],answer:0,explanation:"clone создаёт новый объект с теми же компонентами."},{prompt:"Чему равно Vector3.Zero()?",options:["(1, 1, 1)","(0, 0, 0)"],answer:1,explanation:"Все три компонента равны нулю."}]} />
+<KnowledgeCheck questions={[{prompt:"Что создаёт a.clone()?",options:["Независимую копию вектора","Ещё одно имя той же ссылки","Материал"],answer:0,explanation:"clone создаёт новый объект с теми же компонентами."},{prompt:"Какие компоненты у Vector3.Zero()?",options:["(1, 1, 1)","(0, 0, 0)"],answer:1,explanation:"Все три компонента равны нулю."}]} />
 
 ## Источники
 

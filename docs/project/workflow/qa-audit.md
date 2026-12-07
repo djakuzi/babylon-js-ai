@@ -63,3 +63,7 @@ Run 47895254686: unit-тесты, ESLint и TypeScript завершились д
 Прочитаны полностью девять уроков Introduction и Getting Started: проверены объяснения, примеры, ответы и практические критерии. Уточнены критерии выбора API, структура standalone и описание обработки ошибок. Первые 9 уроков переведены в ready для проверки реального прогресса; предыдущий полный CI включает их. 63 остаются review. Внешние URL ещё не проверены систематически; последние изменения и новый сценарий прогресса требуют CI.
 
 Партия: beginner-introduction-graphics, beginner-introduction-frame, beginner-introduction-cpu-gpu, beginner-introduction-graphics-apis, beginner-introduction-babylon, beginner-getting-started-setup, beginner-getting-started-first-scene, beginner-getting-started-first-mesh, beginner-getting-started-minimal-app.
+
+## Приёмка Engine & Scene и 3D Mathematics
+
+Полностью прочитаны 14 уроков, проверены объяснения, примеры, ответы и расчёты; дополнительно сверены vectorMath, vectorScene, VectorLab, FrameLoopLab, LifecycleLab и resizeMath. Уточнено различие числа шагов и выполненных кадров, коэффициента hardware scaling и прямого множителя, очистки pagehide/ResizeObserver, положения центра куба и опоры, ортографического вида сверху и глубины. Убрано перекрытие маркеров и вырожденный отрезок для нулевого смещения; добавлены два unit-теста. Эти 14 уроков переведены в ready; всего 23 ready и 49 review. Изменения ещё требуют актуального CI. Внешние ссылки не проверены систематически.
