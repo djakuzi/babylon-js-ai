@@ -1,0 +1,69 @@
+---
+title: Геометрические примитивы
+slug: /beginner/beginner-geometry-primitives
+sidebar_position: 5
+---
+
+import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
+import LessonProgress from '@site/src/components/education/LessonProgress';
+import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
+import GeometryExplorer from '@site/src/demonstrations/geometry/GeometryExplorer';
+
+# Геометрические примитивы
+
+<LessonPrerequisites id="beginner-geometry-primitives" />
+
+Примитивы — готовые алгоритмы построения распространённых форм. Они дают возможность создавать первые архитектурные и предметные сцены без внешнего 3D-редактора. Выбор примитива определяется не названием объекта, а формой, которую необходимо передать.
+
+## Каталог базовых форм
+
+| Форма | MeshBuilder | Применение |
+| --- | --- | --- |
+| Куб или параллелепипед | CreateBox | Стены, контейнеры, платформы |
+| Сфера | CreateSphere | Планеты, шарниры |
+| Цилиндр | CreateCylinder | Опоры, резервуары |
+| Плоскость | CreatePlane | Таблички, плоские поверхности |
+| Горизонтальная поверхность XZ | CreateGround | Пол, участок местности |
+| Тор | CreateTorus | Кольца, обода |
+
+CreatePlane по умолчанию ориентирован в XY, а CreateGround создаёт поверхность в XZ. Поэтому они не всегда взаимозаменяемы. Примитивы — поверхности, не физические тела: столкновения и масса не возникают автоматически.
+
+<GeometryExplorer />
+
+Выберите последовательно Box, Sphere, Cylinder и Plane. Сравните форму и счётчики. Поверните камеру вокруг плоскости: у неё нет объёмной толщины. Лаборатория намеренно отключает back-face culling для наблюдения с обеих сторон.
+
+## Композиция примитивов
+
+```ts
+const base = MeshBuilder.CreateBox('base', {
+  width: 4, height: 0.3, depth: 4,
+}, scene);
+
+const tank = MeshBuilder.CreateCylinder('tank', {
+  height: 2, diameter: 1.4, tessellation: 24,
+}, scene);
+tank.position.y = 1.15;
+
+const beacon = MeshBuilder.CreateSphere('beacon', {
+  diameter: 0.4,
+}, scene);
+beacon.position.set(1.5, 0.35, 1.5);
+```
+
+Код предполагает существующие scene, камеру, свет и импорт MeshBuilder. Основание высотой 0,3 имеет верхнюю грань Y = 0,15; резервуар высотой 2 с центром на 1,15 касается её снизу. Сфера радиуса 0,2 с центром на 0,35 также касается основания.
+
+## Практика
+
+Соберите простую станцию связи из основания, цилиндрической мачты и сферического маяка. Мачта и маяк не должны пересекаться или висеть над опорой. Запишите размеры и вычислите высоты центров до изменения кода.
+
+<details><summary>Ориентир</summary>Основание высотой 0,4 с центром в Y=0,2; мачта высотой 2 с центром Y=1,4; маяк диаметром 0,6 с центром Y=2,7. Верх основания находится на 0,4, верх мачты — на 2,4. Проверьте стыки с бокового ракурса.</details>
+
+<KnowledgeCheck questions={[{prompt:"Какой примитив удобен для резервуара?",options:["Cylinder","Plane","Vector3"],answer:0,explanation:"Цилиндр приближает цилиндрическую поверхность."},{prompt:"Что определяет CreateGround по умолчанию?",options:["Поверхность XZ","Объёмный куб","Физический пол со столкновениями"],answer:0,explanation:"Ground — геометрическая поверхность, а не физическая система."}]} />
+
+## Источники
+
+- [Mesh creation](https://doc.babylonjs.com/features/featuresDeepDive/mesh/creation/)
+- [Creating a Cylinder](https://doc.babylonjs.com/features/featuresDeepDive/mesh/creation/set/cylinder/)
+
+
+<LessonProgress id="beginner-geometry-primitives" />

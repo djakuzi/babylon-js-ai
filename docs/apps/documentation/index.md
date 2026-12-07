@@ -34,3 +34,7 @@ SceneCanvas поддерживает continuous (по умолчанию true), 
 ## 3D Mathematics labs
 
 Vector Laboratory использует SceneCanvas и единую pure-модель vectorMath. point показывает координаты и покомпонентный путь O→A; difference — смещение B−A; sum — точку A+B; distance — длину отрезка. Линии обновляются через updatable/instance без создания новых Mesh при изменении слайдеров. Handedness Explorer и Angle Lab — явно обозначенные схемы без GPU.
+
+## Geometry labs
+
+Geometry Explorer создаёт Box, Sphere, Cylinder и Plane через MeshBuilder. При изменении параметров построения освобождаются старый Mesh и линии нормалей, сохраняется общий материал. Изменение wireframe и видимости нормалей не пересоздаёт геометрию. Счётчики читаются из фактического Mesh, вспомогательные линии исключены. Нормали показаны выборкой до 180 записей. Index Lab — схема индексов в XY без WebGL.

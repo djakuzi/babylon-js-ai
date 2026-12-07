@@ -22,3 +22,5 @@
 - Добавлены шесть уроков Engine & Scene, Frame Controller с ручным шагом реального рендера, Canvas Resolution Lab, Lifecycle Simulator и шесть тестов моделей.
 
 - Добавлены восемь уроков 3D Mathematics, пространственная Vector Laboratory с четырьмя режимами, Handedness Explorer, Angle Lab и шесть тестов математических моделей.
+
+- Добавлены шесть уроков Mesh & Geometry, Geometry Explorer с фактическими счётчиками Mesh, Index Lab и шесть тестов геометрических моделей.

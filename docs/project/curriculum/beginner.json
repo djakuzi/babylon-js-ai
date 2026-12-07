@@ -380,7 +380,7 @@
           "outcomes": [
             "Интерпретировать направление нормали"
           ],
-          "status": "planned"
+          "status": "review"
         },
         {
           "id": "beginner-geometry-primitives",
@@ -393,7 +393,7 @@
           "outcomes": [
             "Выбирать примитив по форме и назначению"
           ],
-          "status": "planned"
+          "status": "review"
         },
         {
           "id": "beginner-geometry-meshbuilder",
@@ -407,7 +407,7 @@
           "outcomes": [
             "Управлять размерами и детализацией примитивов"
           ],
-          "status": "planned"
+          "status": "review"
         }
       ]
     },
