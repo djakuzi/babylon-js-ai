@@ -6,7 +6,7 @@
 
 Шесть уровней: Beginner → Junior → Middle → Senior → Expert → Boss.
 
-Разработка ведётся в ветке `development`; `main` предназначена для стабильных материалов.
+Разработка ведётся непосредственно в `main`. Опубликованный сайт обновляется только после явной ручной публикации проверенного релиза. Текущая цель — [Beginner Foundation 2.0](docs/project/workflow/foundation-plan.md): масштабируемая архитектура, публичная документация проекта и независимый аудит всех учебных материалов.
 
 ## Локальный запуск
 
@@ -19,4 +19,4 @@ npm run dev
 npm run verify
 ```
 
-Учебные материалы: [docs/learning](docs/learning). План и критерии первого релиза: [release-plan](docs/project/workflow/release-plan.md). Публичная публикация будет выполнена только после прохождения release gate.
+Учебные материалы: [docs/learning](docs/learning). План и критерии первого релиза: [release-plan](docs/project/workflow/release-plan.md). Стабильный [v1.0.0 Beginner](https://github.com/djakuzi/babylon-js-ai/releases/tag/v1.0.0) опубликован: [начать обучение](https://djakuzi.github.io/babylon-js-ai/). 12 модулей, 72 урока, 25 лабораторий. Следующие уровни остаются дорожной картой. Дополнительная авторизованная приёмка AI-инструментария — [Issue #3](https://github.com/djakuzi/babylon-js-ai/issues/3).
