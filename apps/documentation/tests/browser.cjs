@@ -193,6 +193,52 @@ async function main() {
     await materialLab.getByRole('button',{name:'Остановить 3D'}).click();
     await page.getByRole('slider',{name:'Alpha blend',exact:true}).press('Home');
     await page.getByText('RGB результата: 40, 110, 210',{exact:true}).waitFor();
+    await page.goto(address + 'learn/beginner/beginner-debugging-invisible-scene/');
+    const brokenLab=page.getByRole('region',{name:'Broken Scene'});
+    await brokenLab.getByRole('button',{name:'Запустить 3D'}).click();
+    await brokenLab.locator('.lab-canvas').waitFor({state:'visible'});
+    await page.getByText('Инициализация WebGL…').waitFor({state:'hidden',timeout:60000});
+    assert.equal(await brokenLab.locator('.lab-overlay[role=alert]').count(),0);
+    const scenarios=[
+      {id:'disabled',key:'enabled',bad:false,fix:()=>brokenLab.getByRole('checkbox',{name:'mesh.isEnabled()'}).check()},
+      {id:'transparent',key:'alpha',bad:0,fix:()=>brokenLab.getByRole('combobox',{name:'material.alpha',exact:true}).selectOption('1')},
+      {id:'clipped',key:'near',bad:10,fix:()=>brokenLab.getByRole('combobox',{name:'camera.minZ',exact:true}).selectOption('0.1')},
+      {id:'position',key:'y',bad:12,fix:()=>brokenLab.getByRole('combobox',{name:'mesh.position.y',exact:true}).selectOption('1')},
+      {id:'scale',key:'scale',bad:0,fix:()=>brokenLab.getByRole('combobox',{name:'mesh.scaling',exact:true}).selectOption('1')},
+      {id:'radians',key:'angle',bad:90,fix:()=>brokenLab.getByRole('combobox',{name:'mesh.rotation.y (рад)',exact:true}).selectOption(String(Math.PI/2))},
+    ];
+    for(const scenario of scenarios){
+      await brokenLab.getByRole('combobox',{name:'Сценарий',exact:true}).selectOption(scenario.id);
+      await page.waitForFunction(({key,bad})=>{
+        try{return JSON.parse(document.querySelector('[aria-label="Broken Scene"] .lab-code pre')?.textContent??'{}')[key]===bad;}catch{return false;}
+      },{key:scenario.key,bad:scenario.bad});
+      await brokenLab.getByRole('button',{name:'Проверить исправление'}).click();
+      await brokenLab.getByText(/Проверка не пройдена/).waitFor();
+      await scenario.fix();
+      await page.waitForFunction(()=>{
+        try{const p=JSON.parse(document.querySelector('[aria-label="Broken Scene"] .lab-code pre')?.textContent??'{}');return p.enabled===true&&p.alpha===1&&p.near===.1&&p.y===1&&p.scale===1&&Math.abs(p.angle-Math.PI/2)<1e-5;}catch{return false;}
+      });
+      await brokenLab.getByRole('button',{name:'Проверить исправление'}).click();
+      await brokenLab.getByText(/Исправление принято/).waitFor();
+    }
+    await brokenLab.getByRole('button',{name:'Остановить 3D'}).click();
+    await page.goto(address + 'learn/beginner/beginner-debugging-basic-metrics/');
+    const metricsLab=page.getByRole('region',{name:'Metrics Lab'});
+    await metricsLab.getByRole('button',{name:'Запустить 3D'}).click();
+    const metricsCanvas=metricsLab.locator('.lab-canvas');
+    await metricsCanvas.waitFor({state:'visible'});
+    await page.getByText('Инициализация WebGL…').waitFor({state:'hidden',timeout:60000});
+    assert.equal(await metricsLab.locator('.lab-overlay[role=alert]').count(),0);
+    await metricsCanvas.scrollIntoViewIfNeeded();
+    const meshCount=metricsLab.locator('.academy-stat-grid > div').filter({hasText:'Mesh в сцене'}).locator('strong');
+    await meshCount.filter({hasText:/^3$/}).waitFor();
+    await metricsLab.getByRole('slider',{name:'Дополнительные кубы'}).press('End');
+    await metricsCanvas.scrollIntoViewIfNeeded();
+    await meshCount.filter({hasText:/^203$/}).waitFor();
+    await metricsLab.getByRole('button',{name:'Сброс',exact:true}).click();
+    await metricsCanvas.scrollIntoViewIfNeeded();
+    await meshCount.filter({hasText:/^3$/}).waitFor();
+    await metricsLab.getByRole('button',{name:'Остановить 3D'}).click();
     await page.goto(address + 'labs/transform/');
     const canvas = page.locator('.lab-canvas');
     assert.equal(await canvas.count(), 0, 'WebGL must be lazy');

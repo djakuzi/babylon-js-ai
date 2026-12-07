@@ -32,3 +32,5 @@
 - Добавлены семь уроков Lighting, Light Studio с четырьмя типами Babylon.js Light, контролями цвета и интенсивности, отдельным fill и шесть тестов математических моделей и генерации кода.
 
 - Добавлены восемь уроков Materials, Material Studio с независимым и общим StandardMaterial, цветами, бликами, emissive, alpha и wireframe; Alpha Blend Lab и шесть тестов моделей.
+
+- Добавлены пять уроков Debugging, руководство Inspector V2, Broken Scene с шестью неисправностями и проверкой реальных свойств, Metrics Lab, шесть unit-тестов и браузерные сценарии.
