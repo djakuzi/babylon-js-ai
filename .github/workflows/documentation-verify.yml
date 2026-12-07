@@ -43,6 +43,10 @@ jobs:
         run: |
           npm --prefix examples/first-scene install
           npm --prefix examples/first-scene run build
+      - name: Build standalone Lunar Outpost example
+        run: |
+          npm --prefix examples/lunar-outpost install
+          npm --prefix examples/lunar-outpost run build
       - name: Save preview
         uses: actions/upload-artifact@v4
         with:
