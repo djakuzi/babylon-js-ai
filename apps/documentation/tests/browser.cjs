@@ -56,6 +56,11 @@ async function main() {
     await page.getByRole('radio', { name: 'Описания трёх точек' }).check();
     await page.getByRole('button', { name: 'Проверить ответы' }).click();
     await page.getByText(/Результат: 2 из 2/).waitFor();
+    const courseNav=page.getByRole('navigation',{name:'Последовательность курса'});
+    await courseNav.getByRole('link',{name:/Следующий урок/}).click();
+    await page.waitForURL('**/beginner-introduction-frame/');
+    await courseNav.getByRole('link',{name:/Предыдущий урок/}).click();
+    await page.waitForURL('**/beginner-introduction-graphics/');
     await page.goto(address + 'learn/beginner/beginner-getting-started-first-scene/');
     await page.getByRole('heading', { name: 'Разберите сцену на компоненты' }).waitFor();
     await page.getByRole('button', { name: 'Запустить 3D' }).click();
