@@ -718,7 +718,7 @@
           "outcomes": [
             "Настраивать направление и угол конуса"
           ],
-          "status": "planned"
+          "status": "review"
         },
         {
           "id": "beginner-lighting-light-color",
@@ -732,7 +732,7 @@
           "outcomes": [
             "Управлять RGB и интенсивностью освещения"
           ],
-          "status": "planned"
+          "status": "review"
         },
         {
           "id": "beginner-lighting-light-combination",
@@ -747,7 +747,7 @@
           "outcomes": [
             "Создавать читаемое освещение из нескольких источников"
           ],
-          "status": "planned"
+          "status": "review"
         }
       ]
     },

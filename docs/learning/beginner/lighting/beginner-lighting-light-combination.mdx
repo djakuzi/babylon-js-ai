@@ -1,0 +1,64 @@
+---
+title: Комбинирование источников
+slug: /beginner/beginner-lighting-light-combination
+sidebar_position: 7
+---
+
+import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
+import LessonProgress from '@site/src/components/education/LessonProgress';
+import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
+import LightStudio from '@site/src/demonstrations/lighting/LightStudio';
+
+# Комбинирование источников
+
+<LessonPrerequisites id="beginner-lighting-light-combination" />
+
+Один источник редко обеспечивает одновременно выразительную форму и хорошую читаемость всех поверхностей. Для небольшой технической сцены удобно выделить основной свет, который задаёт направление и контраст, и заполняющий, который делает тёмные участки различимыми.
+
+## Два источника — две роли
+
+```ts
+import { Color3, DirectionalLight, HemisphericLight, Vector3 } from '@babylonjs/core';
+
+const key = new DirectionalLight('key', new Vector3(0, -1, 1), scene);
+key.intensity = 0.9;
+key.diffuse = new Color3(1, 0.85, 0.65);
+
+const fill = new HemisphericLight('fill', Vector3.Up(), scene);
+fill.intensity = 0.25;
+fill.diffuse = new Color3(0.55, 0.7, 1);
+fill.groundColor = new Color3(0.15, 0.19, 0.3);
+```
+
+Основной свет формирует различие между сторонами, заполняющий добавляет мягкий вклад. Это художественная схема для StandardMaterial, не физически точная модель освещения Луны. Суммарный результат зависит от материала и обработки цвета; складывать экранные RGB напрямую для предсказания итогового пикселя некорректно.
+
+<LightStudio kind="directional" combine={true} />
+
+Выключите сначала основной свет, затем заполняющий, затем включите оба. Для каждого состояния определите роль источника. Поверните основной источник на 180°. Попробуйте выбрать Spot вместо Directional и сравните локальное освещение с общим.
+
+## Управление количеством источников
+
+StandardMaterial имеет ограничение maxSimultaneousLights, по умолчанию 4. Это предел для материала, не общее число Light в Scene. Увеличение предела может повысить стоимость шейдеров; не устанавливайте большое значение без причины. В лаборатории максимум четыре, но активны не более двух.
+
+```ts
+key.setEnabled(false);
+fill.setEnabled(true);
+```
+
+Отключение источника обратимо. Dispose — отдельное завершение жизненного цикла. Не пересоздавайте источники при каждом изменении цвета или интенсивности.
+
+## Практика: освещение Lunar Outpost
+
+Создайте небольшую станцию из платформы, двух контейнеров и мачты. Используйте один направленный источник, один полусферический заполняющий и один прожектор входа. Зафиксируйте настройки в отдельной функции. Сделайте три варианта: только основной, основной и fill, все три.
+
+<details><summary>Рубрика</summary>Три типа источников имеют разные роли. Направление прожектора вычислено из позиции и цели. Объекты остаются читаемыми, нет необоснованного пересвета, выключение одного источника даёт объяснимое изменение. Не требуется тень или PBR; обозначьте, что они отсутствуют.</details>
+
+<KnowledgeCheck questions={[{prompt:"Для чего используется fill light?",options:["Добавить вклад в слабо освещённые участки","Увеличить число вершин"],answer:0,explanation:"Заполнение помогает сохранить читаемость."},{prompt:"Что ограничивает maxSimultaneousLights?",options:["Число одновременно учитываемых источников материалом","Число камер","Число объектов в Scene"],answer:0,explanation:"Это ограничение конкретного материала."}]} />
+
+## Источники
+
+- [Introduction to Lights](https://doc.babylonjs.com/features/featuresDeepDive/lights/lights_introduction/)
+- [StandardMaterial API](https://doc.babylonjs.com/typedoc/classes/_babylonjs_core.StandardMaterial)
+
+
+<LessonProgress id="beginner-lighting-light-combination" />

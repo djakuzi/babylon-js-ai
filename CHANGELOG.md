@@ -28,3 +28,5 @@
 - Добавлены семь уроков Transformations, Space Explorer, Pivot Lab, Composition Lab, пять тестов композиции и дополнительные браузерные сценарии.
 
 - Добавлены девять уроков Cameras, Camera Simulator с реальными Perspective/Orthographic, FOV, target и clipping, Navigation Lab и шесть тестов расчётов.
+
+- Добавлены семь уроков Lighting, Light Studio с четырьмя типами Babylon.js Light, контролями цвета и интенсивности, отдельным fill и шесть тестов математических моделей и генерации кода.
