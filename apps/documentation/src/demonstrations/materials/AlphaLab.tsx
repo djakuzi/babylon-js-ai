@@ -1,0 +1,7 @@
+import {useState} from 'react';
+import {blend} from './materialModel';
+export default function AlphaLab(){
+ const [alpha,setAlpha]=useState(.5);const front=[240,110,60],back=[40,110,210];const result=front.map((v,i)=>Math.round(blend(v,back[i]??0,alpha)));
+ const color='rgb('+result.join(',')+')';
+ return <section className="academy-experiment" aria-label="Alpha Blend Lab"><p className="academy-kicker">LAB / ALPHA BLEND</p><h2>Смешивание двух цветов</h2><svg viewBox="0 0 300 130" role="img" aria-label="Цвет переднего и заднего слоёв и результат"><rect x="10" y="12" width="82" height="82" rx="5" fill="rgb(240,110,60)"/><rect x="109" y="12" width="82" height="82" rx="5" fill="rgb(40,110,210)"/><rect x="208" y="12" width="82" height="82" rx="5" fill={color}/><g textAnchor="middle" fill="currentColor" fontSize="11"><text x="51" y="111">Передний</text><text x="150" y="111">Задний</text><text x="249" y="111">Результат</text></g></svg><div className="intro-controls"><label>Alpha: {alpha.toFixed(2)}<input aria-label="Alpha blend" type="range" min="0" max="1" step=".05" value={alpha} onChange={e=>setAlpha(e.target.valueAsNumber)}/></label></div><p role="status">RGB результата: {result.join(', ')}</p><pre><code>result = front * alpha + back * (1 - alpha)</code></pre><p>Учебная модель смешивания числовых каналов поверх непрозрачного фона. Не учитывает цветовое пространство, освещение, глубину, сортировку и другие режимы blending.</p></section>;
+}
