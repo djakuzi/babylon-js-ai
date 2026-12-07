@@ -1,0 +1,30 @@
+import {useMemo,useState} from 'react';
+import SceneCanvas from '../../components/laboratory/SceneCanvas';
+import {baseline,broken,cases,matches,type Fault,type Values} from './debugModel';
+import type {Snapshot,Stats} from './debugScene';
+const loadScene=()=>import('./debugScene').then(m=>m.createDebugScene);
+const ignoreMetrics=(_stats:Stats)=>{void _stats;};
+const fields=[{key:'alpha',name:'material.alpha',options:[0,.5,1]},{key:'near',name:'camera.minZ',options:[.1,5,10]},{key:'y',name:'mesh.position.y',options:[0,1,12]},{key:'scale',name:'mesh.scaling',options:[0,1,2]},{key:'angle',name:'mesh.rotation.y (рад)',options:[0,Math.PI/2,90]}] as const;
+export default function BrokenScene({inspect=false}:{inspect?:boolean}){
+ const [fault,setFault]=useState<Fault>('disabled');const [values,setValues]=useState<Values>(()=>inspect?{...baseline}:broken('disabled'));
+ const [active,setActive]=useState(false);const [snapshot,setSnapshot]=useState<Snapshot|null>(null);
+ const [hint,setHint]=useState(false);const [checked,setChecked]=useState(false);
+ const current=cases.find(c=>c.id===fault);
+ const params=useMemo(()=>({values,count:0,report:setSnapshot,metrics:ignoreMetrics}),[values]);
+ function reset(id:Fault){setFault(id);setValues(inspect?{...baseline}:broken(id));setHint(false);setChecked(false);}
+ function change<K extends keyof Values>(key:K,value:Values[K]){setValues(v=>({...v,[key]:value}));setChecked(false);}
+ return <section className="academy-lab" aria-label="Broken Scene">
+ <p className="academy-kicker">LAB / SCENE DIAGNOSTICS</p><h2>{inspect?'Панель состояния сцены':'Восстановите контейнер'}</h2>
+ <p>{inspect?'Учебная панель читает реальные свойства Babylon.js, но не заменяет официальный Inspector.':'Найдите причину по симптомам, прочитайте фактические свойства, исправьте только ошибочный параметр. Эталон: непрозрачный контейнер на полу с поворотом 90° вокруг Y.'}</p>
+ {!inspect&&<><label>Сценарий <select aria-label="Сценарий" value={fault} onChange={e=>reset(e.target.value as Fault)}>{cases.map(c=><option key={c.id} value={c.id}>{c.title}</option>)}</select></label><p>{current?.symptom}</p></>}
+ <div className="lab-layout">{active?<SceneCanvas parameters={params} loadScene={loadScene} resetVersion={0} label="Диагностическая сцена с контейнером и контрольным маяком"/>:<div className="lab-viewport lab-preview"><div>WebGL не запущен.<p>Запустите сцену для чтения фактического состояния.</p></div></div>}
+ <div className="lab-controls"><button className="button button--primary" onClick={()=>{setSnapshot(null);setChecked(false);setActive(v=>!v);}}>{active?'Остановить 3D':'Запустить 3D'}</button>
+ <label><input type="checkbox" checked={values.enabled} onChange={e=>change('enabled',e.target.checked)}/> mesh.isEnabled()</label>
+ {fields.map(f=><label key={f.key}>{f.name}<select aria-label={f.name} value={values[f.key]} onChange={e=>change(f.key,Number(e.target.value))}>{f.options.map(n=><option key={n} value={n}>{n===Math.PI/2?'π/2':n}</option>)}</select></label>)}
+ <button className="button button--secondary" onClick={()=>reset(fault)}>Сброс сценария</button>
+ {!inspect&&<><button className="button button--secondary" onClick={()=>setHint(v=>!v)}>Подсказка</button>{hint&&<p>{current?.hint}</p>}<button className="button button--primary" disabled={!active||!snapshot} onClick={()=>setChecked(true)}>Проверить исправление</button></>}</div></div>
+ <div className="lab-code"><strong>Фактическое состояние · Babylon.js</strong><pre><code>{active&&snapshot?JSON.stringify(snapshot,null,2):'Нет данных от запущенной сцены.'}</code></pre></div>
+ {checked&&snapshot&&<p role="status">{matches(snapshot)?'Исправление принято: параметры совпадают с эталоном.':'Проверка не пройдена: сравните свойства с ожидаемым состоянием.'}</p>}
+ <p>Проверка сравнивает прочитанные значения с контрактом задачи, а не распознаёт изображение. Маяк служит независимым контрольным объектом; ввод камеры отключён.</p>
+ </section>;
+}
