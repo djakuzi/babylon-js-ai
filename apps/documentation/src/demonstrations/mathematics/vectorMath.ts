@@ -13,7 +13,8 @@ export function defaults(mode: VectorMode): VectorParameters {
 }
 export function geometry(p: VectorParameters) {
   const end = p.mode === 'sum' ? add(p.a,p.b) : p.b;
-  return {a:p.a,end,delta:subtract(end,p.a),length:length(p.a),distance:distance(p.a,end)};
+  const delta=subtract(end,p.a);
+  return {a:p.a,end,delta,length:length(p.a),distance:length(delta),coincident:delta.every(value=>value===0)};
 }
 export function vectorCode(p:VectorParameters):string {
   const a='const a = new Vector3('+p.a.join(', ')+');';

@@ -49,7 +49,8 @@ export const createVectorScene: SceneFactory<VectorParameters> = (engine,canvas)
         MeshBuilder.CreateLines('O-A',{points:[Vector3.Zero(),a.position],instance:base},scene);
         MeshBuilder.CreateLines('A-end',{points:[a.position,end.position],instance:delta},scene);
         MeshBuilder.CreateLines('components',{points:[Vector3.Zero(),new Vector3(g.a[0],0,0),new Vector3(g.a[0],0,g.a[2]),a.position],instance:projection},scene);
-        end.setEnabled(p.mode!=='point');delta.setEnabled(p.mode!=='point');projection.setEnabled(p.mode==='point');
+        // Coincident endpoints share a single marker; do not draw a degenerate segment.
+        end.setEnabled(p.mode!=='point'&&!g.coincident);delta.setEnabled(p.mode!=='point'&&!g.coincident);projection.setEnabled(p.mode==='point');
       },
       resetView(){camera.setTarget(Vector3.Zero());camera.alpha=-Math.PI/3;camera.beta=Math.PI/3;camera.radius=13;camera.inertialAlphaOffset=0;camera.inertialBetaOffset=0;camera.inertialRadiusOffset=0;},
     };

@@ -26,6 +26,7 @@ export default function VectorLab({mode='point'}:{mode?:VectorMode}){
     <div className="lab-layout"><div>{active?<SceneCanvas parameters={p} loadScene={loadScene} resetVersion={reset} label="Векторы и точки в пространстве"/>:<div className="lab-viewport lab-preview"><div>WebGL не запущен.<p>Числа и код доступны без GPU.</p></div></div>}
     <div className="lab-axis-legend"><span>X — красная</span><span>Y — зелёная</span><span>Z — синяя</span></div><p className="academy-note">Сферы на концах осей обозначают положительные направления. Белая точка — O, мятная — A, оранжевая — {mode==='sum'?'C':'B (если включена)'}.</p></div><div className="lab-controls">{controls('a','A')}{mode!=='point'&&controls('b','B')}</div></div>
     <div className="academy-stat-grid"><div><strong>{format(p.a)}</strong><span>Положение A</span></div>{mode!=='point'&&<div><strong>{format(g.end)}</strong><span>{mode==='sum'?'C = A + B':'Положение B'}</span></div>}{mode==='difference'&&<div><strong>{format(g.delta)}</strong><span>B − A</span></div>}{mode==='distance'&&<div><strong>{g.distance.toFixed(3)}</strong><span>Расстояние A → B</span></div>}</div>
+    {mode!=='point'&&g.coincident&&<p role="status">Начало и конец совпадают: смещение и расстояние равны нулю. Отображается один маркер A.</p>}
     <div className="lab-code"><strong>TypeScript · Vector3</strong><pre><code>{vectorCode(p)}</code></pre><p>Фрагмент предполагает импорт Vector3 и, для position, существующий mesh. Цвета и сетка служат только визуальными ориентирами.</p></div>
   </section>;
 }
