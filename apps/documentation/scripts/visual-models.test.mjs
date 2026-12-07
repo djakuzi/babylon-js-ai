@@ -36,3 +36,32 @@ test('full turns share endpoint but arrow directions are opposite',()=>{
   const p=anglePoint(angle);close(Math.hypot(p[0]-120,p[1]-100),76);
  }
 });
+
+import {quadDiagram,quadIndices,windingArrows} from '../../../labs/geometry/geometryModel.ts';
+import {vectorArrowhead} from '../../../labs/mathematics/vectorMath.ts';
+
+test('arrows follow every directed edge in both triangle windings',()=>{
+ for(const second of [false,true])for(const reverse of [false,true]){
+  const indices=quadIndices(second,reverse),arrows=windingArrows(indices);
+  assert.equal(arrows.length,indices.length);
+  for(const arrow of arrows){
+   const i=arrow.triangle*3,a=quadDiagram[indices[i+arrow.edge]],b=quadDiagram[indices[i+(arrow.edge+1)%3]];
+   const dx=b[0]-a[0],dy=b[1]-a[1];
+   assert.ok((arrow.tip[0]-arrow.start[0])*dx+(arrow.tip[1]-arrow.start[1])*dy>0);
+   close((arrow.tip[0]-arrow.start[0])*dy-(arrow.tip[1]-arrow.start[1])*dx,0);
+   assert.ok((arrow.tip[0]-arrow.left[0])*dx+(arrow.tip[1]-arrow.left[1])*dy>0);
+  }
+ }
+});
+test('3D arrowhead wings stay behind their endpoint including vertical and zero vectors',()=>{
+ for(const end of [[0,0,0],[0,2,0],[1,0,0],[-1,2,3],[.001,0,0]]){
+  const start=[0,0,0],heads=vectorArrowhead(start,end);
+  for(const [a,tip,b] of heads){
+   assert.deepEqual(tip,end);assert.ok([...a,...b].every(Number.isFinite));
+   for(const wing of [a,b]){
+    const dot=wing.reduce((sum,v,i)=>sum+(end[i]-v)*end[i],0);
+    if(end.some(Boolean))assert.ok(dot>0);else assert.equal(dot,0);
+   }
+  }
+ }
+});

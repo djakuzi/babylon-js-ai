@@ -46,3 +46,18 @@ export function angleArrow(angle:number):[number,number][] {
   const dx=-Math.sin(r)*direction,dy=-Math.cos(r)*direction;
   return [tip,[tip[0]-10*dx+5*dy,tip[1]-10*dy-5*dx],[tip[0]-10*dx-5*dy,tip[1]-10*dy+5*dx]];
 }
+
+const cross=(a:Triple,b:Triple):Triple=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const times=(a:Triple,n:number):Triple=>[a[0]*n,a[1]*n,a[2]*n];
+// Two perpendicular arrowhead strokes: both point toward the actual endpoint.
+// The head is shortened for small displacements and omitted for zero displacement.
+export function vectorArrowhead(from:Triple,to:Triple):[Triple[],Triple[]] {
+ const d=subtract(to,from),magnitude=length(d);
+ if(magnitude===0)return [[to,to,to],[to,to,to]];
+ const u=times(d,1/magnitude);
+ const ref:Triple=Math.abs(u[1])<.9?[0,1,0]:[1,0,0];
+ const raw=cross(u,ref),v=times(raw,1/length(raw)),w=cross(u,v);
+ const size=Math.min(.35,magnitude*.3),base=subtract(to,times(u,size));
+ return [[add(base,times(v,size*.45)),to,subtract(base,times(v,size*.45))],
+         [add(base,times(w,size*.45)),to,subtract(base,times(w,size*.45))]];
+}
