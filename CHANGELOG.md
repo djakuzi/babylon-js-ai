@@ -68,3 +68,5 @@
 - Release candidate: 21 локальный тест Practice/Outpost прошёл на проверенных Git blobs; внутренние ссылки 72 уроков проверены, добавлен валидатор и два теста; устаревшие development/PR CI отменяются автоматически.
 
 - RC: обновлены 14 ссылок TypeDoc в 11 уроках на API @babylonjs/core; 23 локальных теста прошли, Actions возобновил выполнение заданий.
+
+- RC: full 127/127 tests, both standalone builds, functional Chromium and 50 laboratory checks passed; fixed sole route-audit failure (mobile resume button overflow), added narrow-width regression and overflow diagnostics.

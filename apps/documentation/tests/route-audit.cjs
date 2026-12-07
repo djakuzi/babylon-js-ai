@@ -33,6 +33,7 @@ async function auditRoutes(browser,address,output){
      await page.waitForFunction(theme=>document.documentElement.dataset.theme===theme,mode.theme);
      row.theme=await page.locator('html').getAttribute('data-theme');
      row.overflow=await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth+1);
+     if(row.overflow)row.overflowElements=await page.evaluate(()=>Array.from(document.querySelectorAll('main *')).filter(el=>{const r=el.getBoundingClientRect();return r.width>0&&r.right>window.innerWidth+1;}).slice(0,12).map(el=>({tag:el.tagName,className:typeof el.className==='string'?el.className:'',right:Math.round(el.getBoundingClientRect().right)})));
      row.canvasCount=await page.locator('.lab-canvas').count();
      row.errors=[...errors];
      if(screenshots.has(route.id)||row.overflow||row.errors.length||row.http!==200){

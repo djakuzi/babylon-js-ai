@@ -389,6 +389,17 @@ async function main() {
     await page.getByRole('button', { name: 'Остановить 3D' }).click();
     await page.setViewportSize({ width: 390, height: 844 });
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth), false, 'Mobile overflow');
+    // The full first lesson title must remain visible after activating ready progress.
+    await page.goto(address + 'beginner/');
+    const resume=page.getByRole('link',{name:/^Продолжить:/});
+    await resume.waitFor({state:'visible'});
+    for(const width of [320,390]){
+      await page.setViewportSize({width,height:844});
+      await page.evaluate(()=>document.fonts.ready);
+      const box=await resume.boundingBox();
+      assert.ok(box&&box.x>=0&&box.x+box.width<=width+1,'Resume link exceeds viewport at '+width);
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth+1),false,'Catalog overflow at '+width);
+    }
     assert.deepEqual(errors, [], 'Browser runtime errors');
     console.log('Browser checks passed: catalog, lazy WebGL, challenge, changed canvas, reset, restart, mobile overflow.');
 

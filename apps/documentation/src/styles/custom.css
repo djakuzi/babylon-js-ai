@@ -92,3 +92,9 @@
 .lab-controls label:has(> select) {display:grid;gap:.3rem;}
 .lab-controls label>select {width:100%;min-height:36px;}
 @media(max-width:480px){.lab-controls label>select{min-height:44px;}.lab-controls input[type=checkbox]{width:1.15rem;height:1.15rem;vertical-align:middle;}}
+
+/* Resume links contain arbitrary lesson titles; keep their full text inside the catalog. */
+.academy-catalog > .button { max-width:100%; white-space:normal; overflow-wrap:anywhere; }
+.academy-catalog .academy-module-list, .academy-catalog .academy-filter { grid-template-columns:minmax(0,1fr); }
+.academy-catalog .academy-module, .academy-catalog .academy-filter > *, .academy-catalog .academy-lesson-heading > * { min-width:0; max-width:100%; overflow-wrap:anywhere; }
+.academy-catalog .academy-check input { flex-shrink:0; }
