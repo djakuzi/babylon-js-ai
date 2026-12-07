@@ -110,3 +110,10 @@ Development run 47904674198: verify success (127/127 tests, npm ci, typecheck/li
 Downloaded exact preview artifact 16097742826, zip CRC valid, release-info.sha d012f41cd42633edfd14282ed8e1426c45384d38, search index contains 72 lessons, 76 expected route HTML files present with headings, 72 progress selects, 77 distinct internal page-link targets and 3 asset references inspected without missing targets. This is static HTML validation, not browser execution. Local Chromium blocked navigation to loopback by administrator policy; no local runtime success claimed.
 
 Downloaded lab artifact 16098693471: labs.json 50 checks, no failures. Frame Controller manualFrameVisible true in both desktop-dark and mobile-light; inspected actual desktop frame screenshot showing the cube after pause. Inspected updated desktop Outpost render: solar panel is visible on the near side and station fills the frame better. The browser test confirmed day/night image change. Remaining: inspect current night render and complete current-SHA route/visual gate, external URL review and Pages deployment.
+
+
+## RC — source links and night render
+
+Inspected the actual night render from functional artifact 16098732376 (d012f41). The updated station is readable in night mode, with solar panel, modules, beacon and entrance light visible. This confirms the revised composition, not all possible camera positions.
+
+Static inspection of the same production HTML found a source-link defect: 72 lesson pages plus learning index use edit URLs ending in /edit/development/../../docs/learning/..., which resolve outside the repository edit path. The Docusaurus app is nested two directories below the repository root. Changed editUrl to a function mapping the relative docPath directly into docs/learning on development; the official plugin-content-docs configuration supports this callback. Route audit now checks the exact edit href of 73 documentation pages in both modes. External lesson references were not changed. The previous mobile catalog fix remains in place. These changes require a fresh CI; no claim of passing the new assertions yet.

@@ -29,7 +29,8 @@ const config: Config = {
           sidebarPath: './sidebars.ts',
           sidebarCollapsible: true,
           sidebarCollapsed: true,
-          editUrl: 'https://github.com/djakuzi/babylon-js-ai/edit/development/',
+          // Docs live outside the Docusaurus app; the edit link must be rooted at the repository.
+          editUrl: ({docPath}) => `https://github.com/djakuzi/babylon-js-ai/edit/development/docs/learning/${docPath}`,
         },
         blog: false,
         theme: { customCss: './src/styles/custom.css' },

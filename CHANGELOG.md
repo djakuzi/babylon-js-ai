@@ -70,3 +70,5 @@
 - RC: обновлены 14 ссылок TypeDoc в 11 уроках на API @babylonjs/core; 23 локальных теста прошли, Actions возобновил выполнение заданий.
 
 - RC: full 127/127 tests, both standalone builds, functional Chromium and 50 laboratory checks passed; fixed sole route-audit failure (mobile resume button overflow), added narrow-width regression and overflow diagnostics.
+
+- RC: corrected repository-relative edit links for all documentation pages and added exact source-link checks to route audit; inspected updated night-mode Outpost render.
