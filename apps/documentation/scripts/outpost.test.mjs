@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {defaults,layout,lighting,views,restingCenter,gap,code,rubric,evaluate} from '../src/demonstrations/final-project/outpostModel.ts';
+test('modules are separated by one unit',()=>assert.equal(gap(layout.habitat.x,layout.habitat.width,layout.lab.x,layout.lab.width),1));
+test('resting centers preserve contacts',()=>assert.ok(Math.abs(restingCenter(.4,2.6)-1.3-.4)<1e-9));
+test('day and night use different primary and entrance light',()=>{assert.ok(lighting.day.key>lighting.night.key);assert.ok(lighting.night.entrance>lighting.day.entrance);});
+test('all views fit orbit limits',()=>{for(const v of Object.values(views))assert.ok(v.beta>0&&v.beta<90&&v.radius>=12&&v.radius<=45);});
+test('rubric weights total 100',()=>assert.equal(rubric.reduce((n,c)=>n+c.points,0),100));
+test('empty rubric does not pass',()=>assert.equal(evaluate({}).pass,false));
+test('all full ratings pass',()=>assert.deepEqual(evaluate(Object.fromEntries(rubric.map(c=>[c.id,2]))),{score:100,missing:[],pass:true}));
+test('critical gap cannot be offset by other points',()=>{const r=Object.fromEntries(rubric.map(c=>[c.id,2]));r.transforms=1;assert.ok(evaluate(r).score>=80);assert.equal(evaluate(r).pass,false);});
+test('preset code includes door, night and wireframe',()=>{const c=code({...defaults(),lighting:'night',doorOpen:true,wireframe:true});assert.match(c,/entrance.intensity = 2/);assert.match(c,/door.rotation.y = Math.PI \/ 2/);assert.match(c,/material.wireframe = true/);});
