@@ -1,0 +1,140 @@
+import { useEffect, useRef, useState } from 'react';
+import type { Engine } from '@babylonjs/core';
+import type { LabScene, SceneLoader } from '../../runtime/sceneContract';
+import { shouldRender } from '../../runtime/renderGate';
+
+type Props<P> = {
+  parameters: P;
+  loadScene: SceneLoader<P>;
+  resetVersion: number;
+  label: string;
+};
+
+export default function SceneCanvas<P>({ parameters, loadScene, resetVersion, label }: Props<P>) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const sceneRef = useRef<LabScene<P> | null>(null);
+  const latest = useRef(parameters);
+  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [paused, setPaused] = useState(false);
+  const [message, setMessage] = useState('');
+
+  useEffect(() => {
+    latest.current = parameters;
+    sceneRef.current?.update(parameters);
+  }, [parameters]);
+
+  useEffect(() => {
+    sceneRef.current?.resetView();
+  }, [resetVersion]);
+
+  useEffect(() => {
+    const element = canvasRef.current;
+    if (!element) return;
+    const canvas: HTMLCanvasElement = element;
+    let cancelled = false;
+    let failed = false;
+    let engine: Engine | undefined;
+    let lab: LabScene<P> | undefined;
+    let observer: IntersectionObserver | undefined;
+    let resizeObserver: ResizeObserver | undefined;
+    let intersecting = typeof IntersectionObserver === 'undefined';
+    let running = false;
+    let contextLost = false;
+
+    const stop = () => {
+      if (running) engine?.stopRenderLoop(render);
+      running = false;
+    };
+    const cleanup = () => {
+      stop();
+      observer?.disconnect();
+      resizeObserver?.disconnect();
+      window.removeEventListener('resize', resize);
+      document.removeEventListener('visibilitychange', sync);
+      canvas.removeEventListener('webglcontextlost', onLost);
+      canvas.removeEventListener('webglcontextrestored', onRestored);
+      sceneRef.current = null;
+      try { lab?.scene.dispose(); } finally { engine?.dispose(); }
+      lab = undefined;
+      engine = undefined;
+    };
+    function fail(error: unknown) {
+      if (cancelled || failed) return;
+      failed = true;
+      setMessage(error instanceof Error ? error.message : 'Не удалось создать или отрисовать сцену.');
+      setStatus('error');
+      cleanup();
+    }
+    function render() {
+      try { lab?.scene.render(); } catch (error) { fail(error); }
+    }
+    function sync() {
+      if (cancelled || failed || !engine || !lab) return;
+      const active = shouldRender({
+        active: !contextLost,
+        intersecting,
+        documentVisible: document.visibilityState === 'visible',
+      });
+      if (active && !running) {
+        running = true;
+        engine.resize();
+        engine.runRenderLoop(render);
+      } else if (!active) stop();
+      setPaused(!active);
+    }
+    function resize() {
+      if (!cancelled && !failed && engine && canvas.clientWidth && canvas.clientHeight) engine.resize();
+    }
+    function onLost(event: Event) {
+      event.preventDefault();
+      contextLost = true;
+      sync();
+    }
+    function onRestored() {
+      contextLost = false;
+      sync();
+    }
+
+    async function initialize() {
+      try {
+        const [{ Engine }, createScene] = await Promise.all([
+          import('@babylonjs/core/Engines/engine'), loadScene(),
+        ]);
+        if (cancelled) return;
+        if (!Engine.isSupported()) throw new Error('WebGL недоступен в этом браузере.');
+        engine = new Engine(canvas, true, { preserveDrawingBuffer: false, stencil: true }, true);
+        lab = createScene(engine, canvas);
+        sceneRef.current = lab;
+        lab.update(latest.current);
+        if (typeof IntersectionObserver !== 'undefined') {
+          observer = new IntersectionObserver(([entry]) => {
+            intersecting = Boolean(entry?.isIntersecting);
+            sync();
+          }, { threshold: 0 });
+          observer.observe(canvas);
+        }
+        if (typeof ResizeObserver !== 'undefined') {
+          resizeObserver = new ResizeObserver(resize);
+          resizeObserver.observe(canvas);
+        } else window.addEventListener('resize', resize);
+        document.addEventListener('visibilitychange', sync);
+        canvas.addEventListener('webglcontextlost', onLost);
+        canvas.addEventListener('webglcontextrestored', onRestored);
+        setStatus('ready');
+        sync();
+      } catch (error) { fail(error); }
+    }
+    setStatus('loading');
+    void initialize();
+    return () => { cancelled = true; cleanup(); };
+  }, [loadScene]);
+
+  return (
+    <div className="lab-viewport">
+      <canvas ref={canvasRef} tabIndex={0} aria-label={label} className="lab-canvas" />
+      {status === 'loading' && <p className="lab-overlay" role="status">Инициализация WebGL…</p>}
+      {status === 'error' && <div className="lab-overlay" role="alert"><strong>Не удалось запустить сцену</strong><p>{message}</p><p>Код, параметры и задания остаются доступными. Остановите лабораторию и запустите снова для повторной попытки.</p></div>}
+      {status === 'ready' && paused && <span className="lab-paused" role="status">Рендеринг приостановлен</span>}
+    </div>
+  );
+}

@@ -15,6 +15,7 @@ export default function Home() {
               <Link className="button button--primary button--lg" to="/beginner/">Программа Beginner</Link>
               <Link className="button button--outline button--secondary button--lg" to="/roadmap/">Все уровни</Link>
             </div>
+            <p><Link to="/labs/transform/">Попробовать Transform Studio →</Link></p>
             <p className="academy-note">{readyLessons.length} из {lessons.length} уроков доступны. Первый уровень в разработке.</p>
           </div>
           <figure className="academy-hero-art">
