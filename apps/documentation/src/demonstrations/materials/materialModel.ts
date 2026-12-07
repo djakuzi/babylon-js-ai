@@ -22,3 +22,12 @@ export function code(p:Parameters){return [
   'light.position.set(4 * Math.sin(angle), 4, -4 * Math.cos(angle));',
   'scene.clearColor = new Color4('+channels(p.background).map(v=>v.toFixed(5)).join(', ')+', 1);',
 ].join('\n');}
+
+export type RGB=[number,number,number];
+export function composite(front:RGB,back:RGB,alpha:number):RGB{
+ return [blend(front[0],back[0],alpha),blend(front[1],back[1],alpha),blend(front[2],back[2],alpha)];
+}
+export function twoLayers(first:RGB,second:RGB,background:RGB,alpha:number,reverse:boolean):RGB{
+ // Source-over an opaque background; round only for presentation.
+ return reverse?composite(second,composite(first,background,alpha),alpha):composite(first,composite(second,background,alpha),alpha);
+}

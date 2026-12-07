@@ -29,6 +29,6 @@ export const createMaterialScene:SceneFactory<Parameters>=(engine,canvas)=>{
       light.diffuse=Color3.FromHexString(p.lightColor);light.setEnabled(p.light);
       const a=p.azimuth*Math.PI/180;light.position.set(4*Math.sin(a),4,-4*Math.cos(a));
       scene.clearColor=new Color4(...channels(p.background),1);
-    },resetView(){camera.setTarget(new Vector3(0,1,0));camera.alpha=-Math.PI/2;camera.beta=Math.PI/3;camera.radius=8;camera.inertialAlphaOffset=0;camera.inertialBetaOffset=0;camera.inertialRadiusOffset=0;}};
+    },resetView(){camera.setTarget(new Vector3(0,1,0));camera.alpha=-Math.PI/2;camera.beta=Math.PI/3;camera.radius=8;camera.inertialAlphaOffset=0;camera.inertialBetaOffset=0;camera.inertialRadiusOffset=0;camera.inertialPanningX=0;camera.inertialPanningY=0;}};
   }catch(error){scene.dispose();throw error;}
 };

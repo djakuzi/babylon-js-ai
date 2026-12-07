@@ -11,8 +11,8 @@ export default function BrokenScene({inspect=false}:{inspect?:boolean}){
  const [hint,setHint]=useState(false);const [checked,setChecked]=useState(false);
  const current=cases.find(c=>c.id===fault);
  const params=useMemo(()=>({values,count:0,report:setSnapshot,metrics:ignoreMetrics}),[values]);
- function reset(id:Fault){setFault(id);setValues(inspect?{...baseline}:broken(id));setHint(false);setChecked(false);}
- function change<K extends keyof Values>(key:K,value:Values[K]){setValues(v=>({...v,[key]:value}));setChecked(false);}
+ function reset(id:Fault){setFault(id);setValues(inspect?{...baseline}:broken(id));setSnapshot(null);setHint(false);setChecked(false);}
+ function change<K extends keyof Values>(key:K,value:Values[K]){setValues(v=>({...v,[key]:value}));setSnapshot(null);setChecked(false);}
  return <section className="academy-lab" aria-label="Broken Scene">
  <p className="academy-kicker">LAB / SCENE DIAGNOSTICS</p><h2>{inspect?'Панель состояния сцены':'Восстановите контейнер'}</h2>
  <p>{inspect?'Учебная панель читает реальные свойства Babylon.js, но не заменяет официальный Inspector.':'Найдите причину по симптомам, прочитайте фактические свойства, исправьте только ошибочный параметр. Эталон: непрозрачный контейнер на полу с поворотом 90° вокруг Y.'}</p>
@@ -22,7 +22,7 @@ export default function BrokenScene({inspect=false}:{inspect?:boolean}){
  <label><input type="checkbox" checked={values.enabled} onChange={e=>change('enabled',e.target.checked)}/> mesh.isEnabled()</label>
  {fields.map(f=><label key={f.key}>{f.name}<select aria-label={f.name} value={values[f.key]} onChange={e=>change(f.key,Number(e.target.value))}>{f.options.map(n=><option key={n} value={n}>{n===Math.PI/2?'π/2':n}</option>)}</select></label>)}
  <button className="button button--secondary" onClick={()=>reset(fault)}>Сброс сценария</button>
- {!inspect&&<><button className="button button--secondary" onClick={()=>setHint(v=>!v)}>Подсказка</button>{hint&&<p>{current?.hint}</p>}<button className="button button--primary" disabled={!active||!snapshot} onClick={()=>setChecked(true)}>Проверить исправление</button></>}</div></div>
+ {!inspect&&<><button className="button button--secondary" onClick={()=>setHint(v=>!v)}>Подсказка</button>{hint&&<p>{current?.hint}</p>}<button className="button button--primary" disabled={!active||!snapshot||!(['enabled','alpha','near','y','scale','angle'] as const).every(k=>snapshot[k]===values[k])} onClick={()=>setChecked(true)}>Проверить исправление</button></>}</div></div>
  <div className="lab-code"><strong>Фактическое состояние · Babylon.js</strong><pre><code>{active&&snapshot?JSON.stringify(snapshot,null,2):'Нет данных от запущенной сцены.'}</code></pre></div>
  {checked&&snapshot&&<p role="status">{matches(snapshot)?'Исправление принято: параметры совпадают с эталоном.':'Проверка не пройдена: сравните свойства с ожидаемым состоянием.'}</p>}
  <p>Проверка сравнивает прочитанные значения с контрактом задачи, а не распознаёт изображение. Маяк служит независимым контрольным объектом; ввод камеры отключён.</p>
