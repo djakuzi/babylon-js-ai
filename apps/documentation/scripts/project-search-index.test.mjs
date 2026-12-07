@@ -33,3 +33,11 @@ test('invalid index and non-project routes are rejected',()=>{
  assert.equal(parseProjectIndex({version:1,mode:'build',entries:[entry]}).entries.length,1);
  assert.throws(()=>parseProjectIndex({version:1,mode:'build',entries:[{...entry,url:'learn/example/'}]}));
 });
+
+test('syntax-highlighted inline tokens remain searchable as a complete expression',()=>{
+ const html='<div class="theme-doc-markdown"><h1>API</h1><p>Use <code><span>mesh</span><span>.</span><span>position</span></code>.</p><pre><span class="token-line"><span>Vector3</span><span>.</span><span>Zero</span><span>()</span></span><span class="token-line">next()</span></pre></div>';
+ const entries=extractRenderedSections(html,route);
+ assert.match(entries[0].text,/mesh\.position/);
+ assert.match(entries[0].text,/Vector3\.Zero\(\) next\(\)/);
+ assert.equal(searchProject(entries,'Vector3.Zero()').length,1);
+});

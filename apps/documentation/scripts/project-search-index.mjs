@@ -18,7 +18,7 @@ export function extractRenderedSections(html, route) {
   if (!title) throw Error('Missing document title: ' + route.url);
   const sections = [];
   let current = { url: route.url, title, heading: '', anchor: '', text: '' };
-  const append = value => { current.text += ' ' + value; };
+  const append = value => { current.text += value; };
   const finish = () => {
     current.text = clean(current.text);
     if (current.heading || current.text || !sections.length) sections.push(current);
@@ -35,7 +35,11 @@ export function extractRenderedSections(html, route) {
       current = {url:route.url,title,heading,anchor,text:''};
       return;
     }
+    // Preserve punctuation and identifiers split into syntax-highlighted spans.
+    const block = /^(address|article|blockquote|br|div|dl|dt|dd|li|ol|p|pre|section|table|td|th|tr|ul|hr)$/.test(node.name) || $(node).hasClass('token-line');
+    if (block) append(' ');
     for (const child of node.children ?? []) visit(child);
+    if (block) append(' ');
   }
   for (const child of article.contents().toArray()) visit(child);
   finish();

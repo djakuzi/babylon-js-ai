@@ -47,9 +47,18 @@ async function main() {
     assert.equal(await page.evaluate(()=>window.__copiedMarkdown),await fs.readFile(path.join(__dirname,'../../../docs/index.md'),'utf8'));
     await page.goto(address+'docs/search/');
     const projectSearch=page.getByRole('searchbox',{name:'Поиск по проектной документации'});
-    await projectSearch.fill('генерируемых исходников');
     const result=page.getByRole('region',{name:'Результаты поиска'});
-    await result.locator('a[href*="/docs/apps/documentation/rules/generated-sources/"]').first().waitFor();
+    try {
+      await result.waitFor({state:'visible'});
+      const index=await (await page.request.get(address+'project-search.json')).json();
+      assert.ok(index.entries.some(e=>e.url==='docs/apps/documentation/rules/generated-sources/'&&e.title.toLowerCase().includes('генерируемых исходников')),'Expected source is missing from index');
+      await projectSearch.fill('генерируемых исходников');
+      await result.locator('a[href*="/docs/apps/documentation/rules/generated-sources/"]').first().waitFor();
+    } catch (error) {
+      console.error('Project search diagnostic:',await page.locator('main').innerText(),errors);
+      await page.screenshot({path:path.join(qaDir,'project-search-error.png')});
+      throw error;
+    }
     await projectSearch.fill('LocalStorage');
     await result.locator('a[href*="/docs/"]').first().waitFor();
     assert.equal(await result.locator('a[href*="/learn/"]').count(),0);
@@ -62,7 +71,7 @@ async function main() {
     assert.ok(href?.includes('#'));
     await section.click();
     await page.waitForURL(url=>url.pathname.endsWith('/docs/apps/documentation/progress/')&&url.hash.length>1);
-    assert.ok(await page.evaluate(()=>document.getElementById(decodeURIComponent(location.hash.slice(1)))!==null));
+    await page.waitForFunction(()=>document.getElementById(decodeURIComponent(location.hash.slice(1)))!==null);
     await page.goto(address + 'beginner/');
     await page.getByRole('heading', { name: 'Beginner', exact: true }).waitFor();
     await page.getByRole('searchbox').fill('Vector3');

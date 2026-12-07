@@ -30,7 +30,7 @@ export default function ProjectSearchPage(){
    <h1>Поиск по проектной документации</h1>
    <p>Архитектура, правила, процессы, технические описания и история. Учебные уроки не входят в этот индекс.</p>
    <label htmlFor="project-query">Поиск по проектной документации</label>
-   <input id="project-query" type="search" value={query} maxLength={160} onChange={event=>setQuery(event.target.value)} placeholder="Например: LocalStorage, правила кода" className={styles.input}/>
+   <input id="project-query" type="search" disabled={!index} value={query} maxLength={160} onChange={event=>setQuery(event.target.value)} placeholder="Например: LocalStorage, правила кода" className={styles.input}/>
    {index?.mode==='dev'&&<p className={styles.note}>Режим разработки: переходы к документам. Ссылки на разделы формируются при production build.</p>}
    {!index&&!error&&<p role="status">Загрузка индекса…</p>}
    {error&&<div role="alert">Не удалось загрузить индекс. <button className="button button--secondary button--sm" type="button" onClick={()=>{setError(false);setAttempt(n=>n+1);}}>Повторить</button></div>}
