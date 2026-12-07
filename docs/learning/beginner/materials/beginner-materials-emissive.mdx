@@ -1,0 +1,53 @@
+---
+title: Emissive
+slug: /beginner/beginner-materials-emissive
+sidebar_position: 6
+---
+
+import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
+import LessonProgress from '@site/src/components/education/LessonProgress';
+import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
+import MaterialStudio from '@site/src/demonstrations/materials/MaterialStudio';
+
+
+# Emissive Color
+
+<LessonPrerequisites id="beginner-materials-emissive" />
+
+Индикатор на корпусе станции должен оставаться видимым даже ночью. EmissiveColor позволяет добавить собственный видимый цвет поверхности независимо от прямого освещения. Это не создание нового источника света.
+
+## Разделение трёх механизмов
+
+| Механизм | Что делает |
+| --- | --- |
+| Emissive Color | Добавляет собственный видимый вклад материала |
+| PointLight | Освещает другие поверхности |
+| GlowLayer | Создаёт отдельный эффект ореола |
+
+```ts
+material.diffuseColor = Color3.Black();
+material.specularColor = Color3.Black();
+material.emissiveColor = new Color3(0.1, 0.6, 1);
+```
+
+При стандартной настройке StandardMaterial такой объект остаётся видимым без прямого источника. Emissive не заставляет соседние Mesh автоматически получать дополнительное освещение. Для имитации лампы можно сочетать светящийся Mesh с отдельным PointLight. Ореол и post-processing будут изучаться на Senior.
+
+<MaterialStudio mode="emissive" />
+
+Начальный режим отключает основной свет. Сфера имеет ненулевой emissive, куб — нет. Измените Emissive Color на яркий красный. Куб не должен освещаться красным только из-за этого изменения. Включите основной свет и сравните с предыдущим состоянием. Затем включите общий материал: теперь видны оба объекта, потому что используют один emissive, а не потому что сфера осветила куб.
+
+## Практика: аварийный маяк
+
+Создайте сферический индикатор на крыше станции. Материал маяка содержит emissiveColor, корпус станции использует независимый обычный материал. Сначала выключите все источники и проверьте, что маяк виден, а корпус не получает от него свет. Затем добавьте PointLight около маяка и отдельно включайте его.
+
+<details><summary>Критерии</summary>Видимое свечение поверхности и освещение корпуса управляются независимо. Объект не создаёт ореол без отдельного эффекта. Учащийся может отключить PointLight, сохранив видимый emissive.</details>
+
+<KnowledgeCheck questions={[{prompt:"Освещает ли emissiveColor соседние объекты автоматически?",options:["Нет","Да"],answer:0,explanation:"В базовой сцене это вклад материала, а не Light."},{prompt:"Что нужно для ореола вокруг светящейся поверхности?",options:["Отдельный эффект, например GlowLayer","Только увеличить число вершин"],answer:0,explanation:"Ореол — отдельная обработка изображения."}]} />
+
+## Источники
+
+- [Introduction to Materials](https://doc.babylonjs.com/features/featuresDeepDive/materials/using/materials_introduction)
+- [Glow Layer](https://doc.babylonjs.com/features/featuresDeepDive/mesh/glowLayer)
+
+
+<LessonProgress id="beginner-materials-emissive" />

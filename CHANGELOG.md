@@ -30,3 +30,5 @@
 - Добавлены девять уроков Cameras, Camera Simulator с реальными Perspective/Orthographic, FOV, target и clipping, Navigation Lab и шесть тестов расчётов.
 
 - Добавлены семь уроков Lighting, Light Studio с четырьмя типами Babylon.js Light, контролями цвета и интенсивности, отдельным fill и шесть тестов математических моделей и генерации кода.
+
+- Добавлены восемь уроков Materials, Material Studio с независимым и общим StandardMaterial, цветами, бликами, emissive, alpha и wireframe; Alpha Blend Lab и шесть тестов моделей.

@@ -1,0 +1,49 @@
+---
+title: Specular
+slug: /beginner/beginner-materials-specular
+sidebar_position: 5
+---
+
+import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
+import LessonProgress from '@site/src/components/education/LessonProgress';
+import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
+import MaterialStudio from '@site/src/demonstrations/materials/MaterialStudio';
+
+
+# Specular Color и Specular Power
+
+<LessonPrerequisites id="beginner-materials-specular" />
+
+На матовой поверхности свет распределяется широко. На блестящей поверхности заметен концентрированный блик, положение которого меняется при изменении направления наблюдения. В StandardMaterial зеркальный вклад управляется отдельно от diffuse.
+
+## Цвет и концентрация блика
+
+```ts
+material.diffuseColor = new Color3(0.25, 0.6, 0.55);
+material.specularColor = new Color3(1, 1, 1);
+material.specularPower = 32;
+```
+
+SpecularColor задаёт цвет и величину зеркального вклада материала. Сам источник также имеет specular. Если его зеркальный вклад нулевой, изменение specularColor материала не восстановит блик. В классической модели высокий specularPower делает блик более концентрированным, низкий — более широким. Это не параметр физической шероховатости и не сила отражения окружающего мира.
+
+Для иллюстрации формы можно рассмотреть степень косинуса угла между подходящими направлениями: при показателе 4 значение падает медленнее, чем при 64. Например, при косинусе 0,9 получим примерно 0,656 и 0,00118. Это математическая аналогия концентрации, а не утверждение о точной формуле всех шейдеров Babylon.js.
+
+<MaterialStudio mode="specular" />
+
+Оставьте источник включённым и белым. Сравните Specular Power 4, 32 и 128, сохраняя Specular Color белым. Поверните камеру, чтобы увидеть изменение положения блика. Установите Specular Color в чёрный: изменение power больше не должно создавать зеркальный вклад. При необходимости подберите азимут источника так, чтобы блик попадал в видимую часть сферы.
+
+## Практика: два покрытия
+
+Создайте две одинаковые сферы с одним diffuseColor. Назначьте независимые материалы: у первой specularColor = Color3.Black(), у второй белый цвет и specularPower = 64. Осветите их одним PointLight с ненулевым specular. Вращайте камеру и фиксируйте, где появляется блик.
+
+<details><summary>Критерии</summary>Форма и базовый цвет одинаковые. Отличие объясняется зеркальным вкладом. Затем у блестящей сферы сравните power 8 и 64 при одинаковом цвете. Не используйте изменение diffuse для имитации specular. Если блик не виден, проверьте направления света, взгляда и свойства источника.</details>
+
+<KnowledgeCheck questions={[{prompt:"Как убрать зеркальный вклад материала?",options:["specularColor = Color3.Black()","specularPower = 128 всегда","alpha = 0.5"],answer:0,explanation:"Нулевой цвет зеркального вклада убирает его."},{prompt:"Почему блик перемещается при вращении камеры?",options:["Зеркальный вклад зависит от направления наблюдения","Пересоздаётся Geometry"],answer:0,explanation:"Отражение зависит от относительных направлений света, нормали и взгляда."}]} />
+
+## Источники
+
+- [Introduction to Materials](https://doc.babylonjs.com/features/featuresDeepDive/materials/using/materials_introduction)
+- [StandardMaterial API](https://doc.babylonjs.com/typedoc/classes/BABYLON.StandardMaterial)
+
+
+<LessonProgress id="beginner-materials-specular" />
