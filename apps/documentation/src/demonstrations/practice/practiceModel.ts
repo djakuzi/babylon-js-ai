@@ -8,14 +8,14 @@ export function defaults(mode:Mode):Parameters{
   return {...reference,baseWidth:4,towerHeight:1.5,towerX:-1.5,roofWidth:2,roofY:2.8,alpha:-90,beta:75,radius:9,key:.5,fill:0,azimuth:45,bodyColor:'#bb7555',beacon:false};
 }
 export function geometry(p:Parameters){
-  return {baseTop:.4,bodyY:1.4,bodyTop:2.4,roofBottom:p.roofY-.15,roofTop:p.roofY+.15,towerY:.4+p.towerHeight/2,towerTop:.4+p.towerHeight,beaconY:.4+p.towerHeight+.2,towerClearance:Math.abs(p.towerX)-1.2-.3,edgeClearance:p.baseWidth/2-Math.abs(p.towerX)-.3};
+  return {baseTop:.4,bodyY:1.4,bodyTop:2.4,roofBottom:p.roofY-.15,roofTop:p.roofY+.15,roofClearance:Math.abs(p.towerX)-p.roofWidth/2-.3,towerY:.4+p.towerHeight/2,towerTop:.4+p.towerHeight,beaconY:.4+p.towerHeight+.2,towerClearance:Math.abs(p.towerX)-1.2-.3,edgeClearance:p.baseWidth/2-Math.abs(p.towerX)-.3};
 }
 export type Criterion={id:string;label:string;pass:boolean};
 const equal=(a:number,b:number)=>Math.abs(a-b)<1e-6;
 export function criteria(mode:Mode,p:Parameters):Criterion[]{
   const g=geometry(p);
-  const composition=[{id:'support',label:'Мачта полностью на платформе',pass:g.edgeClearance>=-1e-6},{id:'separation',label:'Мачта не пересекает корпус',pass:g.towerClearance>=.2-1e-6},{id:'height',label:'Высота мачты 2,5',pass:equal(p.towerHeight,2.5)},{id:'base',label:'Ширина платформы 6',pass:equal(p.baseWidth,6)}];
-  const architecture=[{id:'roof-contact',label:'Нижняя грань крыши на Y = 2,4',pass:equal(g.roofBottom,g.bodyTop)},{id:'overhang',label:'Крыша шириной 2,8',pass:equal(p.roofWidth,2.8)}];
+  const composition=[{id:'support',label:'Мачта полностью на платформе',pass:g.edgeClearance>=-1e-6},{id:'separation',label:'Зазор до корпуса не менее 0,2',pass:g.towerClearance>=.2-1e-6},{id:'height',label:'Высота мачты 2,5',pass:equal(p.towerHeight,2.5)},{id:'base',label:'Ширина платформы 6',pass:equal(p.baseWidth,6)}];
+  const architecture=[{id:'roof-contact',label:'Нижняя грань крыши на Y = 2,4',pass:equal(g.roofBottom,g.bodyTop)},{id:'overhang',label:'Квадратная крыша 2,8 × 2,8',pass:equal(p.roofWidth,2.8)},{id:'roof-clearance',label:'Зазор мачты до края крыши не менее 0,05',pass:g.roofClearance>=.05-1e-6}];
   const presentation=[{id:'angle',label:'Ракурс: alpha −60°, beta 55°',pass:equal(p.alpha,-60)&&equal(p.beta,55)},{id:'radius',label:'Радиус 12',pass:equal(p.radius,12)},{id:'light',label:'Основной свет 1, fill 0,35',pass:equal(p.key,1)&&equal(p.fill,.35)},{id:'direction',label:'Азимут света −45°',pass:equal(p.azimuth,-45)}];
   if(mode==='composition')return composition;
   if(mode==='architecture')return [...composition,...architecture];
@@ -27,7 +27,7 @@ export function code(p:Parameters){
  return [
    'base.scaling.x = '+p.baseWidth+' / 6;',
    'body.position.y = '+g.bodyY+';',
-   'roof.scaling.x = '+p.roofWidth+' / 2.8;',
+   'roof.scaling.x = roof.scaling.z = '+p.roofWidth+' / 2.8;',
    'roof.position.y = '+p.roofY+';',
    'tower.scaling.y = '+p.towerHeight+' / 2.5;',
    'tower.position.set('+p.towerX+', '+g.towerY+', 0);',
@@ -40,6 +40,6 @@ export function code(p:Parameters){
    'key.intensity = '+p.key+';',
    'fill.intensity = '+p.fill+';',
    'const azimuth = '+p.azimuth+' * Math.PI / 180;',
-   'key.direction.set(Math.sin(azimuth), -1, Math.cos(azimuth));',
+   'key.direction.set(Math.sin(azimuth), -1, Math.cos(azimuth)).normalize();',
  ].join('\n');
 }

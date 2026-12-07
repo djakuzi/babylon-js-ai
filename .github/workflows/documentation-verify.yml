@@ -11,7 +11,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     defaults:
       run:
         working-directory: apps/documentation
@@ -23,7 +23,7 @@ jobs:
         with:
           node-version: '22'
       - name: Validate curriculum without dependencies
-        run: npm run validate:curriculum && npm test
+        run: npm run validate:curriculum
       - name: Install locked dependencies
         run: npm ci
       - name: Verify

@@ -6,7 +6,7 @@ const controls=[
  {id:'baseWidth',label:'Ширина платформы',min:4,max:8,step:.5,group:'geometry'},
  {id:'towerHeight',label:'Высота мачты',min:1,max:4,step:.5,group:'geometry'},
  {id:'towerX',label:'Мачта X',min:-3,max:3,step:.25,group:'geometry'},
- {id:'roofWidth',label:'Ширина крыши',min:1.8,max:3.8,step:.2,group:'architecture'},
+ {id:'roofWidth',label:'Сторона крыши',min:1.8,max:3.8,step:.2,group:'architecture'},
  {id:'roofY',label:'Крыша Y',min:2.05,max:3.05,step:.05,group:'architecture'},
  {id:'alpha',label:'Alpha камеры',min:-180,max:0,step:15,group:'presentation'},
  {id:'beta',label:'Beta камеры',min:25,max:85,step:5,group:'presentation'},
@@ -30,8 +30,8 @@ export default function RelayWorkshop({mode}:{mode:Mode}){
     {controls.filter(c=>visible(c.group)).map(({id,label,min,max,step})=><label key={id} className="lab-slider"><span>{label} <output>{p[id]}</output></span><input aria-label={label} type="range" min={min} max={max} step={step} disabled={showRef} value={p[id]} onChange={e=>change(id,e.target.valueAsNumber)}/></label>)}
     {mode==='reproduce'&&<><label>Цвет корпуса<select aria-label="Цвет корпуса" value={p.bodyColor} disabled={showRef} onChange={e=>change('bodyColor',e.target.value)}>{palette.map(c=><option key={c.value} value={c.value}>{c.name}</option>)}</select></label><label><input type="checkbox" checked={p.beacon} disabled={showRef} onChange={e=>change('beacon',e.target.checked)}/> Маяк</label></>}
    </div></div>
-  <div className="academy-stat-grid"><div><strong>{g.edgeClearance.toFixed(2)}</strong><span>Запас до края платформы</span></div><div><strong>{g.towerClearance.toFixed(2)}</strong><span>Зазор между корпусом и мачтой</span></div><div><strong>{(g.roofBottom-g.bodyTop).toFixed(2)}</strong><span>Зазор крыши по Y</span></div></div>
+  <div className="academy-stat-grid"><div><strong>{g.edgeClearance.toFixed(2)}</strong><span>Запас до края платформы</span></div><div><strong>{g.towerClearance.toFixed(2)}</strong><span>Зазор между корпусом и мачтой</span></div><div><strong>{(g.roofBottom-g.bodyTop).toFixed(2)}</strong><span>Зазор крыши по Y</span></div>{mode!=='composition'&&<div><strong>{g.roofClearance.toFixed(2)}</strong><span>Горизонтальный зазор мачты до крыши</span></div>}</div>
   <div className="lab-challenge"><h3>Контроль требований</h3><button className="button button--primary" disabled={showRef} onClick={()=>setChecked(true)}>Проверить композицию</button>{checked&&<><p role="status">Выполнено {passed} из {result.length} требований.</p><ul>{result.map(c=><li key={c.id}>{c.pass?'Выполнено: ':'Не выполнено: '}{c.label}</li>)}</ul></>}</div>
-  <div className="lab-code"><strong>TypeScript · изменения вашей сцены</strong><pre><code>{code(p)}</code></pre><p>Фрагмент предполагает уже созданные примитивы: платформа шириной 6, крыша 2,8, мачта высотой 2,5. Проверка оценивает параметры, не изображение. Для самостоятельной работы необходимо реализовать сцену в коде.</p></div>
+  <div className="lab-code"><strong>TypeScript · изменения вашей сцены</strong><pre><code>{code(p)}</code></pre><p>Фрагмент предполагает уже созданные примитивы: платформа шириной 6, квадратная крыша 2,8 × 2,8, мачта высотой 2,5. Числа описывают рабочую конфигурацию, даже при показе эталона. Проверка оценивает параметры, не изображение. Для самостоятельной работы необходимо реализовать сцену в коде.</p></div>
  </section>;
 }

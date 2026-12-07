@@ -8,3 +8,6 @@ test('overhang and collision are detected independently',()=>{assert.equal(crite
 test('reproduction distinguishes left and right even if spacing passes',()=>{const p={...reference,towerX:-reference.towerX};assert.ok(criteria('composition',p).every(c=>c.pass));assert.equal(criteria('reproduce',p).find(c=>c.id==='side').pass,false);});
 test('roof contact is checked with numeric tolerance',()=>assert.equal(criteria('architecture',reference).find(c=>c.id==='roof-contact').pass,true));
 test('generated code expresses exact camera and mast settings',()=>{assert.match(code(reference),/camera.alpha = -60/);assert.match(code(reference),/tower.position.set\(1.75, 1.65, 0\)/);});
+
+test('roof clearance is stricter than body clearance in architecture',()=>{const p={...reference,towerX:1.7};assert.ok(criteria('composition',p).every(c=>c.pass));assert.equal(criteria('architecture',p).find(c=>c.id==='roof-clearance').pass,false);assert.equal(criteria('architecture',reference).find(c=>c.id==='roof-clearance').pass,true);});
+test('square roof changes both horizontal scale axes',()=>assert.match(code(reference),/roof.scaling.x = roof.scaling.z = 2.8 \/ 2.8/));
