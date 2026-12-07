@@ -86,7 +86,7 @@
           "outcomes": [
             "Создать проект и установить зависимости"
           ],
-          "status": "planned"
+          "status": "review"
         },
         {
           "id": "beginner-getting-started-first-scene",
@@ -99,7 +99,7 @@
           "outcomes": [
             "Запустить минимальную сцену с готовой камерой и светом"
           ],
-          "status": "planned"
+          "status": "review"
         },
         {
           "id": "beginner-getting-started-first-mesh",
@@ -112,7 +112,7 @@
           "outcomes": [
             "Добавить видимый объект и изменить размер примитива"
           ],
-          "status": "planned"
+          "status": "review"
         },
         {
           "id": "beginner-getting-started-minimal-app",
@@ -125,7 +125,7 @@
           "outcomes": [
             "Проследить порядок вызовов без углубления в lifecycle"
           ],
-          "status": "planned"
+          "status": "review"
         }
       ]
     },

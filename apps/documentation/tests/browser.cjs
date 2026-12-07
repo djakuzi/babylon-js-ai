@@ -44,6 +44,15 @@ async function main() {
     await page.getByRole('radio', { name: 'Описания трёх точек' }).check();
     await page.getByRole('button', { name: 'Проверить ответы' }).click();
     await page.getByText(/Результат: 2 из 2/).waitFor();
+    await page.goto(address + 'learn/beginner/beginner-getting-started-first-scene/');
+    await page.getByRole('heading', { name: 'Разберите сцену на компоненты' }).waitFor();
+    await page.getByRole('button', { name: 'Запустить 3D' }).click();
+    await page.locator('.lab-canvas').waitFor({ state: 'visible' });
+    await page.getByText('Инициализация WebGL…').waitFor({ state: 'hidden', timeout: 60000 });
+    assert.equal(await page.locator('.lab-overlay[role=alert]').count(), 0);
+    await page.getByRole('checkbox', { name: 'Mesh включён' }).uncheck();
+    await page.getByText('mesh.setEnabled(false);', { exact: false }).waitFor();
+    await page.getByRole('button', { name: 'Остановить 3D' }).click();
     await page.goto(address + 'labs/transform/');
     const canvas = page.locator('.lab-canvas');
     assert.equal(await canvas.count(), 0, 'WebGL must be lazy');

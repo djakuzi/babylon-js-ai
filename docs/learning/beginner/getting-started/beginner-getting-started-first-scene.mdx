@@ -1,0 +1,86 @@
+---
+title: Canvas и первая сцена
+slug: /beginner/beginner-getting-started-first-scene
+sidebar_position: 2
+---
+
+import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
+import LessonProgress from '@site/src/components/education/LessonProgress';
+import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
+import FirstSceneLab from '@site/src/demonstrations/first-scene/FirstSceneLab';
+
+# Canvas и первая сцена
+
+<LessonPrerequisites id="beginner-getting-started-first-scene" />
+
+Предыдущий урок дал работающий проект. Теперь выделим минимальную инфраструктуру, которая превращает HTML-элемент в область графического вывода. Камеру и свет пока используем как готовые настройки, без подробной математики.
+
+## HTML и CSS
+
+```html
+<canvas id="renderCanvas" tabindex="0"></canvas>
+```
+
+```css
+html, body { margin: 0; width: 100%; height: 100%; }
+#renderCanvas { display: block; width: 100%; height: 100%; touch-action: none; }
+```
+
+Canvas — HTML-элемент, а не сцена. CSS определяет его видимый размер. Движок управляет внутренним буфером; эти размеры не всегда равны. Подробно разберём это в модуле Engine и Scene.
+
+## Минимальный работающий каркас
+
+```ts
+import {
+  Engine, Scene, ArcRotateCamera,
+  HemisphericLight, Vector3, Color4,
+} from '@babylonjs/core';
+
+const canvas = document.querySelector<HTMLCanvasElement>('#renderCanvas');
+if (!canvas) throw new Error('Canvas not found');
+
+const engine = new Engine(canvas, true);
+const scene = new Scene(engine);
+scene.clearColor = new Color4(0.055, 0.09, 0.13, 1);
+
+const camera = new ArcRotateCamera(
+  'camera', -Math.PI / 3, Math.PI / 3, 5,
+  Vector3.Zero(), scene,
+);
+camera.attachControl(canvas, true);
+
+const light = new HemisphericLight('light', new Vector3(0, 1, 0), scene);
+light.intensity = 0.9;
+
+engine.runRenderLoop(() => scene.render());
+```
+
+Это минимальная учебная сцена без Mesh. Для приложения используйте обработку resize и освобождение ресурсов из примера, которые изучим отдельно. Создание камеры необходимо для обычного рендера; свет пока не освещает ничего, потому что нет объектов.
+
+- Engine получает canvas и включает сглаживание там, где оно доступно.
+- Scene связывается с конкретным Engine.
+- ArcRotateCamera задаёт наблюдателя, направленного к началу координат; attachControl подключает ввод.
+- HemisphericLight создаёт базовое освещение.
+- runRenderLoop регистрирует функцию кадра, а scene.render() формирует изображение.
+
+## Эксперимент
+
+<FirstSceneLab />
+
+Отключите Mesh. Вы увидите только фон, хотя сцена, камера и свет не исчезли. Верните объект и выключите Light. Не ожидайте прозрачности: объект остаётся, но его освещение меняется.
+
+## Самостоятельная задача
+
+Скопируйте минимальный каркас в новый main.ts проекта. Измените clearColor на светло-синий. Убедитесь, что фон отображается без Mesh. Объясните, почему пустая сцена — не обязательно сломанная.
+
+<details><summary>Диагностика</summary>Если фон не появляется, проверьте наличие canvas, ненулевые размеры, доступность WebGL, наличие камеры и вызов scene.render(). Цвет задаётся через компоненты RGBA в диапазоне от 0 до 1.</details>
+
+<KnowledgeCheck questions={[{prompt:"Может ли корректная сцена показывать только фон?",options:["Нет","Да, если нет видимой геометрии","Только в WebGPU"],answer:1,explanation:"Камера и рендеринг могут работать без Mesh."},{prompt:"Что запускает вычисление изображения для сцены?",options:["querySelector","scene.render()","new Vector3()"],answer:1,explanation:"Scene.render инициирует работу по отрисовке сцены."}]} />
+
+## Источники
+
+- [Babylon.js: First Scene](https://doc.babylonjs.com/features/introductionToFeatures/chap1/first_scene/)
+- [MDN: canvas](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/canvas)
+
+
+<LessonProgress id="beginner-getting-started-first-scene" />

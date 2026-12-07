@@ -1,0 +1,75 @@
+---
+title: Первый Mesh
+slug: /beginner/beginner-getting-started-first-mesh
+sidebar_position: 3
+---
+
+import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
+import LessonProgress from '@site/src/components/education/LessonProgress';
+import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
+
+
+# Первый Mesh
+
+<LessonPrerequisites id="beginner-getting-started-first-mesh" />
+
+Теперь в сцене нужен объект, который можно увидеть. Для первого опыта используем готовый геометрический примитив — куб.
+
+## Создание объекта
+
+Добавьте после создания света и до render loop:
+
+```ts
+import { MeshBuilder } from '@babylonjs/core';
+
+// scene уже создана
+const box = MeshBuilder.CreateBox('box', { size: 1.5 }, scene);
+```
+
+CreateBox возвращает Mesh и создаёт геометрию куба с указанным размером. Имя помогает находить объект при отладке; это не CSS-селектор и не гарантированный уникальный ID.
+
+Здесь размер стороны равен 1,5 условной единицы сцены. Babylon.js сам не объявляет эти единицы метрами: масштаб определяет приложение.
+
+## Размер при создании и после создания
+
+```ts
+const smaller = MeshBuilder.CreateBox('small', { size: 0.75 }, scene);
+smaller.position.x = -2;
+box.scaling.setAll(2);
+```
+
+Маленький куб изначально построен с другой геометрией. Второй пример меняет масштаб уже существующего объекта; его исходная сторона 1,5, итоговая — 3. Position.x смещает объект, чтобы кубы не перекрывали друг друга. Координаты и трансформации изучим подробнее после основ.
+
+## Поверхность
+
+```ts
+import { Color3, StandardMaterial } from '@babylonjs/core';
+
+const material = new StandardMaterial('surface', scene);
+material.diffuseColor = new Color3(0.22, 0.72, 0.63);
+box.material = material;
+```
+
+Геометрия описывает форму, материал — свойства поверхности. Цвет не изменяет геометрию. Свет нужен, чтобы стандартный освещаемый материал выглядел читаемо. Подробная модель материалов будет позже.
+
+## Эксперимент
+
+Используйте [Scene Builder](/learn/beginner/beginner-getting-started-first-scene/). Установите размер 3 и верните 1,5. Проверьте, как меняется scaling в коде. Выключите Mesh: он перестанет участвовать в отображении, но не будет уничтожен.
+
+## Самостоятельная задача
+
+Создайте два куба: один со стороной 1, другой со стороной 2. Разместите их в разных местах, назначьте разные цвета. Затем измените масштаб меньшего куба так, чтобы их стороны совпали.
+
+<details><summary>Подсказка</summary>Создайте объекты отдельными вызовами CreateBox, задайте position.x равными −2 и 2. Для малого куба scaling.setAll(2). Цвета назначьте через два материала.</details>
+
+Критерий: в сцене два различимых объекта одинакового итогового размера, и вы можете объяснить различие исходной геометрии и масштаба.
+
+<KnowledgeCheck questions={[{prompt:"Что задаёт size в CreateBox?",options:["Сторону исходного куба","Размер canvas","Цвет"],answer:0,explanation:"Это параметр создания геометрии."},{prompt:"Какой масштаб превратит сторону 1,5 в сторону 3?",options:["0,5","2","3"],answer:1,explanation:"Итоговый размер равен исходному, умноженному на масштаб."}]} />
+
+## Источники
+
+- [Babylon.js: Box](https://doc.babylonjs.com/features/featuresDeepDive/mesh/creation/set/box/)
+- [Babylon.js: Materials](https://doc.babylonjs.com/features/featuresDeepDive/materials/using/materials_introduction/)
+
+
+<LessonProgress id="beginner-getting-started-first-mesh" />

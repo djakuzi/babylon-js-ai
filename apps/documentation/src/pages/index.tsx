@@ -1,6 +1,6 @@
 import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
-import { lessons, modules, readyLessons } from '../curriculum/catalog';
+import { lessons, modules, availableLessons } from '../curriculum/catalog';
 
 export default function Home() {
   return (
@@ -16,7 +16,7 @@ export default function Home() {
               <Link className="button button--outline button--secondary button--lg" to="/roadmap/">Все уровни</Link>
             </div>
             <p><Link to="/labs/transform/">Попробовать Transform Studio →</Link></p>
-            <p className="academy-note">{readyLessons.length} из {lessons.length} уроков доступны. Первый уровень в разработке.</p>
+            <p className="academy-note">{availableLessons.length} из {lessons.length} уроков доступны для чтения. Первый уровень в разработке.</p>
           </div>
           <figure className="academy-hero-art">
             <svg viewBox="0 0 400 320" role="img" aria-labelledby="hero-title">

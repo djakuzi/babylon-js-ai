@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
-import { lessons, modules, readyLessons, byId, lessonUrl, matchesLesson } from '../curriculum/catalog';
+import { lessons, modules, availableLessons, readyLessons, byId, lessonUrl, matchesLesson } from '../curriculum/catalog';
 import { isApplied, labels } from '../curriculum/progress';
 import { useProgress } from '../curriculum/useProgress';
 
@@ -14,7 +14,7 @@ export default function Beginner() {
   const filtered = modules.map((module) => ({
     ...module,
     lessons: module.lessons.filter((lesson) =>
-      (!availableOnly || lesson.status === 'ready') && matchesLesson(lesson, query, module.title),
+      (!availableOnly || lesson.status !== 'planned') && matchesLesson(lesson, query, module.title),
     ),
   })).filter((module) => module.lessons.length > 0);
   return (
@@ -25,7 +25,7 @@ export default function Beginner() {
         <p className="academy-intro">Научитесь создавать сцены, понимать пространство и диагностировать ошибки. Не требуется опыт 3D, но требуется знание JavaScript и TypeScript.</p>
         <div className="academy-stat-grid">
           <div><strong>{modules.length}</strong><span>модулей</span></div>
-          <div><strong>{readyLessons.length}/{lessons.length}</strong><span>уроков доступно</span></div>
+          <div><strong>{availableLessons.length}/{lessons.length}</strong><span>уроков доступны, включая проверку</span></div>
           <div><strong>{loaded ? applied : '—'}/{lessons.length}</strong><span>применено на практике</span></div>
         </div>
         <progress className="academy-progress" max={lessons.length} value={applied} aria-label="Практический прогресс Beginner" />
