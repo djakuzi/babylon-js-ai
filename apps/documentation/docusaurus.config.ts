@@ -41,7 +41,8 @@ const config: Config = {
     navbar: {
       title: 'Babylon.js AI',
       items: [
-        { to: '/learn/', label: 'Обучение', position: 'left' },
+        { to: '/beginner/', label: 'Beginner', position: 'left' },
+        { to: '/learn/', label: 'Уроки', position: 'left' },
         { to: '/roadmap/', label: 'Дорожная карта', position: 'left' },
         { href: 'https://github.com/djakuzi/babylon-js-ai', label: 'GitHub', position: 'right' },
       ],

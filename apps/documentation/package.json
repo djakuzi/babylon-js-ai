@@ -12,7 +12,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint src docusaurus.config.ts sidebars.ts",
     "format": "prettier --write src scripts docusaurus.config.ts sidebars.ts",
-    "test": "node --test scripts/*.test.mjs",
+    "test": "node --experimental-strip-types --test scripts/*.test.mjs",
     "validate:curriculum": "node scripts/validate-curriculum.mjs",
     "verify": "npm run validate:curriculum && npm run test && npm run lint && npm run typecheck && npm run build"
   },

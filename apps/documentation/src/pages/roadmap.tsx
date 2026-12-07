@@ -22,7 +22,7 @@ export default function Roadmap() {
             <li key={name}>
               <span className="academy-kicker">LEVEL {String(index + 1).padStart(2, '0')}</span>
               <h2>{name}</h2><p>{description}</p>
-              {index === 0 ? <Link to="/learn/">В разработке — открыть программу</Link> : <small>Запланирован</small>}
+              {index === 0 ? <Link to="/beginner/">Открыть программу</Link> : <small>Запланирован</small>}
             </li>
           ))}
         </ol>
