@@ -663,7 +663,7 @@
           "outcomes": [
             "Связывать ориентацию поверхности и видимое освещение"
           ],
-          "status": "planned"
+          "status": "review"
         },
         {
           "id": "beginner-lighting-hemispheric",
@@ -676,7 +676,7 @@
           "outcomes": [
             "Настраивать полусферическое освещение"
           ],
-          "status": "planned"
+          "status": "review"
         },
         {
           "id": "beginner-lighting-directional",
@@ -690,7 +690,7 @@
           "outcomes": [
             "Настраивать направленный свет"
           ],
-          "status": "planned"
+          "status": "review"
         },
         {
           "id": "beginner-lighting-point",
@@ -704,7 +704,7 @@
           "outcomes": [
             "Размещать локальный источник света"
           ],
-          "status": "planned"
+          "status": "review"
         },
         {
           "id": "beginner-lighting-spot",

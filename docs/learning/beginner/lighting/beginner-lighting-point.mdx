@@ -1,0 +1,51 @@
+---
+title: PointLight
+slug: /beginner/beginner-lighting-point
+sidebar_position: 4
+---
+
+import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
+import LessonProgress from '@site/src/components/education/LessonProgress';
+import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
+import LightStudio from '@site/src/demonstrations/lighting/LightStudio';
+
+# PointLight
+
+<LessonPrerequisites id="beginner-lighting-point" />
+
+Лампа в помещении освещает объекты со всех направлений от одной точки. В отличие от направленного света, положение PointLight существенно: направление к источнику различно для разных участков поверхности.
+
+## Положение и дальность
+
+```ts
+import { PointLight, Vector3, Color3 } from '@babylonjs/core';
+
+const lamp = new PointLight('lamp', new Vector3(0, 3, -2), scene);
+lamp.diffuse = new Color3(1, 0.8, 0.5);
+lamp.intensity = 1;
+lamp.range = 8;
+```
+
+Range ограничивает дальность действия, но не описывает сам по себе точную формулу яркости. Затухание зависит от выбранного материала и falloffType. Не считайте StandardMaterial автоматически физически корректной моделью закона обратных квадратов. Физические единицы и PBR изучаются на Middle.
+
+Для точки поверхности P направление к лампе равно lamp.position.subtract(P). У другой точки поверхности этот вектор будет другим. У PointLight нет основного направления или конуса.
+
+<LightStudio kind="point" />
+
+Перемещайте X от −4 до +4 при фиксированной высоте. Сравните поверхность сферы и куба. Затем меняйте высоту и range, сохраняя intensity. Золотой маркер показывает позицию источника, но не является самой лампой и не создаёт свет.
+
+## Практика
+
+Разместите две станции в X = −2 и +2. Добавьте PointLight в (−2, 2, 0). Переместите его в (2, 2, 0), не меняя материалы. Найдите range, при котором дальняя станция теряет вклад этого света.
+
+<details><summary>Критерии</summary>Смена позиции меняет относительное освещение объектов; range влияет на достижимость поверхностей. Запишите фактическое наблюдение, не выводя точную формулу затухания только из интенсивности изображения. Для видимого корпуса лампы создайте отдельный Mesh.</details>
+
+<KnowledgeCheck questions={[{prompt:"Что отличает PointLight от DirectionalLight?",options:["У него есть локальная позиция излучения","Он всегда создаёт тени"],answer:0,explanation:"Направление к точечному источнику зависит от положения поверхности."},{prompt:"Что задаёт range?",options:["Дальность действия","Положение лампы"],answer:0,explanation:"Это ограничение расстояния, а не координата."}]} />
+
+## Источники
+
+- [Introduction to Lights](https://doc.babylonjs.com/features/featuresDeepDive/lights/lights_introduction/)
+- [PointLight API](https://doc.babylonjs.com/typedoc/classes/_babylonjs_core.PointLight)
+
+
+<LessonProgress id="beginner-lighting-point" />
