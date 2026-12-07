@@ -27,11 +27,23 @@ const height = 2 * d * Math.tan(fov / 2);
 
 При d = 5 и FOV 60° высота сечения около 5,77; при d = 10 — около 11,55. Объект высотой 1 на плоскости, перпендикулярной взгляду, занимает соответственно около 17,3% и 8,7% высоты изображения. Глубина измеряется вдоль направления взгляда, не как расстояние до произвольной точки сбоку. Формула предполагает обычную симметричную проекцию.
 
-```mermaid
-flowchart LR
-  A["Камера"] --> B["Ближнее сечение: H"]
-  B --> C["Дальнее сечение: 2H"]
-```
+<figure style={{margin: '1.5rem 0', textAlign: 'center'}}>
+  <svg viewBox="0 0 480 240" width="100%" role="img" aria-label="Перспективная проекция: высота сечения H на глубине d и 2H на глубине 2d" style={{maxWidth: 640, height: 'auto', display: 'block', margin: '0 auto'}}>
+    <path d="M36 120 L396 30 L396 210 Z" fill="currentColor" fillOpacity="0.05" stroke="currentColor" strokeOpacity="0.65" strokeWidth="1.5" />
+    <path d="M36 120 H416" stroke="currentColor" strokeDasharray="5 5" strokeOpacity="0.6" />
+    <path d="M216 75 V165 M396 30 V210" stroke="currentColor" strokeWidth="3" />
+    <circle cx="36" cy="120" r="5" fill="currentColor" />
+    <g fill="currentColor" fontSize="16" textAnchor="middle">
+      <text x="36" y="146">Камера</text>
+      <text x="216" y="64">H</text>
+      <text x="396" y="21">2H</text>
+      <text x="216" y="230">d</text>
+      <text x="396" y="230">2d</text>
+    </g>
+    <path d="M216 168 V212 M396 212 V220" stroke="currentColor" strokeDasharray="3 4" strokeOpacity="0.5" />
+  </svg>
+  <figcaption>Сечение в вертикальной плоскости: при удвоении глубины сечение становится вдвое выше. Угол раскрытия неизменен.</figcaption>
+</figure>
 
 ## Реальный эксперимент
 
