@@ -36,11 +36,11 @@ async function auditLabs(browser,address,output){
   const context=await browser.newContext({viewport:{width:mode.width,height:mode.height},colorScheme:mode.theme});
   await context.addInitScript(theme=>localStorage.setItem('theme',theme),mode.theme);
   const page=await context.newPage();
-  let errors=[];
-  page.on('pageerror',error=>errors.push(error.message));
+  let errors=[], errorStacks=[];
+  page.on('pageerror',error=>{errors.push(error.message);errorStacks.push(error.stack||error.message);});
   try{
    for(const [id,route,label,webgl] of demos){
-    errors=[];
+    errors=[];errorStacks=[];
     const row={mode:mode.name,id,webgl};
     try{
      const response=await page.goto(address+(route.startsWith('/')?route.slice(1):'learn/beginner/'+route+'/'),{waitUntil:'load',timeout:45000});
@@ -48,6 +48,12 @@ async function auditLabs(browser,address,output){
      const lab=label?page.getByRole('region',{name:label,exact:true}):page.locator(webgl?'.academy-lab':'.academy-experiment').first();
      await lab.waitFor({state:'visible'});
      await page.waitForFunction(theme=>document.documentElement.dataset.theme===theme,mode.theme);
+     if(id==='camera-projection'){
+      const diagram=page.getByRole('img',{name:'Перспективная проекция: высота сечения H на глубине d и 2H на глубине 2d',exact:true});
+      await diagram.waitFor({state:'visible'});
+      assert.equal(await diagram.count(),1);
+      row.projectionDiagramVisible=true;
+     }
      if(webgl){
       const manual=id==='frame-controller';
       await lab.getByRole('button',{name:manual?'Создать сцену':'Запустить 3D',exact:true}).click();
@@ -87,9 +93,10 @@ async function auditLabs(browser,address,output){
      }
      row.overflow=await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth+1);
      row.errors=[...errors];
+     row.errorStacks=[...errorStacks];
      assert.equal(row.overflow,false);
      assert.deepEqual(row.errors,[]);
-    }catch(error){row.failed=true;row.error=String(error);try{await page.screenshot({path:path.join(output,mode.name+'-'+id+'-error.png')});}catch{}}
+    }catch(error){row.failed=true;row.error=error.stack||String(error);row.errors=[...errors];row.errorStacks=[...errorStacks];try{await page.screenshot({path:path.join(output,mode.name+'-'+id+'-error.png')});}catch{}}
     report.push(row);
     console.log(mode.name+' / '+id+': '+(row.failed?'FAIL':'OK'));
    }
