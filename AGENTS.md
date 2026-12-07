@@ -4,10 +4,17 @@
 
 ## Карта проекта
 - `curriculum/` — канонические учебные материалы; локальные инструкции в AGENTS.md.
-- `docs/project/` — архитектура, программа, стандарты и процесс.
+- `docs/` — [проектные знания](docs/index.md): архитектура, программа, стандарты и процесс.
+- `labs/` — канонические чистые модели лабораторий.
+- `examples/` — самостоятельные проекты и эталонные сцены.
 - `apps/documentation/` — статический сайт и лаборатории.
 - `.ai-core/` — канонические skills.
 - `.github/` — проверки и публикация.
+
+## Канонические правила
+- [Правила кода](docs/project/code/index.md).
+- [Организация документации](docs/project/workflow/rules/documentation.md).
+- [Git, CI и публикация](docs/project/workflow/rules/git-and-release.md).
 
 ## Порядок работы
 1. Проверить ветку, состояние файлов, актуальный [Foundation plan](docs/project/workflow/foundation-plan.md).

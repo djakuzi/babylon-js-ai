@@ -1,6 +1,6 @@
 # Работа над проектом
 
-Начните с [AGENTS.md](AGENTS.md), [плана Foundation](docs/project/workflow/foundation-plan.md) и правил затронутой области.
+Начните с [AGENTS.md](AGENTS.md), [плана Foundation](docs/project/workflow/foundation-plan.md) и правил затронутой области. Общие требования: [правила кода](docs/project/code/index.md), [организация документации](docs/project/workflow/rules/documentation.md), [Git и публикация](docs/project/workflow/rules/git-and-release.md).
 
 Разработка идёт непосредственно в main. Development и QA-ветки не изменяются. Коммиты — небольшие целостные изменения с понятным сообщением. Перед коммитом проверить diff, отсутствие случайных файлов и доступные проверки; после — CI. Публиковать только после release gate через ручной запуск Documentation / Verify с publish=true. При изменении публичной архитектуры, программы или стандартов обновить соответствующий источник истины.
 
