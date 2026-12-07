@@ -18,7 +18,8 @@
     "predev": "npm run generate:curriculum && node scripts/search-index.mjs",
     "prebuild": "npm run generate:curriculum && node scripts/search-index.mjs",
     "generate:curriculum": "node scripts/generate-curriculum.mjs",
-    "pretypecheck": "npm run generate:curriculum"
+    "pretypecheck": "npm run generate:curriculum",
+    "postbuild": "node scripts/check-build-routes.mjs"
   },
   "dependencies": {
     "@babylonjs/core": "9.38.1",

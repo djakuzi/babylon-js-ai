@@ -1,0 +1,27 @@
+import {readdirSync,existsSync} from 'node:fs';
+import {fileURLToPath,pathToFileURL} from 'node:url';
+import {join,relative,sep} from 'node:path';
+import {loadRouteManifest} from './route-manifest.mjs';
+
+export function inspectBuildRoutes(root,routes){
+ const expected=new Set(routes.map(r=>r.url));
+ const found=new Set();
+ function visit(dir){
+  for(const entry of readdirSync(dir,{withFileTypes:true})){
+   const path=join(dir,entry.name);
+   if(entry.isDirectory())visit(path);
+   else if(entry.name==='index.html'){
+    const parent=relative(root,dir).split(sep).join('/');
+    if(parent!=='404')found.add(parent?parent+'/':'');
+   }
+  }
+ }
+ if(!existsSync(root))throw Error('Missing production build: '+root);
+ visit(root);
+ return {missing:[...expected].filter(r=>!found.has(r)),unexpected:[...found].filter(r=>!expected.has(r)),count:found.size};
+}
+if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
+ const result=inspectBuildRoutes(fileURLToPath(new URL('../build/',import.meta.url)),loadRouteManifest());
+ if(result.missing.length||result.unexpected.length){console.error(JSON.stringify(result,null,2));process.exitCode=1;}
+ else console.log('Build route manifest: '+result.count+' routes verified.');
+}

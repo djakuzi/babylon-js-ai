@@ -1,10 +1,10 @@
-import {readFileSync} from 'node:fs';
+import {loadRouteManifest,availableSearchIds} from './route-manifest.mjs';
 import assert from 'node:assert/strict';
-const registry=JSON.parse(readFileSync(new URL('../../../curriculum/beginner/registry.json',import.meta.url),'utf8'));
 const base=new URL(process.env.PUBLIC_URL||'https://djakuzi.github.io/babylon-js-ai/');
 const sha=process.env.EXPECTED_SHA;
 assert.match(sha??'',/^[a-f0-9]{40}$/);
-const routes=['','beginner/','roadmap/','learn/','labs/transform/',...registry.modules.flatMap(m=>m.lessons.map(l=>'learn/beginner/'+l.id+'/'))];
+const manifest=loadRouteManifest();
+const routes=manifest.map(r=>r.url);
 async function get(path){
  const url=new URL(path,base);
  // Cache bust deployment checks, particularly the build marker.
@@ -20,7 +20,8 @@ for(let attempt=0;attempt<8;attempt++){
 }
 if(lastError)throw lastError;
 const index=await (await get('search-index.json')).json();
-assert.equal(index.version,1);assert.equal(Object.keys(index.lessons).length,72);
+assert.equal(index.version,1);assert.deepEqual(Object.keys(index.lessons).sort(),availableSearchIds(manifest));
+assert.ok(Object.values(index.lessons).every(value=>typeof value==='string'),'Invalid search index entry');
 for(let start=0;start<routes.length;start+=6){
  await Promise.all(routes.slice(start,start+6).map(async route=>{
   const response=await get(route);

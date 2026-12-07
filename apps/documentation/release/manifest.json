@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "target": "Beginner Foundation",
+  "publicationApproved": false,
+  "requiredLevels": [
+    {
+      "id": "beginner",
+      "modules": 12,
+      "lessons": 72
+    }
+  ]
+}

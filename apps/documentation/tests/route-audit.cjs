@@ -1,9 +1,9 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs/promises');
 const path=require('node:path');
-const registry=require('../../../curriculum/beginner/registry.json');
-const lessons=registry.modules.flatMap(m=>m.lessons).filter(l=>l.status!=='planned');
 async function auditRoutes(browser,address,output){
+ const {loadRouteManifest}=await import('../scripts/route-manifest.mjs');
+ const routes=loadRouteManifest();
  const report=[];
  const screenshots=new Set([
   'beginner-introduction-graphics','beginner-getting-started-first-scene',
@@ -21,7 +21,6 @@ async function auditRoutes(browser,address,output){
   let errors=[];
   page.on('pageerror',error=>errors.push(error.message));
   try{
-   const routes=[{id:'home',url:''},{id:'catalog',url:'beginner/'},{id:'roadmap',url:'roadmap/'},{id:'transform-lab',url:'labs/transform/'},{id:'learning',url:'learn/',source:'index.md'},...lessons.map(l=>({id:l.id,url:'learn/beginner/'+l.id+'/',source:'beginner/'+l.module+'/'+l.id+'.mdx'}))];
    for(const route of routes){
     errors=[];
     const row={mode:mode.name,id:route.id};
