@@ -21,7 +21,7 @@ async function auditRoutes(browser,address,output){
   let errors=[];
   page.on('pageerror',error=>errors.push(error.message));
   try{
-   const routes=[{id:'home',url:''},{id:'catalog',url:'beginner/'},{id:'roadmap',url:'roadmap/'},{id:'learning',url:'learn/',source:'index.md'},...lessons.map(l=>({id:l.id,url:'learn/beginner/'+l.id+'/',source:'beginner/'+l.module+'/'+l.id+'.mdx'}))];
+   const routes=[{id:'home',url:''},{id:'catalog',url:'beginner/'},{id:'roadmap',url:'roadmap/'},{id:'transform-lab',url:'labs/transform/'},{id:'learning',url:'learn/',source:'index.md'},...lessons.map(l=>({id:l.id,url:'learn/beginner/'+l.id+'/',source:'beginner/'+l.module+'/'+l.id+'.mdx'}))];
    for(const route of routes){
     errors=[];
     const row={mode:mode.name,id:route.id};
@@ -38,7 +38,7 @@ async function auditRoutes(browser,address,output){
      if(route.source){
       const edit=page.locator('a.theme-edit-this-page');
       row.editHref=await edit.getAttribute('href',{timeout:10000});
-      row.editValid=row.editHref==='https://github.com/djakuzi/babylon-js-ai/edit/development/docs/learning/'+route.source;
+      row.editValid=row.editHref==='https://github.com/djakuzi/babylon-js-ai/edit/main/docs/learning/'+route.source;
      }
      row.errors=[...errors];
      if(screenshots.has(route.id)||row.overflow||row.errors.length||row.http!==200){

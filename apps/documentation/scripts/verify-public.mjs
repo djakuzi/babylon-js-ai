@@ -4,7 +4,7 @@ const registry=JSON.parse(readFileSync(new URL('../../../docs/project/curriculum
 const base=new URL(process.env.PUBLIC_URL||'https://djakuzi.github.io/babylon-js-ai/');
 const sha=process.env.EXPECTED_SHA;
 assert.match(sha??'',/^[a-f0-9]{40}$/);
-const routes=['','beginner/','roadmap/','learn/',...registry.modules.flatMap(m=>m.lessons.map(l=>'learn/beginner/'+l.id+'/'))];
+const routes=['','beginner/','roadmap/','learn/','labs/transform/',...registry.modules.flatMap(m=>m.lessons.map(l=>'learn/beginner/'+l.id+'/'))];
 async function get(path){
  const url=new URL(path,base);
  // Cache bust deployment checks, particularly the build marker.

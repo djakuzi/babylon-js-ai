@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "levels": [
+    {
+      "id": "beginner",
+      "title": "Beginner",
+      "description": "Основы сцены, пространства и материалов",
+      "status": "available"
+    },
+    {
+      "id": "junior",
+      "title": "Junior",
+      "description": "Интерактивные системы",
+      "status": "planned"
+    },
+    {
+      "id": "middle",
+      "title": "Middle",
+      "description": "Архитектура 3D-приложений",
+      "status": "planned"
+    },
+    {
+      "id": "senior",
+      "title": "Senior",
+      "description": "Графический конвейер и шейдеры",
+      "status": "planned"
+    },
+    {
+      "id": "expert",
+      "title": "Expert",
+      "description": "Измерение и оптимизация",
+      "status": "planned"
+    },
+    {
+      "id": "boss",
+      "title": "Boss",
+      "description": "Внутреннее устройство движка",
+      "status": "planned"
+    }
+  ]
+}
