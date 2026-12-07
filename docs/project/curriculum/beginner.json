@@ -340,7 +340,7 @@
           "outcomes": [
             "Различать экземпляр объекта и данные геометрии"
           ],
-          "status": "review"
+          "status": "ready"
         },
         {
           "id": "beginner-geometry-vertices",
@@ -353,7 +353,7 @@
           "outcomes": [
             "Объяснять топологию поверхности"
           ],
-          "status": "review"
+          "status": "ready"
         },
         {
           "id": "beginner-geometry-triangles",
@@ -366,7 +366,7 @@
           "outcomes": [
             "Читать индексы граней и понимать порядок вершин"
           ],
-          "status": "review"
+          "status": "ready"
         },
         {
           "id": "beginner-geometry-normals",
@@ -380,7 +380,7 @@
           "outcomes": [
             "Интерпретировать направление нормали"
           ],
-          "status": "review"
+          "status": "ready"
         },
         {
           "id": "beginner-geometry-primitives",
@@ -393,7 +393,7 @@
           "outcomes": [
             "Выбирать примитив по форме и назначению"
           ],
-          "status": "review"
+          "status": "ready"
         },
         {
           "id": "beginner-geometry-meshbuilder",
@@ -407,7 +407,7 @@
           "outcomes": [
             "Управлять размерами и детализацией примитивов"
           ],
-          "status": "review"
+          "status": "ready"
         }
       ]
     },
@@ -427,7 +427,7 @@
           "outcomes": [
             "Размещать объекты в сцене"
           ],
-          "status": "review"
+          "status": "ready"
         },
         {
           "id": "beginner-transformations-rotation",
@@ -441,7 +441,7 @@
           "outcomes": [
             "Управлять углами вращения"
           ],
-          "status": "review"
+          "status": "ready"
         },
         {
           "id": "beginner-transformations-scaling",
@@ -455,7 +455,7 @@
           "outcomes": [
             "Масштабировать объект относительно исходного размера"
           ],
-          "status": "review"
+          "status": "ready"
         },
         {
           "id": "beginner-transformations-nonuniform",
@@ -468,7 +468,7 @@
           "outcomes": [
             "Предсказывать деформацию пропорций"
           ],
-          "status": "review"
+          "status": "ready"
         },
         {
           "id": "beginner-transformations-spaces",
@@ -482,7 +482,7 @@
           "outcomes": [
             "Различать оси объекта и сцены на простом примере"
           ],
-          "status": "review"
+          "status": "ready"
         },
         {
           "id": "beginner-transformations-pivot",
@@ -496,7 +496,7 @@
           "outcomes": [
             "Предсказывать вращение вокруг смещённой точки"
           ],
-          "status": "review"
+          "status": "ready"
         },
         {
           "id": "beginner-transformations-composition",
@@ -512,7 +512,7 @@
           "outcomes": [
             "Предсказывать результат последовательности преобразований без матриц"
           ],
-          "status": "review"
+          "status": "ready"
         }
       ]
     },

@@ -132,7 +132,9 @@ async function main() {
     await page.getByRole('slider', { name: 'Вращение Y' }).press('End');
     for(let i=0;i<6;i++) await page.getByRole('slider', { name: 'Вращение Y' }).press('ArrowLeft');
     await page.getByRole('slider', { name: 'Смещение вдоль X' }).press('End');
+    await page.getByTestId('space-center').filter({hasText:'(2; 0; 0)'}).waitFor();
     await page.getByRole('button',{name:'Local',exact:true}).click();
+    await page.getByTestId('space-center').filter({hasText:'(0; 0; -2)'}).waitFor();
     assert.match(await page.locator('.lab-code pre').innerText(),/mesh.translate\(Axis.X, 2, Space.LOCAL\)/);
     await page.getByRole('button', { name: 'Остановить 3D' }).click();
     await page.goto(address + 'learn/beginner/beginner-transformations-pivot/');
@@ -141,6 +143,12 @@ async function main() {
     await page.getByText('Инициализация WebGL…').waitFor({ state: 'hidden', timeout: 60000 });
     assert.equal(await page.locator('.lab-overlay[role=alert]').count(), 0);
     await page.getByRole('button',{name:'Левый край',exact:true}).click();
+    await page.getByTestId('space-pivot').filter({hasText:'(-1; 0; 0)'}).waitFor();
+    await page.getByTestId('space-center').filter({hasText:'(0; 0; 0)'}).waitFor();
+    await page.getByRole('slider',{name:'Вращение Y'}).press('End');
+    for(let i=0;i<6;i++)await page.getByRole('slider',{name:'Вращение Y'}).press('ArrowLeft');
+    await page.getByTestId('space-center').filter({hasText:'(-1; 0; -1)'}).waitFor();
+    await page.getByTestId('space-pivot').filter({hasText:'(-1; 0; 0)'}).waitFor();
     assert.match(await page.locator('.lab-code pre').innerText(),/new Vector3\(-1, 0, 0\)/);
     await page.getByRole('button', { name: 'Остановить 3D' }).click();
     await page.goto(address + 'learn/beginner/beginner-transformations-composition/');
