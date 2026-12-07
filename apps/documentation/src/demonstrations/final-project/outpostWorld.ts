@@ -16,9 +16,12 @@ export function createOutpost(engine:Engine,canvas:HTMLCanvasElement){
   glass.alpha=.6;glass.useSpecularOverAlpha=false;signal.emissiveColor=new Color3(.95,.42,.055);
   const structuralMaterials=[deck,shell,roof,dark,solar,glass,signal];
   function box(name:string,w:number,h:number,d:number,x:number,y:number,z:number,m:StandardMaterial){const mesh=MeshBuilder.CreateBox(name,{width:w,height:h,depth:d},scene);mesh.position.set(x,y,z);mesh.material=m;return mesh;}
-  const ground=MeshBuilder.CreateGround('terrain',{width:65,height:65},scene);ground.material=rock;ground.position.y=-.02;
+  const ground=MeshBuilder.CreateGround('terrain',{width:110,height:110},scene);ground.material=rock;ground.position.y=-.02;
   const {platform,habitat,lab,mast,solar:panel,rover}=layout,top=platform.height;
   box('platform',platform.width,top,platform.depth,0,top/2,0,deck);
+  // A pair of low perimeter rails separates the platform from the terrain.
+  box('edge-left',.15,.12,platform.depth,-platform.width/2+.1,top+.06,0,roof);
+  box('edge-right',.15,.12,platform.depth,platform.width/2-.1,top+.06,0,roof);
   for(const [name,b] of [['habitat',habitat],['laboratory',lab]] as const){
     if(name==='habitat'){
       // Hollow module with an actual front doorway, rather than a door on a solid wall.
@@ -51,10 +54,11 @@ export function createOutpost(engine:Engine,canvas:HTMLCanvasElement){
   box('solar-support',.3,1,.3,panel.x,top+.5,panel.z,dark);
   box('solar-array',panel.width,.15,panel.depth,panel.x,top+1.075,panel.z,solar);
   for(let i=1;i<4;i++)box('solar-line-'+i,.035,.02,panel.depth,panel.x-panel.width/2+i*panel.width/4,top+1.16,panel.z,roof);
+  box('solar-cross-line',panel.width,.02,.035,panel.x,top+1.16,panel.z,roof);
   box('rover-body',2,.65,1.25,rover.x,top+.65,rover.z,shell);
   box('rover-cabin',.9,.5,1,rover.x+.2,top+1.225,rover.z,glass);
   for(const x of [-.7,.7])for(const z of [-.68,.68]){
-    const wheel=MeshBuilder.CreateCylinder('wheel',{diameter:.65,height:.28,tessellation:16},scene);
+    const wheel=MeshBuilder.CreateCylinder('wheel-'+x+'-'+z,{diameter:.65,height:.28,tessellation:16},scene);
     wheel.rotation.x=Math.PI/2;wheel.position.set(rover.x+x,top+.325,rover.z+z);wheel.material=dark;
   }
   for(const x of [-7,-2,3,7])box('deck-marker',.22,.04,.5,x,top+.02,-5,signal);

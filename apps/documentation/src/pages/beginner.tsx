@@ -42,11 +42,12 @@ export default function Beginner() {
         <p className="academy-intro">Научитесь создавать сцены, понимать пространство и диагностировать ошибки. Не требуется опыт 3D, но требуется знание JavaScript и TypeScript.</p>
         <div className="academy-stat-grid">
           <div><strong>{modules.length}</strong><span>модулей</span></div>
-          <div><strong>{availableLessons.length}/{lessons.length}</strong><span>уроков доступны, включая проверку</span></div>
+          <div><strong>{availableLessons.length}/{lessons.length}</strong><span>уроков доступны для чтения</span></div>
           <div><strong>{loaded ? applied : '—'}/{lessons.length}</strong><span>применено на практике</span></div>
         </div>
+        {readyLessons.length<lessons.length&&<p className="academy-note">Проверено и доступно для учёта прогресса: {readyLessons.length}/{lessons.length}. Остальные материалы открыты для чтения в статусе «На проверке».</p>}
         <progress className="academy-progress" max={lessons.length} value={applied} aria-label="Практический прогресс Beginner" />
-        <p className="academy-note" aria-live="polite">{!loaded ? 'Загрузка прогресса…' : next ? 'Продолжите с первого доступного урока без отметки о практике.' : readyLessons.length === 0 ? 'Материалы со статусом «На проверке» можно открыть; прогресс доступен после завершения проверки.' : 'Все доступные уроки отмечены как применённые.'}</p>
+        <p className="academy-note" aria-live="polite">{!loaded ? 'Загрузка прогресса…' : next ? 'Продолжите с первого доступного урока без отметки о практике.' : readyLessons.length === 0 ? 'Материалы со статусом «На проверке» можно открыть; прогресс доступен после завершения проверки.' : readyLessons.length===lessons.length?'Все уроки отмечены как применённые.':'Все проверенные уроки отмечены как применённые; остальные ещё проходят приёмку.'}</p>
         {next && <Link className="button button--primary" to={lessonUrl(next.id)}>Продолжить: {next.title}</Link>}
         {!storageAvailable && <p role="status">Локальное хранилище недоступно.</p>}
         <div className="academy-filter">

@@ -2,9 +2,9 @@ export type View='overview'|'front'|'top';
 export type Lighting='day'|'night';
 export type Settings={view:View;lighting:Lighting;wireframe:boolean;doorOpen:boolean;beacon:boolean};
 export const defaults=():Settings=>({view:'overview',lighting:'day',wireframe:false,doorOpen:false,beacon:true});
-export const views:Record<View,{alpha:number;beta:number;radius:number}>={overview:{alpha:-60,beta:55,radius:29},front:{alpha:-90,beta:78,radius:27},top:{alpha:-90,beta:12,radius:30}};
-export const lighting:Record<Lighting,{key:number;fill:number;entrance:number}>={day:{key:1.05,fill:.38,entrance:0},night:{key:.08,fill:.18,entrance:2}};
-export const layout={platform:{width:18,height:.4,depth:12},habitat:{width:4,height:2.6,depth:3,x:-3,z:0},lab:{width:4,height:2.6,depth:3,x:2,z:0},mast:{x:6,z:3,height:4,diameter:.6},solar:{x:-5,z:3.7,width:4,depth:2},rover:{x:5,z:-3.5}};
+export const views:Record<View,{alpha:number;beta:number;radius:number}>={overview:{alpha:-65,beta:47,radius:25},front:{alpha:-90,beta:78,radius:27},top:{alpha:-90,beta:12,radius:30}};
+export const lighting:Record<Lighting,{key:number;fill:number;entrance:number}>={day:{key:1.05,fill:.38,entrance:0},night:{key:.13,fill:.32,entrance:2}};
+export const layout={platform:{width:18,height:.4,depth:12},habitat:{width:4,height:2.6,depth:3,x:-3,z:0},lab:{width:4,height:2.6,depth:3,x:2,z:0},mast:{x:6,z:3,height:4,diameter:.6},solar:{x:-5,z:-3.7,width:4,depth:2},rover:{x:5,z:-3.5}};
 export function restingCenter(baseTop:number,height:number){return baseTop+height/2;}
 export function gap(a:number,aw:number,b:number,bw:number){return Math.abs(a-b)-(aw+bw)/2;}
 export function code(p:Settings){

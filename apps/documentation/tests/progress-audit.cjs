@@ -7,6 +7,7 @@ async function auditProgress(browser,address){
  const context=await browser.newContext();
  try{
   const a=await context.newPage(),b=await context.newPage();
+  await b.bringToFront();
   await Promise.all([a.goto(route),b.goto(route)]);
   const select=p=>p.getByLabel('Ваш результат',{exact:true});
   await select(a).selectOption('applied');
@@ -14,14 +15,14 @@ async function auditProgress(browser,address){
   await a.reload();
   await a.waitForFunction(()=>document.querySelector('[id^="progress-beginner-"]')?.value==='applied');
   await b.goto(address+'beginner/');
-  await b.locator('progress[aria-label="Практический прогресс Beginner"]').evaluate(el=>el.value);
+  await b.locator('progress[aria-label="Практический прогресс Beginner"]').waitFor();
   await b.waitForFunction(()=>document.querySelector('progress[aria-label="Практический прогресс Beginner"]')?.value===1);
   await select(a).selectOption('');
   await b.waitForFunction(()=>document.querySelector('progress[aria-label="Практический прогресс Beginner"]')?.value===0);
  }finally{await context.close();}
  const blocked=await browser.newContext();
  try{
-  await blocked.addInitScript(()=>{Object.defineProperty(Storage.prototype,'setItem',{value(){throw new Error('test quota');}});});
+  await blocked.addInitScript(()=>{const original=Storage.prototype.setItem;Object.defineProperty(Storage.prototype,'setItem',{configurable:true,value(key,value){if(key==='babylon-academy:progress:v1')throw new Error('test quota');return original.call(this,key,value);}});});
   const p=await blocked.newPage();
   await p.goto(route);
   await p.getByLabel('Ваш результат',{exact:true}).selectOption('applied');
