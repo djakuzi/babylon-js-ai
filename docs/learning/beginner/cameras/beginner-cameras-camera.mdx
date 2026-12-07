@@ -1,0 +1,59 @@
+---
+title: Назначение камеры
+slug: /beginner/beginner-cameras-camera
+sidebar_position: 1
+---
+
+import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
+import LessonProgress from '@site/src/components/education/LessonProgress';
+import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
+import CameraSimulator from '@site/src/demonstrations/cameras/CameraSimulator';
+
+# Назначение камеры
+
+<LessonPrerequisites id="beginner-cameras-camera" />
+
+Сцена описывает мир, камера — способ наблюдения за ним. Например, одну и ту же лунную станцию можно показывать с уровня поверхности, сверху как план или крупным планом. Для этого не нужно перемещать саму станцию.
+
+## Что определяет изображение
+
+Камера задаёт положение наблюдателя, ориентацию взгляда и проекцию. Проекция определяет, как пространственные точки отображаются на двумерную область. Видимая область дополнительно ограничена ближней и дальней плоскостями. Даже корректно созданный Mesh может не попасть в кадр.
+
+| Изменение | Что остаётся прежним |
+| --- | --- |
+| Положение камеры | Координаты Mesh |
+| Направление взгляда | Геометрия Mesh |
+| Проекция | Размеры Mesh в мире |
+| Активная камера | Содержимое Scene |
+
+## Камера в Babylon.js
+
+```ts
+import { UniversalCamera, Vector3 } from '@babylonjs/core';
+
+const camera = new UniversalCamera('observer', new Vector3(0, 2, -8), scene);
+camera.setTarget(Vector3.Zero());
+scene.activeCamera = camera;
+```
+
+Создание камеры и выбор активной камеры — разные операции. Сцена может содержать несколько камер. В обычном режиме рендерится activeCamera; более сложный multi-camera вывод пока не рассматриваем.
+
+<CameraSimulator />
+
+Измените Target X, не трогая положение кубов. Затем измените расстояние. Объясните, почему изображение изменилось без модификации Mesh.
+
+## Практика
+
+Добавьте в first-scene вторую камеру с позицией (5, 3, −5), направленную в O. Переключайте scene.activeCamera между исходной камерой и второй кнопкой. Для этого упражнения не подключайте управление второй камерой, отключайте ввод первой при переключении. Проверьте, что позиции всех Mesh одинаковы до и после.
+
+<details><summary>Критерии</summary>Два различимых ракурса; один и тот же мир; переключение не создаёт новый Engine и не дублирует геометрию. Учащийся различает положение камеры, проекцию и параметры объекта.</details>
+
+<KnowledgeCheck questions={[{prompt:"Что изменяется при переключении activeCamera?",options:["Точка наблюдения и параметры отображения","Вершины каждого Mesh","Число материалов"],answer:0,explanation:"Камера определяет наблюдение, не изменяя геометрию."},{prompt:"Может ли существующий Mesh отсутствовать в изображении?",options:["Да, например вне области видимости","Нет"],answer:0,explanation:"Наличие объекта в сцене не гарантирует его попадание в кадр."}]} />
+
+## Источники
+
+- [Cameras](https://doc.babylonjs.com/features/featuresDeepDive/cameras/)
+- [Camera API](https://doc.babylonjs.com/typedoc/classes/_babylonjs_core.Camera)
+
+
+<LessonProgress id="beginner-cameras-camera" />

@@ -1,0 +1,56 @@
+---
+title: ArcRotateCamera
+slug: /beginner/beginner-cameras-arcrotate
+sidebar_position: 3
+---
+
+import LessonPrerequisites from '@site/src/components/education/LessonPrerequisites';
+import LessonProgress from '@site/src/components/education/LessonProgress';
+import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
+import NavigationLab from '@site/src/demonstrations/cameras/NavigationLab';
+
+# ArcRotateCamera
+
+<LessonPrerequisites id="beginner-cameras-arcrotate" />
+
+Для просмотра товара, планеты или отдельного оборудования часто требуется вращаться вокруг объекта, сохраняя центр интереса. ArcRotateCamera предоставляет готовую модель орбитального наблюдения.
+
+## Параметры орбиты
+
+```ts
+import { ArcRotateCamera, Vector3 } from '@babylonjs/core';
+
+const camera = new ArcRotateCamera(
+  'orbit', -Math.PI / 2, Math.PI / 3, 8,
+  Vector3.Zero(), scene,
+);
+camera.lowerRadiusLimit = 3;
+camera.upperRadiusLimit = 15;
+camera.lowerBetaLimit = 0.15;
+camera.upperBetaLimit = Math.PI / 2;
+camera.attachControl(canvas, true);
+```
+
+Alpha определяет горизонтальный угол вокруг центра, beta — полярный угол от верхней оси, radius — расстояние от target. Углы задаются в радианах. При beta = π/2 наблюдатель находится на уровне центра, при beta, близком к нулю, — почти сверху. В стандартной LH-сцене с Y вверх, target в O, alpha = −π/2 и beta = π/2 камера находится вдоль отрицательной Z.
+
+Ограничения radius предотвращают слишком близкий и слишком далёкий ракурсы; beta ограничивает вертикальный диапазон. Не выставляйте beta точно на полюс без необходимости.
+
+<NavigationLab />
+
+Выберите ArcRotate, запустите 3D, перетаскивайте мышью, приближайте колесом. Попробуйте достичь ограничения приближения. Верните ракурс и переключитесь на Universal — это другая модель взаимодействия.
+
+## Практика
+
+Настройте орбитальный просмотрщик грузового модуля: target в центре объекта, радиус 6, минимальный радиус 3, максимальный 12; beta ограничена от 0,2 до π/2. Добавьте кнопку возврата к исходному ракурсу. Не пересоздавайте камеру при сбросе.
+
+<details><summary>Рубрика</summary>Объект остаётся центром наблюдения; приближение ограничено; исходные alpha, beta, radius и target восстанавливаются. Для мгновенного сброса также обнулите накопленные inertialAlphaOffset, inertialBetaOffset, inertialRadiusOffset; проверьте, что после сброса камера не продолжает движение.</details>
+
+<KnowledgeCheck questions={[{prompt:"Что задаёт radius?",options:["Расстояние от камеры до центра орбиты","FOV","Радиус Mesh"],answer:0,explanation:"Это параметр положения орбитальной камеры."},{prompt:"Что изменяет beta?",options:["Вертикальный угол орбиты","Материал"],answer:0,explanation:"Beta задаёт полярный угол."}]} />
+
+## Источники
+
+- [ArcRotateCamera API](https://doc.babylonjs.com/typedoc/classes/_babylonjs_core.ArcRotateCamera)
+- [Cameras](https://doc.babylonjs.com/features/featuresDeepDive/cameras/)
+
+
+<LessonProgress id="beginner-cameras-arcrotate" />

@@ -532,7 +532,7 @@
           "outcomes": [
             "Объяснять связь наблюдателя и изображения"
           ],
-          "status": "planned"
+          "status": "review"
         },
         {
           "id": "beginner-cameras-target",
@@ -546,7 +546,7 @@
           "outcomes": [
             "Размещать наблюдателя и задавать направление взгляда"
           ],
-          "status": "planned"
+          "status": "review"
         },
         {
           "id": "beginner-cameras-arcrotate",
@@ -560,7 +560,7 @@
           "outcomes": [
             "Настраивать орбитальную камеру"
           ],
-          "status": "planned"
+          "status": "review"
         },
         {
           "id": "beginner-cameras-universal",
@@ -573,7 +573,7 @@
           "outcomes": [
             "Настраивать камеру свободного перемещения"
           ],
-          "status": "planned"
+          "status": "review"
         },
         {
           "id": "beginner-cameras-perspective",
