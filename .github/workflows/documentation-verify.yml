@@ -36,6 +36,8 @@ jobs:
         run: |
           npm --prefix examples/lunar-outpost ci
           npm --prefix examples/lunar-outpost run build
+      - name: Write build identity
+        run: node -e 'require("node:fs").writeFileSync("build/release-info.json", JSON.stringify({sha:process.env.GITHUB_SHA}))'
       - name: Save preview
         uses: actions/upload-artifact@v4
         with:
@@ -135,3 +137,56 @@ jobs:
           name: documentation-lab-audit
           path: ${{ runner.temp }}/academy-qa
           if-no-files-found: warn
+
+  deploy:
+    needs: [verify, browser, routes, laboratories]
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check release curriculum
+        run: node apps/documentation/scripts/release-gate.mjs
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+      - uses: actions/download-artifact@v4
+        with:
+          name: documentation-preview
+          path: ${{ runner.temp }}/academy-release
+      - name: Verify artifact identity
+        env:
+          ARTIFACT_DIR: ${{ runner.temp }}/academy-release
+        run: node -e 'const m=require(process.env.ARTIFACT_DIR+"/release-info.json");if(m.sha!==process.env.GITHUB_SHA)throw Error("Artifact SHA mismatch")'
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/academy-release
+      - name: Deploy exact verified artifact
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+  public-check:
+    needs: deploy
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify published release and routes
+        env:
+          EXPECTED_SHA: ${{ github.sha }}
+          PUBLIC_URL: https://djakuzi.github.io/babylon-js-ai/
+        run: node apps/documentation/scripts/verify-public.mjs
