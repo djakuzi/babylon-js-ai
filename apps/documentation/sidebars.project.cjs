@@ -17,6 +17,7 @@ module.exports={
     'project/workflow/foundation-blind-research',
     'project/workflow/foundation-repository-audit',
     'project/workflow/foundation-visual-inventory',
+    'project/workflow/foundation-curriculum-audit',
     {type:'category',label:'История v1.0.0',items:['project/workflow/release-plan','project/workflow/qa-audit']},
   ]},
  ],

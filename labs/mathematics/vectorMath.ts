@@ -24,3 +24,25 @@ export function vectorCode(p:VectorParameters):string {
   if(p.mode==='distance') return a+'\n'+b+'\nconst d = Vector3.Distance(a, b);';
   return a+'\n'+b+'\nconst displacement = b.subtract(a);';
 }
+
+export function handednessPoint(z:number,right:boolean):Triple {
+  return [1,1,right&&z!==0?-z:z];
+}
+// Oblique diagram: +X right, +Y up, physical LH +Z up-right.
+// Mirroring the Z convention changes its axis arrow, not the physical point.
+export function handednessDiagram(p:Triple,right:boolean):[number,number] {
+  const z=right?-p[2]:p[2];
+  return [135+32*p[0]+19*z,111-32*p[1]-12*z];
+}
+export function anglePoint(angle:number,radius=76):[number,number] {
+  const r=radians(angle);
+  return [120+radius*Math.cos(r),100-radius*Math.sin(r)];
+}
+export function angleArrow(angle:number):[number,number][] {
+  if(angle===0)return [];
+  const tip=anglePoint(angle);
+  const direction=Math.sign(angle);
+  const r=radians(angle);
+  const dx=-Math.sin(r)*direction,dy=-Math.cos(r)*direction;
+  return [tip,[tip[0]-10*dx+5*dy,tip[1]-10*dy-5*dx],[tip[0]-10*dx-5*dy,tip[1]-10*dy+5*dx]];
+}
