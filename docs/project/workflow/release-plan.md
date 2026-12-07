@@ -22,3 +22,7 @@
 ## Публикация
 
 Публикация включена в Documentation / Verify: deploy зависит от verify, browser, routes, laboratories, допускается только на main при push или ручном запуске и проверяет 72 ready. На GitHub в Settings → Pages → Build and deployment → Source необходимо выбрать GitHub Actions. Публикуется проверенный preview artifact с release-info.json того же SHA, без повторной сборки. Job public-check проверяет публичный SHA, индекс поиска и 76 маршрутов. Не переносить development в main до завершения содержательной и визуальной приёмки. Не создавать тег или release до успешной проверки публичного сайта.
+
+## Release Candidate v1.0.0
+
+Контент 72/72 ready. Независимые локальные тесты Practice/Final Project: 21/21 на проверенных Git blobs. Внутренние ссылки 72 MDX без отсутствующих идентификаторов. Проверка нового кандидата: npm ci, npm run verify, оба standalone, browser, routes, laboratories, визуальный просмотр актуальных кадров, внешние источники, прогресс и фактический запуск Inspector/Skills. Если Actions не запускается, проверить очередь, разрешения Actions и биллинг/лимиты в Settings; причина startup_failure пока не установлена. Публикация заблокирована до выполнения release gate. Черновой PR допустим как кандидат для CI, не является разрешением на merge.
