@@ -30,6 +30,75 @@ const demos=[
  ['outpost','beginner-final-project-brief','Lunar Outpost Reference',true],
  ['rubric','beginner-final-project-review','Рубрика Lunar Outpost',false]
 ];
+
+// Read the composited browser screenshot rather than the WebGL drawing buffer:
+// continuous laboratories do not request preserveDrawingBuffer.
+async function firstScenePixels(canvas){
+ const screenshot=await canvas.screenshot({animations:'disabled'});
+ return canvas.evaluate(async(_node,encoded)=>{
+  const bytes=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
+  const bitmap=await createImageBitmap(new Blob([bytes],{type:'image/png'}));
+  const copy=document.createElement('canvas');copy.width=64;copy.height=64;
+  const ctx=copy.getContext('2d');
+  if(!ctx){bitmap.close();throw new Error('2D screenshot analysis unavailable');}
+  ctx.drawImage(bitmap,0,0,64,64);bitmap.close();
+  const data=ctx.getImageData(0,0,64,64).data;
+  const rgb=(x,y)=>Array.from(data.slice((y*64+x)*4,(y*64+x)*4+3));
+  const background=rgb(8,8);
+  let foreground=0;
+  // Ignore rounded borders. The only foreground object is the central cube.
+  for(let y=16;y<48;y++)for(let x=16;x<48;x++){
+   const pixel=rgb(x,y);
+   if(pixel.some((v,i)=>Math.abs(v-background[i])>20))foreground++;
+  }
+  return {background,foreground};
+ },screenshot.toString('base64'));
+}
+async function expectFirstScenePixels(canvas,predicate,description){
+ await canvas.scrollIntoViewIfNeeded();
+ const deadline=Date.now()+15000;
+ let sample;
+ do{
+  sample=await firstScenePixels(canvas);
+  if(predicate(sample))return sample;
+ }while(Date.now()<deadline);
+ assert.fail(description+': '+JSON.stringify(sample));
+}
+async function auditFirstScene(lab,canvas){
+ const mesh=lab.getByRole('checkbox',{name:'Mesh включён',exact:true});
+ const background=lab.getByRole('combobox',{name:'Фон',exact:true});
+ const near=(rgb,expected)=>rgb.every((v,i)=>Math.abs(v-expected[i])<=8);
+ const night=[14,23,33],day=[184,199,217];
+ const initial=await expectFirstScenePixels(canvas,p=>near(p.background,night)&&p.foreground>40,'Initial cube visible');
+ await mesh.uncheck();
+ const hidden=await expectFirstScenePixels(canvas,p=>near(p.background,night)&&p.foreground===0,'Disabled cube absent');
+ await background.selectOption('day');
+ const changedBackground=await expectFirstScenePixels(canvas,p=>near(p.background,day)&&p.foreground===0,'Background changes without enabling cube');
+ await lab.getByRole('button',{name:'Сброс',exact:true}).click();
+ const restored=await expectFirstScenePixels(canvas,p=>near(p.background,night)&&p.foreground>40,'Reset restores cube and background');
+ // Change the actual CSS box to exercise ResizeObserver independently of
+ // responsive breakpoints, then restore it without remounting the canvas.
+ const before=await canvas.evaluate(node=>({width:node.width,height:node.height,cssWidth:node.clientWidth,style:node.getAttribute('style')}));
+ assert.ok(before.cssWidth>0);
+ let resized;
+ try{
+  await canvas.evaluate((node,width)=>{node.style.width=Math.floor(width*.75)+'px';},before.cssWidth);
+  await canvas.page().waitForFunction(({width,height})=>{
+   const node=document.querySelector('[aria-label="Scene Builder"] .lab-canvas');
+   return node&&node.width>0&&node.height>0&&(node.width!==width||node.height!==height)&&node.dataset.rendered==='true';
+  },{width:before.width,height:before.height},{timeout:20000});
+  resized=await canvas.evaluate(node=>[node.width,node.height]);
+  await expectFirstScenePixels(canvas,p=>near(p.background,night)&&p.foreground>40,'Cube visible after resize');
+ }finally{
+  await canvas.evaluate((node,style)=>{if(style===null)node.removeAttribute('style');else node.setAttribute('style',style);},before.style);
+ }
+ await canvas.page().waitForFunction(({width,height})=>{
+  const node=document.querySelector('[aria-label="Scene Builder"] .lab-canvas');
+  return node&&node.width===width&&node.height===height&&node.dataset.rendered==='true';
+ },{width:before.width,height:before.height},{timeout:20000});
+ return {initial,hidden,changedBackground,restored,bufferBefore:[before.width,before.height],bufferResized:resized};
+}
+
 async function auditLabs(browser,address,output){
  const report=[];
  await fs.mkdir(output,{recursive:true});
@@ -95,6 +164,7 @@ async function auditLabs(browser,address,output){
       await lab.screenshot({path:path.join(output,mode.name+'-'+id+'-lab.png'),animations:'disabled'});
       await canvas.evaluate(node=>{window.__qaPreviousLabCanvas=node;});
       row.resetChecked=await auditReset(lab,id);
+      if(id==='first-scene')row.sceneBehavior=await auditFirstScene(lab,canvas);
       // Reset must not replace the live Canvas or silently stop the experiment.
       assert.equal(await canvas.evaluate(node=>node===window.__qaPreviousLabCanvas),true);
       assert.equal(await lab.locator('.lab-overlay[role=alert]').count(),0);
@@ -158,6 +228,7 @@ async function auditLabs(browser,address,output){
  const failed=report.filter(r=>r.failed);
  console.log('Lab audit: '+report.length+' checks, '+failed.length+' failures');
  assert.deepEqual(failed,[],'Lab smoke checks failed');
+ assert.equal(report.filter(r=>r.sceneBehavior).length,2,'Expected first-scene pixel and resize coverage in both modes');
  assert.equal(report.filter(r=>r.resetChecked).length,46,'Expected reset coverage: 23 scenarios × 2 modes');
 }
 module.exports={auditLabs};
