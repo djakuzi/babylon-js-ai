@@ -135,3 +135,43 @@ test('MeshBuilder lesson: detail changes record counts while size alone does not
   for(const [,indices] of rows)assert.equal(indices%3,0);
  }
 }));
+
+
+test('position lesson: three containers sit on floor with 0.4 world gap',()=>withScene(scene=>{
+ const boxes=[-2,0,2].map(x=>{
+  const box=MeshBuilder.CreateBox('container',{width:1.6,height:1.2,depth:.9},scene);
+  box.position.set(x,.6,0);box.computeWorldMatrix(true);return box.getBoundingInfo().boundingBox;
+ });
+ for(const box of boxes){near(box.minimumWorld.y,0);near(box.maximumWorld.y,1.2);}
+ near(boxes[1].minimumWorld.x-boxes[0].maximumWorld.x,.4);
+ near(boxes[2].minimumWorld.x-boxes[1].maximumWorld.x,.4);
+}));
+test('rotation lesson: attached marker follows positive local X in LH scene',()=>withScene(scene=>{
+ const box=MeshBuilder.CreateBox('container',{width:2,height:1,depth:.5},scene);
+ box.position.set(2,.5,0);
+ const marker=MeshBuilder.CreateSphere('marker',{diameter:.1},scene);
+ marker.parent=box;marker.position.set(1,0,0);
+ for(const [angle,expected] of [[0,[1,0,0]],[Math.PI/2,[0,0,-1]]]){
+  box.rotation.y=angle;box.computeWorldMatrix(true);marker.computeWorldMatrix(true);
+  point(box.getAbsolutePosition(),[2,.5,0]);
+  point(marker.getAbsolutePosition().subtract(box.getAbsolutePosition()),expected);
+ }
+}));
+test('scaling lesson: geometry stays shared with itself and base remains at floor',()=>withScene(scene=>{
+ const mesh=MeshBuilder.CreateBox('crate',{size:1.5},scene),geometry=mesh.geometry;
+ for(const scale of [1,2,1]){
+  mesh.scaling.setAll(scale);mesh.position.y=.75*scale;mesh.computeWorldMatrix(true);
+  const bounds=mesh.getBoundingInfo().boundingBox;
+  near(bounds.minimumWorld.y,0);near(bounds.maximumWorld.y,1.5*scale);
+  assert.equal(mesh.geometry,geometry);assert.equal(mesh.getTotalVertices(),24);
+ }
+}));
+test('nonuniform lesson: quarter-turn swaps platform world width and depth',()=>withScene(scene=>{
+ const mesh=MeshBuilder.CreateBox('platform',{size:1},scene);
+ mesh.scaling.set(4,.25,2.5);mesh.position.y=.125;
+ for(const [angle,expected] of [[0,[4,.25,2.5]],[Math.PI/2,[2.5,.25,4]]]){
+  mesh.rotation.y=angle;mesh.computeWorldMatrix(true);
+  const bounds=mesh.getBoundingInfo().boundingBox;
+  point(bounds.maximumWorld.subtract(bounds.minimumWorld),expected);near(bounds.minimumWorld.y,0);
+ }
+}));
