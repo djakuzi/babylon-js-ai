@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {NullEngine,Scene,MeshBuilder,StandardMaterial,Color3,Color4,VertexBuffer,Vector3,UniversalCamera,PointLight} from '@babylonjs/core';
+import {NullEngine,Scene,MeshBuilder,StandardMaterial,Color3,Color4,VertexBuffer,Vector3,UniversalCamera,PointLight,Space} from '@babylonjs/core';
 import {twoLayers} from '../../../labs/materials/materialModel.ts';
 function withScene(run){const engine=new NullEngine();const scene=new Scene(engine);try{return run(scene);}finally{try{scene.dispose();}finally{engine.dispose();}}}
 test('source-over with two layers is order-dependent without intermediate rounding',()=>{
@@ -101,4 +101,37 @@ test('wireframe lesson: independent material toggle preserves all three meshes a
  assert.deepEqual(meshes.map(m=>m.material.wireframe),[false,true,false]);
  meshes.forEach((m,i)=>{assert.equal(m.geometry,originals[i].geometry);assert.deepEqual(Array.from(m.getIndices()),originals[i].indices);assert.equal(m.getTotalVertices(),24);assert.equal(m.getTotalIndices(),36);});
  assert.equal(scene.meshes.length,3);
+}));
+
+
+test('inspect lesson: disabled object remains in inventory with unchanged geometry',()=>withScene(scene=>{
+ const first=MeshBuilder.CreateBox('box',{},scene),second=MeshBuilder.CreateBox('box-2',{},scene);
+ const totals=()=>[scene.meshes.length,scene.meshes.reduce((n,m)=>n+m.getTotalVertices(),0),scene.meshes.reduce((n,m)=>n+m.getTotalIndices(),0)];
+ assert.deepEqual(totals(),[2,48,72]);second.setEnabled(false);
+ assert.equal(second.isEnabled(),false);assert.equal(second.isVisible,true);assert.equal(second.visibility,1);
+ assert.equal(scene.getMeshByName('box-2'),second);assert.deepEqual(totals(),[2,48,72]);
+ second.dispose();assert.equal(scene.getMeshByName('box-2'),null);assert.deepEqual(totals(),[1,24,36]);assert.equal(scene.meshes[0],first);
+}));
+test('debug transform lesson: physical hinge and configured pivot differ before repair',()=>withScene(scene=>{
+ const door=MeshBuilder.CreateBox('door',{width:2,height:2,depth:.15},scene),hinge=new Vector3(-1,0,0);
+ const check=(v,expected)=>v.asArray().forEach((value,i)=>assert.ok(Math.abs(value-expected[i])<1e-5));
+ door.rotation.y=Math.PI/2;door.computeWorldMatrix(true);
+ check(door.getAbsolutePivotPoint(),[0,0,0]);check(Vector3.TransformCoordinates(hinge,door.getWorldMatrix()),[0,0,1]);
+ door.rotation.y=0;door.computeWorldMatrix(true);door.setPivotPoint(hinge,Space.LOCAL);
+ for(const angle of [0,Math.PI/4,Math.PI/2]){
+  door.rotation.y=angle;door.computeWorldMatrix(true);
+  check(door.getAbsolutePivotPoint(),[-1,0,0]);check(Vector3.TransformCoordinates(hinge,door.getWorldMatrix()),[-1,0,0]);
+ }
+}));
+test('metrics lesson: registered geometry deltas return to baseline after extra boxes disposed',()=>withScene(scene=>{
+ MeshBuilder.CreateBox('container',{width:3,height:2,depth:.8},scene);
+ MeshBuilder.CreateSphere('reference-beacon',{diameter:.6},scene);
+ MeshBuilder.CreateGround('floor',{width:18,height:20},scene);
+ const totals=()=>[scene.meshes.length,scene.meshes.reduce((n,m)=>n+m.getTotalVertices(),0),scene.meshes.reduce((n,m)=>n+m.getTotalIndices(),0)];
+ const base=totals();assert.equal(base[0],3);
+ for(const count of [100,200]){
+  const extras=Array.from({length:count},(_,i)=>MeshBuilder.CreateBox('sample-'+i,{size:.25},scene));
+  assert.deepEqual(totals().map((n,i)=>n-base[i]),[count,count*24,count*36]);
+  extras.forEach(m=>m.dispose());assert.deepEqual(totals(),base);
+ }
 }));
