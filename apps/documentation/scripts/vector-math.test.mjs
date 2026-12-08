@@ -10,3 +10,44 @@ test('angle conversions cover negative and full turns',()=>{assert.equal(radians
 
 test('coincident endpoints are recognized in difference and distance modes',()=>{for(const mode of ['difference','distance']){const g=geometry({mode,a:[1,2,-1],b:[1,2,-1]});assert.equal(g.coincident,true);assert.equal(g.distance,0);assert.deepEqual(g.delta,[0,0,0]);}});
 test('zero displacement is coincident in sum mode even away from origin',()=>{const g=geometry({mode:'sum',a:[-2,3,1],b:[0,0,0]});assert.equal(g.coincident,true);assert.deepEqual(g.end,[-2,3,1]);assert.equal(geometry({mode:'sum',a:[-2,3,1],b:[0,1,0]}).coincident,false);});
+
+
+// Verify the lesson's actual Babylon.js API semantics alongside the pure model.
+import { Vector3 } from '@babylonjs/core';
+test('Vector3 lesson: clone and copyFrom preserve independent values and destination identity',()=>{
+ const spawn=new Vector3(1,0,2);
+ const copy=spawn.clone();
+ copy.z=-3;
+ const position=Vector3.Zero(),reference=position;
+ position.copyFrom(copy);
+ copy.z=0;
+ assert.equal(position,reference);
+ assert.notEqual(copy,spawn);
+ assert.deepEqual(spawn.asArray(),[1,0,2]);
+ assert.deepEqual(position.asArray(),[1,0,-3]);
+});
+test('displacement lesson: shared translation and reversed endpoints',()=>{
+ const a=[-2,1,3],b=[1,1,-1],t=[2,0,0];
+ assert.deepEqual(subtract(b,a),[3,0,-4]);
+ assert.deepEqual(subtract(add(b,t),add(a,t)),[3,0,-4]);
+ assert.deepEqual(subtract(a,b),[-3,0,4]);
+});
+test('addition lesson: successive moves retain original copy',()=>{
+ const position=Vector3.Zero(),original=position.clone();
+ const moves=[[2,0,0],[0,1,-1],[-2,0,3]];
+ const expected=[[2,0,0],[2,1,-1],[0,1,2]];
+ moves.forEach((v,i)=>{
+  position.addInPlace(new Vector3(...v));
+  assert.deepEqual(position.asArray(),expected[i]);
+ });
+ assert.deepEqual(original.asArray(),[0,0,0]);
+});
+test('distance lesson: interaction boundary is inclusive',()=>{
+ const origin=Vector3.Zero();
+ for(const [p,expected] of [[[3,0,4],5],[[0,6,0],6],[[-3,0,-4],5],[[0,0,0],0]]){
+  const actual=Vector3.Distance(new Vector3(...p),origin);
+  assert.equal(actual,expected);
+  assert.equal(distance(p,[0,0,0]),expected);
+  assert.equal(actual<=5,expected!==6);
+ }
+});
