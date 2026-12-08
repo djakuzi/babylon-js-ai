@@ -13,13 +13,17 @@ const selectors={component:componentSelector,mermaid:'.theme-doc-markdown .docus
 function parseInventory(source){
  const items=source.split(/\r?\n/).flatMap(line=>{
   const match=line.match(/^\| (BEG-V\d{3}) \| ([\w-]+)\/([\w-]+) \| \d+ \| ([^|]+) \|/);
-  if(!match)return [];
+  if(!match){
+   assert.ok(!/^\| BEG-V\d+\b/.test(line),'Unrecognized inventory row: '+line);
+   return [];
+  }
   const [,id,module,suffix,implementation]=match;
   const name=implementation.trim();
   return [{id,route:'learn/beginner/beginner-'+module+'-'+suffix+'/',implementation:name,kind:name==='Mermaid'?'mermaid':name==='Inline SVG'?'inline':'component'}];
  });
  assert.ok(items.length>=74,'Missing inventory placements');
  assert.equal(new Set(items.map(item=>item.id)).size,items.length,'Duplicate placement IDs');
+ assert.deepEqual(items.map(item=>item.id),Array.from({length:items.length},(_,i)=>'BEG-V'+String(i+1).padStart(3,'0')),'Missing or reordered placement ID');
  return items;
 }
 async function captureVariants(lab,item,capture){
@@ -41,6 +45,15 @@ async function captureVariants(lab,item,capture){
   const angle=lab.getByRole('slider',{name:'Угол в градусах'});
   await angle.press('Home');await capture('negative-full-turn');
   await angle.press('End');await capture('positive-full-turn');
+ }else if(item.id==='BEG-V021'){
+  const width=lab.getByRole('slider',{name:'Ширина CSS',exact:true});
+  const dpr=lab.getByRole('slider',{name:'DPR',exact:true});
+  await width.press('Home');await capture('narrow');
+  await width.press('End');await dpr.press('End');await capture('wide-dpr3');
+ }else if(item.id==='BEG-V028'){
+  await lab.getByRole('button',{name:'Rotate → Scale',exact:true}).click();
+  await capture('rotate-scale');
+  await lab.getByRole('slider',{name:'Масштаб X',exact:true}).press('Home');await capture('scale-half');
  }else if(item.id==='BEG-V026'){
   const checks=lab.getByRole('checkbox');assert.equal(await checks.count(),2);
   await checks.nth(1).check();await capture('reverse-winding');
@@ -100,6 +113,39 @@ async function auditVisuals(browser,address,output){
       await canvas.screenshot({path:path.join(output,name),animations:'disabled'});
       row.files.push(name);
       await capture('active');
+      const setSlider=async(label,desired)=>{
+       const slider=lab.getByRole('slider',{name:label,exact:true});
+       const {min,max,step}=await slider.evaluate(node=>({min:Number(node.min),max:Number(node.max),step:Number(node.step)}));
+       const steps=Math.round((desired-min)/step);
+       assert.ok(desired>=min&&desired<=max&&Math.abs(min+steps*step-desired)<1e-8,'Invalid slider target');
+       await slider.press('Home');
+       for(let i=0;i<steps;i++)await slider.press('ArrowRight');
+       assert.ok(Math.abs(Number(await slider.inputValue())-desired)<1e-8);
+      };
+      const settle=()=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+      if(item.id==='BEG-V030'){
+       await lab.getByRole('button',{name:'Левый край',exact:true}).click();
+       await setSlider('Вращение Y',90);
+       await lab.getByTestId('space-center').filter({hasText:'(-1; 0; -1)'}).waitFor();
+       await settle();await capture('edge-90');
+      }else if(item.id==='BEG-V034'){
+       await setSlider('Вращение Y',90);await setSlider('Смещение вдоль X',2);
+       await lab.getByTestId('space-center').filter({hasText:'(2; 0; 0)'}).waitFor();
+       await settle();await capture('world-90');
+       await lab.getByRole('button',{name:'Local',exact:true}).click();
+       await lab.getByTestId('space-center').filter({hasText:'(0; 0; -2)'}).waitFor();
+       await settle();await capture('local-90');
+      }else if(['BEG-V029','BEG-V031','BEG-V032','BEG-V033'].includes(item.id)){
+       if(item.id==='BEG-V031'){await setSlider('position X',2);await setSlider('position Y',1);await setSlider('position Z',-1);}
+       if(item.id==='BEG-V032'){await setSlider('rotation Y',90);}
+       if(item.id==='BEG-V033'){for(const axis of ['X','Y','Z'])await setSlider('scale '+axis,2);}
+       if(item.id==='BEG-V029'){
+        await setSlider('scale X',2);await setSlider('scale Y',.5);
+        await lab.getByRole('button',{name:'Rotation',exact:true}).click();await setSlider('rotation Y',90);
+       }
+       await lab.getByRole('status').filter({hasText:'Параметры совпали.'}).waitFor();
+       await settle();await capture('target');
+      }
       await lab.getByRole('button',{name:isManual?'Освободить сцену':'Остановить 3D',exact:true}).click();
       assert.equal(await canvas.count(),0);
      }else{

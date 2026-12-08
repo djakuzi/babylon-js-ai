@@ -163,6 +163,13 @@ async function main() {
     await page.goto(address + 'learn/beginner/beginner-geometry-triangles/');
     await page.getByRole('checkbox', { name: 'Добавить второй треугольник' }).uncheck();
     await page.getByText(/4 позиции · 3 индексов · 1 треугольника/).waitFor();
+    // Lesson-specific tabs and targets work even before the GPU is started.
+    await page.goto(address + 'learn/beginner/beginner-transformations-rotation/');
+    await page.getByRole('slider',{name:'rotation Y',exact:true}).waitFor();
+    for(let i=0;i<18;i++)await page.getByRole('slider',{name:'rotation Y',exact:true}).press('ArrowRight');
+    await page.getByRole('status').filter({hasText:'Параметры совпали.'}).waitFor();
+    await page.getByRole('button',{name:'Сброс',exact:true}).click();
+    assert.equal(await page.getByRole('slider',{name:'rotation Y',exact:true}).inputValue(),'0');
     await page.goto(address + 'learn/beginner/beginner-transformations-spaces/');
     await page.getByRole('button', { name: 'Запустить 3D' }).click();
     await page.locator('.lab-canvas').waitFor({ state: 'visible' });
