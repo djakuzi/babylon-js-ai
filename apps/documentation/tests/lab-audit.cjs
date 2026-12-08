@@ -78,6 +78,15 @@ async function auditLabs(browser,address,output){
        },{},{timeout:20000});
        row.manualFrameVisible=true;
       }
+      if(id==='metrics'){
+       await page.waitForFunction(()=>{
+        const value=document.querySelector('[aria-label="Metrics Lab"] .academy-stat-grid strong')?.textContent;
+        const fps=Number(value);
+        return Number.isFinite(fps)&&fps>0;
+       },{},{timeout:20000});
+       assert.ok(!(await lab.locator('.academy-stat-grid').innerText()).includes('Infinity'));
+       row.finiteFps=true;
+      }
       row.rendered=true;
       row.canvasSize=await canvas.evaluate(c=>[c.width,c.height]);
       assert.ok(row.canvasSize.every(n=>n>0));

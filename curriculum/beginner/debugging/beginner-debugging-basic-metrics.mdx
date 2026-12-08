@@ -23,22 +23,26 @@ import MetricsLab from '@site/src/demonstrations/debugging/MetricsLab';
 | 1000 / FPS | Оценка среднего интервала между кадрами в мс |
 | scene.meshes.length | Число зарегистрированных Mesh |
 | scene.getActiveMeshes().length | Число активных Mesh в текущей оценке сцены |
-| Сумма mesh.getTotalVertices() | Вершинные записи всех зарегистрированных Mesh |\n| Сумма mesh.getTotalIndices() | Индексы всех зарегистрированных Mesh |
+| Сумма mesh.getTotalVertices() | Вершинные записи всех зарегистрированных Mesh |
+| Сумма mesh.getTotalIndices() | Индексы всех зарегистрированных Mesh |
 
 60 FPS соответствует примерно 16,67 мс между кадрами; 30 FPS — 33,33 мс. Это не время работы GPU. На интервал влияют монитор, планирование браузера, CPU, GPU и другие факторы. Active Mesh не равен draw call: один Mesh может требовать несколько команд, а различные методы рендеринга меняют соотношение. Профилирование CPU/GPU и оптимизация относятся к Expert.
 
 ```ts
-const fps = engine.getFps();
+const rawFps = engine.getFps();
+const fps = Number.isFinite(rawFps) && rawFps > 0
+  && Number.isFinite(1000 / rawFps) ? rawFps : null;
 console.table({
   fps,
-  estimatedFrameInterval: fps > 0 ? 1000 / fps : null,
+  estimatedFrameInterval: fps === null ? null : 1000 / fps,
   meshes: scene.meshes.length,
   active: scene.getActiveMeshes().length,
-  vertices: scene.meshes.reduce((sum, mesh) => sum + mesh.getTotalVertices(), 0),\n  indices: scene.meshes.reduce((sum, mesh) => sum + mesh.getTotalIndices(), 0),
+  vertices: scene.meshes.reduce((sum, mesh) => sum + mesh.getTotalVertices(), 0),
+  indices: scene.meshes.reduce((sum, mesh) => sum + mesh.getTotalIndices(), 0),
 });
 ```
 
-Снимайте значения после нескольких кадров, а не сразу после создания сцены. Слишком частый console.log сам влияет на измерение.
+Снимайте значения после нескольких кадров, а не сразу после создания сцены. Нулевое, бесконечное или нечисловое значение FPS означает, что корректная оценка ещё недоступна; не записывайте его как результат измерения. Слишком частый console.log сам влияет на измерение.
 
 <MetricsLab />
 

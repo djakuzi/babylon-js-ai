@@ -11,5 +11,6 @@ export const cases: {id:Fault;title:string;symptom:string;patch:Partial<Values>;
 ];
 export function broken(id:Fault):Values{return {...baseline,...cases.find(c=>c.id===id)?.patch};}
 export function matches(v:Values):boolean{return v.enabled===baseline.enabled&&(['alpha','near','y','scale','angle'] as const).every(k=>Math.abs(v[k]-baseline[k])<1e-5);}
-export function frameMs(fps:number):number|null{return Number.isFinite(fps)&&fps>0?1000/fps:null;}
+export function validFps(fps:number):number|null{return Number.isFinite(fps)&&fps>0&&Number.isFinite(1000/fps)?fps:null;}
+export function frameMs(fps:number):number|null{const value=validFps(fps);return value===null?null:1000/value;}
 export function verticesForBoxes(n:number):number{return n*24;}

@@ -6,11 +6,13 @@ export const createLightScene:SceneFactory<LightParameters>=(engine,canvas)=>{
   const scene=new Scene(engine);
   try{
     scene.clearColor=new Color4(.055,.09,.13,1);
-    const camera=new ArcRotateCamera('orbit',-Math.PI/2,Math.PI/3,10,new Vector3(0,.8,0),scene);
+    const camera=new ArcRotateCamera('orbit',-Math.PI/3,Math.PI/3,10,new Vector3(0,.8,0),scene);
     camera.lowerRadiusLimit=5;camera.upperRadiusLimit=18;camera.attachControl(canvas,true);
     const surface=new StandardMaterial('neutral',scene);
     surface.diffuseColor=new Color3(.72,.72,.72);surface.specularColor=Color3.Black();surface.maxSimultaneousLights=4;
-    const floor=MeshBuilder.CreateGround('floor',{width:10,height:10},scene);floor.material=surface;
+    const floorSurface=new StandardMaterial('floor-surface',scene);
+    floorSurface.diffuseColor=new Color3(.36,.36,.36);floorSurface.specularColor=Color3.Black();floorSurface.maxSimultaneousLights=4;
+    const floor=MeshBuilder.CreateGround('floor',{width:10,height:10},scene);floor.material=floorSurface;
     const sphere=MeshBuilder.CreateSphere('sphere',{diameter:2,segments:24},scene);sphere.position.set(-1.6,1,0);sphere.material=surface;
     const box=MeshBuilder.CreateBox('box',{size:1.6},scene);box.position.set(1.6,.8,0);box.material=surface;
     const hemi=new HemisphericLight('hemispheric',Vector3.Up(),scene);
@@ -40,6 +42,6 @@ export const createLightScene:SceneFactory<LightParameters>=(engine,canvas)=>{
       const end=p.kind==='hemispheric'?start.add(direction.negate().scale(2)):start.add(direction.scale(2));
       MeshBuilder.CreateLines('direction-guide',{points:[start,end],instance:guide},scene);
       guide.setEnabled(p.kind!=='point'&&p.enabled);
-    },resetView(){camera.setTarget(new Vector3(0,.8,0));camera.alpha=-Math.PI/2;camera.beta=Math.PI/3;camera.radius=10;camera.inertialAlphaOffset=0;camera.inertialBetaOffset=0;camera.inertialRadiusOffset=0;}};
+    },resetView(){camera.setTarget(new Vector3(0,.8,0));camera.alpha=-Math.PI/3;camera.beta=Math.PI/3;camera.radius=10;camera.inertialAlphaOffset=0;camera.inertialBetaOffset=0;camera.inertialRadiusOffset=0;}};
   }catch(error){scene.dispose();throw error;}
 };
