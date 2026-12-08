@@ -18,7 +18,7 @@ export default function FirstSceneLab() {
         <label><input type="checkbox" checked={parameters.mesh} onChange={e=>setParameters(p=>({...p,mesh:e.target.checked}))}/> Mesh включён</label>
         <label><input type="checkbox" checked={parameters.light} onChange={e=>setParameters(p=>({...p,light:e.target.checked}))}/> Light включён</label>
         <label className="lab-slider"><span>Размер куба <output>{parameters.size.toFixed(1)} ед.</output></span><input aria-label="Размер куба" type="range" min=".5" max="3" step=".1" value={parameters.size} onChange={e=>setParameters(p=>({...p,size:e.target.valueAsNumber}))}/></label>
-        <label>Фон <select value={parameters.background} onChange={e=>setParameters(p=>({...p,background:e.target.value==='day'?'day':'night'}))}><option value="night">Тёмный</option><option value="day">Светлый</option></select></label>
+        <label>Фон <select aria-label="Фон" value={parameters.background} onChange={e=>setParameters(p=>({...p,background:e.target.value==='day'?'day':'night'}))}><option value="night">Тёмный</option><option value="day">Светлый</option></select></label>
         <p role="status">Scene: {active?'запрошена':'остановлена'} · Mesh: {parameters.mesh?'включён':'отключён'} · Light: {parameters.light?'включён':'отключён'}</p>
       </div>
     </div>

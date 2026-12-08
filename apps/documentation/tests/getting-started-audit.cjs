@@ -120,6 +120,8 @@ async function main(){
      }else if(c.id==='mesh-example'){
       assert.equal(state.meshes.length,2);
       const [a,b]=state.meshes;vector(a.local,[1.5,1.5,1.5]);vector(a.world,[3,3,3]);vector(b.world,[.75,.75,.75]);close(a.min[0]-b.max[0],.125);
+      assert.notEqual(a.material,b.material);
+      assert.ok(shot.orange>10&&shot.teal>20,'Both example cubes must be distinguishable in the rendered frame');
      }else if(c.id==='mesh-independent'){
       assert.equal(state.meshes.length,2);
       const [a,b]=state.meshes;vector(a.local,[1,1,1]);vector(b.local,[2,2,2]);vector(a.world,[2,2,2]);vector(b.world,[2,2,2]);
