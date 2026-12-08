@@ -104,7 +104,20 @@ async function auditVisuals(browser,address,output){
      const lab=candidates.nth(index);
      await lab.waitFor({state:'visible',timeout:30000});
      assert.equal(await candidates.count(),siblings.length,'Rendered count differs from inventory for '+item.route);
-     if(item.kind==='mermaid')await lab.locator('svg').waitFor({state:'visible'});
+     if(item.kind==='mermaid'){
+      const diagram=lab.locator('svg').first();
+      await diagram.waitFor({state:'visible'});
+      // Record the effective CSS size of visible diagram labels after responsive scaling.
+      row.diagramMetrics=await diagram.evaluate(svg=>{
+       const bounds=svg.getBoundingClientRect(),matrix=svg.getScreenCTM();
+       const scale=matrix?Math.min(Math.hypot(matrix.a,matrix.b),Math.hypot(matrix.c,matrix.d)):null;
+       const labels=Array.from(svg.querySelectorAll('foreignObject .nodeLabel, foreignObject .edgeLabel, text')).filter(node=>node.textContent?.trim()&&node.getBoundingClientRect().width>0);
+       const sizes=labels.map(node=>Number.parseFloat(getComputedStyle(node).fontSize)).filter(Number.isFinite);
+       return {width:bounds.width,height:bounds.height,scale,labelCount:sizes.length,minEffectiveFontPx:scale!==null&&sizes.length?Math.min(...sizes)*scale:null};
+      });
+      // Evidence is retained for review; a browser metric alone cannot establish readability.
+      if(row.diagramMetrics.minEffectiveFontPx!==null&&row.diagramMetrics.minEffectiveFontPx<12)row.diagramReadabilityWarning=true;
+     }
      let liveCanvas;
      const capture=async state=>{
       if(liveCanvas){

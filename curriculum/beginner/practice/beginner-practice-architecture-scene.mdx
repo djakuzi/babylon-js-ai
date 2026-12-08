@@ -27,11 +27,13 @@ import RelayWorkshop from '@site/src/demonstrations/practice/RelayWorkshop';
 
 ```mermaid
 flowchart TD
- A["main.ts: canvas, Engine, loop, cleanup"] --> B["world.ts: Scene и композиция"]
- B --> C["relay.ts: геометрия станции"]
- B --> D["materials.ts: палитра и свойства"]
- B --> E["view.ts: камера и свет"]
+ A["main.ts"] --> B["world.ts"]
+ B --> C["relay.ts"]
+ B --> D["materials.ts"]
+ B --> E["view.ts"]
 ```
+
+`main.ts` владеет canvas, Engine, циклом и cleanup; `world.ts` создаёт Scene и композицию. `relay.ts` отвечает за геометрию, `materials.ts` — за палитру и свойства, `view.ts` — за камеру и свет.
 
 Это рекомендуемая организация небольшого приложения, а не обязательное устройство Babylon.js. Не вводите классы, DI-контейнер и глобальное состояние только ради структуры. Цель — единый владелец жизненного цикла и небольшие функции с понятными параметрами.
 
