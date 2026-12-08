@@ -8,74 +8,10 @@ const {execFileSync}=require('node:child_process');
 const {pathToFileURL}=require('node:url');
 const {chromium}=require('playwright');
 const source=path.resolve(__dirname,'../../../examples/first-scene');
-const curriculum=path.resolve(__dirname,'../../../curriculum/beginner/getting-started');
 const output=path.resolve(process.env.QA_DIR||'test-results/qa');
 const artifact=path.resolve(process.env.STANDALONE_DIR||'.');
 
-function substitute(text,from,to){
- assert.equal(text.split(from).length,2,'Expected a unique source fragment: '+from);
- return text.replace(from,to);
-}
-function snippet(text,heading){
- const start=text.indexOf('## '+heading+'\n');assert.ok(start>=0,heading);
- const match=text.slice(start).match(/\x60\x60\x60ts\n([\s\S]*?)\n\x60\x60\x60/);
- assert.ok(match,heading);return match[1];
-}
-async function variants(){
- const read=name=>fs.readFile(path.join(source,name),'utf8');
- const [main,world,html,css,packageJson,tsconfig,firstScene,firstMesh]=await Promise.all([
-  read('src/main.ts'),read('src/world.ts'),read('index.html'),read('src/style.css'),read('package.json'),read('tsconfig.json'),
-  fs.readFile(path.join(curriculum,'beginner-getting-started-first-scene.mdx'),'utf8'),
-  fs.readFile(path.join(curriculum,'beginner-getting-started-first-mesh.mdx'),'utf8')
- ]);
- const carcass=snippet(firstScene,'Минимальный работающий каркас');
- const loop='engine.runRenderLoop(() => scene.render());';
- const withMeshes=extra=>substitute(carcass,loop,extra+'\n'+loop);
- const exactMesh=withMeshes([
-  snippet(firstMesh,'Создание объекта'),snippet(firstMesh,'Размер при создании и после создания'),snippet(firstMesh,'Поверхность')
- ].join('\n'));
- // Independent task solution: choose two different colors and a fixed view that shows both.
- const twoCubes=withMeshes([
-  "import { MeshBuilder, Color3, StandardMaterial } from '@babylonjs/core';",
-  "const a = MeshBuilder.CreateBox('small', { size: 1 }, scene);",
-  "const b = MeshBuilder.CreateBox('large', { size: 2 }, scene);",
-  "a.position.x = -2; b.position.x = 2;",
-  "const orange = new StandardMaterial('orange', scene); orange.diffuseColor = new Color3(1,.35,.08);",
-  "const teal = new StandardMaterial('teal', scene); teal.diffuseColor = new Color3(.1,.7,.7);",
-  "a.material = orange; b.material = teal;",
-  "a.scaling.setAll(2); camera.alpha = -Math.PI / 2; camera.radius = 10;"
- ].join('\n'));
- const insertBeforeReturn=extra=>substitute(world,'    return { scene, camera, light, mesh, material };',extra+'\n    return { scene, camera, light, mesh, material };');
- const base={main,world,html};
- const cases=[
-  {id:'dev-baseline',...base},
-  {id:'dev-title',...base,html:substitute(html,'<title>First Scene — Babylon.js AI</title>','<title>QA — Geometry Lab</title>')},
-  {id:'empty-dark',...base,main:carcass},
-  {id:'empty-light',...base,main:substitute(carcass,'new Color4(0.055, 0.09, 0.13, 1)','new Color4(0.72, 0.78, 0.85, 1)')+'\nconsole.log("QA empty", scene.meshes.length, scene.activeCamera?.name);'},
-  {id:'mesh-example',...base,main:exactMesh},
-  {id:'mesh-independent',...base,main:twoCubes},
-  {id:'missing-canvas',...base,html:substitute(html,'<canvas id="renderCanvas" tabindex="0" aria-label="Первая сцена Babylon.js"></canvas>','')},
-  {id:'disabled-mesh',...base,world:insertBeforeReturn('    mesh.setEnabled(false);')},
-  {id:'disabled-light',...base,world:insertBeforeReturn('    light.setEnabled(false);')},
-  {id:'no-loop',...base,main:substitute(main,'  engine.runRenderLoop(render);','  // Intentional exercise: no render loop.')},
-  {id:'no-input',...base,world:substitute(world,'    camera.attachControl(canvas, true);','    // Intentional exercise: camera input disconnected.')},
-  {id:'second-mesh',...base,world:insertBeforeReturn("    const second = MeshBuilder.CreateBox('second', { size: .75 }, scene); second.position.x = -2; second.material = material; camera.radius = 7;")}
- ];
- // A read-only probe; it does not change application state or draw additional frames.
- const probe=[
-  'let qaFrames = 0;',
-  'scene.onAfterRenderObservable.add(() => { qaFrames++; });',
-  'Object.assign(window, { __qaReadScene: () => {',
-  ' const c = scene.activeCamera as unknown as {name:string;alpha:number;beta:number;radius:number};',
-  ' return { frames: qaFrames, camera: c?.name, orbit: [c?.alpha,c?.beta,c?.radius],',
-  ' clear: scene.clearColor.asArray(), lights: scene.lights.map(l=>({name:l.name,enabled:l.isEnabled()})),',
-  ' css: [canvas.clientWidth,canvas.clientHeight], buffer: [canvas.width,canvas.height],',
-  ' meshes: scene.meshes.map(m=>{m.computeWorldMatrix(true);const b=m.getBoundingInfo().boundingBox;',
-  ' return {name:m.name,enabled:m.isEnabled(),material:m.material?.name,scale:m.scaling.asArray(),local:b.maximum.subtract(b.minimum).asArray(),world:b.maximumWorld.subtract(b.minimumWorld).asArray(),min:b.minimumWorld.asArray(),max:b.maximumWorld.asArray()};}) };',
-  '} });'
- ].join('\n');
- return {cases,css,packageJson,tsconfig,probe};
-}
+const {variants,substitute}=require('./getting-started-fixtures.cjs');
 async function prepare(root,data){
  await fs.writeFile(path.join(root,'package.json'),data.packageJson);
  await fs.symlink(path.join(source,'node_modules'),path.join(root,'node_modules'),'dir');
@@ -99,14 +35,17 @@ async function sample(page,canvas,filename,background){
   const image=new Image();image.src='data:image/png;base64,'+data;await image.decode();
   const surface=document.createElement('canvas');surface.width=64;surface.height=64;
   const ctx=surface.getContext('2d');ctx.drawImage(image,0,0,64,64);
-  const bytes=ctx.getImageData(0,0,64,64).data;let foreground=0;
+  const bytes=ctx.getImageData(0,0,64,64).data;let foreground=0,orange=0,teal=0;
   const colors=new Set();
   for(let y=2;y<62;y++)for(let x=2;x<62;x++){
    const i=(y*64+x)*4,rgb=[bytes[i],bytes[i+1],bytes[i+2]];
    colors.add(rgb.join(','));
    if(rgb.some((value,j)=>Math.abs(value-background[j])>5))foreground++;
+   // Broad color dominance, not an assumption about exact lighting or GPU RGB.
+   if(rgb[0]>rgb[1]*1.35&&rgb[0]>rgb[2]*1.35&&rgb[0]>45)orange++;
+   if(rgb[1]>rgb[0]*1.35&&rgb[2]>rgb[0]*1.35&&rgb[1]>45&&rgb[2]>45)teal++;
   }
-  return {colors:colors.size,foreground,center:Array.from(bytes.slice((32*64+32)*4,(32*64+32)*4+3)),width:image.width,height:image.height};
+  return {colors:colors.size,foreground,orange,teal,center:Array.from(bytes.slice((32*64+32)*4,(32*64+32)*4+3)),width:image.width,height:image.height};
  },{data:png.toString('base64'),background});
  return {file:filename,...stats};
 }
@@ -124,6 +63,12 @@ async function main(){
  let browser,server,previewServer;
  try{
   await prepare(root,data);
+  report.typechecked=[];
+  for(const c of data.cases){
+   try{execFileSync(process.execPath,[path.join(source,'node_modules/typescript/bin/tsc'),'--noEmit','-p',path.join(root,c.id,'tsconfig.json')],{cwd:root,stdio:'pipe'});}
+   catch(error){report.typecheckFailure={id:c.id,stdout:String(error.stdout||''),stderr:String(error.stderr||'')};throw error;}
+   report.typechecked.push(c.id);
+  }
   const {createServer,preview}=await import(pathToFileURL(require.resolve('vite',{paths:[source]})).href);
   server=await createServer({root,configFile:false,cacheDir:path.join(root,'.vite-cache'),server:{host:'127.0.0.1',port:0,strictPort:true,fs:{allow:[root,source]}},optimizeDeps:{entries:['*/index.html']}});
   await server.listen();
@@ -179,6 +124,7 @@ async function main(){
       assert.equal(state.meshes.length,2);
       const [a,b]=state.meshes;vector(a.local,[1,1,1]);vector(b.local,[2,2,2]);vector(a.world,[2,2,2]);vector(b.world,[2,2,2]);
       vector(a.scale,[2,2,2]);vector(b.scale,[1,1,1]);close(b.min[0]-a.max[0],2);assert.notEqual(a.material,b.material);
+      assert.ok(shot.orange>20&&shot.teal>20,'Both independent objects must contribute distinct colored pixels');
      }else if(c.id==='disabled-mesh'){
       assert.equal(state.meshes.length,1);assert.equal(state.meshes[0].enabled,false);assert.equal(state.lights[0].enabled,true);
      }else if(c.id==='disabled-light'){

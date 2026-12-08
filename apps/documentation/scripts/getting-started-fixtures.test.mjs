@@ -1,0 +1,35 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import ts from 'typescript';
+import fixtures from '../tests/getting-started-fixtures.cjs';
+
+test('Getting Started fixture generator follows current MDX and canonical sources',async()=>{
+ const data=await fixtures.variants();
+ assert.deepEqual(data.cases.map(c=>c.id),['dev-baseline','dev-title','empty-dark','empty-light','mesh-example','mesh-independent','missing-canvas','disabled-mesh','disabled-light','no-loop','no-input','second-mesh']);
+ const byId=Object.fromEntries(data.cases.map(c=>[c.id,c]));
+ const base=byId['dev-baseline'];
+ assert.equal(byId['dev-title'].main,base.main);
+ assert.equal(byId['dev-title'].world,base.world);
+ assert.notEqual(byId['dev-title'].html,base.html);
+ assert.ok(!byId['missing-canvas'].html.includes('<canvas'));
+ assert.ok(!byId['no-loop'].main.includes('engine.runRenderLoop(render);'));
+ assert.ok(!byId['no-input'].world.includes('camera.attachControl(canvas, true);'));
+ assert.ok(byId['disabled-mesh'].world.includes('mesh.setEnabled(false);'));
+ assert.ok(byId['disabled-light'].world.includes('light.setEnabled(false);'));
+ assert.equal(byId['second-mesh'].main,base.main);
+ assert.match(byId['second-mesh'].world,/CreateBox\('second'/);
+ assert.match(byId['empty-dark'].main,/new Scene\(engine\)/);
+ assert.ok(!byId['empty-dark'].main.includes('MeshBuilder'));
+ assert.match(byId['empty-light'].main,/new Color4\(0\.72, 0\.78, 0\.85, 1\)/);
+ assert.match(byId['mesh-independent'].main,/a.scaling.setAll\(2\)/);
+ assert.match(byId['mesh-example'].main,/box.scaling.setAll\(2\)/);
+});
+
+test('Getting Started generated sources and read-only probe transpile without syntax diagnostics',async()=>{
+ const data=await fixtures.variants();
+ for(const c of data.cases)for(const [name,source] of [['main.ts',c.main+'\n'+data.probe],['world.ts',c.world]]){
+  const result=ts.transpileModule(source,{fileName:name,reportDiagnostics:true,compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext,isolatedModules:true}});
+  const errors=(result.diagnostics||[]).filter(d=>d.category===ts.DiagnosticCategory.Error);
+  assert.deepEqual(errors.map(d=>ts.flattenDiagnosticMessageText(d.messageText,'\n')),[],c.id+'/'+name);
+ }
+});
