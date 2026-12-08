@@ -40,3 +40,59 @@ test('Babylon lights are independently enabled and material limit is four by def
  key.setEnabled(false);assert.equal(key.isEnabled(),false);assert.equal(fill.isEnabled(),true);assert.equal(point.isEnabled(),true);
  assert.equal(scene.lights.length,3);key.setEnabled(true);assert.equal(key.isEnabled(),true);
 }));
+
+
+test('camera lesson: fixed target changes view direction without moving observer',()=>withScene(scene=>{
+ const camera=new UniversalCamera('observer',new Vector3(0,2,-8),scene);
+ for(const x of [-2,2]){
+  const target=new Vector3(x,0,0);
+  camera.setTarget(target);
+  const local=Vector3.TransformCoordinates(target,camera.getViewMatrix(true));
+  near(local.x,0);near(local.y,0);near(local.z,Math.sqrt(72));
+  assert.deepEqual(camera.position.asArray(),[0,2,-8]);
+ }
+}));
+test('perspective and FOV lessons: two planar targets fit and preserve height ratio',()=>withScene(scene=>{
+ const camera=new UniversalCamera('observer',new Vector3(0,1,0),scene);
+ camera.minZ=.1;camera.maxZ=30;camera.fovMode=Camera.FOVMODE_VERTICAL_FIXED;
+ for(const [distance,fov,ratio] of [[0,35,2],[0,55,2],[0,60,2],[0,80,2],[4,55,1.5]]){
+  camera.position.set(0,1,-distance);camera.setTarget(new Vector3(0,1,1));
+  camera.fov=fov*Math.PI/180;
+  const view=camera.getViewMatrix(true),projection=camera.getProjectionMatrix(true);
+  const heights=[[-1,4],[2,8]].map(([x,z])=>{
+   const points=[];
+   for(const dx of [-.5,.5])for(const dy of [-.5,.5]){
+    const p=Vector3.TransformCoordinates(Vector3.TransformCoordinates(new Vector3(x+dx,1+dy,z),view),projection);
+    assert.ok(Math.abs(p.x)<1&&Math.abs(p.y)<1);points.push(p);
+   }
+   return Math.max(...points.map(p=>p.y))-Math.min(...points.map(p=>p.y));
+  });
+  near(heights[0]/heights[1],ratio);
+  if(distance===0&&fov===60)near(heights[0]/2,1/(8*Math.tan(Math.PI/6)));
+ }
+}));
+test('clipping lesson: cube projections are separated and all corners fit lateral frustum',()=>{
+ const tan=Math.tan(Math.PI/6),aspect=16/9;
+ const intervals=[[-1,2],[0,8],[6,15]].map(([x,z])=>{
+  const projected=[];
+  for(const dx of [-.5,.5])for(const dy of [-.5,.5])for(const dz of [-.5,.5]){
+   const px=(x+dx)/((z+dz)*tan*aspect),py=dy/((z+dz)*tan);
+   assert.ok(Math.abs(px)<1&&Math.abs(py)<1);
+   projected.push(px);
+  }
+  return [Math.min(...projected),Math.max(...projected)];
+ });
+ assert.ok(intervals[0][1]<intervals[1][0]);
+ assert.ok(intervals[1][1]<intervals[2][0]);
+});
+test('orthographic lesson: reducing area height doubles projected segment without moving observer',()=>withScene(scene=>{
+ const camera=new UniversalCamera('observer',Vector3.Zero(),scene);
+ camera.setTarget(new Vector3(0,0,1));camera.mode=Camera.ORTHOGRAPHIC_CAMERA;
+ const sizes=[10,5].map(span=>{
+  const b=orthoBounds(span,2);
+  camera.orthoLeft=b.left;camera.orthoRight=b.right;camera.orthoTop=b.top;camera.orthoBottom=b.bottom;
+  const p=camera.getProjectionMatrix(true);
+  return Math.abs(Vector3.TransformCoordinates(new Vector3(0,.5,4),p).y-Vector3.TransformCoordinates(new Vector3(0,-.5,4),p).y);
+ });
+ near(sizes[1]/sizes[0],2);near(sizes[0]/2,.1);
+}));
