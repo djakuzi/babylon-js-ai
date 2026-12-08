@@ -4,3 +4,11 @@ import { inside, coverage, triangleAt } from '../../../labs/introduction/rasterM
 test('point coverage handles both windings',()=>{const t=[[0,0],[1,0],[0,1]];assert.equal(inside(t,[.2,.2]),true);assert.equal(inside([...t].reverse(),[.2,.2]),true);assert.equal(inside(t,[.9,.9]),false);});
 test('resolution determines sample count',()=>{assert.equal(coverage(triangleAt(0),12).length,144);assert.equal(coverage(triangleAt(0),24).length,576);});
 test('translation changes raster pattern',()=>assert.notDeepEqual(coverage(triangleAt(0),12),coverage(triangleAt(.1),12)));
+
+test('lesson practice distinguishes unchanged coverage from an added cell',()=>{
+ const samples=[-.05,-.04,-.03,-.02].map(offset=>coverage(triangleAt(offset),6));
+ assert.deepEqual(samples.map(cells=>cells.filter(Boolean).length),[6,6,6,7]);
+ assert.deepEqual(samples[0],samples[1]);
+ assert.deepEqual(samples[1],samples[2]);
+ assert.equal(samples[2].filter((value,i)=>value!==samples[3][i]).length,1);
+});
