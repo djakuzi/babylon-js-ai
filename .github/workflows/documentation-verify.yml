@@ -101,6 +101,13 @@ jobs:
           STANDALONE_DIR: ${{ runner.temp }}/standalone-preview
           QA_DIR: ${{ runner.temp }}/academy-qa
         run: NODE_PATH="$RUNNER_TEMP/academy-browser/node_modules" node apps/documentation/tests/standalone-audit.cjs
+      - name: Install standalone lesson dependencies
+        run: npm --prefix examples/first-scene ci
+      - name: Getting Started independent exercise verification
+        env:
+          STANDALONE_DIR: ${{ runner.temp }}/standalone-preview
+          QA_DIR: ${{ runner.temp }}/academy-qa
+        run: NODE_PATH="$RUNNER_TEMP/academy-browser/node_modules" node apps/documentation/tests/getting-started-audit.cjs
       - name: Save browser audit evidence
         if: always()
         uses: actions/upload-artifact@v4

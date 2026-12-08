@@ -386,3 +386,8 @@ CI №224: просмотрены 40 PNG BEG-V061–066; подтвержден�
 ### F05 — Lunar Outpost / CI №225
 
 На 41e1349: 296/296, все четыре отчёта, BEG-V065 overflowingNodeLabels=[]; BEG-V052 10 дополнительных mobile viewport records. Просмотрены 44 PNG V072–074; прежний night-door сверху не подтверждает проём. Добавлены сравнения открытой/закрытой двери на одинаковых ракурсах, ночь/маяк, wireframe, пять циклов и Reset, числовые состояния и reload рубрики, viewport/section capture V074. Новые тесты канонической фабрики NullEngine проверяют реальные world bounds/hinge/resource identities, а не только параметры UI. Результат нового CI открыт.
+
+
+### F05 — BEG-V006
+
+CI №225: просмотрены 8 PNG. Все четыре canvas видимы без перекрытия (5/5 hit tests), но full section содержит navbar поверх заголовка desktop и промежуточного текста mobile. CUR-037 дополнен: viewport/section capture во всех четырёх режимах, отдельные canvas PNG и семь новых состояний size/mesh/light/background/challenge/reset. Новый CI открыт; итоговая визуальная оценка не выставлена.

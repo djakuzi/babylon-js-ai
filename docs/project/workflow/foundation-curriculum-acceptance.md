@@ -32,7 +32,7 @@ slug: /project/workflow/foundation-curriculum-acceptance
 | introduction/graphics-apis | BEG-V005 | ОК | ОК | ОК | 97 |
 | introduction/babylon | BEG-V002 | НП | Ч | ОК | — |
 | getting-started/setup | BEG-V008 | Ч | Ч | ОК | — |
-| getting-started/first-scene | BEG-V006 | Ч | НП | НП | — |
+| getting-started/first-scene | BEG-V006 | Ч | НП | Ч | — |
 | getting-started/first-mesh | Не найдено при инвентаризации | Ч | Ч | НП | — |
 | getting-started/minimal-app | BEG-V007 | Ч | НП | ОК | — |
 | engine-scene/engine | BEG-V017 | НП | НП | ОК | — |
@@ -535,3 +535,12 @@ CI №227 48184077311 (5c5aa8b): verify/browser/routes/laboratories и четы�
 - V017: 5 узлов, Canvas/Scene → Engine → WebGL → GPU, роли подписаны; схема упрощает границы API, пояснение в тексте. 19/10/9/5 = 43/45 (95.56%). В ОК.
 
 Для завершения introduction/babylon добавлен точный пример new Scene(engine) в NullEngine unit test и целевой браузерный сценарий Transform Studio: остановить при ненулевой трансформации, подтвердить сохранение generated code, запустить новый canvas, сверить все позиции/угол и неначальный кадр; сохранить два PNG и JSON. Это закрывает конкретный пробел эксперимента, который прежний browser.cjs проверял только после сброса. Новый CI ещё не исполнен, поэтому П НП / С Ч пока сохранены. Схема принята отдельно. Итог матрицы: П ОК 4, Ч 65; С ОК 6, Ч 62; В ОК 9, Ч 51; принято 4/72. F05 не закрыт.
+
+
+## F05 — Getting Started: независимые решения на Vite dev/preview
+
+Срез c08967c52a3cec750cdab262ee1b8f1fc084a4df. CI №229 (48185645191) Verify ещё выполняется, CI №230 (48186158835) ожидает jobs. Новых оснований для принятия introduction/babylon пока нет.
+
+Просмотрены 8 PNG BEG-V006 из четырёх ZIP CI №225 (16228063773,16228631481,16228646318,16229071103): 4 canvas и 4 full section. Куб и его три грани различимы, все четыре canvasViewportEvidence имеют пять hit=true, overflow=false. Но на desktop full section navbar перекрывает заголовок, на mobile — промежуточный текст над canvas. Это дополнительный случай CUR-037 при захвате длинной GPU-секции, а не доказанный дефект обычного viewport. Для BEG-V006 во всех режимах добавлена отдельная viewport/section съёмка, плюс 7 состояний: размер 3 и 1.5, mesh-off, mesh-off-day, light-off, challenge и Reset. Сохраняются отдельные фактические GPU-кадры и проверки generated code. В first-scene остаётся Ч (не оценены все состояния).
+
+В browser job добавлен getting-started-audit.cjs: устанавливает закреплённые зависимости standalone, создаёт временное дерево за пределами репозитория и запускает Vite dev на копиях. Варианты: baseline, изменение только HTML title, точный fenced каркас из first-scene с двумя фонами, три точных фрагмента first-mesh, независимые два куба (1/2, X=-2/+2, два материала, масштаб 2/1), пять намеренных поломок minimal-app (нет canvas, disabled Mesh, disabled Light, нет цикла, нет ввода) и второй Mesh без изменения точки входа. Проба только читает реальные объекты и считает завершённые кадры через onAfterRenderObservable; она не изменяет сцену и не добавляет render. Проверяются CSS/buffer, геометрия, цвета фона по PNG, регистрация, активная камера, изменение ракурса при drag и отсутствие изменения при detach; ожидаемое исключение Canvas not found проверяется отдельно. У каждого варианта собственная страница и исходная конфигурация; временная копия удаляется после работы. Vite preview отдельно обслуживает точный ранее собранный first-scene dist из SHA-артефакта, проверяется реальный кадр и JS assets. Сохраняются JSON и PNG, включая версии Node/npm и адреса. Это добавленные проверки, ещё не выполненные в CI; нет утверждения, что самостоятельные задания уже приняты. Матрица: first-scene В НП → Ч; принято 4/72. Далее выполнить новый CI и оценить доказательства каждого опыта.

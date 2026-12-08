@@ -264,7 +264,7 @@ async function auditVisuals(browser,address,output){
       // Long static sections can contain the sticky navbar in an element screenshot.
       // Keep a genuine viewport image with the navbar, then capture the full section
       // at document scroll origin. No CSS override and no hidden navigation.
-      const staticEvidence=fixedDiagram||(mode.name.startsWith('mobile')&&['BEG-V001','BEG-V004','BEG-V011','BEG-V016','BEG-V026','BEG-V028','BEG-V052','BEG-V074'].includes(item.id));
+      const staticEvidence=fixedDiagram||item.id==='BEG-V006'||(mode.name.startsWith('mobile')&&['BEG-V001','BEG-V004','BEG-V011','BEG-V016','BEG-V026','BEG-V028','BEG-V052','BEG-V074'].includes(item.id));
       if(staticEvidence){
        await lab.evaluate(el=>{
         const nav=document.querySelector('.navbar');
@@ -327,7 +327,24 @@ async function auditVisuals(browser,address,output){
        assert.ok(Math.abs(Number(await slider.inputValue())-desired)<1e-8);
       };
       const settle=()=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
-      if(item.id==='BEG-V030'){
+      if(item.id==='BEG-V006'){
+       const mesh=lab.getByRole('checkbox',{name:'Mesh включён',exact:true});
+       const light=lab.getByRole('checkbox',{name:'Light включён',exact:true});
+       const background=lab.getByLabel('Фон',{exact:true});
+       const code=lab.locator('.lab-code pre code');
+       const checkCode=async fragment=>assert.ok((await code.innerText()).includes(fragment),fragment);
+       await setSlider('Размер куба',3);await checkCode('mesh.scaling.setAll(2);');await settle();await capture('size-3');
+       await setSlider('Размер куба',1.5);await checkCode('mesh.scaling.setAll(1);');await settle();await capture('size-restored');
+       await mesh.uncheck();await checkCode('mesh.setEnabled(false);');await settle();await capture('mesh-off');
+       await background.selectOption('day');await checkCode('new Color4(0.72, 0.78, 0.85, 1)');await settle();await capture('mesh-off-day');
+       await mesh.check();await light.uncheck();await checkCode('light.setEnabled(false);');await settle();await capture('light-off');
+       await light.check();await setSlider('Размер куба',2);
+       await lab.getByRole('status').filter({hasText:'Настройки совпали.'}).waitFor();await settle();await capture('challenge');
+       await lab.getByRole('button',{name:'Сброс',exact:true}).click();
+       assert.equal(await mesh.isChecked(),true);assert.equal(await light.isChecked(),true);
+       assert.equal(await background.inputValue(),'night');assert.equal(Number(await lab.getByRole('slider',{name:'Размер куба',exact:true}).inputValue()),1.5);
+       await settle();await capture('reset');
+      }else if(item.id==='BEG-V030'){
        await lab.getByRole('button',{name:'Левый край',exact:true}).click();
        await setSlider('Вращение Y',90);
        await lab.getByTestId('space-center').filter({hasText:'(-1; 0; -1)'}).waitFor();
