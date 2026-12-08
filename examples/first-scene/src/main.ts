@@ -13,21 +13,31 @@ const world = (() => {
 })();
 const { scene } = world;
 let disposed = false;
-const render = () => scene.render();
-const resize = () => engine.resize();
-engine.runRenderLoop(render);
-window.addEventListener('resize', resize);
+const render = () => { if (!disposed) scene.render(); };
+const resize = () => { if (!disposed) engine.resize(); };
 
 function dispose() {
   if (disposed) return;
   disposed = true;
   window.removeEventListener('pagehide', onPageHide);
   window.removeEventListener('resize', resize);
-  engine.stopRenderLoop(render);
-  try { scene.dispose(); } finally { engine.dispose(); }
+  try {
+    engine.stopRenderLoop(render);
+  } finally {
+    try { scene.dispose(); } finally { engine.dispose(); }
+  }
 }
 function onPageHide(event: PageTransitionEvent) {
   if (!event.persisted) dispose();
 }
-window.addEventListener('pagehide', onPageHide);
-if (import.meta.hot) import.meta.hot.dispose(dispose);
+try {
+  window.addEventListener('resize', resize);
+  window.addEventListener('pagehide', onPageHide);
+  engine.runRenderLoop(render);
+  if (import.meta.hot) import.meta.hot.dispose(dispose);
+} catch (error) {
+  // The scene already exists: release the whole application on startup failure.
+  try { dispose(); }
+  catch (cleanupError) { throw new AggregateError([error, cleanupError], 'Startup and cleanup failed'); }
+  throw error;
+}

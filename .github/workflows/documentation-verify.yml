@@ -48,6 +48,18 @@ jobs:
         run: |
           npm --prefix ../../examples/lunar-outpost ci
           npm --prefix ../../examples/lunar-outpost run build
+      - name: Stage standalone builds
+        run: |
+          mkdir -p "$RUNNER_TEMP/standalone-builds"
+          cp -R ../../examples/first-scene/dist "$RUNNER_TEMP/standalone-builds/first-scene"
+          cp -R ../../examples/lunar-outpost/dist "$RUNNER_TEMP/standalone-builds/lunar-outpost"
+          node -e 'require("node:fs").writeFileSync(process.env.RUNNER_TEMP+"/standalone-builds/release-info.json",JSON.stringify({sha:process.env.GITHUB_SHA}))'
+      - name: Save standalone builds
+        uses: actions/upload-artifact@v4
+        with:
+          name: standalone-preview
+          path: ${{ runner.temp }}/standalone-builds
+          if-no-files-found: error
       - name: Write build identity
         run: node -e 'require("node:fs").writeFileSync("build/release-info.json", JSON.stringify({sha:process.env.GITHUB_SHA}))'
       - name: Save preview
@@ -80,6 +92,15 @@ jobs:
           PREVIEW_DIR: ${{ runner.temp }}/academy-preview
           QA_DIR: ${{ runner.temp }}/academy-qa
         run: NODE_PATH="$RUNNER_TEMP/academy-browser/node_modules" node apps/documentation/tests/browser.cjs
+      - uses: actions/download-artifact@v4
+        with:
+          name: standalone-preview
+          path: ${{ runner.temp }}/standalone-preview
+      - name: Standalone browser verification
+        env:
+          STANDALONE_DIR: ${{ runner.temp }}/standalone-preview
+          QA_DIR: ${{ runner.temp }}/academy-qa
+        run: NODE_PATH="$RUNNER_TEMP/academy-browser/node_modules" node apps/documentation/tests/standalone-audit.cjs
       - name: Save browser audit evidence
         if: always()
         uses: actions/upload-artifact@v4

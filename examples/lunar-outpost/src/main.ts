@@ -16,10 +16,22 @@ function start(canvas:HTMLCanvasElement,status:HTMLElement){
  const signal=abort.signal;
  const resize=()=>{if(!disposed)engine.resize();};
  const render=()=>{if(!disposed)world.scene.render();};
- const observer=new ResizeObserver(resize);observer.observe(canvas);
+ let observer:ResizeObserver|undefined;
  const sync=()=>{engine.stopRenderLoop(render);if(!disposed&&document.visibilityState==='visible')engine.runRenderLoop(render);};
  function apply(){world.update(settings);}
- function dispose(){if(disposed)return;disposed=true;abort.abort();observer.disconnect();engine.stopRenderLoop(render);try{world.scene.dispose();}finally{engine.dispose();}}
+ function dispose(){
+  if(disposed)return;
+  disposed=true;
+  try{abort.abort();}finally{
+   try{observer?.disconnect();}finally{
+    try{engine.stopRenderLoop(render);}finally{
+     try{world.scene.dispose();}finally{engine.dispose();}
+    }
+   }
+  }
+ }
+ try{
+  observer=new ResizeObserver(resize);observer.observe(canvas);
  for(const button of document.querySelectorAll<HTMLButtonElement>('[data-view]'))button.addEventListener('click',()=>{settings={...settings,view:button.dataset.view as View};apply();world.resetView();},{signal});
  document.querySelector('#reset')?.addEventListener('click',()=>world.resetView(),{signal});
  for(const id of ['night','door','beacon','wire'] as const){
@@ -30,5 +42,9 @@ function start(canvas:HTMLCanvasElement,status:HTMLElement){
  document.addEventListener('visibilitychange',sync,{signal});
  if(import.meta.hot)import.meta.hot.dispose(dispose);
  apply();resize();sync();status.textContent='Сцена запущена. Перетаскивайте мышью для обзора.';
+ }catch(error){
+  try{dispose();}catch(cleanupError){throw new AggregateError([error,cleanupError],'Startup and cleanup failed');}
+  throw error;
+ }
 }
 try{start(canvas,status);}catch(error){status.textContent='Ошибка запуска: '+(error instanceof Error?error.message:String(error));}
