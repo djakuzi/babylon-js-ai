@@ -58,5 +58,5 @@ export function decodeRubricDraft(raw:string|null):RubricDraft{
 }
 export function reportFor(draft:RubricDraft):string{
  const result=evaluate(draft.ratings);
- return ['Lunar Outpost — самооценка',...rubric.map(c=>c.label+': '+(draft.ratings[c.id]??0)+'/2'),'Баллы: '+result.score+'/100','Критические пробелы: '+(result.missing.join(', ')||'нет'),'Результат самооценки: '+(result.pass?'порог достигнут':'требуется доработка'),'Доказательства: '+draft.evidence].join('\n');
+ return ['Lunar Outpost — самооценка',...rubric.map(c=>c.label+': '+(draft.ratings[c.id]??0)+'/2'),'Баллы: '+result.score+'/100','Критические пробелы: '+(result.missing.join(', ')||'нет'),'Результат самооценки: '+(result.pass?'порог достигнут':'требуется доработка'),'Техническая приёмка и доказательства: проверяются отдельно; числовой порог не подтверждает завершение проекта.','Доказательства: '+draft.evidence].join('\n');
 }

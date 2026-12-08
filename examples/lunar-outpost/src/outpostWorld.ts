@@ -1,12 +1,13 @@
 import {ArcRotateCamera,Color3,Color4,DirectionalLight,Engine,HemisphericLight,MeshBuilder,Scene,Space,SpotLight,StandardMaterial,Vector3} from '@babylonjs/core';
-import {defaults,layout,lighting,restingCenter,views,type Settings} from './outpostModel';
-export function createOutpost(engine:Engine,canvas:HTMLCanvasElement){
+import {defaults,layout,lighting,restingCenter,views,type Settings} from './outpostModel.ts';
+// Rendering inputs are attached only when a real canvas is supplied. NullEngine tests use the same factory.
+export function createOutpost(engine:Engine,canvas?:HTMLCanvasElement){
  const scene=new Scene(engine);
  try{
   scene.clearColor=new Color4(.025,.045,.075,1);
   const target=new Vector3(0,1.1,0);
   const camera=new ArcRotateCamera('survey',-Math.PI/3,Math.PI/3,29,target,scene);
-  camera.lowerRadiusLimit=12;camera.upperRadiusLimit=45;camera.lowerBetaLimit=.15;camera.upperBetaLimit=Math.PI/2;camera.attachControl(canvas,true);
+  camera.lowerRadiusLimit=12;camera.upperRadiusLimit=45;camera.lowerBetaLimit=.15;camera.upperBetaLimit=Math.PI/2;if(canvas)camera.attachControl(canvas,true);
   scene.activeCamera=camera;
   const sun=new DirectionalLight('sun',new Vector3(-1,-1,1),scene);sun.diffuse=new Color3(1,.86,.69);
   const fill=new HemisphericLight('fill',Vector3.Up(),scene);fill.diffuse=new Color3(.64,.8,1);fill.groundColor=new Color3(.16,.18,.24);

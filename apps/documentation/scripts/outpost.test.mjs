@@ -72,3 +72,83 @@ test('capstone: generated state fragments reflect all 48 independent settings co
   ])assert.ok(c.split('\n').some(x=>x.trim()===line),line);
  }
 });
+
+
+import {NullEngine,Vector3} from '@babylonjs/core';
+import {createOutpost} from '../src/generated/reference/lunar-outpost/outpostWorld.ts';
+
+function withOutpost(run){
+ const engine=new NullEngine();let world;
+ try{world=createOutpost(engine);return run(world);}
+ finally{try{world?.scene.dispose();}finally{engine.dispose();}}
+}
+const close=(actual,expected)=>assert.ok(Math.abs(actual-expected)<1e-5,`${actual} != ${expected}`);
+const point=(actual,expected)=>actual.asArray().forEach((value,i)=>close(value,expected[i]));
+function meshNamed(scene,name){const mesh=scene.getMeshByName(name);assert.ok(mesh,'Missing '+name);return mesh;}
+function bounds(mesh){mesh.computeWorldMatrix(true);return mesh.getBoundingInfo().boundingBox;}
+
+test('canonical outpost: full geometry fits the platform and support contacts hold',()=>withOutpost(({scene})=>{
+ const deck=bounds(meshNamed(scene,'platform'));point(deck.minimumWorld,[-9,0,-6]);point(deck.maximumWorld,[9,.4,6]);
+ for(const mesh of scene.meshes.filter(m=>m.name!=='terrain')){
+  const b=bounds(mesh);
+  assert.ok(b.minimumWorld.x>=-9-1e-5&&b.maximumWorld.x<=9+1e-5&&b.minimumWorld.z>=-6-1e-5&&b.maximumWorld.z<=6+1e-5,mesh.name+' exceeds platform');
+  assert.ok(b.minimumWorld.y>=-1e-5,mesh.name+' below terrain');
+ }
+ for(const name of ['habitat-side--1','habitat-side-1','habitat-facade--1','habitat-facade-1','habitat-rear','laboratory','connection','mast','solar-support']){
+  close(bounds(meshNamed(scene,name)).minimumWorld.y,.4);
+ }
+ const left=bounds(meshNamed(scene,'habitat-side-1')),right=bounds(meshNamed(scene,'laboratory')),bridge=bounds(meshNamed(scene,'connection'));
+ close(left.maximumWorld.x,-1);close(right.minimumWorld.x,0);close(bridge.minimumWorld.x,left.maximumWorld.x);close(bridge.maximumWorld.x,right.minimumWorld.x);
+ close(bounds(meshNamed(scene,'habitat-roof')).minimumWorld.y,3);
+ close(bounds(meshNamed(scene,'laboratory-roof')).minimumWorld.y,right.maximumWorld.y);
+ close(bounds(meshNamed(scene,'solar-array')).minimumWorld.y,bounds(meshNamed(scene,'solar-support')).maximumWorld.y);
+ close(bounds(meshNamed(scene,'beacon')).minimumWorld.y,bounds(meshNamed(scene,'mast')).maximumWorld.y);
+ close(bounds(meshNamed(scene,'rover-cabin')).minimumWorld.y,bounds(meshNamed(scene,'rover-body')).maximumWorld.y);
+ const wheels=scene.meshes.filter(m=>m.name.startsWith('wheel-'));assert.equal(wheels.length,4);
+ for(const wheel of wheels){const b=bounds(wheel);close(b.minimumWorld.y,.4);close(b.maximumWorld.y,1.05);close(wheel.position.y,.725);}
+}));
+
+test('canonical outpost: doorway has an opening and the physical hinge is invariant',()=>withOutpost(world=>{
+ const {scene}=world,door=meshNamed(scene,'airlock');
+ const a=bounds(meshNamed(scene,'habitat-facade--1')),b=bounds(meshNamed(scene,'habitat-facade-1')),lintel=bounds(meshNamed(scene,'habitat-lintel'));
+ close(a.maximumWorld.x,-3.45);close(b.minimumWorld.x,-2.55);close(b.minimumWorld.x-a.maximumWorld.x,.9);
+ close(lintel.minimumWorld.y,2.2);
+ const closed=bounds(door);close(closed.minimumWorld.x,-3.45);close(closed.maximumWorld.x,-2.55);close(closed.minimumWorld.y,.4);close(closed.maximumWorld.y,2.2);
+ for(const angle of [0,Math.PI/4,Math.PI/2,0]){
+  door.rotation.y=angle;door.computeWorldMatrix(true);
+  point(door.getAbsolutePivotPoint(),[-3.45,1.3,-1.6]);
+  point(Vector3.TransformCoordinates(new Vector3(-.45,0,0),door.getWorldMatrix()),[-3.45,1.3,-1.6]);
+  if(angle===Math.PI/2){
+   const open=bounds(door);close(open.maximumWorld.x,-3.37);close(open.minimumWorld.z,-2.5);
+   assert.ok(open.maximumWorld.x<-3,'Door must leave the middle of the opening clear');
+  }
+ }
+}));
+
+test('canonical outpost: all 48 settings preserve real mesh, light, material and geometry identities',()=>withOutpost(world=>{
+ const {scene}=world,door=meshNamed(scene,'airlock'),beacon=meshNamed(scene,'beacon');
+ const camera=scene.activeCamera;assert.ok(camera);
+ const meshes=[...scene.meshes],lights=[...scene.lights],materials=[...scene.materials],cameras=[...scene.cameras],geometries=meshes.map(m=>m.geometry);
+ const identity=(current,original)=>{assert.equal(current.length,original.length);current.forEach((value,i)=>assert.equal(value,original[i]));};
+ for(const view of Object.keys(views))for(const mode of Object.keys(lighting))
+ for(const doorOpen of [false,true])for(const enabled of [false,true])for(const wireframe of [false,true]){
+  const p={view,lighting:mode,doorOpen,beacon:enabled,wireframe};
+  world.update(p);world.resetView();
+  const v=views[view],l=lighting[mode];
+  close(camera.alpha,v.alpha*Math.PI/180);close(camera.beta,v.beta*Math.PI/180);close(camera.radius,v.radius);
+  close(scene.getLightByName('sun').intensity,l.key);close(scene.getLightByName('fill').intensity,l.fill);close(scene.getLightByName('entrance').intensity,l.entrance);
+  close(door.rotation.y,doorOpen?Math.PI/2:0);assert.equal(beacon.isEnabled(),enabled);
+  for(const name of ['deck','shell','roof','trim','solar','glass','signal'])assert.equal(scene.getMaterialByName(name).wireframe,wireframe);
+  assert.equal(scene.getMaterialByName('regolith').wireframe,false);
+  identity(scene.meshes,meshes);identity(scene.lights,lights);identity(scene.materials,materials);identity(scene.cameras,cameras);identity(meshes.map(m=>m.geometry),geometries);
+ }
+ world.update(defaults());camera.alpha=0;camera.inertialAlphaOffset=.25;camera.inertialBetaOffset=.1;camera.inertialRadiusOffset=1;
+ world.resetView();close(camera.alpha,views.overview.alpha*Math.PI/180);close(camera.inertialAlphaOffset,0);close(camera.inertialBetaOffset,0);close(camera.inertialRadiusOffset,0);
+ close(scene.getMaterialByName('glass').alpha,.6);assert.ok(scene.getMaterialByName('signal').emissiveColor.r>0);
+}));
+
+test('rubric export explicitly separates numerical score from technical acceptance',()=>{
+ const ratings=Object.fromEntries(rubric.filter(c=>c.critical).map(c=>[c.id,2]));
+ assert.equal(evaluate(ratings).score,80);
+ assert.match(reportFor({ratings,evidence:''}),/числовой порог не подтверждает завершение проекта/);
+});

@@ -111,10 +111,31 @@ async function captureVariants(lab,item,capture){
   assert.equal(Number(await alpha.inputValue()),.5);assert.equal(await order.isChecked(),false);
   await status('RGB двух слоёв: 138, 90, 90');
  }else if(item.id==='BEG-V074'){
-  const ratings=lab.getByRole('combobox');
+  const ratings=lab.getByRole('combobox');assert.equal(await ratings.count(),7);
+  const page=lab.page(),key='babylon-academy:capstone:v1';
+  const status=lab.getByRole('status');
   for(const select of await ratings.all())await select.selectOption('2');
-  await lab.getByText(/100\/100. Порог самооценки достигнут/).waitFor();await capture('full-self-rating');
-  await ratings.first().selectOption('0');await capture('critical-gap');
+  await status.filter({hasText:'100/100. Порог самооценки достигнут.'}).waitFor();await capture('full-self-rating');
+  await ratings.first().selectOption('0');
+  await status.filter({hasText:'80/100. Требуется доработка.'}).waitFor();await capture('critical-gap');
+  await ratings.first().selectOption('2');
+  await lab.getByRole('combobox',{name:'Освещение',exact:true}).selectOption('0');
+  await lab.getByRole('combobox',{name:'Материалы',exact:true}).selectOption('0');
+  await status.filter({hasText:'80/100. Порог самооценки достигнут.'}).waitFor();await capture('numeric-gate-only');
+  const evidence=lab.getByRole('textbox',{name:'Ссылки на код, скриншоты, журнал проверки',exact:true});
+  await evidence.fill('QA: проверка сохранения черновика, не доказательство самостоятельного проекта.');
+  await page.waitForFunction(key=>JSON.parse(localStorage.getItem(key)||'{}').evidence?.startsWith('QA:'),key);
+  await page.reload({waitUntil:'load'});
+  await status.filter({hasText:'80/100. Порог самооценки достигнут.'}).waitFor();
+  assert.ok((await evidence.inputValue()).startsWith('QA:'));
+  assert.equal(await lab.getByRole('combobox',{name:'Освещение',exact:true}).inputValue(),'0');
+  assert.equal(await lab.getByRole('combobox',{name:'Материалы',exact:true}).inputValue(),'0');
+  await lab.getByText('Отчёт для сохранения',{exact:true}).click();
+  assert.ok((await lab.locator('pre code').innerText()).includes('числовой порог не подтверждает завершение проекта'));
+  await capture('draft-restored');
+  await page.evaluate(key=>localStorage.removeItem(key),key);
+  await page.reload({waitUntil:'load'});
+  await status.filter({hasText:'0/100. Требуется доработка.'}).waitFor();
  }else if(item.id==='BEG-V026'){
   const checks=lab.getByRole('checkbox');assert.equal(await checks.count(),2);
   await checks.nth(1).check();await capture('reverse-winding');
@@ -243,7 +264,7 @@ async function auditVisuals(browser,address,output){
       // Long static sections can contain the sticky navbar in an element screenshot.
       // Keep a genuine viewport image with the navbar, then capture the full section
       // at document scroll origin. No CSS override and no hidden navigation.
-      const staticEvidence=fixedDiagram||(mode.name.startsWith('mobile')&&['BEG-V001','BEG-V004','BEG-V011','BEG-V016','BEG-V026','BEG-V028','BEG-V052'].includes(item.id));
+      const staticEvidence=fixedDiagram||(mode.name.startsWith('mobile')&&['BEG-V001','BEG-V004','BEG-V011','BEG-V016','BEG-V026','BEG-V028','BEG-V052','BEG-V074'].includes(item.id));
       if(staticEvidence){
        await lab.evaluate(el=>{
         const nav=document.querySelector('.navbar');
@@ -725,10 +746,36 @@ async function auditVisuals(browser,address,output){
        await score(item.id==='BEG-V067'?5:item.id==='BEG-V071'?2:1,item.id==='BEG-V067'?7:item.id==='BEG-V071'?14:4,'reset');
        assert.equal(await canvas.evaluate(node=>node===window.__qaRelayCanvas),true);
       }else if(item.id==='BEG-V072'||item.id==='BEG-V073'){
-       await lab.getByRole('button',{name:'Фасад',exact:true}).click();await settle();await capture('front');
-       await lab.getByRole('button',{name:'Сверху',exact:true}).click();await settle();await capture('top');
-       await lab.getByRole('button',{name:'Ночь',exact:true}).click();
-       await lab.getByRole('checkbox',{name:'Открыть шлюз'}).check();await settle();await capture('night-door');
+       const code=lab.locator('.lab-code pre code');
+       const initial=await code.innerText();
+       const choose=async(name)=>{const button=lab.getByRole('button',{name,exact:true});await button.click();assert.equal(await button.getAttribute('aria-pressed'),'true');};
+       const door=lab.getByRole('checkbox',{name:'Открыть шлюз',exact:true});
+       const beacon=lab.getByRole('checkbox',{name:'Маяк',exact:true});
+       const wire=lab.getByRole('checkbox',{name:'Wireframe',exact:true});
+       const includes=async(...lines)=>{const fragment=await code.innerText();for(const line of lines)assert.ok(fragment.includes(line),line);};
+       await canvas.evaluate(node=>{window.__qaOutpostCanvas=node;});
+       await choose('Фасад');await includes('camera.alpha = -90','door.rotation.y = 0;');await settle();await capture('front-closed');
+       await door.check();await includes('camera.alpha = -90','door.rotation.y = Math.PI / 2;');await settle();await capture('front-open');
+       await door.uncheck();await choose('Сверху');await settle();await capture('top-closed');
+       await door.check();await settle();await capture('top-open');
+       await door.uncheck();await choose('Обзор');
+       await choose('Ночь');await includes('entrance.intensity = 2;');await settle();await capture('night-overview');
+       await beacon.uncheck();await includes('beacon.setEnabled(false);');await settle();await capture('night-beacon-off');
+       await beacon.check();await choose('День');
+       await wire.check();await includes('material.wireframe = true;');await settle();await capture('wireframe');
+       await wire.uncheck();
+       for(let cycle=0;cycle<5;cycle++){
+        await choose('Ночь');await door.check();await beacon.uncheck();await wire.check();
+        await includes('entrance.intensity = 2;','door.rotation.y = Math.PI / 2;','beacon.setEnabled(false);','material.wireframe = true;');
+        await choose('День');await door.uncheck();await beacon.check();await wire.uncheck();
+        assert.equal(await code.innerText(),initial);
+        assert.equal(await canvas.evaluate(node=>node===window.__qaOutpostCanvas),true);
+       }
+       await choose('Фасад');await lab.getByRole('button',{name:'Вернуть ракурс',exact:true}).click();
+       await lab.getByRole('button',{name:'Сброс',exact:true}).click();assert.equal(await code.innerText(),initial);
+       assert.equal(await canvas.evaluate(node=>node===window.__qaOutpostCanvas),true);
+       row.outpostToggleCycles=5;
+       await settle();await capture('restored');
       }
       await lab.getByRole('button',{name:isManual?'Освободить сцену':'Остановить 3D',exact:true}).click();
       assert.equal(await canvas.count(),0);
