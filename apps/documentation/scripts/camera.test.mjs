@@ -15,7 +15,7 @@ test('focus selects the correct initial projection',()=>{
 });
 test('target section depth equals Euclidean distance along the view',()=>{
  const p={...defaults(),distance:7,targetX:2};
- assert.equal(targetDistance(p),Math.sqrt(53));
+ assert.ok(Math.abs(targetDistance(p)-Math.sqrt(53))<1e-12);
  assert.ok(perspectiveHeight(targetDistance(p),p.fov)>perspectiveHeight(p.distance,p.fov));
  assert.equal(targetDistance(defaults()),7);
 });

@@ -22,3 +22,29 @@ export function lightCode(p:LightParameters){
   };
   return ['const key = '+constructors[p.kind]+';','key.intensity = '+p.intensity+';','key.diffuse = Color3.FromHexString("'+p.color+'");','key.specular = Color3.Black();','key.setEnabled('+p.enabled+');',...(p.kind==='hemispheric'?['key.groundColor = Color3.FromHexString("'+p.ground+'");']:[]),...(p.kind==='point'||p.kind==='spot'?['key.range = '+p.range+';']:[]),'fill.setEnabled('+p.fill+');'].join('\n');
 }
+
+export type LightFocus='surface'|'hemispheric'|'directional'|'point'|'spot'|'color'|'combination';
+export type LightVector=[number,number,number];
+const add=(a:LightVector,b:LightVector):LightVector=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]];
+const mul=(a:LightVector,s:number):LightVector=>[a[0]*s,a[1]*s,a[2]*s];
+const cross=(a:LightVector,b:LightVector):LightVector=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+export function unitRay(azimuth:number):LightVector{
+ const d=ray(azimuth);return mul(d,1/Math.hypot(...d));
+}
+// Only a perpendicular cross-section at axial depth 3, not a photometric boundary.
+export function spotGuide(p:LightParameters):{origin:LightVector;center:LightVector;radius:number;lines:LightVector[][]}{
+ const origin:LightVector=[p.x,p.height,-2],d=unitRay(p.azimuth);
+ const center=add(origin,mul(d,3)),radius=coneRadius(3,p.angle);
+ const raw=cross(d,[0,1,0]),u=mul(raw,1/Math.hypot(...raw)),v=cross(d,u);
+ const point=(i:number)=>add(center,add(mul(u,radius*Math.cos(i*Math.PI/16)),mul(v,radius*Math.sin(i*Math.PI/16))));
+ return {origin,center,radius,lines:[Array.from({length:33},(_,i)=>point(i)),...[0,8,16,24].map(i=>[origin,point(i)])]};
+}
+export function directionGuide(p:LightParameters):[LightVector,LightVector]{
+ const d=unitRay(p.azimuth),center:LightVector=[0,1,0];
+ if(p.kind==='spot'){const origin:LightVector=[p.x,p.height,-2];return [origin,add(origin,mul(d,3))];}
+ if(p.kind==='hemispheric')return [center,add(center,mul(d,-2))];
+ return [add(center,mul(d,-3)),center];
+}
+export function diffuseFactor(degrees:number){
+ return Math.max(0,Math.cos(degrees*Math.PI/180));
+}

@@ -1,6 +1,8 @@
 import { ArcRotateCamera, Color3, Color4, DirectionalLight, HemisphericLight, MeshBuilder, PointLight, Scene, SpotLight, StandardMaterial, Vector3 } from '@babylonjs/core';
 import type { SceneFactory } from '../../runtime/sceneContract';
-import { ray, type LightParameters } from '../../generated/labs/lighting/lightModel';
+import { unitRay, directionGuide, spotGuide, defaults, type LightParameters } from '../../generated/labs/lighting/lightModel';
+
+import { vectorArrowhead } from '../../generated/labs/mathematics/vectorMath';
 
 export const createLightScene:SceneFactory<LightParameters>=(engine,canvas)=>{
   const scene=new Scene(engine);
@@ -23,9 +25,18 @@ export const createLightScene:SceneFactory<LightParameters>=(engine,canvas)=>{
     const fill=new HemisphericLight('fill',Vector3.Up(),scene);fill.intensity=.25;fill.diffuse=new Color3(.55,.7,1);fill.groundColor=new Color3(.15,.19,.3);fill.specular=Color3.Black();
     const marker=MeshBuilder.CreateSphere('source-marker',{diameter:.2,segments:12},scene);
     const markerMat=new StandardMaterial('marker',scene);markerMat.disableLighting=true;markerMat.emissiveColor=new Color3(1,.75,.22);marker.material=markerMat;
-    const guide=MeshBuilder.CreateLines('direction-guide',{points:[Vector3.Zero(),new Vector3(0,-1,1)],updatable:true},scene);guide.color=new Color3(1,.75,.22);
+    const guideLines=(p:LightParameters)=>{
+      const [start,end]=directionGuide(p);
+      return [[start,end],...vectorArrowhead(start,end)].map(line=>line.map(v=>new Vector3(...v)));
+    };
+    const coneLines=(p:LightParameters)=>spotGuide(p).lines.map(line=>line.map(v=>new Vector3(...v)));
+    const guide=MeshBuilder.CreateLineSystem('direction-guide',{lines:guideLines(defaults()),updatable:true},scene);
+    guide.color=new Color3(1,.75,.22);guide.isPickable=false;
+    const cone=MeshBuilder.CreateLineSystem('spot-section-guide',{lines:coneLines(defaults('spot')),updatable:true},scene);
+    cone.color=new Color3(1,.75,.22);cone.isPickable=false;cone.setEnabled(false);
+    marker.isPickable=false;
     return {scene,update(p){
-      const direction=new Vector3(...ray(p.azimuth)).normalize();
+      const direction=new Vector3(...unitRay(p.azimuth));
       const position=new Vector3(p.x,p.height,-2);
       hemi.direction.copyFrom(direction.negate());hemi.groundColor=Color3.FromHexString(p.ground);
       directional.direction.copyFrom(direction);
@@ -38,10 +49,10 @@ export const createLightScene:SceneFactory<LightParameters>=(engine,canvas)=>{
       fill.setEnabled(p.fill);
       const local=p.kind==='point'||p.kind==='spot';
       marker.position.copyFrom(position);marker.setEnabled(local&&p.enabled);
-      const start=p.kind==='spot'?position:direction.scale(-3).add(new Vector3(0,1,0));
-      const end=p.kind==='hemispheric'?start.add(direction.negate().scale(2)):start.add(direction.scale(2));
-      MeshBuilder.CreateLines('direction-guide',{points:[start,end],instance:guide},scene);
+      MeshBuilder.CreateLineSystem('direction-guide',{lines:guideLines(p),instance:guide},scene);
       guide.setEnabled(p.kind!=='point'&&p.enabled);
+      MeshBuilder.CreateLineSystem('spot-section-guide',{lines:coneLines(p),instance:cone},scene);
+      cone.setEnabled(p.kind==='spot'&&p.enabled);
     },resetView(){camera.setTarget(new Vector3(0,.8,0));camera.alpha=-Math.PI/3;camera.beta=Math.PI/3;camera.radius=10;camera.inertialAlphaOffset=0;camera.inertialBetaOffset=0;camera.inertialRadiusOffset=0;}};
   }catch(error){scene.dispose();throw error;}
 };

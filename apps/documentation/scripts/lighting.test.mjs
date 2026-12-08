@@ -7,3 +7,35 @@ test('90 degree full cone has radius equal to axial distance',()=>assert.ok(Math
 test('RGB components are normalized',()=>assert.deepEqual(rgb('#ff0080'),[1,0,128/255]));
 test('local lights expose range and spot angle',()=>{assert.match(lightCode(defaults('point')), /key.range = 10/);assert.match(lightCode(defaults('spot')), /55 \* Math.PI \/ 180/);assert.doesNotMatch(lightCode(defaults('directional')), /key.range/);});
 test('hemisphere code includes ground and fill state',()=>{const c=lightCode(defaults('hemispheric',true));assert.match(c,/key.groundColor/);assert.match(c,/fill.setEnabled\(true\)/);});
+
+import {unitRay,spotGuide,directionGuide,diffuseFactor} from '../../../labs/lighting/lightModel.ts';
+const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-9,a+' != '+b);
+const sub=(a,b)=>a.map((x,i)=>x-b[i]);
+const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
+test('spot cross section is perpendicular to the actual light direction',()=>{
+ for(const azimuth of [-180,-90,0,45,90,180])for(const angle of [20,55,100]){
+  const p={...defaults('spot'),x:2,height:5,azimuth,angle};
+  const d=unitRay(azimuth),g=spotGuide(p);
+  close(Math.hypot(...d),1);close(dot(sub(g.center,g.origin),d),3);
+  assert.equal(g.lines[0].length,33);assert.equal(g.lines.length,5);
+  for(const point of g.lines[0]){
+   close(dot(sub(point,g.origin),d),3);
+   close(Math.hypot(...sub(point,g.center)),coneRadius(3,angle));
+  }
+  assert.ok(Math.hypot(...sub(g.lines[0][0],g.lines[0][32]))<1e-9);
+  for(const [origin,end] of g.lines.slice(1)){assert.deepEqual(origin,g.origin);close(Math.hypot(...sub(end,g.center)),g.radius);}
+ }
+});
+test('direction guide distinguishes emitted rays and hemisphere sky',()=>{
+ for(const azimuth of [-90,0,90]){
+  const d=unitRay(azimuth);
+  for(const kind of ['directional','spot','hemispheric']){
+   const p={...defaults(kind),azimuth};const [a,b]=directionGuide(p);
+   close(dot(sub(b,a),d),kind==='hemispheric'?-2:3);
+   if(kind==='spot')assert.deepEqual(a,[0,4,-2]);
+  }
+ }
+});
+test('diffuse teaching factor uses direction toward light',()=>{
+ close(diffuseFactor(0),1);close(diffuseFactor(60),.5);close(diffuseFactor(90),0);assert.equal(diffuseFactor(120),0);
+});

@@ -146,6 +146,15 @@ async function auditVisuals(browser,address,output){
        await lab.getByRole('status').filter({hasText:'Параметры совпали.'}).waitFor();
        await settle();await capture('target');
       }
+      if(item.id==='BEG-V051'){
+       await lab.getByRole('slider',{name:'Полный угол конуса',exact:true}).press('Home');await settle();await capture('cone-20');
+       await lab.getByRole('slider',{name:'Полный угол конуса',exact:true}).press('End');await settle();await capture('cone-100');
+      }else if(item.id==='BEG-V045'){
+       await lab.getByRole('slider',{name:'Азимут направления',exact:true}).press('End');await settle();await capture('azimuth-180');
+      }else if(item.id==='BEG-V050'){
+       await lab.getByRole('slider',{name:'Положение X',exact:true}).press('Home');await settle();await capture('position-left');
+       await lab.getByRole('slider',{name:'Положение X',exact:true}).press('End');await settle();await capture('position-right');
+      }
       await lab.getByRole('button',{name:isManual?'Освободить сцену':'Остановить 3D',exact:true}).click();
       assert.equal(await canvas.count(),0);
      }else{
