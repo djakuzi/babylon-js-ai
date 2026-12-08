@@ -6,10 +6,18 @@ const source=readFileSync(new URL('../../../docs/project/workflow/foundation-vis
 test('visual capture inventory has stable unique placement IDs and valid source routes',()=>{
  const entries=parseInventory(source);
  assert.equal(entries.length,74);
- assert.equal(entries.filter(x=>x.kind==='mermaid').length,10);
- assert.equal(entries.filter(x=>x.kind==='inline').length,1);
+ assert.equal(entries.filter(x=>x.kind==='mermaid').length,7);
+ assert.deepEqual(entries.filter(x=>x.kind==='inline').map(x=>x.id),['BEG-V005','BEG-V008','BEG-V041','BEG-V065']);
  assert.equal(entries.filter(x=>x.kind==='component').length,63);
  for(const entry of entries)assert.match(entry.route,/^learn\/beginner\/beginner-[a-z0-9-]+\/$/);
+ // The inventory is the source of placement kinds, but its assertions must also track MDX.
+ const registry=JSON.parse(readFileSync(new URL('../../../curriculum/beginner/registry.json',import.meta.url),'utf8'));
+ for(const module of registry.modules)for(const lesson of module.lessons){
+  const placements=entries.filter(x=>x.route==='learn/beginner/'+lesson.id+'/');
+  const mdx=readFileSync(new URL('../../../curriculum/beginner/'+module.id+'/'+lesson.id+'.mdx',import.meta.url),'utf8');
+  assert.equal(placements.filter(x=>x.kind==='mermaid').length,(mdx.match(/^```mermaid\s*$/gm)||[]).length,lesson.id+' Mermaid count');
+  assert.equal(placements.filter(x=>x.kind==='inline').length,(mdx.match(/<svg\b[^>]*\brole="img"/g)||[]).length,lesson.id+' inline SVG count');
+ }
 });
 test('malformed or missing inventory rows fail instead of silently reducing coverage',()=>{
  assert.throws(()=>parseInventory(source.replace('| BEG-V001 |','| BEG-V001 | invalid |')),/Unrecognized inventory row/);

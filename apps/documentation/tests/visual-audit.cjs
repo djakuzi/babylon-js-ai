@@ -31,16 +31,58 @@ async function captureVariants(lab,item,capture){
   const resolution=lab.getByRole('slider',{name:'Разрешение сетки'});
   await resolution.press('Home');await capture('resolution-min');
   await resolution.press('End');await capture('resolution-max');
+  // Exercise an independently calculated subpixel transition, not just endpoint screenshots.
+  await resolution.press('Home');
+  const offset=lab.getByRole('slider',{name:'Смещение треугольника'});
+  await offset.press('Home');for(let i=0;i<15;i++)await offset.press('ArrowRight');
+  const grid=lab.getByRole('img',{name:'Дискретная сетка пикселей',exact:true});
+  const covered=()=>grid.locator('rect[stroke]').evaluateAll(nodes=>nodes.flatMap((n,i)=>n.getAttribute('fill')==='#63cdb6'?[i]:[]));
+  for(const [step,expected] of [[0,[7,8,14,15,20,26]],[1,[7,8,14,15,20,26]],[2,[7,8,14,15,20,21,26]],[3,[7,8,14,15,20,21,26]]]){
+   if(step)await offset.press('ArrowRight');
+   assert.ok(Math.abs(Number(await offset.inputValue())-step/100)<1e-8);
+   assert.deepEqual(await covered(),expected);
+   await lab.getByRole('status').filter({hasText:'Закрашено '+expected.length+' из 36 ячеек.'}).waitFor();
+  }
+  await capture('offset-transition');
+  await lab.getByRole('checkbox',{name:'Контур исходной формы'}).uncheck();assert.equal(await grid.locator('polygon').count(),0);
+  await lab.getByRole('button',{name:'Сброс',exact:true}).click();
+  assert.equal(await resolution.inputValue(),'12');assert.equal(Number(await offset.inputValue()),0);
+  assert.equal(await grid.locator('polygon').count(),1);
+  await lab.getByRole('status').filter({hasText:'Закрашено 28 из 144 ячеек.'}).waitFor();
  }else if(item.id==='BEG-V004'){
   for(let i=1;i<4;i++){
    await lab.getByRole('button',{name:'Следующий этап',exact:true}).click();
+   await lab.getByRole('heading',{name:['Сцена','Проекция','Растеризация','Изображение'][i],exact:true}).waitFor();
+   if(i>=2)await lab.getByRole('status').filter({hasText:'Покрыто 23 из 144 центров ячеек.'}).waitFor();
    await capture('stage-'+(i+1));
   }
+  assert.ok(await lab.getByRole('button',{name:'Следующий этап',exact:true}).isDisabled());
+  await lab.getByRole('button',{name:'Назад',exact:true}).click();
+  await lab.getByRole('heading',{name:'Растеризация',exact:true}).waitFor();
+  await lab.getByRole('button',{name:'Сброс',exact:true}).click();
+  await lab.getByRole('heading',{name:'Сцена',exact:true}).waitFor();
+  assert.ok(await lab.getByRole('button',{name:'Назад',exact:true}).isDisabled());
  }else if(item.id==='BEG-V011'){
   const z=lab.getByRole('slider',{name:'Z в LH'});
   await z.press('End');await capture('lh-positive-z');
   await lab.getByRole('button',{name:'Right-handed',exact:true}).click();await capture('rh-positive-lh-z');
   await z.press('Home');await capture('rh-negative-lh-z');
+  // At fixed physical Z the marker is invariant, while its coordinate and +Z arrow change.
+  const diagram=lab.getByRole('img');
+  const marker=()=>diagram.locator('circle[r="6"]').evaluate(n=>[n.getAttribute('cx'),n.getAttribute('cy')]);
+  const axis=()=>diagram.getByText('+Z',{exact:true}).evaluate(n=>[n.getAttribute('x'),n.getAttribute('y')]);
+  for(const value of [-2,0,2]){
+   await lab.getByRole('button',{name:'Left-handed',exact:true}).click();
+   await z.press('Home');for(let i=0;i<value+3;i++)await z.press('ArrowRight');
+   const before=await marker(),axisBefore=await axis();
+   await lab.getByRole('status').filter({hasText:'P = (1, 1, '+value+')'}).waitFor();
+   await lab.getByRole('button',{name:'Right-handed',exact:true}).click();
+   assert.deepEqual(await marker(),before);assert.notDeepEqual(await axis(),axisBefore);
+   await lab.getByRole('status').filter({hasText:'P = (1, 1, '+(-value)+')'}).waitFor();
+   if(value===0)await capture('rh-zero');
+  }
+  await lab.getByRole('button',{name:'Сброс',exact:true}).click();
+  assert.equal(await z.inputValue(),'2');assert.equal(await lab.getByRole('button',{name:'Left-handed',exact:true}).getAttribute('aria-pressed'),'true');
  }else if(item.id==='BEG-V016'){
   const angle=lab.getByRole('slider',{name:'Угол в градусах'});
   await angle.press('Home');await capture('negative-full-turn');
@@ -165,10 +207,38 @@ async function auditVisuals(browser,address,output){
        await liveCanvas.screenshot({path:path.join(output,canvasName),animations:'disabled',timeout:30000});
        row.files.push(canvasName);
       }
-      await lab.scrollIntoViewIfNeeded();
-      // Keep original layout, navigation and visual content; do not hide defects.
       const name=mode.name+'-'+item.id+'-'+state+'.png';
-      await lab.screenshot({path:path.join(output,name),animations:'disabled',timeout:30000});
+      // Long static sections can contain the sticky navbar in an element screenshot.
+      // Keep a genuine viewport image with the navbar, then capture the full section
+      // at document scroll origin. No CSS override and no hidden navigation.
+      const staticEvidence=mode.name.startsWith('mobile')&&['BEG-V001','BEG-V004','BEG-V011','BEG-V016'].includes(item.id);
+      if(staticEvidence){
+       await lab.evaluate(el=>{
+        const nav=document.querySelector('.navbar');
+        const bottom=Math.max(0,nav?.getBoundingClientRect().bottom||0);
+        window.scrollTo({top:window.scrollY+el.getBoundingClientRect().top-bottom-12,behavior:'instant'});
+       });
+       await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+       const geometry=await lab.evaluate(el=>{
+        const heading=el.querySelector('h2'),nav=document.querySelector('.navbar');
+        const r=heading.getBoundingClientRect(),navBottom=Math.max(0,nav?.getBoundingClientRect().bottom||0);
+        const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+        return {headingTop:r.top,headingBottom:r.bottom,navBottom,viewportHeight:innerHeight,headingHit:heading.contains(hit),sectionHeight:el.getBoundingClientRect().height};
+       });
+       (row.viewportEvidence??=[]).push({state,...geometry});
+       const viewportName=mode.name+'-'+item.id+'-'+state+'-viewport.png';
+       await page.screenshot({path:path.join(output,viewportName),animations:'disabled'});
+       row.files.push(viewportName);
+       assert.ok(geometry.headingTop>=geometry.navBottom&&geometry.headingBottom<=geometry.viewportHeight&&geometry.headingHit,'Heading is obscured in the real viewport');
+       await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+       await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+       const box=await lab.boundingBox();
+       assert.ok(box&&box.x>=0&&box.y>=geometry.navBottom,'Expected section below navbar at document origin');
+       await page.screenshot({fullPage:true,clip:box,path:path.join(output,name),animations:'disabled',timeout:30000});
+      }else{
+       await lab.scrollIntoViewIfNeeded();
+       await lab.screenshot({path:path.join(output,name),animations:'disabled',timeout:30000});
+      }
       row.files.push(name);
      };
      const manual=lab.getByRole('button',{name:'Создать сцену',exact:true});
