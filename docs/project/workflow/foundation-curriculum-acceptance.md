@@ -31,16 +31,16 @@ slug: /project/workflow/foundation-curriculum-acceptance
 | introduction/cpu-gpu | BEG-V003 | ОК | ОК | НП | — |
 | introduction/graphics-apis | BEG-V005 | НП | Ч | НП | — |
 | introduction/babylon | BEG-V002 | НП | Ч | НП | — |
-| getting-started/setup | BEG-V008 | НП | НП | НП | — |
-| getting-started/first-scene | BEG-V006 | НП | НП | НП | — |
-| getting-started/first-mesh | Не найдено при инвентаризации | НП | НП | НП | — |
-| getting-started/minimal-app | BEG-V007 | НП | НП | НП | — |
+| getting-started/setup | BEG-V008 | Ч | Ч | НП | — |
+| getting-started/first-scene | BEG-V006 | Ч | НП | НП | — |
+| getting-started/first-mesh | Не найдено при инвентаризации | Ч | Ч | НП | — |
+| getting-started/minimal-app | BEG-V007 | Ч | НП | НП | — |
 | engine-scene/engine | BEG-V017 | НП | НП | НП | — |
-| engine-scene/scene | Не найдено при инвентаризации | НП | НП | НП | — |
+| engine-scene/scene | Не найдено при инвентаризации | Ч | Ч | НП | — |
 | engine-scene/render-loop | BEG-V020 | НП | НП | НП | — |
-| engine-scene/lifecycle | BEG-V018, BEG-V019 | НП | НП | НП | — |
-| engine-scene/resize | BEG-V021 | НП | НП | НП | — |
-| engine-scene/dispose | Не найдено при инвентаризации | НП | НП | НП | — |
+| engine-scene/lifecycle | BEG-V018, BEG-V019 | Ч | ОК | НП | — |
+| engine-scene/resize | BEG-V021 | Ч | Ч | НП | — |
+| engine-scene/dispose | Не найдено при инвентаризации | Ч | Ч | НП | — |
 | mathematics/space | BEG-V009 | НП | НП | НП | — |
 | mathematics/axes | BEG-V010 | НП | НП | НП | — |
 | mathematics/handedness | BEG-V011 | НП | НП | НП | — |
@@ -162,3 +162,62 @@ console.log(samples, frameProjection());
 - CI [48123138871](https://github.com/djakuzi/babylon-js-ai/actions/runs/48123138871) на 4e94f973b50d979262bd91ac3c907d94d88804ca завершился failure в Verify: 235/235 тестов, 0 fail/skipped; lint/typecheck пройдены, сборка снова упала на CUR-034 (MDX details в camera-light-practice); downstream skipped.
 - CI [48123812811](https://github.com/djakuzi/babylon-js-ai/actions/runs/48123812811) на bd2119e6bd65bb1f5b432ac3d1b34e4e73850ab4, содержащем исправление CUR-034 и запрос visual audit: validate curriculum и npm ci success; Verify in_progress на момент проверки. Не считать исправление принятым до результата.
 - Локальная числовая часть не зависит от CI, но не закрывает визуальную проверку. П: 3 ОК; С: 2 ОК, 3 Ч; В: 0 ОК. Окончательная приёмка 0/72. Новые production-изменения не вносились; F05 в работе.
+
+
+## Getting Started и Engine & Scene — проверка сборки, API и моделей
+
+Срез проверенной сборки: bd2119e6bd65bb1f5b432ac3d1b34e4e73850ab4. [CI 48123812811](https://github.com/djakuzi/babylon-js-ai/actions/runs/48123812811), job verify 147682082943: success; из фактического журнала 235/235 тестов, 0 fail/skipped; валидация 72 уроков, lint, typecheck, production build сайта и обе автономные сборки пройдены. First Scene Vite build 56,01 с, Lunar Outpost 56,53 с (время CI, не производительность приложения). Артефакт documentation-preview, ID 16197636373, существует и не просрочен. CUR-034 закрыт на этом SHA. Browser, routes, laboratories и четыре visual jobs in_progress на момент проверки; визуальные оценки не выставлялись. Последующий коммит 9c6d7c1 изменил только журнал; доказательства сборки относятся к проверенному SHA, не к произвольному head.
+
+### Getting Started
+
+- setup — П Ч, С Ч. В CI выполнены npm ci и npm run build автономного examples/first-scene. Проверены scripts.dev=vite, scripts.build=tsc --noEmit && vite build, scripts.preview=vite preview; закреплены Babylon.js 9.38.1, TypeScript 5.9.3, Vite 7.2.2. Независимый разбор: npm восстанавливает зависимости, tsc проверяет типы, Vite формирует JS/CSS/HTML, браузер исполняет JS, Engine управляет графическим backend. В index.html title не является частью сцены и изменение его не должно менять геометрию. Остаток: запуск dev/preview, изменение title, Console и видимый куб, фактическое исследование dist, BEG-V008.
+- first-scene — П Ч, С НП. Успешная сборка полной фабрики подтверждает совместимость использованных API, но не выполнение сокращённого каркаса из MDX. CI тест 84 проверил генератор фрагмента с отключением Mesh/Light, масштабом и светлым фоном. Это не фактический рендер пустой сцены. Остаток: заменить main.ts учебным каркасом, проверить 0 Mesh, активную camera, clearColor, CSS и Console, BEG-V006.
+- first-mesh — П Ч, С Ч. CI NullEngine тест 22 из babylon-geometry.test.mjs действительно создал кубы, проверил локальную сторону 1,5, мировую 3, сторону малого 0,75 и зазор 0,125. В отдельной части того же теста созданы кубы 1 и 2, позиции −2 и 2, масштаб малого 2, обе мировые стороны 2, зазор 2. Сравнение мировых габаритов успешно; тесты 82/83 подтвердили преобразование sizeScale. Это исполнение числовой части, не независимая визуальная работа. Остаток: материалы разных цветов, видимый результат, восстановление учебного main.ts. Отдельное визуальное место отсутствует в инвентаре, требуется решение по иллюстрации.
+- minimal-app — П Ч, С НП. Сборка автономного приложения подтверждена. Проверка исходника main.ts (blob ab6aba355f79133c4174148a607f7fa02cfd9f8a) и world.ts (73ee2856aed43650429d827a0d0390b353e0889d): фабрика не запускает цикл; единственный render callback принадлежит main.ts; исключение фабрики приводит к освобождению Engine, исключение создания мира — Scene; очистка снимает pagehide и resize. Пять намеренно внесённых дефектов и добавление второго Mesh в самостоятельном приложении не исполнены. Остаток: эти эксперименты и BEG-V007.
+
+### Engine & Scene
+
+- engine — П НП, С НП. Сборка не подтверждает создание графического контекста и фактический antialiasing. Остаток: запуски true/false, измерения buffer и webGLVersion, два изображения края, BEG-V017.
+- scene — П Ч, С Ч. CI тесты 36, 37, 43 с NullEngine подтвердили сохранение зарегистрированных Mesh при отключении, независимость isVisible/visibility и удаление из коллекции при dispose; тест 43 проверил переход 2 Mesh/48 вершин/72 индекса → те же суммы при выключении → 1 Mesh/24 вершины/36 индексов после удаления. Остаток: отдельное приложение с кнопкой включения второго куба, фактические кадры и снятие подписки. Отдельная визуализация не инвентаризирована.
+- render-loop — П НП, С НП. Нельзя считать тест чистой модели жизненного цикла проверкой счётчика настоящих scene.render(). Остаток: Pause/Resume и замеры в видимой вкладке; BEG-V020.
+- lifecycle — П Ч, С ОК (концептуальная задача). Независимое решение для модального окна: UI владеет DOM canvas, экземпляр просмотрщика владеет собственными Engine, Scene, callback render и внешней resize-подпиской. Открытие создаёт ровно один набор, закрытие сначала отменяет callback и подписку, затем освобождает Scene и Engine; второе открытие создаёт новые ссылки. При общем Engine модальное окно освобождает только свою Scene и подписки, Engine остаётся у внешнего владельца. Для проверки выполнена точная каноническая lifecycleModel.ts (blob d18699d662e7935112c62e7f9640af77d6361951) локально в Node 22.16.0 с type stripping; hash-object совпал. Два независимых цикла без reset, в каждом engine → scene → start → stop → start → stop → dispose-scene → dispose-engine. Все 16 переходов проверены по четырём счётчикам, четыре попытки dispose-scene при running отклонены, после каждого цикла 0/0/0/0. В CI тесты 77–80 прошли. Пример subscribeResize с реальным DOM/Engine не исполнен; остаток также BEG-V018/019 и фактический UI.
+- resize — П Ч, С Ч. Точная resizeMath.ts (blob 27e78460f40562cddc0b9d154280888aba1f0f70) исполнена локально; hash-object совпал. Подтверждены 921600 и 3686400 байт при CSS 640×360, DPR 1/2, scale 1. В дополнительном расчёте для контейнера 640×360, CSS 70/100%, DPR 1, scale=1/hardwareScaling получены следующие значения.
+
+| CSS | Hardware scaling | Расчётный буфер | Пиксели | RGBA8 байт |
+| --- | ---: | --- | ---: | ---: |
+| 448×360 | 1 | 448×360 | 161280 | 645120 |
+| 448×360 | 2 | 224×180 | 40320 | 161280 |
+| 640×360 | 1 | 640×360 | 230400 | 921600 |
+| 640×360 | 2 | 320×180 | 57600 | 230400 |
+
+Дополнительно проверено сохранение пропорций resolutionDiagram для обоих размеров и DPR 1/2/3 (6 комбинаций). CI тест 81 прошёл. Это расчёт, не четыре измерения Babylon.js. Остаток: настоящий ResizeObserver, размеры canvas/буфера, очистка подписки, проекция, BEG-V021.
+- dispose — П Ч, С Ч. Контрольный поток исходного учебного dispose выполнен в Node с инструментированными заменителями window, Engine и Scene; не с Babylon.js. В двух сценариях (нормальное завершение и намеренное исключение scene.dispose) двойной вызов дал ровно один порядок unsubscribe → stop → scene.dispose → engine.dispose; во втором сценарии assert.throws подтвердил исключение, finally выполнен. CI тесты 111/112 подтверждают независимую общую модель cleanup при отказе и повторном запуске, а не отсутствие утечек GPU. Остаток: кнопка, реальный DOM, цикл, фактическое освобождение ресурсов и решение о визуальном материале.
+
+### Воспроизведение независимых вычислений
+
+Из корня репозитория, Node 22, ESM с --experimental-strip-types:
+
+```js
+import assert from 'node:assert/strict';
+import {initial, transition, resources} from './labs/engine-scene/lifecycleModel.ts';
+import {idealBuffer, resolutionDiagram} from './labs/engine-scene/resizeMath.ts';
+let state=initial();
+const actions=['engine','scene','start','stop','start','stop','dispose-scene','dispose-engine'];
+const expected=[[1,0,0,0],[1,1,0,1],[1,1,1,1],[1,1,0,1],[1,1,1,1],[1,1,0,1],[1,0,0,0],[0,0,0,0]];
+for(let cycle=0;cycle<2;cycle++){
+  for(const [i,action] of actions.entries()){
+    state=transition(state,action);
+    assert.deepEqual(Object.values(resources(state.phase)),expected[i]);
+    if(state.phase==='running')assert.equal(transition(state,'dispose-scene').phase,'running');
+  }
+  assert.equal(state.completed,true);
+}
+for(const width of [448,640])for(const scaling of [1,2])
+  console.log(idealBuffer(width,360,1,1/scaling));
+for(const width of [448,640])for(const dpr of [1,2,3]){
+  const d=resolutionDiagram(width,360,dpr,1);
+  assert.ok(Math.abs(d.width/d.height-width/360)<1e-9);
+}
+```
+
+Итог на данный момент: П ОК 3, Ч 8; С ОК 3, Ч 8; В ОК 0. Окончательная приёмка 0/72. Никаких изменений production-кода, зависимостей или программы на этом шаге. Локальный checkout по-прежнему недоступен (DNS github.com); браузерные проверки не заменены предположениями.
