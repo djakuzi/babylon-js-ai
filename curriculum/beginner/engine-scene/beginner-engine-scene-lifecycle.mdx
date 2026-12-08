@@ -17,16 +17,50 @@ Frontend-разработчик привык к mount и unmount. Графиче
 
 ## Последовательность владения
 
-```mermaid
-flowchart TD
-  A["Canvas доступен"] --> B["Engine создан"]
-  B --> C["Scene и объекты созданы"]
-  C --> D["Подписки и цикл подключены"]
-  D --> E["Работа / пауза / возобновление"]
-  E --> F["Остановить цикл и убрать внешние подписки"]
-  F --> G["Освободить Scene"]
-  G --> H["Освободить Engine, если он принадлежит приложению"]
-```
+<figure style={{margin: '1.5rem 0', textAlign: 'center'}}>
+  <svg viewBox="0 0 320 612" width="100%" role="img" aria-label="Создание, работа и освобождение Engine, Scene и подписок" style={{maxWidth: 480, height: 'auto', display: 'block', margin: '0 auto'}}>
+    <g data-diagram-node="">
+      <rect x="24" y="8" width="272" height="58" rx="7" fill="currentColor" fillOpacity=".045" stroke="currentColor" strokeOpacity=".65" />
+      <text x="160" y="42" textAnchor="middle" fill="currentColor" fontSize="14"><tspan x="160">Canvas доступен</tspan></text>
+    </g>
+    <path d="M160 66 L160 84 M156.64 77.86 L160 84 L163.36 77.86" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    <g data-diagram-node="">
+      <rect x="24" y="84" width="272" height="58" rx="7" fill="currentColor" fillOpacity=".10" stroke="currentColor" strokeOpacity=".65" />
+      <text x="160" y="118" textAnchor="middle" fill="currentColor" fontSize="14"><tspan x="160">Engine создан</tspan></text>
+    </g>
+    <path d="M160 142 L160 160 M156.64 153.86 L160 160 L163.36 153.86" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    <g data-diagram-node="">
+      <rect x="24" y="160" width="272" height="58" rx="7" fill="currentColor" fillOpacity=".045" stroke="currentColor" strokeOpacity=".65" />
+      <text x="160" y="185" textAnchor="middle" fill="currentColor" fontSize="14"><tspan x="160">Scene и объекты</tspan><tspan x="160" dy="18">созданы</tspan></text>
+    </g>
+    <path d="M160 218 L160 236 M156.64 229.86 L160 236 L163.36 229.86" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    <g data-diagram-node="">
+      <rect x="24" y="236" width="272" height="58" rx="7" fill="currentColor" fillOpacity=".045" stroke="currentColor" strokeOpacity=".65" />
+      <text x="160" y="261" textAnchor="middle" fill="currentColor" fontSize="14"><tspan x="160">Подключены</tspan><tspan x="160" dy="18">подписки и цикл</tspan></text>
+    </g>
+    <path d="M160 294 L160 312 M156.64 305.86 L160 312 L163.36 305.86" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    <g data-diagram-node="">
+      <rect x="24" y="312" width="272" height="58" rx="7" fill="currentColor" fillOpacity=".045" stroke="currentColor" strokeOpacity=".65" />
+      <text x="160" y="337" textAnchor="middle" fill="currentColor" fontSize="14"><tspan x="160">Работа / пауза</tspan><tspan x="160" dy="18">/ возобновление</tspan></text>
+    </g>
+    <path d="M160 370 L160 388 M156.64 381.86 L160 388 L163.36 381.86" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    <g data-diagram-node="">
+      <rect x="24" y="388" width="272" height="58" rx="7" fill="currentColor" fillOpacity=".045" stroke="currentColor" strokeOpacity=".65" />
+      <text x="160" y="413" textAnchor="middle" fill="currentColor" fontSize="14"><tspan x="160">Остановить цикл</tspan><tspan x="160" dy="18">Снять внешние подписки</tspan></text>
+    </g>
+    <path d="M160 446 L160 464 M156.64 457.86 L160 464 L163.36 457.86" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    <g data-diagram-node="">
+      <rect x="24" y="464" width="272" height="58" rx="7" fill="currentColor" fillOpacity=".045" stroke="currentColor" strokeOpacity=".65" />
+      <text x="160" y="498" textAnchor="middle" fill="currentColor" fontSize="14"><tspan x="160">Освободить Scene</tspan></text>
+    </g>
+    <path d="M160 522 L160 540 M156.64 533.86 L160 540 L163.36 533.86" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    <g data-diagram-node="">
+      <rect x="24" y="540" width="272" height="58" rx="7" fill="currentColor" fillOpacity=".045" stroke="currentColor" strokeOpacity=".65" />
+      <text x="160" y="565" textAnchor="middle" fill="currentColor" fontSize="14"><tspan x="160">Освободить Engine</tspan><tspan x="160" dy="18">если мы им владеем</tspan></text>
+    </g>
+  </svg>
+  <figcaption>При закрытии сначала остановите работу и внешние подписки. Затем освободите Scene и только принадлежащий вашему приложению Engine.</figcaption>
+</figure>
 
 Ресурс имеет владельца: код, который отвечает за его создание и завершение. В самостоятельном first-scene точка входа владеет Engine и сценой. В лабораториях владелец — SceneCanvas. Сама фабрика сцены не запускает цикл, поэтому не конкурирует с владельцем.
 

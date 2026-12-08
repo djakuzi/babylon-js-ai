@@ -28,14 +28,41 @@ Babylon.js — графический движок для web-приложени
 
 Это карта понятий, не их полная спецификация. Каждый компонент будет подробно разобран в отдельном модуле.
 
-```mermaid
-flowchart TD
-    A["Engine"] --> B["Scene"]
-    B --> C["Mesh"]
-    B --> D["Camera"]
-    B --> E["Light"]
-    C --> F["Material"]
-```
+<figure style={{margin: '1.5rem 0', textAlign: 'center'}}>
+  <svg viewBox="0 0 320 306" width="100%" role="img" aria-label="Engine обслуживает Scene; в Scene находятся Mesh, Camera и Light; Mesh использует Material" style={{maxWidth: 480, height: 'auto', display: 'block', margin: '0 auto'}}>
+    <g data-diagram-node="">
+      <rect x="104" y="8" width="112" height="48" rx="7" fill="currentColor" fillOpacity=".045" stroke="currentColor" strokeOpacity=".65" />
+      <text x="160" y="37" textAnchor="middle" fill="currentColor" fontSize="14"><tspan x="160">Engine</tspan></text>
+    </g>
+    <path d="M160 56 L160 82 M156.64 75.86 L160 82 L163.36 75.86" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    <g data-diagram-node="">
+      <rect x="104" y="82" width="112" height="48" rx="7" fill="currentColor" fillOpacity=".10" stroke="currentColor" strokeOpacity=".65" />
+      <text x="160" y="111" textAnchor="middle" fill="currentColor" fontSize="14"><tspan x="160">Scene</tspan></text>
+    </g>
+    <path d="M160 130 V148 H54 V164 M160 148 V164 M160 148 H266 V164" fill="none" stroke="currentColor" strokeWidth="1.5" />
+    <path d="M54 164 L54 172 M50.64 165.86 L54 172 L57.36 165.86" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    <g data-diagram-node="">
+      <rect x="4" y="172" width="100" height="48" rx="7" fill="currentColor" fillOpacity=".045" stroke="currentColor" strokeOpacity=".65" />
+      <text x="54" y="201" textAnchor="middle" fill="currentColor" fontSize="14"><tspan x="54">Mesh</tspan></text>
+    </g>
+    <path d="M160 164 L160 172 M156.64 165.86 L160 172 L163.36 165.86" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    <g data-diagram-node="">
+      <rect x="110" y="172" width="100" height="48" rx="7" fill="currentColor" fillOpacity=".045" stroke="currentColor" strokeOpacity=".65" />
+      <text x="160" y="201" textAnchor="middle" fill="currentColor" fontSize="14"><tspan x="160">Camera</tspan></text>
+    </g>
+    <path d="M266 164 L266 172 M262.64 165.86 L266 172 L269.36 165.86" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    <g data-diagram-node="">
+      <rect x="216" y="172" width="100" height="48" rx="7" fill="currentColor" fillOpacity=".045" stroke="currentColor" strokeOpacity=".65" />
+      <text x="266" y="201" textAnchor="middle" fill="currentColor" fontSize="14"><tspan x="266">Light</tspan></text>
+    </g>
+    <path d="M54 220 L54 246 M50.64 239.86 L54 246 L57.36 239.86" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    <g data-diagram-node="">
+      <rect x="4" y="246" width="100" height="48" rx="7" fill="currentColor" fillOpacity=".045" stroke="currentColor" strokeOpacity=".65" />
+      <text x="54" y="275" textAnchor="middle" fill="currentColor" fontSize="14"><tspan x="54">Material</tspan></text>
+    </g>
+  </svg>
+  <figcaption>Engine обслуживает графический контекст, Scene объединяет объекты, наблюдателя и источники света. Mesh может ссылаться на Material; общий материал не является дочерним Mesh.</figcaption>
+</figure>
 
 Engine и Scene не взаимозаменяемы: один управляет графической инфраструктурой, другая описывает конкретный мир. Камера и свет сами по себе не являются обязательной видимой геометрией. Материал можно использовать у нескольких объектов.
 

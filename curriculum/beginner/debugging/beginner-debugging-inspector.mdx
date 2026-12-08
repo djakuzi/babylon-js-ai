@@ -19,13 +19,35 @@ import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
 
 Откройте [Babylon.js Playground](https://playground.babylonjs.com/) с примером, содержащим видимый Mesh. Запишите версию движка, если она доступна: Playground может использовать версию, отличную от закреплённой в standalone. Включите Inspector на панели инструментов. В Scene Explorer найдите объекты, камеры, источники и материалы. Выберите Mesh: панель Properties покажет доступные свойства. В Stats доступны показатели сцены, а Debug содержит диагностические инструменты. Названия и расположение отдельных панелей зависят от версии.
 
-```mermaid
-flowchart TD
- A["Scene Explorer: найти объект"] --> B["Properties: прочитать значения"]
- B --> C["Изменить один параметр"]
- C --> D["Проверить эффект"]
- D --> E["Перенести исправление в исходный код"]
-```
+<figure style={{margin: '1.5rem 0', textAlign: 'center'}}>
+  <svg viewBox="0 0 320 384" width="100%" role="img" aria-label="Диагностический цикл Inspector" style={{maxWidth: 480, height: 'auto', display: 'block', margin: '0 auto'}}>
+    <g data-diagram-node="">
+      <rect x="24" y="8" width="272" height="58" rx="7" fill="currentColor" fillOpacity=".045" stroke="currentColor" strokeOpacity=".65" />
+      <text x="160" y="33" textAnchor="middle" fill="currentColor" fontSize="14"><tspan x="160">Scene Explorer</tspan><tspan x="160" dy="18">Найти объект</tspan></text>
+    </g>
+    <path d="M160 66 L160 84 M156.64 77.86 L160 84 L163.36 77.86" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    <g data-diagram-node="">
+      <rect x="24" y="84" width="272" height="58" rx="7" fill="currentColor" fillOpacity=".10" stroke="currentColor" strokeOpacity=".65" />
+      <text x="160" y="109" textAnchor="middle" fill="currentColor" fontSize="14"><tspan x="160">Properties</tspan><tspan x="160" dy="18">Прочитать значения</tspan></text>
+    </g>
+    <path d="M160 142 L160 160 M156.64 153.86 L160 160 L163.36 153.86" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    <g data-diagram-node="">
+      <rect x="24" y="160" width="272" height="58" rx="7" fill="currentColor" fillOpacity=".045" stroke="currentColor" strokeOpacity=".65" />
+      <text x="160" y="194" textAnchor="middle" fill="currentColor" fontSize="14"><tspan x="160">Изменить один параметр</tspan></text>
+    </g>
+    <path d="M160 218 L160 236 M156.64 229.86 L160 236 L163.36 229.86" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    <g data-diagram-node="">
+      <rect x="24" y="236" width="272" height="58" rx="7" fill="currentColor" fillOpacity=".045" stroke="currentColor" strokeOpacity=".65" />
+      <text x="160" y="270" textAnchor="middle" fill="currentColor" fontSize="14"><tspan x="160">Проверить эффект</tspan></text>
+    </g>
+    <path d="M160 294 L160 312 M156.64 305.86 L160 312 L163.36 305.86" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    <g data-diagram-node="">
+      <rect x="24" y="312" width="272" height="58" rx="7" fill="currentColor" fillOpacity=".045" stroke="currentColor" strokeOpacity=".65" />
+      <text x="160" y="337" textAnchor="middle" fill="currentColor" fontSize="14"><tspan x="160">Перенести исправление</tspan><tspan x="160" dy="18">в исходный код</tspan></text>
+    </g>
+  </svg>
+  <figcaption>Inspector помогает локализовать причину. Временное изменение в интерфейсе необходимо перенести в исходный код и повторно проверить после запуска.</figcaption>
+</figure>
 
 Редактирование живой сцены — эксперимент, а не автоматическое исправление исходного TypeScript. После перезагрузки изменения обычно исчезают, если вы не используете отдельный механизм сохранения.
 

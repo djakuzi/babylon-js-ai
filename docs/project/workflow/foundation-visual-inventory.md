@@ -39,12 +39,12 @@ slug: /project/workflow/foundation-visual-inventory
 | ID | Урок (module/suffix) | Строка | Реализация / режим | Что проверить |
 | --- | --- | ---: | --- | --- |
 | BEG-V001 | introduction/graphics | 34 | RasterLab | Два SVG, одна исходная геометрия, pixel-center coverage, сетка, outline on/off, минимальное/максимальное разрешение |
-| BEG-V002 | introduction/babylon | 31 | Mermaid | Отношения объектов, Engine/Scene/Mesh и направление связей |
-| BEG-V003 | introduction/cpu-gpu | 51 | Mermaid | Поток данных и команд, не смешивать CPU и GPU ответственность |
+| BEG-V002 | introduction/babylon | 31 | Inline SVG | Отношения объектов, Engine/Scene/Mesh и направление связей |
+| BEG-V003 | introduction/cpu-gpu | 51 | Inline SVG | Поток данных и команд, не смешивать CPU и GPU ответственность |
 | BEG-V004 | introduction/frame | 22 | FrameExplorer | Четыре этапа одной формы, согласованность проекции и растеризации, шаги назад/вперёд |
 | BEG-V005 | introduction/graphics-apis | 20 | Inline SVG | Уровни API и движка, корректные отношения |
 | BEG-V006 | getting-started/first-scene | 68 | FirstSceneLab | Запуск, управление, соответствие коду, реальный кадр |
-| BEG-V007 | getting-started/minimal-app | 22 | Mermaid | Файлы и точка входа |
+| BEG-V007 | getting-started/minimal-app | 22 | Inline SVG | Файлы и точка входа |
 | BEG-V008 | getting-started/setup | 37 | Inline SVG | Инструменты и их ответственность |
 | BEG-V009 | mathematics/space | 26 | VectorLab: point | Положение точки, базис, камера и координатная сетка |
 | BEG-V010 | mathematics/axes | 43 | VectorLab: point | Метки осей, положительные/отрицательные направления, проекции |
@@ -54,8 +54,8 @@ slug: /project/workflow/foundation-visual-inventory
 | BEG-V014 | mathematics/vector-add | 22 | VectorLab: sum | Направление смещения, A+B, нулевой вектор |
 | BEG-V015 | mathematics/distance | 43 | VectorLab: distance | Длина AB, инвариант при общем переносе, нулевое расстояние |
 | BEG-V016 | mathematics/angles | 43 | AngleLab | Знаки, направление дуги, 0/±90/±180/±360°, единичная окружность |
-| BEG-V017 | engine-scene/engine | 20 | Mermaid | Engine, canvas и ответственность |
-| BEG-V018 | engine-scene/lifecycle | 20 | Mermaid | Последовательность создания и освобождения |
+| BEG-V017 | engine-scene/engine | 20 | Inline SVG | Engine, canvas и ответственность |
+| BEG-V018 | engine-scene/lifecycle | 20 | Inline SVG | Последовательность создания и освобождения |
 | BEG-V019 | engine-scene/lifecycle | 49 | LifecycleLab | Переходы жизненного цикла |
 | BEG-V020 | engine-scene/render-loop | 37 | FrameLoopLab | Ручной кадр, пауза, счётчик |
 | BEG-V021 | engine-scene/resize | 32 | ResizeLab | CSS-размер и буфер, пропорции |
@@ -101,11 +101,11 @@ slug: /project/workflow/foundation-visual-inventory
 | BEG-V061 | debugging/basic-metrics | 43 | MetricsLab | Реальные счётчики, условия измерения |
 | BEG-V062 | debugging/debug-transforms | 43 | BrokenScene | Диагностика transform |
 | BEG-V063 | debugging/inspect-objects | 40 | BrokenScene: inspect=true | Свойства объекта и наблюдаемая сцена |
-| BEG-V064 | debugging/inspector | 22 | Mermaid | Порядок диагностики Inspector |
+| BEG-V064 | debugging/inspector | 22 | Inline SVG | Порядок диагностики Inspector |
 | BEG-V065 | debugging/invisible-scene | 20 | Inline SVG | Дерево причин невидимости |
 | BEG-V066 | debugging/invisible-scene | 46 | BrokenScene | Неисправности, восстановление, наблюдаемые значения |
 | BEG-V067 | practice/architecture-scene | 22 | RelayWorkshop: architecture | Границы ответственности сцены |
-| BEG-V068 | practice/architecture-scene | 28 | Mermaid | Зависимости и порядок сборки |
+| BEG-V068 | practice/architecture-scene | 28 | Inline SVG | Зависимости и порядок сборки |
 | BEG-V069 | practice/camera-light-practice | 22 | RelayWorkshop: presentation | Камера, свет, читаемость композиции |
 | BEG-V070 | practice/geometry-composition | 35 | RelayWorkshop: composition | Примитивы, положение и композиция |
 | BEG-V071 | practice/reproduce | 22 | RelayWorkshop: reproduce | Воспроизведение эталона и критерии |
@@ -115,7 +115,7 @@ slug: /project/workflow/foundation-visual-inventory
 
 В трёх уроках (getting-started/first-mesh, engine-scene/dispose, engine-scene/scene) при первичном поиске не найдено отдельного встроенного визуального компонента или диаграммы. Проверить педагогическую необходимость иллюстрации и текстовые ссылки при F05.
 
-По текущим 74 местам: 7 Mermaid, 63 включения React-демонстраций/рубрики (24 разных компонента), 4 inline SVG (BEG-V005, BEG-V008 и BEG-V065 заменены при F05; ID сохранены). VectorLab используется шесть раз в четырёх режимах; CameraSimulator — в шести уроках; GeometryExplorer — в пяти; LightStudio — в семи; MaterialStudio — в восьми. 25 опорных лабораторных сценариев CI включают два режима SpacePivotLab. RasterLab содержит два SVG; FrameExplorer — четыре последовательных состояния SVG. Это ещё не инвентаризация всех дочерних объектов.
+По текущим 74 местам Beginner: 0 Mermaid, 63 включения React-демонстраций/рубрики (24 разных компонента), 11 inline SVG. Десять статических Mermaid-схем заменены при F05; ID сохранены. VectorLab используется шесть раз в четырёх режимах; CameraSimulator — в шести уроках; GeometryExplorer — в пяти; LightStudio — в семи; MaterialStudio — в восьми. 25 опорных лабораторных сценариев CI включают два режима SpacePivotLab. RasterLab содержит два SVG; FrameExplorer — четыре последовательных состояния SVG. Это ещё не инвентаризация всех дочерних объектов.
 
 ## Первые наблюдения по исходникам
 
@@ -351,3 +351,8 @@ VIS-016: проверены полноразмерные мобильные PNG 
 ### F05 — дополнение CUR-037 для GPU-снимков
 
 CI 48123812811, BEG-V027: в mobile-dark/light после изменения Wireframe navbar оказался даже внутри PNG canvas. Общий captureCanvas теперь явно позиционирует canvas ниже navbar, ждёт возобновления рендера, проверяет границы и попадание в canvas в пяти точках, сохраняет измерения. Применяется ко всем GPU-кадрам visual audit; отдельная viewport/section съёмка добавлена для BEG-V026 mobile. Не изменён runtime приложения. Подтверждение новым CI открыто.
+
+
+### F05 — системный CUR-035
+
+CI 48128578824 (f5affdb) при целевых hover/mouseout выявил одинаковый pageerror e.transition is not a function у всех семи оставшихся Mermaid: BEG-V002/003/007/017/018/064/068, обе desktop-темы. Три уже заменённые SVG (005/008/065) проходят тесты во всех четырёх режимах, минимальный эффективный шрифт 14,54 px на mobile, но BEG-V008 desktop-снимок содержит наложение navbar. Все семь оставшихся простых схем Beginner заменены на доступные статические SVG. Проверки hover/mouseout и эффективного размера расширены на все десять замен, запись viewport и section применяется к ним на desktop/mobile. Инвентарь сохраняет 74 ID; отдельный Mermaid runtime проекта вне Beginner не менялся. Повторный CI открыт.

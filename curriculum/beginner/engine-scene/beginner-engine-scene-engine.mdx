@@ -17,13 +17,35 @@ Engine связывает приложение с графической инф�
 
 ## От Canvas до GPU
 
-```mermaid
-flowchart TD
-  A["Canvas"] --> B["Engine"]
-  C["Scene"] --> B
-  B --> D["WebGL"]
-  D --> E["GPU"]
-```
+<figure style={{margin: '1.5rem 0', textAlign: 'center'}}>
+  <svg viewBox="0 0 320 316" width="100%" role="img" aria-label="Canvas и Scene связаны с Engine; Engine использует WebGL для команд GPU" style={{maxWidth: 480, height: 'auto', display: 'block', margin: '0 auto'}}>
+    <g data-diagram-node="">
+      <rect x="8" y="8" width="144" height="54" rx="7" fill="currentColor" fillOpacity=".045" stroke="currentColor" strokeOpacity=".65" />
+      <text x="80" y="31" textAnchor="middle" fill="currentColor" fontSize="14"><tspan x="80">Canvas</tspan><tspan x="80" dy="18">Область вывода</tspan></text>
+    </g>
+    <g data-diagram-node="">
+      <rect x="168" y="8" width="144" height="54" rx="7" fill="currentColor" fillOpacity=".045" stroke="currentColor" strokeOpacity=".65" />
+      <text x="240" y="31" textAnchor="middle" fill="currentColor" fontSize="14"><tspan x="240">Scene</tspan><tspan x="240" dy="18">Объекты и камера</tspan></text>
+    </g>
+    <path d="M80 62 V80 H160 M240 62 V80 H160" fill="none" stroke="currentColor" strokeWidth="1.5" />
+    <path d="M160 80 L160 96 M156.64 89.86 L160 96 L163.36 89.86" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    <g data-diagram-node="">
+      <rect x="104" y="96" width="112" height="52" rx="7" fill="currentColor" fillOpacity=".10" stroke="currentColor" strokeOpacity=".65" />
+      <text x="160" y="127" textAnchor="middle" fill="currentColor" fontSize="14"><tspan x="160">Engine</tspan></text>
+    </g>
+    <path d="M160 148 L160 174 M156.64 167.86 L160 174 L163.36 167.86" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    <g data-diagram-node="">
+      <rect x="104" y="174" width="112" height="48" rx="7" fill="currentColor" fillOpacity=".045" stroke="currentColor" strokeOpacity=".65" />
+      <text x="160" y="203" textAnchor="middle" fill="currentColor" fontSize="14"><tspan x="160">WebGL</tspan></text>
+    </g>
+    <path d="M160 222 L160 248 M156.64 241.86 L160 248 L163.36 241.86" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    <g data-diagram-node="">
+      <rect x="104" y="248" width="112" height="48" rx="7" fill="currentColor" fillOpacity=".045" stroke="currentColor" strokeOpacity=".65" />
+      <text x="160" y="277" textAnchor="middle" fill="currentColor" fontSize="14"><tspan x="160">GPU</tspan></text>
+    </g>
+  </svg>
+  <figcaption>Engine связан с canvas и обслуживает графические запросы Scene. В Beginner используется WebGL; Engine не заменяет Scene.</figcaption>
+</figure>
 
 Canvas — область вывода; Scene хранит данные мира, а Engine управляет графическим backend. Стрелки показывают связи, не порядок вызовов API.
 

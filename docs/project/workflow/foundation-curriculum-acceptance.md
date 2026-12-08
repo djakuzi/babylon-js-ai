@@ -26,19 +26,19 @@ slug: /project/workflow/foundation-curriculum-acceptance
 
 | Урок (module/suffix) | Визуальные места | П | С | В | Итог /100 |
 | --- | --- | --- | --- | --- | --- |
-| introduction/graphics | BEG-V001 | ОК | Ч | Ч | — |
-| introduction/frame | BEG-V004 | ОК | ОК | Ч | — |
-| introduction/cpu-gpu | BEG-V003 | ОК | ОК | ОК | 97 |
-| introduction/graphics-apis | BEG-V005 | НП | Ч | Д | — |
-| introduction/babylon | BEG-V002 | НП | Ч | НП | — |
+| introduction/graphics | BEG-V001 | ОК | ОК | ОК | 98 |
+| introduction/frame | BEG-V004 | ОК | ОК | ОК | 96 |
+| introduction/cpu-gpu | BEG-V003 | ОК | ОК | Д | — |
+| introduction/graphics-apis | BEG-V005 | ОК | ОК | ОК | 97 |
+| introduction/babylon | BEG-V002 | НП | Ч | Д | — |
 | getting-started/setup | BEG-V008 | Ч | Ч | НП | — |
 | getting-started/first-scene | BEG-V006 | Ч | НП | НП | — |
 | getting-started/first-mesh | Не найдено при инвентаризации | Ч | Ч | НП | — |
-| getting-started/minimal-app | BEG-V007 | Ч | НП | НП | — |
-| engine-scene/engine | BEG-V017 | НП | НП | НП | — |
+| getting-started/minimal-app | BEG-V007 | Ч | НП | Д | — |
+| engine-scene/engine | BEG-V017 | НП | НП | Д | — |
 | engine-scene/scene | Не найдено при инвентаризации | Ч | Ч | НП | — |
 | engine-scene/render-loop | BEG-V020 | Ч | НП | НП | — |
-| engine-scene/lifecycle | BEG-V018, BEG-V019 | Ч | ОК | НП | — |
+| engine-scene/lifecycle | BEG-V018, BEG-V019 | Ч | ОК | Д | — |
 | engine-scene/resize | BEG-V021 | Ч | Ч | НП | — |
 | engine-scene/dispose | Не найдено при инвентаризации | Ч | Ч | НП | — |
 | mathematics/space | BEG-V009 | Ч | Ч | НП | — |
@@ -55,13 +55,13 @@ slug: /project/workflow/foundation-curriculum-acceptance
 | geometry/normals | BEG-V024 | Ч | Ч | Ч | — |
 | geometry/primitives | BEG-V025 | Ч | Ч | НП | — |
 | geometry/meshbuilder | BEG-V023 | Ч | Ч | Ч | — |
-| transformations/position | BEG-V031 | НП | НП | НП | — |
-| transformations/rotation | BEG-V032 | НП | НП | НП | — |
-| transformations/scaling | BEG-V033 | НП | НП | НП | — |
-| transformations/nonuniform | BEG-V029 | НП | НП | НП | — |
-| transformations/spaces | BEG-V034 | НП | НП | НП | — |
-| transformations/pivot | BEG-V030 | НП | НП | НП | — |
-| transformations/composition | BEG-V028 | НП | НП | НП | — |
+| transformations/position | BEG-V031 | Ч | Ч | Ч | — |
+| transformations/rotation | BEG-V032 | Ч | Ч | Ч | — |
+| transformations/scaling | BEG-V033 | Ч | Ч | Ч | — |
+| transformations/nonuniform | BEG-V029 | Ч | Ч | Ч | — |
+| transformations/spaces | BEG-V034 | Ч | Ч | Ч | — |
+| transformations/pivot | BEG-V030 | Ч | Ч | Ч | — |
+| transformations/composition | BEG-V028 | Ч | Ч | Ч | — |
 | cameras/camera | BEG-V037 | НП | НП | НП | — |
 | cameras/target | BEG-V043 | НП | НП | НП | — |
 | cameras/arcrotate | BEG-V035 | НП | НП | НП | — |
@@ -86,13 +86,13 @@ slug: /project/workflow/foundation-curriculum-acceptance
 | materials/emissive | BEG-V056 | НП | НП | НП | — |
 | materials/alpha | BEG-V052, BEG-V053 | НП | НП | НП | — |
 | materials/wireframe | BEG-V060 | НП | НП | НП | — |
-| debugging/inspector | BEG-V064 | НП | НП | НП | — |
+| debugging/inspector | BEG-V064 | НП | НП | Д | — |
 | debugging/inspect-objects | BEG-V063 | НП | НП | НП | — |
 | debugging/invisible-scene | BEG-V065, BEG-V066 | НП | НП | НП | — |
 | debugging/debug-transforms | BEG-V062 | НП | НП | НП | — |
 | debugging/basic-metrics | BEG-V061 | НП | НП | НП | — |
 | practice/geometry-composition | BEG-V070 | НП | НП | НП | — |
-| practice/architecture-scene | BEG-V067, BEG-V068 | НП | НП | НП | — |
+| practice/architecture-scene | BEG-V067, BEG-V068 | НП | НП | Д | — |
 | practice/camera-light-practice | BEG-V069 | НП | НП | НП | — |
 | practice/reproduce | BEG-V071 | НП | НП | НП | — |
 | final-project/brief | BEG-V072 | НП | НП | НП | — |
@@ -101,7 +101,7 @@ slug: /project/workflow/foundation-curriculum-acceptance
 
 Покрытие: 72 урока, 74 визуальных мест. Без зарегистрированных визуальных мест: getting-started/first-mesh, engine-scene/scene, engine-scene/dispose. Это не заключение об отсутствии необходимости иллюстраций.
 
-Текущая окончательная приёмка: 1/72. F05 остаётся в работе. F06–F09 не закрываются этим журналом, F10 отложен.
+Текущая окончательная приёмка: 3/72. F05 остаётся в работе. F06–F09 не закрываются этим журналом, F10 отложен.
 
 
 ## Introduction — проверка примеров и самостоятельных заданий
@@ -328,3 +328,34 @@ BEG-V016: просмотрены 12 PNG (90°, −360°, +360° × 4 режим�
 CUR-037 дополнен: наложение navbar найдено не только в полных статических секциях, но и на мобильных canvas PNG BEG-V027-solid-box/wireframe-box. В visual-audit теперь общий captureCanvas для всех стартовых и изменённых GPU-снимков: явная прокрутка под navbar, ожидание выхода из паузы и двух кадров, проверка границ и пяти hit tests, сохранение canvasViewportEvidence. Не скрывает интерфейс и не меняет CSS; BEG-V026 добавлен к раздельным mobile viewport/section снимкам. Новые проверки не исполнены в CI на момент внесения.
 
 Обновление CI 48128578824 на f5affdbfee27ce059126100980fa41b427f79207: шаг Verify уже success (включает unit tests, lint, typecheck и production build), standalone first-scene ещё in_progress, остальные jobs не начались. CUR-038 устранён на уровне Verify; CUR-035/036/037 до фактической браузерной приёмки открыты. Итог матрицы: П ОК 3, Ч 23; С ОК 4, Ч 21; В ОК 1, Ч 9, Д 1; принято 1/72. Оценки из 100 не выставлялись за неполные доказательства.
+
+
+## F05 — Transformations и CI №220
+
+Срез a34810eed9e9d7a62952f1d53c63e6be7b721b15. Локальные Git blob SHA parameters.ts 88e32b5353715d3485bb286c6bb986e53f988e8b и spaceMath.ts 2f2ffcfe37e2252ee5a0e72d37c9da182fb626de совпадают с каноническими. Node 22.16.0, --experimental-strip-types. Успешны 27 случаев changeAxis (3 поля × 3 оси × min−1, max+1, NaN: clamp, отказ NaN и неизменность остальных компонентов/исходного объекта), 5 targets, 24 случая spaceCode (−90/0/45/90°, −2/0/2, local/world) с проверкой порядка сброса, обновления матрицы и translate. scaledDimensions для (2,.5,1) = (3.2,.6,.9), для (.5,.5,.5) = (.8,.6,.45). Точка (1,.5), sx=2, angle=90: scale-rotate = (−.5,2), rotate-scale = (−1,1). Это модель и генератор, не реальная сцена.
+
+NullEngine тесты 18–21, 27–30, чистые тесты 205–211 из CI 48123812811 (bd2119e, job 147682082943) success. С того SHA уроки/модели Transformations не менялись. Просмотрены контактные таблицы 64 PNG четырёх старых visual ZIP (12 для BEG-V028 и 034, по 8 для 029/030/031/032/033). Для GPU это canvas-снимки, а не полные секции. Мобильные BEG-V028,031,033 содержат наложение navbar. В каждом уроке П/С/В Ч:
+
+- position: тест 27, центры −2/0/2, Y=.6, мировой зазор .4 и нижняя грань 0; BEG-V031 показывает перемещение относительно сетки, не самостоятельную расстановку трёх объектов.
+- rotation: тест 28, маркер (1,0,0) → (0,0,−1), центр неизменен; BEG-V032 показывает поворот. Остаток: два контейнера, верхний ракурс и самостоятельное измерение.
+- scaling: тест 29, неизменная Geometry, 24 записи, нижняя грань Y=0, верх 1.5/3; BEG-V033 показывает увеличение. Самостоятельная постановка на пол открыта.
+- nonuniform: тест 30, (4,.25,2.5) → (2.5,.25,4); BEG-V029 показывает изменение длинной стороны и ориентации. Это не самостоятельная платформа.
+- spaces: тесты 18/21, World (2,0,0), Local (0,0,−2) при +90°, отсутствие накопления при сбросе. BEG-V034 — разные позиции. Остаток: собственный транспорт, −90/0 и повторение в браузере.
+- pivot: тест 19, петля (−1,0,0), центры (0,0,0), (−.292893,0,−.707107), (−1,0,−1). BEG-V030 — изменение ориентации и центра. Остаток: самостоятельная дверь и centerWorld.
+- composition: модель (−.5,2)/(−1,1), тест 20 — одна TRS матрица при разном порядке присваивания, мировые габариты (1,1,4). BEG-V028 — три состояния с неизменной пунктирной формой. Остаток: собственный контейнер, композиция платформы/мачты/двери.
+
+### CI №220: f5affdbfee27ce059126100980fa41b427f79207
+
+[48128578824](https://github.com/djakuzi/babylon-js-ai/actions/runs/48128578824): verify, browser, routes success; laboratories failure (49/50); mobile-light/dark 74/74 каждый; desktop-light/dark 67/74 каждый. ZIP: 16199352724 desktop-dark, 16199660711 desktop-light, 16200080181 mobile-dark, 16199381476 mobile-light, labs 16198582426. Каждый visuals.json содержит 74 строки одного SHA. Все 14 desktop failures (семь ID 002/003/007/017/018/064/068 × две темы) имеют TypeError: e.transition is not a function, stack 7038.d86ed87e.js:1:11293. CUR-035 системный P1; прежняя оценка CPU/GPU 97 отозвана, П/С остаются ОК. Все семь мест помечены Д по урокам. BEG-V005 проходит 4 режима (desktop 5 hover nodes, webgl2Available=true в каждом), шрифт 15.66 CSS px mobile, 21 desktop. BEG-V008 — 7 hover nodes, 15.66/21; BEG-V065 — 12 hover nodes, 14.54/19.5. CUR-036: размер текста улучшен, но BEG-V008 desktop PNG содержит navbar поверх верхнего узла; визуальная оценка открыта. CUR-037 для проверенных статических секций: обе mobile JSON для BEG-V001/004/011/016 имеют headingHit=true во всех состояниях, headingTop около 124 px > navBottom 60 px. Не переносить на все GPU-снимки.
+
+CUR-039 (P1, открыто): desktop-dark Geometry Explorer после resetChecked (rendered=true, 454×341, errors=[]) не прошёл ожидание .lab-paused hidden за 30 с. Это не доказанная ошибка runtime или navbar. Добавлен positionCanvas в lab-audit с реальной прокруткой, двумя rAF, проверкой document.visibilityState, границ и hit test. Требование выхода из паузы сохранено. Проверить CI; энергосбережение не отключено.
+
+### Новая индивидуальная приёмка
+
+**introduction/graphics / BEG-V001 — принято 98/100.** Все 4 строки OK: новый тест прошёл смещения 0/.01/.02/.03 с точными индексами 6/6/7/7, выключение контура, Reset до 28/144. Самостоятельная задача ранее решена локальной моделью, теперь исполнена в UI. Просмотрены 16 полных PNG (4 состояния × 4 режима): неизменная форма, совпадение контура, изменение рисунка сетки при subpixel, более гладкая граница на 36×36, мобильная компоновка без прежнего перекрытия. Обе mobile viewportEvidence подтверждают заголовок во всех состояниях. Визуальная рубрика 30/25/19/9/9/5 = 97 (нет отдельной подписи над каждым SVG, мелкая сетка 36, длинный mobile). Урок 20/15/15/9/14/10/10/5 = 98. Пример только данные, не GPU.
+
+**introduction/frame / BEG-V004 — принято 96/100.** Все 4 режима прошли четыре этапа, 23/144 в двух последних, Назад и Сброс. Просмотрены 16 полных PNG новой съёмки и оригинальный mobile-dark viewport 390×844: заголовок и tabs ниже navbar, вершины, проекция, растр и буфер читаются, число покрытых ячеек одинаково. Визуальная рубрика 30/24/19/9/9/5 = 96 (условный пространственный вид, отсутствие depth test оговорено, длинная мобильная компоновка). Урок 19/14/15/9/14/10/10/5 = 96. Абстрактный update/render и самостоятельный диагностический алгоритм ранее исполнены; реальный GPU не входит в эту задачу.
+
+**introduction/graphics-apis / BEG-V005 — принято 97/100.** Все 4 строки OK на новом SVG. Реальный getContext('webgl2') исполнен во всех режимах, true не доказывает WebGPU. Самостоятельная инженерная задача (три подхода, стоимость абстракции) выполнена ранее. Просмотрены 4 PNG: пять блоков, четыре стрелки, читаемость, контраст, нет перекрытия. Математика и геометрия неприменимы к схеме ответственности; педагогика 19, читаемость 10, композиция 9, адаптивность 5 = 43/45 = 95.56/100. Урок 20/15/14/9/14/10/10/5 = 97. CUR-035 для BEG-V005 закрыт на f5affdb, системный дефект открыт для остальных замен.
+
+Три принятия относятся к f5affdb и неизменённому содержанию/компонентам; CPU/GPU отозван. Семь оставшихся Mermaid-схем заменены на SVG, capture всех десяти схем расширен, добавлена проверка видимости canvas в lab-audit. Новый CI ещё не подтверждён. ID, URL, зависимости и production-runtime Babylon.js не изменены; Mermaid вне Beginner сохранён. Итог матрицы: П ОК 4, Ч 30; С ОК 6, Ч 26; В ОК 3, Ч 14, Д 7; принято 3/72. F05 открыт.

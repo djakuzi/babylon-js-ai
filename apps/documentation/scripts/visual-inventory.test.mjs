@@ -6,8 +6,8 @@ const source=readFileSync(new URL('../../../docs/project/workflow/foundation-vis
 test('visual capture inventory has stable unique placement IDs and valid source routes',()=>{
  const entries=parseInventory(source);
  assert.equal(entries.length,74);
- assert.equal(entries.filter(x=>x.kind==='mermaid').length,7);
- assert.deepEqual(entries.filter(x=>x.kind==='inline').map(x=>x.id),['BEG-V005','BEG-V008','BEG-V041','BEG-V065']);
+ assert.equal(entries.filter(x=>x.kind==='mermaid').length,0);
+ assert.deepEqual(entries.filter(x=>x.kind==='inline').map(x=>x.id),['BEG-V002','BEG-V003','BEG-V005','BEG-V007','BEG-V008','BEG-V017','BEG-V018','BEG-V041','BEG-V064','BEG-V065','BEG-V068']);
  assert.equal(entries.filter(x=>x.kind==='component').length,63);
  for(const entry of entries)assert.match(entry.route,/^learn\/beginner\/beginner-[a-z0-9-]+\/$/);
  // The inventory is the source of placement kinds, but its assertions must also track MDX.

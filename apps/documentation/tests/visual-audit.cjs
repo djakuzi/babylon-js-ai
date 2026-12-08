@@ -162,7 +162,7 @@ async function auditVisuals(browser,address,output){
      }
      // Static replacements retain real mouse movement, rather than suppressing the former Mermaid error.
      // Exercise remaining Mermaid nodes too: a successful screenshot alone cannot detect mouseout failures.
-     const fixedDiagram=['BEG-V005','BEG-V008','BEG-V065'].includes(item.id);
+     const fixedDiagram=['BEG-V002','BEG-V003','BEG-V005','BEG-V007','BEG-V008','BEG-V017','BEG-V018','BEG-V064','BEG-V065','BEG-V068'].includes(item.id);
      if(fixedDiagram){
       assert.equal(item.kind,'inline');
       const metrics=await lab.evaluate(svg=>{
@@ -228,7 +228,7 @@ async function auditVisuals(browser,address,output){
       // Long static sections can contain the sticky navbar in an element screenshot.
       // Keep a genuine viewport image with the navbar, then capture the full section
       // at document scroll origin. No CSS override and no hidden navigation.
-      const staticEvidence=mode.name.startsWith('mobile')&&['BEG-V001','BEG-V004','BEG-V011','BEG-V016','BEG-V026'].includes(item.id);
+      const staticEvidence=fixedDiagram||(mode.name.startsWith('mobile')&&['BEG-V001','BEG-V004','BEG-V011','BEG-V016','BEG-V026','BEG-V028'].includes(item.id));
       if(staticEvidence){
        await lab.evaluate(el=>{
         const nav=document.querySelector('.navbar');
@@ -237,7 +237,8 @@ async function auditVisuals(browser,address,output){
        });
        await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
        const geometry=await lab.evaluate(el=>{
-        const heading=el.querySelector('h2'),nav=document.querySelector('.navbar');
+        const heading=el.querySelector('h2')||el.querySelector('g[data-diagram-node]'),nav=document.querySelector('.navbar');
+        if(!heading)throw Error('Missing heading or first diagram node');
         const r=heading.getBoundingClientRect(),navBottom=Math.max(0,nav?.getBoundingClientRect().bottom||0);
         const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
         return {headingTop:r.top,headingBottom:r.bottom,navBottom,viewportHeight:innerHeight,headingHit:heading.contains(hit),sectionHeight:el.getBoundingClientRect().height};

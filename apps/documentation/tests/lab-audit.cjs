@@ -54,8 +54,23 @@ async function firstScenePixels(canvas){
   return {background,foreground};
  },screenshot.toString('base64'));
 }
+// Ensure Reset is followed by a real visible viewport, not a clipped intersection.
+async function positionCanvas(canvas){
+ await canvas.evaluate(el=>{
+  const navBottom=Math.max(0,document.querySelector('.navbar')?.getBoundingClientRect().bottom||0);
+  window.scrollTo({top:window.scrollY+el.getBoundingClientRect().top-navBottom-12,behavior:'instant'});
+ });
+ await canvas.page().evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+ const state=await canvas.evaluate(el=>{
+  const r=el.getBoundingClientRect(),navBottom=Math.max(0,document.querySelector('.navbar')?.getBoundingClientRect().bottom||0);
+  return {top:r.top,bottom:r.bottom,navBottom,height:innerHeight,documentVisible:document.visibilityState==='visible',hit:document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)===el};
+ });
+ assert.ok(state.documentVisible&&state.hit&&state.top>=state.navBottom&&state.bottom<=state.height+1,'Canvas not fully visible: '+JSON.stringify(state));
+ return state;
+}
+
 async function expectFirstScenePixels(canvas,predicate,description){
- await canvas.scrollIntoViewIfNeeded();
+ await positionCanvas(canvas);
  const deadline=Date.now()+15000;
  let sample;
  do{
@@ -132,7 +147,7 @@ async function auditLabs(browser,address,output){
       await lab.locator('.lab-overlay[role=status]').waitFor({state:'hidden',timeout:60000});
       assert.equal(await lab.locator('.lab-overlay[role=alert]').count(),0);
       if(manual)await lab.getByRole('button',{name:'Следующий кадр',exact:true}).click();
-      await canvas.scrollIntoViewIfNeeded();
+      await positionCanvas(canvas);
       await lab.locator('.lab-canvas[data-rendered=true]').waitFor({state:'visible',timeout:30000});
       if(manual){
        // A completed callback alone is insufficient: the cube must be visible after pausing.
@@ -169,7 +184,7 @@ async function auditLabs(browser,address,output){
       assert.equal(await canvas.evaluate(node=>node===window.__qaPreviousLabCanvas),true);
       assert.equal(await lab.locator('.lab-overlay[role=alert]').count(),0);
       if(!manual){
-       await canvas.scrollIntoViewIfNeeded();
+       await positionCanvas(canvas);
        await lab.locator('.lab-paused').waitFor({state:'hidden',timeout:30000});
        await lab.locator('.lab-canvas[data-rendered=true]').waitFor({state:'visible',timeout:30000});
       }
@@ -183,7 +198,7 @@ async function auditLabs(browser,address,output){
       await lab.locator('.lab-overlay[role=status]').waitFor({state:'hidden',timeout:60000});
       assert.equal(await lab.locator('.lab-overlay[role=alert]').count(),0);
       if(manual)await lab.getByRole('button',{name:'Следующий кадр',exact:true}).click();
-      await canvas.scrollIntoViewIfNeeded();
+      await positionCanvas(canvas);
       await lab.locator('.lab-canvas[data-rendered=true]').waitFor({state:'visible',timeout:30000});
       assert.equal(await canvas.evaluate(node=>node!==window.__qaPreviousLabCanvas),true);
       row.restarted=true;

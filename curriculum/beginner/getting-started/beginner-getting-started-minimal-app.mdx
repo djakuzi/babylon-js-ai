@@ -21,14 +21,40 @@ import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
 
 В [самостоятельном примере](https://github.com/djakuzi/babylon-js-ai/tree/main/examples/first-scene) функция createWorld возвращает содержимое сцены. main.ts подключает это содержимое к браузерному жизненному циклу.
 
-```mermaid
-flowchart TD
-    A["HTML: canvas"] --> B["main.ts: Engine"]
-    B --> C["world.ts: createWorld"]
-    C --> D["Scene + Camera + Light + Mesh"]
-    D --> E["main.ts: runRenderLoop"]
-    E --> F["scene.render()"]
-```
+<figure style={{margin: '1.5rem 0', textAlign: 'center'}}>
+  <svg viewBox="0 0 320 460" width="100%" role="img" aria-label="От HTML canvas до вызова scene.render" style={{maxWidth: 480, height: 'auto', display: 'block', margin: '0 auto'}}>
+    <g data-diagram-node="">
+      <rect x="24" y="8" width="272" height="58" rx="7" fill="currentColor" fillOpacity=".045" stroke="currentColor" strokeOpacity=".65" />
+      <text x="160" y="33" textAnchor="middle" fill="currentColor" fontSize="14"><tspan x="160">HTML</tspan><tspan x="160" dy="18">Canvas</tspan></text>
+    </g>
+    <path d="M160 66 L160 84 M156.64 77.86 L160 84 L163.36 77.86" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    <g data-diagram-node="">
+      <rect x="24" y="84" width="272" height="58" rx="7" fill="currentColor" fillOpacity=".10" stroke="currentColor" strokeOpacity=".65" />
+      <text x="160" y="109" textAnchor="middle" fill="currentColor" fontSize="14"><tspan x="160">main.ts</tspan><tspan x="160" dy="18">Создаёт Engine</tspan></text>
+    </g>
+    <path d="M160 142 L160 160 M156.64 153.86 L160 160 L163.36 153.86" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    <g data-diagram-node="">
+      <rect x="24" y="160" width="272" height="58" rx="7" fill="currentColor" fillOpacity=".045" stroke="currentColor" strokeOpacity=".65" />
+      <text x="160" y="185" textAnchor="middle" fill="currentColor" fontSize="14"><tspan x="160">world.ts</tspan><tspan x="160" dy="18">createWorld</tspan></text>
+    </g>
+    <path d="M160 218 L160 236 M156.64 229.86 L160 236 L163.36 229.86" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    <g data-diagram-node="">
+      <rect x="24" y="236" width="272" height="58" rx="7" fill="currentColor" fillOpacity=".045" stroke="currentColor" strokeOpacity=".65" />
+      <text x="160" y="261" textAnchor="middle" fill="currentColor" fontSize="14"><tspan x="160">Scene + Camera</tspan><tspan x="160" dy="18">Light + Mesh</tspan></text>
+    </g>
+    <path d="M160 294 L160 312 M156.64 305.86 L160 312 L163.36 305.86" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    <g data-diagram-node="">
+      <rect x="24" y="312" width="272" height="58" rx="7" fill="currentColor" fillOpacity=".045" stroke="currentColor" strokeOpacity=".65" />
+      <text x="160" y="337" textAnchor="middle" fill="currentColor" fontSize="14"><tspan x="160">main.ts</tspan><tspan x="160" dy="18">runRenderLoop</tspan></text>
+    </g>
+    <path d="M160 370 L160 388 M156.64 381.86 L160 388 L163.36 381.86" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    <g data-diagram-node="">
+      <rect x="24" y="388" width="272" height="58" rx="7" fill="currentColor" fillOpacity=".045" stroke="currentColor" strokeOpacity=".65" />
+      <text x="160" y="422" textAnchor="middle" fill="currentColor" fontSize="14"><tspan x="160">scene.render()</tspan></text>
+    </g>
+  </svg>
+  <figcaption>main.ts отвечает за запуск и жизненный цикл; world.ts создаёт содержимое сцены и возвращает ссылки. Цикл вызывает scene.render().</figcaption>
+</figure>
 
 Функция создания мира не должна вызывать render loop сама: тогда приложение может решать, когда рисовать сцену. В лаборатории курса используется та же фабрика, а управление кадрами остаётся у SceneCanvas.
 

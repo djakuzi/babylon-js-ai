@@ -49,14 +49,40 @@ JavaScript вызывает методы движка. Движок подгот
 
 ## Путь команд между CPU и GPU
 
-```mermaid
-flowchart TD
- A["CPU: события и состояние JS"] --> B["Babylon.js: подготовка графических команд"]
- B --> C["WebGL / WebGPU: команды и ресурсы"]
- C --> D["GPU: обработка вершин и фрагментов"]
- D --> E["Буфер изображения"]
- E --> F["Браузер: композиция и вывод"]
-```
+<figure style={{margin: '1.5rem 0', textAlign: 'center'}}>
+  <svg viewBox="0 0 320 460" width="100%" role="img" aria-label="Путь от состояния JS до вывода изображения" style={{maxWidth: 480, height: 'auto', display: 'block', margin: '0 auto'}}>
+    <g data-diagram-node="">
+      <rect x="24" y="8" width="272" height="58" rx="7" fill="currentColor" fillOpacity=".045" stroke="currentColor" strokeOpacity=".65" />
+      <text x="160" y="33" textAnchor="middle" fill="currentColor" fontSize="14"><tspan x="160">CPU</tspan><tspan x="160" dy="18">События и состояние JS</tspan></text>
+    </g>
+    <path d="M160 66 L160 84 M156.64 77.86 L160 84 L163.36 77.86" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    <g data-diagram-node="">
+      <rect x="24" y="84" width="272" height="58" rx="7" fill="currentColor" fillOpacity=".10" stroke="currentColor" strokeOpacity=".65" />
+      <text x="160" y="109" textAnchor="middle" fill="currentColor" fontSize="14"><tspan x="160">Babylon.js</tspan><tspan x="160" dy="18">Подготовка команд</tspan></text>
+    </g>
+    <path d="M160 142 L160 160 M156.64 153.86 L160 160 L163.36 153.86" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    <g data-diagram-node="">
+      <rect x="24" y="160" width="272" height="58" rx="7" fill="currentColor" fillOpacity=".045" stroke="currentColor" strokeOpacity=".65" />
+      <text x="160" y="185" textAnchor="middle" fill="currentColor" fontSize="14"><tspan x="160">WebGL / WebGPU</tspan><tspan x="160" dy="18">Команды и ресурсы</tspan></text>
+    </g>
+    <path d="M160 218 L160 236 M156.64 229.86 L160 236 L163.36 229.86" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    <g data-diagram-node="">
+      <rect x="24" y="236" width="272" height="58" rx="7" fill="currentColor" fillOpacity=".045" stroke="currentColor" strokeOpacity=".65" />
+      <text x="160" y="261" textAnchor="middle" fill="currentColor" fontSize="14"><tspan x="160">GPU</tspan><tspan x="160" dy="18">Вершины и фрагменты</tspan></text>
+    </g>
+    <path d="M160 294 L160 312 M156.64 305.86 L160 312 L163.36 305.86" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    <g data-diagram-node="">
+      <rect x="24" y="312" width="272" height="58" rx="7" fill="currentColor" fillOpacity=".045" stroke="currentColor" strokeOpacity=".65" />
+      <text x="160" y="346" textAnchor="middle" fill="currentColor" fontSize="14"><tspan x="160">Буфер изображения</tspan></text>
+    </g>
+    <path d="M160 370 L160 388 M156.64 381.86 L160 388 L163.36 381.86" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    <g data-diagram-node="">
+      <rect x="24" y="388" width="272" height="58" rx="7" fill="currentColor" fillOpacity=".045" stroke="currentColor" strokeOpacity=".65" />
+      <text x="160" y="413" textAnchor="middle" fill="currentColor" fontSize="14"><tspan x="160">Браузер</tspan><tspan x="160" dy="18">Композиция и вывод</tspan></text>
+    </g>
+  </svg>
+  <figcaption>Схема показывает распределение ответственности, а не строгую временную последовательность: CPU и GPU могут работать асинхронно.</figcaption>
+</figure>
 
 Это схема ответственности, а не временная диаграмма: разные кадры и команды могут перекрываться по времени. Сравните с [формированием кадра](/learn/beginner/beginner-introduction-frame/): там рассматривается преобразование данных, здесь — исполнители работы.
 
