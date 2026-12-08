@@ -12,6 +12,9 @@ export const createGeometryScene:SceneFactory<SceneParameters>=(engine,canvas)=>
     camera.lowerRadiusLimit=2.5;camera.upperRadiusLimit=14;camera.attachControl(canvas,true);
     const light=new HemisphericLight('sky',new Vector3(.3,1,.2),scene);light.intensity=.9;
     const material=new StandardMaterial('surface',scene);material.diffuseColor=new Color3(.24,.71,.63);material.backFaceCulling=false;
+    // Unlit guide palette preserves wireframe readability on the dark viewport.
+    // This is a presentation material; topology and geometry remain unchanged.
+    const wireColor=new Color3(.36,.86,.73);
     let mesh:Mesh|undefined;
     let normalLines:LinesMesh|undefined;
     let key='';
@@ -48,7 +51,10 @@ export const createGeometryScene:SceneFactory<SceneParameters>=(engine,canvas)=>
     return {scene,update(p){
       const next=[p.shape,p.size,p.shape==='sphere'||p.shape==='cylinder'?p.detail:0].join(':');
       if(next!==key){build(p);key=next;if(mesh)p.report({vertices:mesh.getTotalVertices(),indices:mesh.getTotalIndices()});}
-      material.wireframe=p.wireframe;normalLines?.setEnabled(p.normals);
+      material.wireframe=p.wireframe;
+      material.disableLighting=p.wireframe;
+      material.emissiveColor=p.wireframe?wireColor:Color3.Black();
+      normalLines?.setEnabled(p.normals);
     },resetView(){camera.setTarget(Vector3.Zero());camera.alpha=-Math.PI/3;camera.beta=Math.PI/3;camera.radius=6;camera.inertialAlphaOffset=0;camera.inertialBetaOffset=0;camera.inertialRadiusOffset=0;}};
   }catch(error){scene.dispose();throw error;}
 };

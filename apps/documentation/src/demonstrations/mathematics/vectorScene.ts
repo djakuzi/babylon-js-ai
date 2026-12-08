@@ -6,7 +6,10 @@ export const createVectorScene: SceneFactory<VectorParameters> = (engine,canvas)
   const scene=new Scene(engine);
   try {
     scene.clearColor=new Color4(.055,.09,.13,1);
-    const camera=new ArcRotateCamera('orbit',-Math.PI/3,Math.PI/3,13,Vector3.Zero(),scene);
+    // Keep positive axis tips and their labels inside the initial 4:3 viewport.
+    const initialRadius=15;
+    const axisLength=4.5;
+    const camera=new ArcRotateCamera('orbit',-Math.PI/3,Math.PI/3,initialRadius,Vector3.Zero(),scene);
     camera.lowerRadiusLimit=5; camera.upperRadiusLimit=24; camera.panningSensibility=0;
     camera.attachControl(canvas,true);
     const grid:Vector3[][]=[];
@@ -19,19 +22,19 @@ export const createVectorScene: SceneFactory<VectorParameters> = (engine,canvas)
     function label(name:string,text:string,color:string){
       const texture=new DynamicTexture(name+'-text',{width:256,height:128},scene,false);
       texture.hasAlpha=true;
-      texture.drawText(text,null,null,'bold 48px Arial',color,'transparent',true);
+      texture.drawText(text,null,null,'bold 76px Arial',color,'transparent',true);
       const material=new StandardMaterial(name+'-label-material',scene);
       material.disableLighting=true;material.emissiveColor=Color3.White();
       material.diffuseTexture=texture;material.useAlphaFromDiffuseTexture=true;material.backFaceCulling=false;
-      const plane=MeshBuilder.CreatePlane(name+'-label',{width:1.1,height:.55},scene);
+      const plane=MeshBuilder.CreatePlane(name+'-label',{width:1.5,height:.75},scene);
       plane.material=material;plane.billboardMode=Mesh.BILLBOARDMODE_ALL;plane.isPickable=false;
       return plane;
     }
     const arrowLines=(from:Triple,to:Triple)=>vectorArrowhead(from,to).map(line=>line.map(p=>new Vector3(...p)));
     for(const [name,v,color] of [
-      ['X',new Vector3(6,0,0),new Color3(1,.4,.35)],
-      ['Y',new Vector3(0,6,0),new Color3(.4,.9,.5)],
-      ['Z',new Vector3(0,0,6),new Color3(.35,.65,1)],
+      ['X',new Vector3(axisLength,0,0),new Color3(1,.4,.35)],
+      ['Y',new Vector3(0,axisLength,0),new Color3(.4,.9,.5)],
+      ['Z',new Vector3(0,0,axisLength),new Color3(.35,.65,1)],
     ] as const){
       const axis=MeshBuilder.CreateLines(name,{points:[v.negate(),v]},scene);axis.color=color;
       const tip=MeshBuilder.CreateLineSystem(name+'+',{lines:arrowLines([0,0,0],[v.x,v.y,v.z])},scene);
@@ -78,11 +81,11 @@ export const createVectorScene: SceneFactory<VectorParameters> = (engine,canvas)
         MeshBuilder.CreateLineSystem('A-end-arrow',{lines:arrowLines(g.a,g.end),instance:deltaArrow},scene);
         baseArrow.setEnabled((p.mode==='point'||p.mode==='sum')&&g.a.some(x=>x!==0));
         deltaArrow.setEnabled(showEnd&&(p.mode==='difference'||p.mode==='sum'));
-        aLabel.position.copyFrom(a.position);aLabel.position.y+=.36;
-        for(const target of [bLabel,cLabel]){target.position.copyFrom(end.position);target.position.y+=.36;}
+        aLabel.position.copyFrom(a.position);aLabel.position.y+=.48;
+        for(const target of [bLabel,cLabel]){target.position.copyFrom(end.position);target.position.y+=.48;}
         bLabel.setEnabled(showEnd&&p.mode!=='sum');cLabel.setEnabled(showEnd&&p.mode==='sum');
       },
-      resetView(){camera.setTarget(Vector3.Zero());camera.alpha=-Math.PI/3;camera.beta=Math.PI/3;camera.radius=13;camera.inertialAlphaOffset=0;camera.inertialBetaOffset=0;camera.inertialRadiusOffset=0;},
+      resetView(){camera.setTarget(Vector3.Zero());camera.alpha=-Math.PI/3;camera.beta=Math.PI/3;camera.radius=initialRadius;camera.inertialAlphaOffset=0;camera.inertialBetaOffset=0;camera.inertialRadiusOffset=0;},
     };
   } catch(error){scene.dispose();throw error;}
 };

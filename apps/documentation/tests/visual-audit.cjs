@@ -105,7 +105,19 @@ async function auditVisuals(browser,address,output){
      await lab.waitFor({state:'visible',timeout:30000});
      assert.equal(await candidates.count(),siblings.length,'Rendered count differs from inventory for '+item.route);
      if(item.kind==='mermaid')await lab.locator('svg').waitFor({state:'visible'});
+     let liveCanvas;
      const capture=async state=>{
+      if(liveCanvas){
+       // Controls can scroll a long lab away from its canvas, pausing the GPU.
+       // Return it to the viewport before recording each interactive state.
+       await liveCanvas.scrollIntoViewIfNeeded();
+       await lab.locator('.lab-paused').waitFor({state:'hidden',timeout:30000});
+       await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+       assert.equal(await lab.locator('.lab-overlay[role=alert]').count(),0);
+       const canvasName=mode.name+'-'+item.id+'-'+state+'-canvas.png';
+       await liveCanvas.screenshot({path:path.join(output,canvasName),animations:'disabled',timeout:30000});
+       row.files.push(canvasName);
+      }
       await lab.scrollIntoViewIfNeeded();
       // Keep original layout, navigation and visual content; do not hide defects.
       const name=mode.name+'-'+item.id+'-'+state+'.png';
@@ -128,6 +140,7 @@ async function auditVisuals(browser,address,output){
       await canvas.screenshot({path:path.join(output,name),animations:'disabled'});
       row.files.push(name);
       await capture('active');
+      if(!isManual)liveCanvas=canvas;
       const setSlider=async(label,desired)=>{
        const slider=lab.getByRole('slider',{name:label,exact:true});
        const {min,max,step}=await slider.evaluate(node=>({min:Number(node.min),max:Number(node.max),step:Number(node.step)}));
@@ -160,6 +173,14 @@ async function auditVisuals(browser,address,output){
        }
        await lab.getByRole('status').filter({hasText:'Параметры совпали.'}).waitFor();
        await settle();await capture('target');
+      }
+      if(item.id==='BEG-V027'){
+       const wire=lab.getByRole('checkbox',{name:'Wireframe',exact:true});
+       await wire.uncheck();await capture('solid-box');
+       await wire.check();await capture('wireframe-box');
+      }else if(item.id==='BEG-V024'){
+       await lab.getByRole('button',{name:'Sphere',exact:true}).click();
+       await capture('sphere-normals');
       }
       if(item.id==='BEG-V051'){
        await lab.getByRole('slider',{name:'Полный угол конуса',exact:true}).press('Home');await settle();await capture('cone-20');
