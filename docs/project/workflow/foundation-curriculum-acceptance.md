@@ -30,12 +30,12 @@ slug: /project/workflow/foundation-curriculum-acceptance
 | introduction/frame | BEG-V004 | ОК | ОК | ОК | 96 |
 | introduction/cpu-gpu | BEG-V003 | ОК | ОК | ОК | 97 |
 | introduction/graphics-apis | BEG-V005 | ОК | ОК | ОК | 97 |
-| introduction/babylon | BEG-V002 | НП | Ч | Ч | — |
+| introduction/babylon | BEG-V002 | НП | Ч | ОК | — |
 | getting-started/setup | BEG-V008 | Ч | Ч | ОК | — |
 | getting-started/first-scene | BEG-V006 | Ч | НП | НП | — |
 | getting-started/first-mesh | Не найдено при инвентаризации | Ч | Ч | НП | — |
-| getting-started/minimal-app | BEG-V007 | Ч | НП | Ч | — |
-| engine-scene/engine | BEG-V017 | НП | НП | Ч | — |
+| getting-started/minimal-app | BEG-V007 | Ч | НП | ОК | — |
+| engine-scene/engine | BEG-V017 | НП | НП | ОК | — |
 | engine-scene/scene | Не найдено при инвентаризации | Ч | Ч | НП | — |
 | engine-scene/render-loop | BEG-V020 | Ч | НП | Ч | — |
 | engine-scene/lifecycle | BEG-V018, BEG-V019 | Ч | ОК | Ч | — |
@@ -521,3 +521,17 @@ Visual audit для V072/073 теперь фиксирует открытый/з
 На базовом SHA 5251994f46f7e016e710b353f46d55a4d3f087f0 обе точки входа освобождали Engine при отказе фабрики, но не гарантировали cleanup при отказе после успешного создания Scene (подписки, observer, update/resize, запуск цикла). CUR-042 (P1): startup теперь вызывает тот же идемпотентный dispose при исключении, Engine освобождается даже при ошибке Scene.dispose; при одновременном отказе startup и cleanup сохраняются обе ошибки. Уточнены уроки minimal-app и dispose. Добавлены тесты исполнения канонического тела main.ts с удалёнными импортами, stripTypeScriptTypes и внедрёнными тестовыми Engine/Scene/DOM/HMR; это не WebGL и не измерение GPU-ресурсов. Покрывают нормальный цикл, двойной dispose, 14 точек отказа startup и исключение Scene.dispose в обеих реализациях. Новый CI ещё не исполнен.
 
 В Verify добавлено сохранение двух реальных standalone dist с SHA; browser job скачивает их и запускает отдельный standalone-audit.cjs на Chromium: реальное изображение (выборка цветов), orbit, сравнение шлюза, переключения, resize CSS/buffer, повторная загрузка, отсутствие console/pageerror. Это проверка именно собранного автономного приложения, а не лаборатории сайта. Dev и самостоятельные модификации из setup/minimal-app пока не исполнены. CUR-042 и индивидуальные статусы остаются открыты до доказательств нового CI. CI №227 Verify завершился success, downstream ещё выполняются; CI №228 ожидает запуска. Принято 4/72, матрица не менялась.
+
+
+### Проверка исполнения CUR-042 и три индивидуальные визуальные оценки
+
+После коммита 3cf959182cf3e9ab0b297cecce23142bc18a5bce точные исходники двух точек входа и нового теста перенесены в локальное дерево. Git hash-object: first-scene main.ts dc4f72e1cda7c965fde265a172c683d82ceabd9a, lunar-outpost main.ts 73b7fe4a6057297a49caa79d410c6ce09a5fc59d, standalone-entry.test.mjs eb1b7ae3be81facb73f1b086fd2c34de423e9a6c. Node v22.16.0, команда node --experimental-strip-types --test apps/documentation/scripts/standalone-entry.test.mjs: 18 tests, 18 pass, 0 fail/skipped. Это подтверждает cleanup в контролируемых отказах и обычном цикле, не фактическую память GPU. CUR-042 исправлен по локальному регрессионному тесту; production build и standalone browser gate ещё открыты. В HTTP-сервере standalone-audit чтение файла выполняется до отправки 200; явно обрабатывается отсутствующий favicon (204), прочие отсутствующие ресурсы по-прежнему 404.
+
+CI №227 48184077311 (5c5aa8b): verify/browser/routes/laboratories и четыре visual jobs completed success, deploy/public skipped. Фактический Verify log job 147894692142: 241/241, включая новые независимые practice geometry/architecture (31,32), фиксированный FOV и sweep (171,172). Не заменяет самостоятельный проект. CI №229 48185645191 на 3cf959182cf3e9ab0b297cecce23142bc18a5bce ещё выполняется.
+
+Просмотрены 12 полных PNG из уже полученных ZIP CI №225 на 41e1349 (16229071103,16228646318,16228631481,16228063773): BEG-V002/007/017 во всех четырёх режимах. Схемы с того SHA не менялись. Каждая имеет чёткие границы узлов, однонаправленные связи, читаемые подписи, нет наложения navbar. В каждом отчёте minEffectiveFontPx около 15.66 mobile / 21 desktop, 0 failures. Математические и геометрические критерии Н/П: это структурные схемы, не пространственные модели. Индивидуальные оценки:
+- V002: 6 узлов, пять связей; подпись поясняет, что Material может использоваться совместно и не является дочерним Mesh. Педагогика 18/20 (стрелки без подписей требуют чтения figcaption), читаемость 10/10, композиция 9/10, адаптивность 5/5 = 42/45 (93.33%). В ОК.
+- V007: 6 последовательно связанных блоков, разделение main/world и возврат в цикл понятны; cleanup намеренно в тексте. 19/10/9/5 = 43/45 (95.56%). В ОК.
+- V017: 5 узлов, Canvas/Scene → Engine → WebGL → GPU, роли подписаны; схема упрощает границы API, пояснение в тексте. 19/10/9/5 = 43/45 (95.56%). В ОК.
+
+Для завершения introduction/babylon добавлен точный пример new Scene(engine) в NullEngine unit test и целевой браузерный сценарий Transform Studio: остановить при ненулевой трансформации, подтвердить сохранение generated code, запустить новый canvas, сверить все позиции/угол и неначальный кадр; сохранить два PNG и JSON. Это закрывает конкретный пробел эксперимента, который прежний browser.cjs проверял только после сброса. Новый CI ещё не исполнен, поэтому П НП / С Ч пока сохранены. Схема принята отдельно. Итог матрицы: П ОК 4, Ч 65; С ОК 6, Ч 62; В ОК 9, Ч 51; принято 4/72. F05 не закрыт.

@@ -223,3 +223,14 @@ test('practice architecture: body height changes preserve roof contact and facad
   objects.forEach((mesh,i)=>{assert.equal(mesh.geometry,geometry[i]);assert.equal(mesh.material,materials[i]);});
  }
 }));
+
+
+test('introduction: a scene factory uses the supplied engine without creating a camera or geometry',()=>{
+ const engine=new NullEngine();let scene;
+ try{
+  function createWorld(engine){return new Scene(engine);}
+  scene=createWorld(engine);
+  assert.equal(scene.getEngine(),engine);assert.equal(scene.meshes.length,0);assert.equal(scene.cameras.length,0);assert.equal(scene.lights.length,0);
+  assert.equal(engine.scenes.length,1);
+ }finally{try{scene?.dispose();}finally{engine.dispose();}}
+});

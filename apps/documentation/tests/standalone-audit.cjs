@@ -11,9 +11,12 @@ async function serve(directory){
  const server=http.createServer(async(req,res)=>{
   try{
    const url=new URL(req.url,'http://localhost');
+   // Neither standalone declares a favicon; avoid an unrelated browser 404.
+   if(url.pathname==='/favicon.ico'){res.writeHead(204).end();return;}
    const file=path.resolve(directory,'.'+decodeURIComponent(url.pathname==="/" ? "/index.html":url.pathname));
    assert.ok(file.startsWith(directory+path.sep));
-   res.writeHead(200,{'Content-Type':types[path.extname(file)]||'application/octet-stream'}).end(await fs.readFile(file));
+   const data=await fs.readFile(file);
+   res.writeHead(200,{'Content-Type':types[path.extname(file)]||'application/octet-stream'}).end(data);
   }catch{if(!res.headersSent)res.writeHead(404);res.end();}
  });
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));

@@ -435,6 +435,28 @@ async function main() {
     await canvas.scrollIntoViewIfNeeded();
     const after = await canvas.screenshot();
     assert.notDeepEqual(before, after, '3D output should change after transform');
+    // Introduction/Babylon: predict whether parameters survive a stop/restart.
+    const transformCode=await page.locator('.lab-code pre').innerText();
+    await canvas.evaluate(node=>{window.__qaIntroCanvas=node;});
+    await page.getByRole('button',{name:'Остановить 3D',exact:true}).click();
+    assert.equal(await canvas.count(),0);
+    assert.equal(await page.locator('.lab-code pre').innerText(),transformCode);
+    await page.getByRole('button',{name:'Запустить 3D',exact:true}).click();
+    await canvas.waitFor({state:'visible'});
+    await page.getByText('Инициализация WebGL…').waitFor({state:'hidden',timeout:60000});
+    assert.equal(await page.locator('.lab-overlay[role=alert]').count(),0);
+    assert.equal(await canvas.evaluate(node=>node!==window.__qaIntroCanvas),true);
+    assert.equal(await page.locator('.lab-code pre').innerText(),transformCode);
+    assert.equal(await page.getByRole('slider',{name:'rotation Y',exact:true}).inputValue(),'90');
+    await page.getByRole('button',{name:'Position',exact:true}).click();
+    for(const [axis,value] of [['X','2'],['Y','1'],['Z','-1']])assert.equal(await page.getByRole('slider',{name:'position '+axis,exact:true}).inputValue(),value);
+    await canvas.scrollIntoViewIfNeeded();
+    await page.locator('.lab-paused').waitFor({state:'hidden',timeout:30000});
+    await page.waitForTimeout(500);
+    const restarted=await canvas.screenshot({path:path.join(qaDir,'intro-babylon-restored-transform.png')});
+    assert.notDeepEqual(before,restarted,'Restored transform must not render the initial pose');
+    await fs.writeFile(path.join(qaDir,'intro-babylon-transform-before-stop.png'),after);
+    await fs.writeFile(path.join(qaDir,'intro-babylon-evidence.json'),JSON.stringify({sha:process.env.GITHUB_SHA||null,position:[2,1,-1],rotation:[0,90,0],code:transformCode,recreatedCanvas:true,parametersRetained:true},null,2));
     await page.getByRole('button', { name: 'Сброс', exact: true }).click();
     assert.ok((await page.locator('.lab-code pre').innerText()).includes('mesh.position.set(0, 0, 0)'));
     await page.getByRole('button', { name: 'Остановить 3D' }).click();
