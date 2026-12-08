@@ -10,6 +10,11 @@ on:
         type: boolean
         default: false
         required: true
+      visual_audit:
+        description: 'Capture all inventoried visual placements in four viewport/theme modes'
+        type: boolean
+        default: false
+        required: false
 permissions:
   contents: read
 concurrency:
@@ -145,8 +150,45 @@ jobs:
           path: ${{ runner.temp }}/academy-qa
           if-no-files-found: warn
 
+  visuals:
+    needs: verify
+    if: github.event_name == 'workflow_dispatch' && (inputs.visual_audit == true || inputs.publish == true)
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [desktop-dark, desktop-light, mobile-dark, mobile-light]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: documentation-preview
+          path: ${{ runner.temp }}/academy-preview
+      - name: Install browser test tools
+        run: |
+          npm install --prefix "$RUNNER_TEMP/academy-browser" --no-save --package-lock=false playwright@1.58.2
+          "$RUNNER_TEMP/academy-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Browser verification
+        env:
+          PREVIEW_DIR: ${{ runner.temp }}/academy-preview
+          VISUAL_MODE: ${{ matrix.mode }}
+          QA_DIR: ${{ runner.temp }}/academy-qa
+        run: NODE_PATH="$RUNNER_TEMP/academy-browser/node_modules" node apps/documentation/tests/browser.cjs --visuals-only
+      - name: Save browser audit evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: documentation-visual-audit-${{ matrix.mode }}
+          path: ${{ runner.temp }}/academy-qa
+          if-no-files-found: warn
+
   deploy:
-    needs: [verify, browser, routes, laboratories]
+    needs: [verify, browser, routes, laboratories, visuals]
     if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.publish == true
     runs-on: ubuntu-24.04
     permissions:

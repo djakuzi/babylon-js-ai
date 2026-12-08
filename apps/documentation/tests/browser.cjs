@@ -5,6 +5,7 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const {auditRoutes}=require('./route-audit.cjs');
 const {auditLabs}=require('./lab-audit.cjs');
+const {auditVisuals}=require('./visual-audit.cjs');
 const {auditProgress}=require('./progress-audit.cjs');
 const qaDir=process.env.QA_DIR||path.join(__dirname,'../test-results/qa');
 
@@ -30,6 +31,7 @@ async function main() {
   try {
     browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
     if(process.argv.includes('--routes-only')){await auditRoutes(browser,address,qaDir);return;}
+    if(process.argv.includes('--visuals-only')){await auditVisuals(browser,address,qaDir);return;}
     if(process.argv.includes('--labs-only')){await auditLabs(browser,address,qaDir);return;}
     await auditProgress(browser,address);
     const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });

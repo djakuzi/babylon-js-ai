@@ -1,0 +1,123 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs/promises');
+const path=require('node:path');
+const modes=[
+ {name:'desktop-dark',theme:'dark',width:1440,height:1000},
+ {name:'desktop-light',theme:'light',width:1440,height:1000},
+ {name:'mobile-dark',theme:'dark',width:390,height:844},
+ {name:'mobile-light',theme:'light',width:390,height:844},
+];
+const inventoryPath=path.resolve(__dirname,'../../../docs/project/workflow/foundation-visual-inventory.md');
+const componentSelector='.theme-doc-markdown :is(.academy-lab,.academy-experiment):not([aria-label="Самопроверка"])';
+const selectors={component:componentSelector,mermaid:'.theme-doc-markdown .docusaurus-mermaid-container',inline:'.theme-doc-markdown svg[role="img"]:not(.academy-lab svg):not(.academy-experiment svg):not(.docusaurus-mermaid-container svg)'};
+function parseInventory(source){
+ const items=source.split(/\r?\n/).flatMap(line=>{
+  const match=line.match(/^\| (BEG-V\d{3}) \| ([\w-]+)\/([\w-]+) \| \d+ \| ([^|]+) \|/);
+  if(!match)return [];
+  const [,id,module,suffix,implementation]=match;
+  const name=implementation.trim();
+  return [{id,route:'learn/beginner/beginner-'+module+'-'+suffix+'/',implementation:name,kind:name==='Mermaid'?'mermaid':name==='Inline SVG'?'inline':'component'}];
+ });
+ assert.ok(items.length>=74,'Missing inventory placements');
+ assert.equal(new Set(items.map(item=>item.id)).size,items.length,'Duplicate placement IDs');
+ return items;
+}
+async function captureVariants(lab,item,capture){
+ if(item.id==='BEG-V001'){
+  const resolution=lab.getByRole('slider',{name:'Разрешение сетки'});
+  await resolution.press('Home');await capture('resolution-min');
+  await resolution.press('End');await capture('resolution-max');
+ }else if(item.id==='BEG-V004'){
+  for(let i=1;i<4;i++){
+   await lab.getByRole('button',{name:'Следующий этап',exact:true}).click();
+   await capture('stage-'+(i+1));
+  }
+ }else if(item.id==='BEG-V011'){
+  const z=lab.getByRole('slider',{name:'Z в LH'});
+  await z.press('End');await capture('lh-positive-z');
+  await lab.getByRole('button',{name:'Right-handed',exact:true}).click();await capture('rh-positive-lh-z');
+  await z.press('Home');await capture('rh-negative-lh-z');
+ }else if(item.id==='BEG-V016'){
+  const angle=lab.getByRole('slider',{name:'Угол в градусах'});
+  await angle.press('Home');await capture('negative-full-turn');
+  await angle.press('End');await capture('positive-full-turn');
+ }else if(item.id==='BEG-V026'){
+  const checks=lab.getByRole('checkbox');assert.equal(await checks.count(),2);
+  await checks.nth(1).check();await capture('reverse-winding');
+  await checks.nth(0).uncheck();await capture('single-triangle');
+ }
+}
+async function auditVisuals(browser,address,output){
+ const items=parseInventory(await fs.readFile(inventoryPath,'utf8'));
+ const selected=process.env.VISUAL_MODE;
+ const activeModes=selected?modes.filter(mode=>mode.name===selected):modes;
+ assert.ok(activeModes.length,'Unknown VISUAL_MODE');
+ await fs.mkdir(output,{recursive:true});
+ const identity=await fs.readFile(path.join(process.env.PREVIEW_DIR||path.join(__dirname,'../build'),'release-info.json'),'utf8').then(JSON.parse);
+ assert.match(identity.sha,/^[0-9a-f]{40}$/);
+ const report=[];
+ for(const mode of activeModes){
+  const context=await browser.newContext({viewport:{width:mode.width,height:mode.height},colorScheme:mode.theme});
+  await context.addInitScript(theme=>localStorage.setItem('theme',theme),mode.theme);
+  const page=await context.newPage();let errors=[];
+  page.on('pageerror',error=>errors.push(error.stack||error.message));
+  try{
+   for(const item of items){
+    errors=[];
+    const row={...item,mode:mode.name,sha:identity.sha,files:[]};
+    try{
+     const response=await page.goto(address+item.route,{waitUntil:'load',timeout:45000});
+     assert.equal(response?.status(),200);
+     await page.waitForFunction(theme=>document.documentElement.dataset.theme===theme,mode.theme);
+     await page.evaluate(()=>document.fonts.ready);
+     const siblings=items.filter(x=>x.route===item.route&&x.kind===item.kind);
+     const index=siblings.findIndex(x=>x.id===item.id);
+     const candidates=page.locator(selectors[item.kind]);
+     const lab=candidates.nth(index);
+     await lab.waitFor({state:'visible',timeout:30000});
+     assert.equal(await candidates.count(),siblings.length,'Rendered count differs from inventory for '+item.route);
+     if(item.kind==='mermaid')await lab.locator('svg').waitFor({state:'visible'});
+     const capture=async state=>{
+      await lab.scrollIntoViewIfNeeded();
+      // Keep original layout, navigation and visual content; do not hide defects.
+      const name=mode.name+'-'+item.id+'-'+state+'.png';
+      await lab.screenshot({path:path.join(output,name),animations:'disabled',timeout:30000});
+      row.files.push(name);
+     };
+     const manual=lab.getByRole('button',{name:'Создать сцену',exact:true});
+     const start=lab.getByRole('button',{name:'Запустить 3D',exact:true});
+     if(await start.count()||await manual.count()){
+      const isManual=await manual.count()>0;
+      await (isManual?manual:start).click();
+      const canvas=lab.locator('.lab-canvas');
+      await canvas.waitFor({state:'visible'});
+      await lab.locator('.lab-overlay[role=status]').waitFor({state:'hidden',timeout:60000});
+      assert.equal(await lab.locator('.lab-overlay[role=alert]').count(),0);
+      if(isManual)await lab.getByRole('button',{name:'Следующий кадр',exact:true}).click();
+      await canvas.scrollIntoViewIfNeeded();
+      await lab.locator('.lab-canvas[data-rendered=true]').waitFor({state:'visible',timeout:30000});
+      const name=mode.name+'-'+item.id+'-canvas.png';
+      await canvas.screenshot({path:path.join(output,name),animations:'disabled'});
+      row.files.push(name);
+      await capture('active');
+      await lab.getByRole('button',{name:isManual?'Освободить сцену':'Остановить 3D',exact:true}).click();
+      assert.equal(await canvas.count(),0);
+     }else{
+      await capture('initial');
+      await captureVariants(lab,item,capture);
+     }
+     row.overflow=await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth+1);
+     assert.equal(row.overflow,false);
+     assert.deepEqual(errors,[]);
+    }catch(error){row.failed=true;row.error=error.stack||String(error);row.errors=[...errors];try{const name=mode.name+'-'+item.id+'-error.png';await page.screenshot({path:path.join(output,name)});row.files.push(name);}catch{}}
+    report.push(row);
+    console.log(mode.name+' / '+item.id+': '+(row.failed?'FAIL':'OK'));
+   }
+  }finally{await context.close();await fs.writeFile(path.join(output,'visuals.json'),JSON.stringify({sha:identity.sha,placements:items.length,report},null,2));}
+ }
+ assert.equal(report.length,items.length*activeModes.length);
+ const failed=report.filter(row=>row.failed);
+ assert.equal(failed.length,0,'Visual capture failures: '+failed.map(row=>row.mode+'/'+row.id).join(', '));
+ console.log('Visual capture complete: '+report.length+' placements; human scoring is still required.');
+}
+module.exports={auditVisuals,parseInventory};
