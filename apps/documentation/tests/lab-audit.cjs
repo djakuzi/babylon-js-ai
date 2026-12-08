@@ -1,6 +1,7 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs/promises');
 const path=require('node:path');
+const {auditReset}=require('./lab-reset-audit.cjs');
 // One representative route for every demonstration component; SpacePivotLab has two modes.
 const demos=[
  ['raster','beginner-introduction-graphics','Лаборатория растеризации',false],
@@ -93,6 +94,15 @@ async function auditLabs(browser,address,output){
       await canvas.screenshot({path:path.join(output,mode.name+'-'+id+'-canvas.png'),animations:'disabled'});
       await lab.screenshot({path:path.join(output,mode.name+'-'+id+'-lab.png'),animations:'disabled'});
       await canvas.evaluate(node=>{window.__qaPreviousLabCanvas=node;});
+      row.resetChecked=await auditReset(lab,id);
+      // Reset must not replace the live Canvas or silently stop the experiment.
+      assert.equal(await canvas.evaluate(node=>node===window.__qaPreviousLabCanvas),true);
+      assert.equal(await lab.locator('.lab-overlay[role=alert]').count(),0);
+      if(!manual){
+       await canvas.scrollIntoViewIfNeeded();
+       await lab.locator('.lab-paused').waitFor({state:'hidden',timeout:30000});
+       await lab.locator('.lab-canvas[data-rendered=true]').waitFor({state:'visible',timeout:30000});
+      }
       await lab.getByRole('button',{name:manual?'Освободить сцену':'Остановить 3D',exact:true}).click();
       assert.equal(await canvas.count(),0);
       row.unmounted=true;
@@ -132,6 +142,7 @@ async function auditLabs(browser,address,output){
       await lab.scrollIntoViewIfNeeded();
       assert.equal(await page.locator('.lab-canvas').count(),0);
       await lab.screenshot({path:path.join(output,mode.name+'-'+id+'-lab.png'),animations:'disabled'});
+      row.resetChecked=await auditReset(lab,id);
      }
      row.overflow=await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth+1);
      row.errors=[...errors];
@@ -147,5 +158,6 @@ async function auditLabs(browser,address,output){
  const failed=report.filter(r=>r.failed);
  console.log('Lab audit: '+report.length+' checks, '+failed.length+' failures');
  assert.deepEqual(failed,[],'Lab smoke checks failed');
+ assert.equal(report.filter(r=>r.resetChecked).length,46,'Expected reset coverage: 23 scenarios × 2 modes');
 }
 module.exports={auditLabs};

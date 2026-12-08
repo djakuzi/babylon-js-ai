@@ -16,5 +16,5 @@ export default function AlphaLab(){
  <circle cx="150" cy="69" r="3" fill="none" stroke="#fff"/>
  <text x="284" y="16" fontSize="10" fill="#fff" textAnchor="end">RGB</text>
  <text x="150" y="144" fontSize="11" fill="currentColor" textAnchor="middle">{reverse?'Синий спереди':'Оранжевый спереди'}</text>
- </svg><p className="academy-note">Контуры обозначают границы слоёв даже при alpha = 0. Цвет каждого участка рассчитан численно; SVG не выполняет повторное смешивание.</p><p role="status">RGB двух слоёв: {layered.join(', ')}</p><pre><code>C = front * alpha + (middle * alpha + background * (1 - alpha)) * (1 - alpha)</code></pre></section>;
+ </svg><p className="academy-note">Контуры обозначают границы слоёв даже при alpha = 0. Цвет каждого участка рассчитан численно; SVG не выполняет повторное смешивание.</p><div className="lab-actions"><button type="button" className="button button--secondary" onClick={()=>{setAlpha(.5);setReverse(false);}}>Сброс</button></div><p role="status">RGB двух слоёв: {layered.join(', ')}</p><pre><code>C = front * alpha + (middle * alpha + background * (1 - alpha)) * (1 - alpha)</code></pre></section>;
 }

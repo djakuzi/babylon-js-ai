@@ -32,6 +32,7 @@ export default function HandednessLab(){
    <text x="12" y="200" fill="#d3e2ec" fontSize="11">P = ({p.join(', ')})</text>
   </svg>
   <div className="intro-controls"><label>Координата Z в LH: {z}<input aria-label="Z в LH" type="range" min="-3" max="3" step="1" value={z} onChange={e=>setZ(e.target.valueAsNumber)}/></label></div>
+  <div className="lab-actions"><button type="button" className="button button--secondary" onClick={()=>{setRight(false);setZ(2);}}>Сброс</button></div>
   <p role="status">При неизменных X и Y: P = ({p.join(', ')}). Точка в пространстве та же; меняется её описание.</p>
   <p>Пунктир показывает компоненты от O до P. Переключите систему: стрелка Z меняет направление, число меняет знак, а P остаётся на месте. Слайдер меняет физическое положение P. Это условная проекция, а не изменение настройки живой сцены.</p>
  </section>;

@@ -49,6 +49,7 @@ export default function FrameExplorer(){
   {step===1&&<p>Нормализованное изображение: u = 0,5 + x/z; v = 0,5 − y/z.</p>}
   {step>=2&&<p role="status">Покрыто {pixels.filter(Boolean).length} из {pixels.length} центров ячеек.</p>}
   <div className="lab-actions"><button className="button button--secondary" disabled={step===0} onClick={()=>setStep(s=>s-1)}>Назад</button><button className="button button--primary" disabled={step===3} onClick={()=>setStep(s=>s+1)}>Следующий этап</button></div>
+  <div className="lab-actions"><button type="button" className="button button--secondary" onClick={()=>{setStep(0);}}>Сброс</button></div>
   <p className="academy-note">Один треугольник и одна камера для всех этапов. Для наглядности цвет постоянный, проверяются только центры ячеек; глубина, отсечение и шейдеры не моделируются.</p>
  </section>;
 }
