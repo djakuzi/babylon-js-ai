@@ -194,24 +194,41 @@ async function auditVisuals(browser,address,output){
       });
       assert.equal(typeof row.webgl2Available,'boolean');
      }
+     // GPU evidence must show the live canvas itself, not the sticky navbar.
+     // Explicitly position the canvas below navigation before the browser takes an element screenshot.
+     const captureCanvas=async(canvas,name)=>{
+      await canvas.evaluate(el=>{
+       const nav=document.querySelector('.navbar');
+       const navBottom=Math.max(0,nav?.getBoundingClientRect().bottom||0);
+       window.scrollTo({top:window.scrollY+el.getBoundingClientRect().top-navBottom-12,behavior:'instant'});
+      });
+      await lab.locator('.lab-paused').waitFor({state:'hidden',timeout:30000});
+      await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+      assert.equal(await lab.locator('.lab-overlay[role=alert]').count(),0);
+      const geometry=await canvas.evaluate(el=>{
+       const r=el.getBoundingClientRect(),nav=document.querySelector('.navbar');
+       const navBottom=Math.max(0,nav?.getBoundingClientRect().bottom||0);
+       const samples=[[r.left+12,r.top+12],[r.right-12,r.top+12],[r.left+r.width/2,r.top+r.height/2],[r.left+12,r.bottom-12],[r.right-12,r.bottom-12]];
+       return {top:r.top,bottom:r.bottom,left:r.left,right:r.right,navBottom,viewportWidth:innerWidth,viewportHeight:innerHeight,hits:samples.map(([x,y])=>document.elementFromPoint(x,y)===el)};
+      });
+      (row.canvasViewportEvidence??=[]).push({file:name,...geometry});
+      assert.ok(geometry.top>=geometry.navBottom&&geometry.bottom<=geometry.viewportHeight+1&&geometry.left>=-1&&geometry.right<=geometry.viewportWidth+1&&geometry.hits.every(Boolean),'Live canvas is obscured or outside the real viewport');
+      await canvas.screenshot({path:path.join(output,name),animations:'disabled',timeout:30000});
+      row.files.push(name);
+     };
      let liveCanvas;
      const capture=async state=>{
       if(liveCanvas){
        // Controls can scroll a long lab away from its canvas, pausing the GPU.
        // Return it to the viewport before recording each interactive state.
-       await liveCanvas.scrollIntoViewIfNeeded();
-       await lab.locator('.lab-paused').waitFor({state:'hidden',timeout:30000});
-       await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
-       assert.equal(await lab.locator('.lab-overlay[role=alert]').count(),0);
        const canvasName=mode.name+'-'+item.id+'-'+state+'-canvas.png';
-       await liveCanvas.screenshot({path:path.join(output,canvasName),animations:'disabled',timeout:30000});
-       row.files.push(canvasName);
+       await captureCanvas(liveCanvas,canvasName);
       }
       const name=mode.name+'-'+item.id+'-'+state+'.png';
       // Long static sections can contain the sticky navbar in an element screenshot.
       // Keep a genuine viewport image with the navbar, then capture the full section
       // at document scroll origin. No CSS override and no hidden navigation.
-      const staticEvidence=mode.name.startsWith('mobile')&&['BEG-V001','BEG-V004','BEG-V011','BEG-V016'].includes(item.id);
+      const staticEvidence=mode.name.startsWith('mobile')&&['BEG-V001','BEG-V004','BEG-V011','BEG-V016','BEG-V026'].includes(item.id);
       if(staticEvidence){
        await lab.evaluate(el=>{
         const nav=document.querySelector('.navbar');
@@ -254,8 +271,7 @@ async function auditVisuals(browser,address,output){
       await canvas.scrollIntoViewIfNeeded();
       await lab.locator('.lab-canvas[data-rendered=true]').waitFor({state:'visible',timeout:30000});
       const name=mode.name+'-'+item.id+'-canvas.png';
-      await canvas.screenshot({path:path.join(output,name),animations:'disabled'});
-      row.files.push(name);
+      await captureCanvas(canvas,name);
       await capture('active');
       if(!isManual)liveCanvas=canvas;
       const setSlider=async(label,desired)=>{
