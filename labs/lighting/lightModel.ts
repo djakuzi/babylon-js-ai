@@ -25,6 +25,9 @@ export function lightCode(p:LightParameters){
 
 export type LightFocus='surface'|'hemispheric'|'directional'|'point'|'spot'|'color'|'combination';
 export type LightVector=[number,number,number];
+// Fixed teaching view for the default source position, all angle/azimuth settings.
+// A user moving the source away from its default position may orbit or zoom manually.
+export const spotTeachingView={alpha:-Math.PI/3,beta:Math.PI/3,radius:16,target:[0,1.3,0] as LightVector,fov:.8};
 const add=(a:LightVector,b:LightVector):LightVector=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]];
 const mul=(a:LightVector,s:number):LightVector=>[a[0]*s,a[1]*s,a[2]*s];
 const cross=(a:LightVector,b:LightVector):LightVector=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];

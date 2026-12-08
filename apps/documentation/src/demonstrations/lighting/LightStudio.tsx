@@ -2,6 +2,7 @@ import { useState } from 'react';
 import SceneCanvas from '../../components/laboratory/SceneCanvas';
 import { defaults,lightCode,coneRadius,diffuseFactor,type LightFocus,type Kind } from '../../generated/labs/lighting/lightModel';
 const loadScene=()=>import('./lightScene').then(m=>m.createLightScene);
+const loadSpotScene=()=>import('./lightScene').then(m=>m.createSpotLightScene);
 const kinds:Kind[]=['hemispheric','directional','point','spot'];
 const labels:Record<Kind,string>={hemispheric:'Hemispheric',directional:'Directional',point:'Point',spot:'Spot'};
 const experiments:Record<LightFocus,{title:string;task:string}>={
@@ -9,7 +10,7 @@ const experiments:Record<LightFocus,{title:string;task:string}>={
  hemispheric:{title:'Небо, земля и ориентация поверхности',task:'Сравните разные цвета неба и земли, затем задайте им одинаковый цвет. Поверните направление условного неба.'},
  directional:{title:'Параллельное направление лучей',task:'Сравните азимуты −90° и +90° при одинаковой интенсивности. Включите fill и сравните тёмную сторону.'},
  point:{title:'Позиция точечного источника',task:'Переместите X от −4 до +4. Затем уменьшите range при неизменной интенсивности. Сравните расстояния до поверхностей, а не только до центров.'},
- spot:{title:'Ось и полное раскрытие прожектора',task:'Сравните углы 20°, 55° и 100° при фиксированной позиции. Поверните азимут. Золотой контур — перпендикулярное сечение на глубине 3, не граница пятна на полу.'},
+ spot:{title:'Ось и полное раскрытие прожектора',task:'Сравните углы 20°, 55° и 100° при фиксированной позиции. Поверните азимут. Золотой контур — перпендикулярное сечение на глубине 3, не граница пятна на полу. Для сравнения углов не меняйте камеру. Если переместили источник за границы кадра, отдалите камеру или верните исходные настройки.'},
  color:{title:'Цвет и интенсивность независимо',task:'Оставьте белый цвет и сравните интенсивности 0, 0,5, 1 и 2. Верните 1, измените RGB, затем сравните чёрный цвет и отключение источника.'},
  combination:{title:'Основной и заполняющий свет',task:'Сравните четыре комбинации enabled основного и fill. Затем поверните основной свет, сохраняя fill.'},
 };
@@ -20,7 +21,7 @@ export default function LightStudio({kind='hemispheric',combine=false,focus=comb
   return <section className="academy-lab" aria-label="Light Studio">
     <div className="lab-heading"><div><p className="academy-kicker">LAB / LIGHT STUDIO</p><h2>{experiments[focus].title}</h2></div><div className="lab-actions"><button className="button button--primary" onClick={()=>setActive(a=>!a)}>{active?'Остановить 3D':'Запустить 3D'}</button><button className="button button--secondary" onClick={()=>{setP(defaults(kind,combine));setReset(n=>n+1);}}>Сброс</button></div></div>
     <p>Сфера и куб имеют одинаковый нейтральный материал без бликов. Золотая точка отмечает локальный источник, стрелка — направление распространения (у Hemispheric к условному небу). У Spot золотой контур показывает идеальное сечение на осевой глубине 3, без учёта range и затухания. Тени не включены, поэтому объекты не заслоняют свет. Вращайте камеру, чтобы увидеть обратные стороны.</p>
-    <div className="lab-layout">{active?<SceneCanvas parameters={p} loadScene={loadScene} resetVersion={reset} label="Освещение сферы, куба и пола"/>:<div className="lab-viewport lab-preview"><div>WebGL не запущен.<p>Настройки и код доступны без GPU.</p></div></div>}
+    <div className="lab-layout">{active?<SceneCanvas parameters={p} loadScene={focus==='spot'?loadSpotScene:loadScene} resetVersion={reset} label="Освещение сферы, куба и пола"/>:<div className="lab-viewport lab-preview"><div>WebGL не запущен.<p>Настройки и код доступны без GPU.</p></div></div>}
     <div className="lab-controls"><div className="lab-tabs" role="group" aria-label="Тип света">{kinds.map(k=><button key={k} aria-pressed={p.kind===k} onClick={()=>setP(v=>({...v,kind:k}))}>{labels[k]}</button>)}</div>
     <label><input type="checkbox" checked={p.enabled} onChange={e=>setP(v=>({...v,enabled:e.target.checked}))}/> Основной свет</label>
     <label><input type="checkbox" checked={p.fill} onChange={e=>setP(v=>({...v,fill:e.target.checked}))}/> Холодный заполняющий свет</label>

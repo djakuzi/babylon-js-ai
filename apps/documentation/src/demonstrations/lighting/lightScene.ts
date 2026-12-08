@@ -1,14 +1,16 @@
-import { ArcRotateCamera, Color3, Color4, DirectionalLight, HemisphericLight, MeshBuilder, PointLight, Scene, SpotLight, StandardMaterial, Vector3 } from '@babylonjs/core';
+import { ArcRotateCamera, Camera, Color3, Color4, DirectionalLight, HemisphericLight, MeshBuilder, PointLight, Scene, SpotLight, StandardMaterial, Vector3 } from '@babylonjs/core';
 import type { SceneFactory } from '../../runtime/sceneContract';
-import { unitRay, directionGuide, spotGuide, defaults, type LightParameters } from '../../generated/labs/lighting/lightModel';
+import { unitRay, directionGuide, spotGuide, spotTeachingView, defaults, type LightParameters } from '../../generated/labs/lighting/lightModel';
 
 import { vectorArrowhead } from '../../generated/labs/mathematics/vectorMath';
 
-export const createLightScene:SceneFactory<LightParameters>=(engine,canvas)=>{
+const lightScene=(spotLesson:boolean):SceneFactory<LightParameters>=>(engine,canvas)=>{
   const scene=new Scene(engine);
   try{
     scene.clearColor=new Color4(.055,.09,.13,1);
-    const camera=new ArcRotateCamera('orbit',-Math.PI/3,Math.PI/3,10,new Vector3(0,.8,0),scene);
+    const view=spotLesson?spotTeachingView:{alpha:-Math.PI/3,beta:Math.PI/3,radius:10,target:[0,.8,0] as [number,number,number],fov:.8};
+    const camera=new ArcRotateCamera('orbit',view.alpha,view.beta,view.radius,new Vector3(...view.target),scene);
+    camera.fovMode=Camera.FOVMODE_VERTICAL_FIXED;camera.fov=view.fov;
     camera.lowerRadiusLimit=5;camera.upperRadiusLimit=18;camera.attachControl(canvas,true);
     const surface=new StandardMaterial('neutral',scene);
     surface.diffuseColor=new Color3(.72,.72,.72);surface.specularColor=Color3.Black();surface.maxSimultaneousLights=4;
@@ -53,6 +55,9 @@ export const createLightScene:SceneFactory<LightParameters>=(engine,canvas)=>{
       guide.setEnabled(p.kind!=='point'&&p.enabled);
       MeshBuilder.CreateLineSystem('spot-section-guide',{lines:coneLines(p),instance:cone},scene);
       cone.setEnabled(p.kind==='spot'&&p.enabled);
-    },resetView(){camera.setTarget(new Vector3(0,.8,0));camera.alpha=-Math.PI/3;camera.beta=Math.PI/3;camera.radius=10;camera.inertialAlphaOffset=0;camera.inertialBetaOffset=0;camera.inertialRadiusOffset=0;}};
+    },resetView(){camera.setTarget(new Vector3(...view.target));camera.alpha=view.alpha;camera.beta=view.beta;camera.radius=view.radius;camera.inertialAlphaOffset=0;camera.inertialBetaOffset=0;camera.inertialRadiusOffset=0;}};
   }catch(error){scene.dispose();throw error;}
 };
+
+export const createLightScene=lightScene(false);
+export const createSpotLightScene=lightScene(true);
