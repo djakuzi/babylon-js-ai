@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Engine } from '@babylonjs/core';
 import type { LabScene, SceneLoader } from '../../runtime/sceneContract';
 import { shouldRender } from '../../runtime/renderGate';
+import { createCleanupScope } from '../../runtime/cleanupScope';
 
 type Props<P> = {
   parameters: P;
@@ -16,28 +17,28 @@ type Props<P> = {
 
 export default function SceneCanvas<P>({ parameters, loadScene, resetVersion, label, continuous = true, retainFrame = false, stepRequest = 0, onFrame }: Props<P>) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const sceneRef = useRef<LabScene<P> | null>(null);
+  const applyParameters = useRef<(() => void) | null>(null);
+  const resetScene = useRef<(() => void) | null>(null);
   const latest = useRef(parameters);
   const mode = useRef({ continuous, stepRequest, onFrame });
   const control = useRef<((step: boolean) => void) | null>(null);
-  const reportFailure = useRef<((error: unknown) => void) | null>(null);
   useEffect(() => {
     const requested = stepRequest !== mode.current.stepRequest;
     mode.current = { continuous, stepRequest, onFrame };
     control.current?.(requested && !continuous);
   }, [continuous, stepRequest, onFrame]);
 
-  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [status, setStatus] = useState<'loading' | 'ready' | 'lost' | 'error'>('loading');
   const [paused, setPaused] = useState(false);
   const [message, setMessage] = useState('');
 
   useEffect(() => {
     latest.current = parameters;
-    try { sceneRef.current?.update(parameters); } catch(error) { reportFailure.current?.(error); }
+    applyParameters.current?.();
   }, [parameters]);
 
   useEffect(() => {
-    try { sceneRef.current?.resetView(); } catch(error) { reportFailure.current?.(error); }
+    resetScene.current?.();
   }, [resetVersion]);
 
   useEffect(() => {
@@ -53,39 +54,43 @@ export default function SceneCanvas<P>({ parameters, loadScene, resetVersion, la
     let intersecting = typeof IntersectionObserver === 'undefined';
     let running = false;
     let contextLost = false;
+    let contextEpoch = 0;
+    let pendingReset = false;
+    let detachContext: (() => void) | undefined;
+    const ownership = createCleanupScope();
     let pendingStep = false;
     let rendered = false;
     canvas.removeAttribute('data-rendered');
 
     const stop = () => {
-      if (running) engine?.stopRenderLoop(render);
+      if (!running) return;
       running = false;
+      engine?.stopRenderLoop(render);
     };
-    const cleanup = () => {
-      stop();
-      observer?.disconnect();
-      resizeObserver?.disconnect();
-      window.removeEventListener('resize', resize);
-      document.removeEventListener('visibilitychange', sync);
-      canvas.removeEventListener('webglcontextlost', onLost);
-      canvas.removeEventListener('webglcontextrestored', onRestored);
-      sceneRef.current = null;
-      control.current = null;
-      reportFailure.current = null;
-      try { lab?.scene.dispose(); } finally { engine?.dispose(); }
-      lab = undefined;
-      engine = undefined;
-    };
+    const cleanup = () => ownership.close([
+      () => {applyParameters.current = null; resetScene.current = null; control.current = null; canvas.removeAttribute('data-rendered');},
+      stop,
+      () => observer?.disconnect(),
+      () => resizeObserver?.disconnect(),
+      () => window.removeEventListener('resize', resize),
+      () => document.removeEventListener('visibilitychange', sync),
+      () => detachContext?.(),
+      () => lab?.scene.dispose(),
+      () => engine?.dispose(),
+      () => {lab = undefined; engine = undefined;},
+    ]);
     function fail(error: unknown) {
       if (cancelled || failed) return;
       failed = true;
-      setMessage(error instanceof Error ? error.message : 'Не удалось создать или отрисовать сцену.');
+      const errors = cleanup();
+      const reason = error instanceof Error ? error.message : 'Не удалось создать или отрисовать сцену.';
+      setMessage(reason + (errors.length ? ' При освобождении ресурсов также возникла ошибка.' : ''));
+      if (errors.length) console.error('Laboratory cleanup failed', errors);
       setStatus('error');
-      cleanup();
     }
     function render() {
       try {
-        if (!lab) return;
+        if (cancelled || failed || contextLost || !lab) return;
         // A manual step must not be consumed while materials are still compiling.
         if (retainFrame && !rendered && !lab.scene.isReady()) return;
         lab.scene.render();
@@ -100,34 +105,69 @@ export default function SceneCanvas<P>({ parameters, loadScene, resetVersion, la
     }
     function sync() {
       if (cancelled || failed || !engine || !lab) return;
-      const active = shouldRender({
-        active: !contextLost && (mode.current.continuous || pendingStep),
-        intersecting,
-        documentVisible: document.visibilityState === 'visible',
-      });
-      if (active && !running) {
-        running = true;
-        engine.resize();
-        engine.runRenderLoop(render);
-      } else if (!active) stop();
-      setPaused(!active);
+      try {
+        const active = shouldRender({
+          active: !contextLost && (mode.current.continuous || pendingStep),
+          intersecting,
+          documentVisible: document.visibilityState === 'visible',
+        });
+        if (active && !running) {
+          resize();
+          if (failed) return;
+          running = true;
+          engine.runRenderLoop(render);
+        } else if (!active) stop();
+        setPaused(!active);
+      } catch(error) { fail(error); }
     }
     function resize() {
-      if (!cancelled && !failed && engine && canvas.clientWidth && canvas.clientHeight) engine.resize();
+      if (cancelled || failed || contextLost || !engine || !canvas.clientWidth || !canvas.clientHeight) return;
+      try {
+        const width=canvas.width,height=canvas.height;
+        engine.resize();
+        if (canvas.width!==width || canvas.height!==height) {
+          rendered=false;
+          canvas.removeAttribute('data-rendered');
+        }
+      } catch(error) { fail(error); }
     }
-    function onLost(event: Event) {
-      event.preventDefault();
+    function onLost() {
+      if (cancelled || failed) return;
       contextLost = true;
+      contextEpoch++;
       rendered = false;
       canvas.removeAttribute('data-rendered');
+      setStatus('lost');
       sync();
     }
     function onRestored() {
-      contextLost = false;
-      sync();
+      const epoch=contextEpoch;
+      // The engine observable follows resource restoration; leave its callback stack
+      // before applying parameters or scheduling a render.
+      queueMicrotask(() => {
+        if (cancelled || failed || !contextLost || epoch!==contextEpoch) return;
+        try {
+          contextLost=false;
+          lab?.update(latest.current);
+          if(pendingReset)lab?.resetView();
+          pendingReset=false;
+          resize();
+          if(failed)return;
+          setStatus('ready');
+          sync();
+        } catch(error){fail(error);}
+      });
     }
 
-    reportFailure.current = fail;
+    applyParameters.current = () => {
+      if(cancelled || failed || contextLost) return;
+      try {lab?.update(latest.current);} catch(error){fail(error);}
+    };
+    resetScene.current = () => {
+      if(cancelled || failed) return;
+      if(contextLost){pendingReset=true;return;}
+      try {lab?.resetView();} catch(error){fail(error);}
+    };
     control.current = (step) => {
       if (mode.current.continuous) pendingStep = false;
       else if (step) pendingStep = true;
@@ -142,9 +182,15 @@ export default function SceneCanvas<P>({ parameters, loadScene, resetVersion, la
         if (cancelled) return;
         if (!Engine.isSupported()) throw new Error('WebGL недоступен в этом браузере.');
         engine = new Engine(canvas, true, { preserveDrawingBuffer: retainFrame, stencil: true }, true);
+        const ownedEngine=engine;
+        const lostObserver=ownedEngine.onContextLostObservable.add(onLost);
+        const restoredObserver=ownedEngine.onContextRestoredObservable.add(onRestored);
+        detachContext=()=>{
+          ownedEngine.onContextLostObservable.remove(lostObserver);
+          ownedEngine.onContextRestoredObservable.remove(restoredObserver);
+        };
         lab = createScene(engine, canvas);
-        sceneRef.current = lab;
-        lab.update(latest.current);
+        if(!contextLost)lab.update(latest.current);
         if (typeof IntersectionObserver !== 'undefined') {
           observer = new IntersectionObserver(([entry]) => {
             intersecting = Boolean(entry?.isIntersecting);
@@ -157,21 +203,26 @@ export default function SceneCanvas<P>({ parameters, loadScene, resetVersion, la
           resizeObserver.observe(canvas);
         } else window.addEventListener('resize', resize);
         document.addEventListener('visibilitychange', sync);
-        canvas.addEventListener('webglcontextlost', onLost);
-        canvas.addEventListener('webglcontextrestored', onRestored);
-        setStatus('ready');
+        setStatus(contextLost?'lost':'ready');
         sync();
       } catch (error) { fail(error); }
     }
     setStatus('loading');
+    setMessage('');
+    setPaused(false);
     void initialize();
-    return () => { cancelled = true; cleanup(); };
+    return () => {
+      cancelled = true;
+      const errors=cleanup();
+      if(errors.length)console.error('Laboratory cleanup failed',errors);
+    };
   }, [loadScene, retainFrame]);
 
   return (
     <div className="lab-viewport">
       <canvas ref={canvasRef} tabIndex={0} aria-label={label} className="lab-canvas" />
       {status === 'loading' && <p className="lab-overlay" role="status">Инициализация WebGL…</p>}
+      {status === 'lost' && <div className="lab-overlay" role="status" data-testid="webgl-context-lost"><strong>WebGL-контекст потерян</strong><p>Ожидаем восстановления ресурсов движка. Изменения параметров сохраняются; можно остановить сцену и запустить её снова.</p></div>}
       {status === 'error' && <div className="lab-overlay" role="alert"><strong>Не удалось запустить сцену</strong><p>{message}</p><p>Код, параметры и задания остаются доступными. Остановите лабораторию и запустите снова для повторной попытки.</p></div>}
       {status === 'ready' && paused && <span className="lab-paused" role="status">Рендеринг приостановлен</span>}
     </div>

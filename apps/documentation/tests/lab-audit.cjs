@@ -92,9 +92,42 @@ async function auditLabs(browser,address,output){
       assert.ok(row.canvasSize.every(n=>n>0));
       await canvas.screenshot({path:path.join(output,mode.name+'-'+id+'-canvas.png'),animations:'disabled'});
       await lab.screenshot({path:path.join(output,mode.name+'-'+id+'-lab.png'),animations:'disabled'});
+      await canvas.evaluate(node=>{window.__qaPreviousLabCanvas=node;});
       await lab.getByRole('button',{name:manual?'Освободить сцену':'Остановить 3D',exact:true}).click();
       assert.equal(await canvas.count(),0);
       row.unmounted=true;
+      // A fresh start must create a different Canvas and render again.
+      // Keep the first DOM node in the browser so identity can be checked.
+      await lab.getByRole('button',{name:manual?'Создать сцену':'Запустить 3D',exact:true}).click();
+      await canvas.waitFor({state:'visible'});
+      await lab.locator('.lab-overlay[role=status]').waitFor({state:'hidden',timeout:60000});
+      assert.equal(await lab.locator('.lab-overlay[role=alert]').count(),0);
+      if(manual)await lab.getByRole('button',{name:'Следующий кадр',exact:true}).click();
+      await canvas.scrollIntoViewIfNeeded();
+      await lab.locator('.lab-canvas[data-rendered=true]').waitFor({state:'visible',timeout:30000});
+      assert.equal(await canvas.evaluate(node=>node!==window.__qaPreviousLabCanvas),true);
+      row.restarted=true;
+      if(id==='first-scene'){
+       // Chromium's actual WebGL extension exercises loss/restoration, not a synthetic event.
+       const supported=await canvas.evaluate(node=>{
+        const gl=node.getContext('webgl2')||node.getContext('webgl');
+        const extension=gl?.getExtension('WEBGL_lose_context');
+        if(!extension)return false;
+        window.__qaLostContext=extension;extension.loseContext();return true;
+       });
+       assert.equal(supported,true,'WEBGL_lose_context unavailable in the test browser');
+       await lab.getByTestId('webgl-context-lost').waitFor({state:'visible',timeout:30000});
+       assert.equal(await canvas.getAttribute('data-rendered'),null);
+       await page.evaluate(()=>window.__qaLostContext.restoreContext());
+       await lab.getByTestId('webgl-context-lost').waitFor({state:'hidden',timeout:60000});
+       await lab.locator('.lab-canvas[data-rendered=true]').waitFor({state:'visible',timeout:30000});
+       assert.equal(await lab.locator('.lab-overlay[role=alert]').count(),0);
+       row.contextRestored=true;
+       await page.evaluate(()=>delete window.__qaLostContext);
+      }
+      await lab.getByRole('button',{name:manual?'Освободить сцену':'Остановить 3D',exact:true}).click();
+      assert.equal(await canvas.count(),0);
+      await page.evaluate(()=>delete window.__qaPreviousLabCanvas);
      }else{
       await lab.scrollIntoViewIfNeeded();
       assert.equal(await page.locator('.lab-canvas').count(),0);

@@ -32,3 +32,18 @@ test('code represents position and scale and toggles', () => {
   assert.ok(codeFor(state).includes('material.wireframe = true;'));
   assert.ok(codeFor(state).includes('axis.setEnabled(false)'));
 });
+
+import {createCleanupScope} from '../src/runtime/cleanupScope.ts';
+test('cleanup attempts every owned resource once despite a failing disposer',()=>{
+ const scope=createCleanupScope(),order=[],failure=new Error('scene dispose');
+ const errors=scope.close([()=>order.push('stop'),()=>order.push('observer'),()=>{order.push('scene');throw failure;},()=>order.push('engine')]);
+ assert.deepEqual(order,['stop','observer','scene','engine']);
+ assert.deepEqual(errors,[failure]);
+ assert.deepEqual(scope.close([()=>order.push('duplicate')]),[]);
+ assert.equal(order.length,4);
+});
+test('cleanup scope is independent for a restarted scene',()=>{
+ const a=createCleanupScope(),b=createCleanupScope();let disposed=0;
+ a.close([()=>disposed++]);a.close([()=>disposed++]);b.close([()=>disposed++]);
+ assert.equal(disposed,2);
+});
