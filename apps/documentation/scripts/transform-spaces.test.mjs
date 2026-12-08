@@ -6,3 +6,21 @@ test('edge pivot uses local x = -1',()=>assert.match(spaceCode({...defaultsFor('
 test('pivot is set before rotation',()=>{const c=spaceCode({...defaultsFor('pivot'),angle:90});assert.ok(c.indexOf('setPivotPoint')<c.lastIndexOf('rotation.y'));});
 test('nonuniform scaling and rotation do not commute',()=>{const a=transformPoint([1,0],2,90,'scale-rotate'),b=transformPoint([1,0],2,90,'rotate-scale');assert.ok(Math.abs(a[1]-2)<1e-9);assert.ok(Math.abs(b[1]-1)<1e-9);});
 test('identity preserves points',()=>assert.deepEqual(transformPoint([1,2],1,0,'scale-rotate'),[1,2]));
+
+import {defaults,initialField,matchesTarget,scaledDimensions,subjectDimensions,targetFor} from '../../../labs/transform/parameters.ts';
+test('each lesson uses an independent transformation target',()=>{
+ for(const focus of ['combined','position','rotation','scaling','nonuniform']){
+  assert.equal(matchesTarget(defaults(),focus),false);
+  const p=targetFor(focus);
+  assert.equal(matchesTarget(p,focus),true);
+  assert.equal(matchesTarget({...p,position:[p.position[0]+.1,p.position[1],p.position[2]]},focus),false);
+ }
+ assert.equal(initialField('rotation'),'rotation');
+ assert.equal(initialField('nonuniform'),'scale');
+ assert.equal(initialField('position'),'position');
+});
+test('local dimensions share canonical geometry and scale',()=>{
+ assert.deepEqual(scaledDimensions([1,1,1]),subjectDimensions);
+ assert.deepEqual(scaledDimensions([2,.5,1]),[3.2,.6,.9]);
+ assert.deepEqual(scaledDimensions([.5,.5,.5]),[.8,.6,.45]);
+});

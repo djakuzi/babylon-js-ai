@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import SceneCanvas from '../../components/laboratory/SceneCanvas';
-import { bounds, changeAxis, codeFor, defaults, type VectorField } from '../../generated/labs/transform/parameters';
+import { bounds, changeAxis, codeFor, defaults, initialField, matchesTarget, scaledDimensions, type TransformFocus, type VectorField } from '../../generated/labs/transform/parameters';
 
 const loadScene = () => import('./scene').then((module) => module.createTransformScene);
 const fields: { id: VectorField; label: string; unit: string }[] = [
@@ -11,17 +11,24 @@ const fields: { id: VectorField; label: string; unit: string }[] = [
 const axes = ['X', 'Y', 'Z'] as const;
 const indices = [0, 1, 2] as const;
 
-export default function TransformLab() {
+const lessonFocus:Record<TransformFocus,{title:string;task:string;result:string}>={
+ combined:{title:'Переместите объект к контрольной точке',task:'Установите Position (2, 1, −1), Rotation (0°, 90°, 0°) и Scaling (1, 1, 1). Проверьте положение относительно сетки и направление маркера.',result:'Объясните, почему положение центра осталось прежним после вращения.'},
+ position:{title:'Перемещение центра',task:'Оставьте углы нулевыми и масштаб единичным. Установите Position (2, 1, −1). Поверните камеру: числовая позиция не должна измениться.',result:'Объясните отличие координаты центра от нижней поверхности.'},
+ rotation:{title:'Четверть оборота вокруг Y',task:'Сохраните Position (0, 0, 0) и Scaling (1, 1, 1). Задайте Rotation (0°, 90°, 0°). Проследите за маркером и центром.',result:'Объясните, почему ориентация изменилась, а центр остался на месте.'},
+ scaling:{title:'Удвоение размеров',task:'Оставьте позицию и углы нулевыми. Выставьте Scaling (2, 2, 2). Сравните итоговые размеры с исходными, затем уменьшите масштаб до 0,5.',result:'Объясните, почему размер изменился, а исходная геометрия нет.'},
+ nonuniform:{title:'Масштаб вдоль локальных осей',task:'Установите Scaling (2, 0,5, 1), затем Rotation (0°, 90°, 0°), сохраняя Position (0, 0, 0). Сравните удлинённую сторону с мировыми осями.',result:'Объясните, почему длинная сторона повернулась вместе с объектом.'},
+};
+export default function TransformLab({focus='combined'}:{focus?:TransformFocus}) {
   const [parameters, setParameters] = useState(defaults);
   const [active, setActive] = useState(false);
   const [resetVersion, setResetVersion] = useState(0);
-  const [field, setField] = useState<VectorField>('position');
+  const [field, setField] = useState<VectorField>(()=>initialField(focus));
   const [feedback, setFeedback] = useState('');
   const root = useRef<HTMLElement>(null);
   const code = codeFor(parameters);
-  const challengeSolved = parameters.position[0] === 2 && parameters.position[1] === 1 &&
-    parameters.position[2] === -1 && parameters.rotation[0] === 0 && parameters.rotation[1] === 90 &&
-    parameters.rotation[2] === 0 && parameters.scale[0] === 1 && parameters.scale[1] === 1 && parameters.scale[2] === 1;
+  const challengeSolved = matchesTarget(parameters,focus);
+  const localSize=scaledDimensions(parameters.scale);
+  const lesson=lessonFocus[focus];
 
   async function copy() {
     try { await navigator.clipboard.writeText(code); setFeedback('Код скопирован.'); }
@@ -40,7 +47,7 @@ export default function TransformLab() {
       <div className="lab-heading">
         <div><p className="academy-kicker">LAB 01 / TRANSFORM STUDIO</p><h2>Управление объектом</h2></div>
         <div className="lab-actions">
-          <button type="button" className="button button--secondary" onClick={() => { setParameters(defaults()); setResetVersion((n) => n + 1); setFeedback(''); }}>Сброс</button>
+          <button type="button" className="button button--secondary" onClick={() => { setParameters(defaults()); setField(initialField(focus)); setResetVersion((n) => n + 1); setFeedback(''); }}>Сброс</button>
           <button type="button" className="button button--secondary" onClick={() => { void fullscreen(); }}>Полный экран</button>
           <button type="button" className="button button--primary" onClick={() => setActive((value) => !value)}>{active ? 'Остановить 3D' : 'Запустить 3D'}</button>
         </div>
@@ -65,6 +72,8 @@ export default function TransformLab() {
           <p className="academy-note">Rotation задаётся в градусах в интерфейсе, но в радианах в Babylon.js. Масштаб 1 сохраняет исходные размеры.</p>
         </div>
       </div>
+      <div className="academy-stat-grid">{localSize.map((size,i)=><div key={i}><strong>{Number(size.toFixed(3))}</strong><span>Размер по локальной {axes[i]}</span></div>)}</div>
+      <p className="academy-note">Размеры вычисляются для основного прямоугольного Mesh без маркера. Это размеры вдоль его преобразованных локальных осей, а не мировые габариты после вращения.</p>
       <div className="lab-code">
         <div className="lab-heading"><strong>TypeScript · изменения параметров</strong><button type="button" className="button button--secondary" onClick={() => { void copy(); }}>Копировать</button></div>
         <pre><code>{code}</code></pre>
@@ -72,9 +81,9 @@ export default function TransformLab() {
       </div>
       <div className="lab-challenge">
         <p className="academy-kicker">CHALLENGE / PREDICT &amp; APPLY</p>
-        <h3>Переместите объект к контрольной точке</h3>
-        <p>Сначала предскажите результат. Установите Position (2, 1, −1), Rotation (0°, 90°, 0°) и Scaling (1, 1, 1). Проверьте положение относительно сетки и направление оранжевого маркера. Поворот должен изменить ориентацию, а не положение центра.</p>
-        <p role="status">{challengeSolved ? 'Параметры совпали. Объясните, почему положение центра осталось прежним после вращения.' : 'Ожидается совпадение всех девяти компонентов.'}</p>
+        <h3>{lesson.title}</h3>
+        <p>Сначала предскажите результат. {lesson.task}</p>
+        <p role="status">{challengeSolved ? 'Параметры совпали. '+lesson.result : 'Ожидается совпадение всех девяти компонентов.'}</p>
       </div>
       <p role="status" className="lab-feedback">{feedback}</p>
     </section>

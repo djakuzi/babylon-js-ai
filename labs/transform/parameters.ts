@@ -40,3 +40,27 @@ export function codeFor(parameters: TransformParameters): string {
     'axes.forEach(axis => axis.setEnabled(' + parameters.axes + '));',
   ].join('\n');
 }
+
+export type TransformFocus = 'combined' | 'position' | 'rotation' | 'scaling' | 'nonuniform';
+export const subjectDimensions: Triple = [1.6,1.2,.9];
+export function scaledDimensions(scale:Triple):Triple {
+  return [subjectDimensions[0]*scale[0],subjectDimensions[1]*scale[1],subjectDimensions[2]*scale[2]];
+}
+export function initialField(focus:TransformFocus):VectorField {
+  return focus==='rotation'?'rotation':focus==='scaling'||focus==='nonuniform'?'scale':'position';
+}
+export function targetFor(focus:TransformFocus):TransformParameters {
+  const p=defaults();
+  switch(focus){
+    case 'combined':p.position=[2,1,-1];p.rotation=[0,90,0];break;
+    case 'position':p.position=[2,1,-1];break;
+    case 'rotation':p.rotation=[0,90,0];break;
+    case 'scaling':p.scale=[2,2,2];break;
+    case 'nonuniform':p.scale=[2,.5,1];p.rotation=[0,90,0];break;
+  }
+  return p;
+}
+export function matchesTarget(p:TransformParameters,focus:TransformFocus):boolean {
+  const target=targetFor(focus);
+  return (['position','rotation','scale'] as const).every(field=>p[field].every((v,i)=>Math.abs(v-(target[field][i]??NaN))<1e-8));
+}

@@ -1,6 +1,6 @@
 import { ArcRotateCamera, Color3, Color4, HemisphericLight, MeshBuilder, Scene, StandardMaterial, Vector3 } from '@babylonjs/core';
 import type { SceneFactory } from '../../runtime/sceneContract';
-import { transformValues, type TransformParameters } from '../../generated/labs/transform/parameters';
+import { transformValues, subjectDimensions, type TransformParameters } from '../../generated/labs/transform/parameters';
 
 export const createTransformScene: SceneFactory<TransformParameters> = (engine, canvas) => {
   const scene = new Scene(engine);
@@ -21,7 +21,7 @@ export const createTransformScene: SceneFactory<TransformParameters> = (engine, 
     light.groundColor = new Color3(0.18, 0.23, 0.32);
 
     // An asymmetric marker makes orientation visible even at 90° rotations.
-    const mesh = MeshBuilder.CreateBox('subject', { width: 1.6, height: 1.2, depth: 0.9 }, scene);
+    const mesh = MeshBuilder.CreateBox('subject', { width: subjectDimensions[0], height: subjectDimensions[1], depth: subjectDimensions[2] }, scene);
     const material = new StandardMaterial('subject-material', scene);
     material.diffuseColor = new Color3(0.22, 0.72, 0.63);
     material.specularColor = new Color3(0.2, 0.3, 0.3);
