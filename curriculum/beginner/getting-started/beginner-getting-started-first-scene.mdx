@@ -18,7 +18,7 @@ import FirstSceneLab from '@site/src/demonstrations/first-scene/FirstSceneLab';
 ## HTML и CSS
 
 ```html
-<canvas id="renderCanvas" tabindex="0"></canvas>
+<canvas id="renderCanvas" tabindex="0" aria-label="Первая сцена Babylon.js"></canvas>
 ```
 
 ```css
@@ -31,6 +31,7 @@ Canvas — HTML-элемент, а не сцена. CSS определяет е�
 ## Минимальный работающий каркас
 
 ```ts
+import './style.css';
 import {
   Engine, Scene, ArcRotateCamera,
   HemisphericLight, Vector3, Color4,
@@ -71,7 +72,7 @@ engine.runRenderLoop(() => scene.render());
 
 ## Самостоятельная задача
 
-Скопируйте минимальный каркас в новый main.ts проекта. Измените clearColor на светло-синий. Убедитесь, что фон отображается без Mesh. Объясните, почему пустая сцена — не обязательно сломанная.
+Сохраните копию исходного src/main.ts вне каталога src, затем временно замените его содержимое каркасом выше. Оставьте существующие index.html и src/style.css. Запустите dev-сервер и полностью перезагрузите страницу после изменения точки входа. Измените clearColor на светло-синий, например `new Color4(0.72, 0.78, 0.85, 1)`. Убедитесь, что фон отображается без Mesh. Временно выведите в Console `scene.meshes.length` и `scene.activeCamera?.name`: ожидаются 0 и camera. Объясните, почему пустая сцена — не обязательно сломанная. Сохраните этот учебный каркас для следующего урока; исходную копию main.ts не удаляйте.
 
 <details><summary>Диагностика</summary>Если фон не появляется, проверьте наличие canvas, ненулевые размеры, доступность WebGL, наличие камеры и вызов scene.render(). Цвет задаётся через компоненты RGBA в диапазоне от 0 до 1.</details>
 
