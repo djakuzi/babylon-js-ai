@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {NullEngine,Scene,MeshBuilder,StandardMaterial,Color3,Vector3,UniversalCamera,PointLight} from '@babylonjs/core';
+import {NullEngine,Scene,MeshBuilder,StandardMaterial,Color3,Color4,VertexBuffer,Vector3,UniversalCamera,PointLight} from '@babylonjs/core';
 import {twoLayers} from '../../../labs/materials/materialModel.ts';
 function withScene(run){const engine=new NullEngine();const scene=new Scene(engine);try{return run(scene);}finally{try{scene.dispose();}finally{engine.dispose();}}}
 test('source-over with two layers is order-dependent without intermediate rounding',()=>{
@@ -50,4 +50,55 @@ test('debug container is clipped by Near while control beacon remains inside dep
  };
  camera.minZ=.1;assert.equal(measure(box).state,'inside-depth');
  camera.minZ=10;assert.equal(measure(box).state,'outside-near');assert.equal(measure(beacon).state,'inside-depth');
+}));
+
+
+test('material lesson: cloned paint and shared paint survive independent edits',()=>withScene(scene=>{
+ const boxes=[-2,0,2].map(x=>{const mesh=MeshBuilder.CreateBox('container',{size:1},scene);mesh.position.x=x;return mesh;});
+ const paint=new StandardMaterial('paint',scene),warning=new StandardMaterial('warning',scene);
+ paint.diffuseColor=Color3.Blue();warning.diffuseColor=Color3.Red();
+ boxes[0].material=paint;boxes[1].material=paint;boxes[2].material=warning;
+ const snapshots=boxes.map(m=>({geometry:m.geometry,positions:Array.from(m.getVerticesData(VertexBuffer.PositionKind)),normals:Array.from(m.getVerticesData(VertexBuffer.NormalKind)),indices:Array.from(m.getIndices()),position:m.position.asArray()}));
+ paint.diffuseColor=Color3.Green();
+ const copy=paint.clone('paint-2');assert.ok(copy);boxes[1].material=copy;copy.diffuseColor=Color3.White();
+ assert.deepEqual(boxes.map(m=>m.material.diffuseColor.asArray()),[[0,1,0],[1,1,1],[1,0,0]]);
+ boxes.forEach((m,i)=>{
+  const s=snapshots[i];assert.equal(m.geometry,s.geometry);
+  assert.deepEqual(Array.from(m.getVerticesData(VertexBuffer.PositionKind)),s.positions);
+  assert.deepEqual(Array.from(m.getVerticesData(VertexBuffer.NormalKind)),s.normals);
+  assert.deepEqual(Array.from(m.getIndices()),s.indices);assert.deepEqual(m.position.asArray(),s.position);
+ });
+ boxes[1].dispose();assert.ok(scene.materials.includes(copy));assert.ok(scene.materials.includes(paint));
+ copy.dispose();assert.ok(!scene.materials.includes(copy));assert.equal(boxes[0].material,paint);
+}));
+test('standard material factory registers only independent materials',()=>withScene(scene=>{
+ function createPanelMaterial(scene,name){
+  const m=new StandardMaterial(name,scene);m.diffuseColor=new Color3(.25,.65,.6);
+  m.specularColor=new Color3(.4,.4,.4);m.specularPower=32;m.emissiveColor=Color3.Black();m.alpha=1;return m;
+ }
+ const before=[scene.materials.length,scene.meshes.length,scene.cameras.length,scene.lights.length];
+ const a=createPanelMaterial(scene,'panel-a'),b=createPanelMaterial(scene,'panel-b');
+ assert.deepEqual([scene.materials.length,scene.meshes.length,scene.cameras.length,scene.lights.length],[before[0]+2,...before.slice(1)]);
+ assert.notEqual(a,b);assert.equal(a.name,'panel-a');assert.equal(b.name,'panel-b');
+ a.diffuseColor=Color3.Red();assert.deepEqual(b.diffuseColor.asArray(),[.25,.65,.6]);
+}));
+test('color lesson: changing clear color preserves material RGB and alpha',()=>withScene(scene=>{
+ const material=new StandardMaterial('panel',scene);material.alpha=.6;
+ const before=scene.clearColor.asArray();material.diffuseColor=Color3.FromHexString('#4080ff');
+ assert.deepEqual(scene.clearColor.asArray(),before);
+ const {r,g,b}=Color3.FromHexString('#102030');scene.clearColor=new Color4(r,g,b,1);
+ assert.deepEqual(scene.clearColor.asArray(),[16/255,32/255,48/255,1]);
+ assert.deepEqual(material.diffuseColor.asArray(),[64/255,128/255,1]);assert.equal(material.alpha,.6);
+}));
+test('wireframe lesson: independent material toggle preserves all three meshes and indices',()=>withScene(scene=>{
+ const meshes=[0,1,2].map(i=>MeshBuilder.CreateBox('box-'+i,{},scene));
+ const shared=new StandardMaterial('shared',scene),reference=new StandardMaterial('reference',scene);
+ meshes[0].material=shared;meshes[1].material=shared;meshes[2].material=reference;
+ const originals=meshes.map(m=>({geometry:m.geometry,indices:Array.from(m.getIndices())}));
+ shared.wireframe=true;assert.deepEqual(meshes.map(m=>m.material.wireframe),[true,true,false]);
+ const copy=shared.clone('independent');assert.ok(copy);meshes[1].material=copy;
+ shared.wireframe=false;copy.wireframe=false;copy.wireframe=true;
+ assert.deepEqual(meshes.map(m=>m.material.wireframe),[false,true,false]);
+ meshes.forEach((m,i)=>{assert.equal(m.geometry,originals[i].geometry);assert.deepEqual(Array.from(m.getIndices()),originals[i].indices);assert.equal(m.getTotalVertices(),24);assert.equal(m.getTotalIndices(),36);});
+ assert.equal(scene.meshes.length,3);
 }));
