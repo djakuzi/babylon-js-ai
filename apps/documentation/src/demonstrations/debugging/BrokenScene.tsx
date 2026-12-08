@@ -5,8 +5,9 @@ import type {Snapshot,Stats} from './debugScene';
 const loadScene=()=>import('./debugScene').then(m=>m.createDebugScene);
 const ignoreMetrics=(_stats:Stats)=>{void _stats;};
 const fields=[{key:'alpha',name:'material.alpha',options:[0,.5,1]},{key:'near',name:'camera.minZ',options:[.1,5,10]},{key:'y',name:'mesh.position.y',options:[0,1,12]},{key:'scale',name:'mesh.scaling',options:[0,1,2]},{key:'angle',name:'mesh.rotation.y (рад)',options:[0,Math.PI/2,90]}] as const;
-export default function BrokenScene({inspect=false}:{inspect?:boolean}){
- const [fault,setFault]=useState<Fault>('disabled');const [values,setValues]=useState<Values>(()=>inspect?{...baseline}:broken('disabled'));
+const depthLabels={ 'outside-near':'Целиком перед Near','outside-far':'Целиком за Far',intersects:'Пересекает границу глубины','inside-depth':'Внутри диапазона глубины' };
+export default function BrokenScene({inspect=false,initialFault='disabled'}:{inspect?:boolean;initialFault?:Fault}){
+ const [fault,setFault]=useState<Fault>(initialFault);const [values,setValues]=useState<Values>(()=>inspect?{...baseline}:broken(initialFault));
  const [active,setActive]=useState(false);const [snapshot,setSnapshot]=useState<Snapshot|null>(null);
  const [hint,setHint]=useState(false);const [checked,setChecked]=useState(false);
  const current=cases.find(c=>c.id===fault);
@@ -23,8 +24,13 @@ export default function BrokenScene({inspect=false}:{inspect?:boolean}){
  {fields.map(f=><label key={f.key}>{f.name}<select aria-label={f.name} value={values[f.key]} onChange={e=>change(f.key,Number(e.target.value))}>{f.options.map(n=><option key={n} value={n}>{n===Math.PI/2?'π/2':n}</option>)}</select></label>)}
  <button className="button button--secondary" onClick={()=>reset(fault)}>Сброс сценария</button>
  {!inspect&&<><button className="button button--secondary" onClick={()=>setHint(v=>!v)}>Подсказка</button>{hint&&<p>{current?.hint}</p>}<button className="button button--primary" disabled={!active||!snapshot||!(['enabled','alpha','near','y','scale','angle'] as const).every(k=>snapshot[k]===values[k])} onClick={()=>setChecked(true)}>Проверить исправление</button></>}</div></div>
+ {active&&snapshot&&<div className="academy-stat-grid" aria-label="Диапазон глубины контейнера">
+  <div><strong>{snapshot.depthMin.toFixed(2)} … {snapshot.depthMax.toFixed(2)}</strong><span>Глубина углов в пространстве камеры</span></div>
+  <div><strong>{snapshot.near} … {snapshot.far}</strong><span>Near / Far</span></div>
+  <div><strong data-testid="depth-state">{depthLabels[snapshot.depthState]}</strong><span>Только проверка глубины</span></div>
+ </div>}
  <div className="lab-code"><strong>Фактическое состояние · Babylon.js</strong><pre><code>{active&&snapshot?JSON.stringify(snapshot,null,2):'Нет данных от запущенной сцены.'}</code></pre></div>
  {checked&&snapshot&&<p role="status">{matches(snapshot)?'Исправление принято: параметры совпадают с эталоном.':'Проверка не пройдена: сравните свойства с ожидаемым состоянием.'}</p>}
- <p>Проверка сравнивает прочитанные значения с контрактом задачи, а не распознаёт изображение. Маяк служит независимым контрольным объектом; ввод камеры отключён.</p>
+ <p>Проверка сравнивает прочитанные значения с контрактом задачи, а не распознаёт изображение. Маяк служит независимым контрольным объектом; ввод камеры отключён. Диапазон глубины рассчитан по восьми углам ограничивающего параллелепипеда после мирового и видового преобразований. Попадание в диапазон Near/Far не гарантирует видимость: есть боковые границы кадра, материал, enabled и перекрытие.</p>
  </section>;
 }

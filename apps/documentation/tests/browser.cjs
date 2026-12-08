@@ -303,6 +303,7 @@ async function main() {
       await page.waitForFunction(({key,bad})=>{
         try{return JSON.parse(document.querySelector('[aria-label="Broken Scene"] .lab-code pre')?.textContent??'{}')[key]===bad;}catch{return false;}
       },{key:scenario.key,bad:scenario.bad});
+      if(scenario.id==='clipped')await brokenLab.getByTestId('depth-state').filter({hasText:'Целиком перед Near'}).waitFor();
       await brokenLab.getByRole('button',{name:'Проверить исправление'}).click();
       await brokenLab.getByText(/Проверка не пройдена/).waitFor();
       await scenario.fix();
@@ -311,6 +312,7 @@ async function main() {
       });
       await brokenLab.getByRole('button',{name:'Проверить исправление'}).click();
       await brokenLab.getByText(/Исправление принято/).waitFor();
+      await brokenLab.getByTestId('depth-state').filter({hasText:'Внутри диапазона глубины'}).waitFor();
     }
     await brokenLab.getByRole('button',{name:'Остановить 3D'}).click();
     await page.goto(address + 'learn/beginner/beginner-debugging-basic-metrics/');
@@ -327,11 +329,20 @@ async function main() {
     const indexCount=metricsLab.locator('.academy-stat-grid > div').filter({hasText:'Индексы (сумма Mesh)'}).locator('strong');
     const baseVertices=Number(await vertexCount.innerText()),baseIndices=Number(await indexCount.innerText());
     assert.ok(baseVertices>0&&baseIndices>0);
+    const record=metricsLab.getByRole('button',{name:'Зафиксировать замер'});
+    await record.click({timeout:20000});
+    const measurementTable=metricsLab.getByRole('table',{name:'Сравнение замеров'});
+    assert.equal(await measurementTable.locator('tbody tr').count(),1);
     await metricsLab.getByRole('slider',{name:'Дополнительные кубы'}).press('End');
     await metricsCanvas.scrollIntoViewIfNeeded();
     await meshCount.filter({hasText:/^203$/}).waitFor();
     assert.equal(Number(await vertexCount.innerText()),baseVertices+4800);
     assert.equal(Number(await indexCount.innerText()),baseIndices+7200);
+    await record.click({timeout:20000});
+    assert.equal(await measurementTable.locator('tbody tr').count(),2);
+    assert.equal(await measurementTable.locator('tbody tr').last().locator('td').first().innerText(),'200');
+    await metricsLab.getByRole('button',{name:'Очистить замеры'}).click();
+    assert.equal(await measurementTable.count(),0);
     await metricsLab.getByRole('button',{name:'Сброс',exact:true}).click();
     await metricsCanvas.scrollIntoViewIfNeeded();
     await meshCount.filter({hasText:/^3$/}).waitFor();

@@ -180,6 +180,19 @@ async function auditVisuals(browser,address,output){
        await lab.getByRole('checkbox',{name:'Общий материал сферы и куба'}).check();
        await settle();await capture('shared-wireframe');
       }
+      if(item.id==='BEG-V066'){
+       await lab.getByRole('combobox',{name:'Сценарий',exact:true}).selectOption('clipped');
+       await lab.getByTestId('depth-state').filter({hasText:'Целиком перед Near'}).waitFor();
+       await settle();await capture('near-clipped');
+       await lab.getByRole('combobox',{name:'camera.minZ',exact:true}).selectOption('0.1');
+       await lab.getByTestId('depth-state').filter({hasText:'Внутри диапазона глубины'}).waitFor();
+       await settle();await capture('near-restored');
+      }else if(item.id==='BEG-V062'){
+       await lab.getByRole('combobox',{name:'Сценарий',exact:true}).selectOption('scale');
+       await settle();await capture('scale-zero');
+       await lab.getByRole('combobox',{name:'mesh.scaling',exact:true}).selectOption('1');
+       await settle();await capture('scale-restored');
+      }
       await lab.getByRole('button',{name:isManual?'Освободить сцену':'Остановить 3D',exact:true}).click();
       assert.equal(await canvas.count(),0);
      }else{

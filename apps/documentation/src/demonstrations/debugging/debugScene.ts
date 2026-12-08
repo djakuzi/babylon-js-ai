@@ -1,8 +1,8 @@
 import {Color3,Color4,HemisphericLight,MeshBuilder,Scene,StandardMaterial,UniversalCamera,Vector3} from '@babylonjs/core';
 import type {SceneFactory} from '../../runtime/sceneContract';
-import type {Values} from '../../generated/labs/debugging/debugModel';
-export type Snapshot=Values&{meshes:number;vertices:number;indices:number;visible:boolean;visibility:number;worldPosition:number[];worldPivot:number[];camera:string;material:string};
-export type Stats={fps:number;meshes:number;vertices:number;indices:number;active:number};
+import {depthRange,type Values,type DepthState} from '../../generated/labs/debugging/debugModel';
+export type Snapshot=Values&{meshes:number;vertices:number;indices:number;visible:boolean;visibility:number;worldPosition:number[];worldPivot:number[];camera:string;material:string;far:number;depthMin:number;depthMax:number;depthState:DepthState};
+export type Stats={count:number;fps:number;meshes:number;vertices:number;indices:number;active:number};
 export type Parameters={values:Values;count:number;report:(s:Snapshot)=>void;metrics:(s:Stats)=>void};
 export const createDebugScene:SceneFactory<Parameters>=(engine)=>{
  const scene=new Scene(engine);
@@ -22,7 +22,7 @@ export const createDebugScene:SceneFactory<Parameters>=(engine)=>{
   let callback:Parameters['metrics']|undefined;
   scene.onAfterRenderObservable.add(()=>{
     const now=performance.now();if(now-lastReport<500)return;lastReport=now;
-    callback?.({fps:engine.getFps(),meshes:scene.meshes.length,vertices:scene.meshes.reduce((n,m)=>n+m.getTotalVertices(),0),indices:scene.meshes.reduce((n,m)=>n+m.getTotalIndices(),0),active:scene.getActiveMeshes().length});
+    callback?.({count:lastCount,fps:engine.getFps(),meshes:scene.meshes.length,vertices:scene.meshes.reduce((n,m)=>n+m.getTotalVertices(),0),indices:scene.meshes.reduce((n,m)=>n+m.getTotalIndices(),0),active:scene.getActiveMeshes().length});
   });
   return {scene,update(p){
     callback=p.metrics;
@@ -37,7 +37,9 @@ export const createDebugScene:SceneFactory<Parameters>=(engine)=>{
       lastCount=p.count;
     }
     box.computeWorldMatrix(true);
-    p.report({visible:box.isVisible,visibility:box.visibility,worldPosition:box.getAbsolutePosition().asArray(),worldPivot:box.getAbsolutePivotPoint().asArray(),enabled:box.isEnabled(),alpha:mat.alpha,near:camera.minZ,y:box.position.y,scale:box.scaling.x,angle:box.rotation.y,meshes:scene.meshes.length,vertices:box.getTotalVertices(),indices:box.getTotalIndices(),camera:camera.name,material:mat.name});
+    const view=camera.getViewMatrix(true);
+    const depth=depthRange(box.getBoundingInfo().boundingBox.vectorsWorld.map(corner=>Vector3.TransformCoordinates(corner,view).z),camera.minZ,camera.maxZ);
+    p.report({far:camera.maxZ,depthMin:depth.min,depthMax:depth.max,depthState:depth.state,visible:box.isVisible,visibility:box.visibility,worldPosition:box.getAbsolutePosition().asArray(),worldPivot:box.getAbsolutePivotPoint().asArray(),enabled:box.isEnabled(),alpha:mat.alpha,near:camera.minZ,y:box.position.y,scale:box.scaling.x,angle:box.rotation.y,meshes:scene.meshes.length,vertices:box.getTotalVertices(),indices:box.getTotalIndices(),camera:camera.name,material:mat.name});
   },resetView(){}};
  }catch(error){scene.dispose();throw error;}
 };

@@ -14,3 +14,14 @@ export function matches(v:Values):boolean{return v.enabled===baseline.enabled&&(
 export function validFps(fps:number):number|null{return Number.isFinite(fps)&&fps>0&&Number.isFinite(1000/fps)?fps:null;}
 export function frameMs(fps:number):number|null{const value=validFps(fps);return value===null?null:1000/value;}
 export function verticesForBoxes(n:number):number{return n*24;}
+
+export type DepthState='outside-near'|'outside-far'|'intersects'|'inside-depth';
+export function depthRange(depths:readonly number[],near:number,far:number){
+ if(!depths.length||depths.some(d=>!Number.isFinite(d))||!Number.isFinite(near)||!Number.isFinite(far)||near>=far)throw Error('Invalid depth interval');
+ const min=Math.min(...depths),max=Math.max(...depths);
+ const state:DepthState=max<near?'outside-near':min>far?'outside-far':min<near||max>far?'intersects':'inside-depth';
+ return {min,max,state};
+}
+export function geometryDelta(count:number){
+ return {meshes:count,vertices:verticesForBoxes(count),indices:count*36};
+}

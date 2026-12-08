@@ -37,3 +37,17 @@ test('registered vertex and index totals count disabled objects too',()=>withSce
  assert.equal(scene.meshes.reduce((n,m)=>n+m.getTotalVertices(),0),48);
  assert.equal(scene.meshes.reduce((n,m)=>n+m.getTotalIndices(),0),72);
 }));
+
+import {depthRange} from '../../../labs/debugging/debugModel.ts';
+test('debug container is clipped by Near while control beacon remains inside depth range',()=>withScene(scene=>{
+ const camera=new UniversalCamera('observer',new Vector3(0,2,-8),scene);
+ camera.setTarget(new Vector3(0,1,0));camera.maxZ=40;scene.activeCamera=camera;
+ const box=MeshBuilder.CreateBox('container',{width:3,height:2,depth:.8},scene);box.position.y=1;box.rotation.y=Math.PI/2;
+ const beacon=MeshBuilder.CreateSphere('reference-beacon',{diameter:.6},scene);beacon.position.set(1.7,1,5);
+ const measure=mesh=>{
+  mesh.computeWorldMatrix(true);
+  return depthRange(mesh.getBoundingInfo().boundingBox.vectorsWorld.map(v=>Vector3.TransformCoordinates(v,camera.getViewMatrix(true)).z),camera.minZ,camera.maxZ);
+ };
+ camera.minZ=.1;assert.equal(measure(box).state,'inside-depth');
+ camera.minZ=10;assert.equal(measure(box).state,'outside-near');assert.equal(measure(beacon).state,'inside-depth');
+}));
