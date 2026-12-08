@@ -98,14 +98,18 @@ async function captureVariants(lab,item,capture){
   await lab.getByRole('slider',{name:'Масштаб X',exact:true}).press('Home');await capture('scale-half');
  }else if(item.id==='BEG-V052'){
   const alpha=lab.getByRole('slider',{name:'Alpha blend',exact:true});
-  await alpha.press('Home');await capture('alpha-zero');
-  await alpha.press('End');await capture('alpha-one');
+  const status=async(text)=>lab.getByRole('status').filter({hasText:text}).waitFor();
+  const order=lab.getByRole('checkbox',{name:'Синий слой спереди'});
+  await alpha.press('Home');
+  await status('RGB результата: 40, 110, 210');await status('RGB двух слоёв: 30, 30, 30');await capture('alpha-zero');
+  await alpha.press('End');
+  await status('RGB результата: 240, 110, 60');await status('RGB двух слоёв: 240, 110, 60');await capture('alpha-one');
   for(let i=0;i<10;i++)await alpha.press('ArrowLeft');
-  await lab.getByRole('status').filter({hasText:'RGB двух слоёв: 138, 90, 90'}).waitFor();
-  await capture('orange-front');
-  await lab.getByRole('checkbox',{name:'Синий слой спереди'}).check();
-  await lab.getByRole('status').filter({hasText:'RGB двух слоёв: 88, 90, 128'}).waitFor();
-  await capture('blue-front');
+  await status('RGB двух слоёв: 138, 90, 90');await capture('orange-front');
+  await order.check();await status('RGB двух слоёв: 88, 90, 128');await capture('blue-front');
+  await lab.getByRole('button',{name:'Сброс',exact:true}).click();
+  assert.equal(Number(await alpha.inputValue()),.5);assert.equal(await order.isChecked(),false);
+  await status('RGB двух слоёв: 138, 90, 90');
  }else if(item.id==='BEG-V074'){
   const ratings=lab.getByRole('combobox');
   for(const select of await ratings.all())await select.selectOption('2');
@@ -173,6 +177,16 @@ async function auditVisuals(browser,address,output){
       });
       row.diagramMetrics=metrics;
       assert.ok(metrics.count>=5&&metrics.minEffectiveFontPx>=12,'Static diagram labels must remain at least 12 CSS pixels');
+      if(item.id==='BEG-V065'){
+       const overflow=await lab.evaluate(svg=>Array.from(svg.querySelectorAll('g[data-diagram-node]')).flatMap(group=>{
+        const text=group.querySelector('text'),rect=group.querySelector('rect');
+        if(!text||!rect)return ['Missing node label or rectangle'];
+        const t=text.getBBox(),r=rect.getBBox();
+        return t.x<r.x+2||t.x+t.width>r.x+r.width-2||t.y<r.y+2||t.y+t.height>r.y+r.height-2?[text.textContent]:[];
+       }));
+       row.overflowingNodeLabels=overflow;
+       assert.deepEqual(overflow,[],'Decision tree labels must fit within their nodes');
+      }
      }
      if(mode.name.startsWith('desktop')&&(fixedDiagram||item.kind==='mermaid')){
       const nodes=lab.locator(fixedDiagram?'g[data-diagram-node]':'g.node');
@@ -229,7 +243,7 @@ async function auditVisuals(browser,address,output){
       // Long static sections can contain the sticky navbar in an element screenshot.
       // Keep a genuine viewport image with the navbar, then capture the full section
       // at document scroll origin. No CSS override and no hidden navigation.
-      const staticEvidence=fixedDiagram||(mode.name.startsWith('mobile')&&['BEG-V001','BEG-V004','BEG-V011','BEG-V016','BEG-V026','BEG-V028'].includes(item.id));
+      const staticEvidence=fixedDiagram||(mode.name.startsWith('mobile')&&['BEG-V001','BEG-V004','BEG-V011','BEG-V016','BEG-V026','BEG-V028','BEG-V052'].includes(item.id));
       if(staticEvidence){
        await lab.evaluate(el=>{
         const nav=document.querySelector('.navbar');
@@ -434,20 +448,83 @@ async function auditVisuals(browser,address,output){
        assert.equal(await lab.getByRole('slider',{name:'Положение X',exact:true}).inputValue(),'0');
        assert.equal(await lab.getByRole('slider',{name:'Дальность range',exact:true}).inputValue(),'10');
       }
-      if(item.id==='BEG-V053'){
-       const alpha=lab.getByRole('slider',{name:'Alpha',exact:true});
-       await alpha.press('Home');await settle();await capture('alpha-zero');
-       await alpha.press('End');await settle();await capture('alpha-one');
-      }else if(item.id==='BEG-V058'){
-       const power=lab.getByRole('slider',{name:'Specular Power',exact:true});
-       await power.press('Home');await settle();await capture('power-4');
-       await power.press('End');await settle();await capture('power-128');
-      }else if(item.id==='BEG-V056'){
-       await lab.getByRole('checkbox',{name:'Общий материал сферы и куба'}).check();
-       await settle();await capture('shared-emissive');
-      }else if(item.id==='BEG-V060'){
-       await lab.getByRole('checkbox',{name:'Общий материал сферы и куба'}).check();
-       await settle();await capture('shared-wireframe');
+      if(/^BEG-V05[3-9]$/.test(item.id)||item.id==='BEG-V060'){
+       const code=lab.locator('.lab-code pre code');
+       const checkCode=async fragment=>assert.ok((await code.innerText()).includes(fragment),fragment);
+       const color=label=>lab.getByLabel(label,{exact:true});
+       const share=lab.getByRole('checkbox',{name:'Общий материал сферы и куба',exact:true});
+       const light=lab.getByRole('checkbox',{name:'Основной свет',exact:true});
+       const wire=lab.getByRole('checkbox',{name:'Wireframe',exact:true});
+       const materialCount=lab.locator('.academy-stat-grid > div').filter({hasText:'Материалов у пары объектов'}).locator('strong');
+       if(item.id==='BEG-V053'){
+        const alpha=lab.getByRole('slider',{name:'Alpha',exact:true});
+        await alpha.press('Home');await checkCode('material.alpha = 0;');await settle();await capture('alpha-zero');
+        await alpha.press('End');await checkCode('material.alpha = 1;');await settle();await capture('alpha-one');
+        await light.uncheck();await checkCode('material.alpha = 1;');await settle();await capture('opaque-light-off');
+       }else if(item.id==='BEG-V054'){
+        const diffuse=color('Diffuse Color'),background=color('Цвет фона');
+        const original=await background.inputValue();
+        await setSlider('Alpha',.6);
+        await diffuse.fill('#4080ff');
+        assert.equal(await background.inputValue(),original);
+        await checkCode('material.diffuseColor = Color3.FromHexString("#4080ff");');
+        await checkCode('material.alpha = 0.6;');await settle();await capture('diffuse-4080ff');
+        await background.fill('#102030');
+        assert.equal(await diffuse.inputValue(),'#4080ff');
+        await checkCode('scene.clearColor = new Color4(0.06275, 0.12549, 0.18824, 1);');
+        await checkCode('material.alpha = 0.6;');await settle();await capture('background-102030');
+       }else if(item.id==='BEG-V055'){
+        await color('Diffuse Color').fill('#ff0000');
+        const values=lab.locator('.academy-experiment-detail .academy-stat-grid strong');
+        for(const [hex,expected] of [['#ff0000',['1.000','0.000','0.000']],['#00ff00',['0.000','0.000','0.000']],['#ffffff',['1.000','0.000','0.000']]]){
+         await color('Цвет источника').fill(hex);
+         assert.deepEqual(await values.allTextContents(),expected);
+         await settle();await capture('diffuse-light-'+hex.slice(1));
+        }
+       }else if(item.id==='BEG-V056'){
+        assert.equal(await light.isChecked(),false);
+        await color('Emissive Color').fill('#ff0000');
+        assert.equal(await materialCount.innerText(),'2');await checkCode('box.material = referenceMaterial;');
+        await settle();await capture('emissive-red-independent');
+        await share.check();assert.equal(await materialCount.innerText(),'1');await checkCode('box.material = material;');
+        await settle();await capture('shared-emissive');
+       }else if(item.id==='BEG-V057'){
+        await color('Diffuse Color').fill('#0000ff');
+        assert.equal(await materialCount.innerText(),'2');await settle();await capture('independent-blue');
+        await share.check();assert.equal(await materialCount.innerText(),'1');
+        await color('Diffuse Color').fill('#00ff00');await checkCode('box.material = material;');
+        await settle();await capture('shared-green');
+        await share.uncheck();assert.equal(await materialCount.innerText(),'2');await checkCode('box.material = referenceMaterial;');
+        await settle();await capture('independent-green');
+       }else if(item.id==='BEG-V058'){
+        for(const power of [4,32,128]){
+         await setSlider('Specular Power',power);await checkCode('material.specularPower = '+power+';');
+         await settle();await capture('power-'+power);
+        }
+        await color('Specular Color').fill('#000000');await checkCode('material.specularColor = Color3.FromHexString("#000000");');
+        await settle();await capture('specular-off');
+       }else if(item.id==='BEG-V059'){
+        await color('Diffuse Color').fill('#4080ff');await checkCode('material.specularPower = 32;');
+        await settle();await capture('standard-diffuse');
+        await setSlider('Specular Power',64);await checkCode('material.diffuseColor = Color3.FromHexString("#4080ff");');
+        await settle();await capture('standard-power');
+       }else if(item.id==='BEG-V060'){
+        await wire.uncheck();await checkCode('material.wireframe = false;');await settle();await capture('solid');
+        await wire.check();await checkCode('material.wireframe = true;');await settle();await capture('independent-wireframe');
+        await share.check();assert.equal(await materialCount.innerText(),'1');
+        await settle();await capture('shared-wireframe');
+        await share.uncheck();assert.equal(await materialCount.innerText(),'2');
+        await settle();await capture('restored-reference');
+       }
+       await lab.getByRole('button',{name:'Сброс',exact:true}).click();
+       assert.equal(await materialCount.innerText(),'2');
+       assert.equal(await share.isChecked(),false);
+       assert.equal(await color('Diffuse Color').inputValue(),'#369f91');
+       assert.equal(await color('Цвет фона').inputValue(),'#142333');
+       assert.equal(await lab.getByRole('slider',{name:'Specular Power',exact:true}).inputValue(),'32');
+       assert.equal(Number(await lab.getByRole('slider',{name:'Alpha',exact:true}).inputValue()),item.id==='BEG-V053'?.5:1);
+       assert.equal(await light.isChecked(),item.id!=='BEG-V056');
+       assert.equal(await wire.isChecked(),item.id==='BEG-V060');
       }
       if(item.id==='BEG-V066'){
        await lab.getByRole('combobox',{name:'Сценарий',exact:true}).selectOption('clipped');
