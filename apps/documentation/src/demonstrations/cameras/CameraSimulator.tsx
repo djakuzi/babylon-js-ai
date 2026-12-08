@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import SceneCanvas from '../../components/laboratory/SceneCanvas';
-import {defaults,perspectiveHeight,projectionCode,depthInterval,type ProjectionParameters} from '../../generated/labs/cameras/cameraMath';
+import {cameraDefaults,perspectiveHeight,projectionCode,depthInterval,targetDistance,planarHeightFraction,type CameraFocus,type ProjectionParameters} from '../../generated/labs/cameras/cameraMath';
 const loadScene=()=>import('./cameraScene').then(m=>m.createCameraScene);
 const sliders=[
   {id:'distance',label:'Расстояние камеры',min:4,max:12,step:1},
@@ -11,18 +11,39 @@ const sliders=[
   {id:'far',label:'Far',min:10,max:30,step:1},
 ] as const;
 const states={ 'before-near':'Перед Near','after-far':'За Far','intersects':'Пересекает границу','inside':'В диапазоне глубин' };
-export default function CameraSimulator(){
-  const [p,setP]=useState(defaults);const [active,setActive]=useState(false);
+const prompts:Record<CameraFocus,{title:string;task:string}>={
+ camera:{title:'Камера меняет наблюдение, а не мир',task:'Измените Target X, затем расстояние по Z. Объясните, почему положение и размеры Mesh не изменились.'},
+ target:{title:'Положение, цель и направление взгляда',task:'Оставьте Z камеры равным −7. Сравните Target X = −2, 0 и 2. Проверьте расстояние до цели и направление взгляда.'},
+ perspective:{title:'Перспектива: размер изображения зависит от глубины',task:'Сохраните Target X = 0 и FOV = 55°. Сравните расстояния 7 и 12, затем переключитесь в Orthographic. Объясните изменение отношения размеров.'},
+ orthographic:{title:'Параллельная проекция: постоянная высота области',task:'Оставьте Target X = 0. Измените расстояние по Z, затем высоту области с 6 до 3. Сравните оба куба без отсечения.'},
+ fov:{title:'Поле зрения при фиксированном положении',task:'При расстоянии 7 и Target X = 0 сравните FOV 30° и 90°. Следите за долями высоты плоских отрезков: общий масштаб меняется, отношение при фиксированных глубинах — нет.'},
+ clipping:{title:'Диагностика видимости',task:'При исходных параметрах установите Far = 10, затем 11. Верните Far = 30 и выставьте Near = 8,1. Сравните полностью отсечённые и пересекающие плоскость кубы. Верните Near = 0,1 и измените Target X.'},
+};
+export default function CameraSimulator({focus='perspective'}:{focus?:CameraFocus}){
+  const [p,setP]=useState(()=>cameraDefaults(focus));const [active,setActive]=useState(false);
+  const targetDepth=targetDistance(p);
+  const lesson=prompts[focus];
   return <section className="academy-lab" aria-label="Camera Simulator">
-    <div className="lab-heading"><div><p className="academy-kicker">LAB / CAMERA SIMULATOR</p><h2>Одна сцена — разные проекции</h2></div><div className="lab-actions"><button className="button button--primary" onClick={()=>setActive(a=>!a)}>{active?'Остановить 3D':'Запустить 3D'}</button><button className="button button--secondary" onClick={()=>setP(defaults())}>Сброс</button></div></div>
-    <p>Два куба имеют одинаковую сторону 1,5, но находятся на разной глубине: Z = 0 и Z = 4. Камера смотрит вдоль +Z при Target X = 0. Сравните их размер в двух режимах. Управление указателем отключено, чтобы параметры оставались точными.</p>
+    <div className="lab-heading"><div><p className="academy-kicker">LAB / CAMERA SIMULATOR</p><h2>{lesson.title}</h2></div><div className="lab-actions"><button className="button button--primary" onClick={()=>setActive(a=>!a)}>{active?'Остановить 3D':'Запустить 3D'}</button><button className="button button--secondary" onClick={()=>setP(cameraDefaults(focus))}>Сброс</button></div></div>
+    <p>Два куба имеют одинаковую сторону 1,5, но находятся на разной глубине: Z = 0 и Z = 4. Камера смотрит вдоль +Z при Target X = 0. Сравните их размер в двух режимах. Расстояние в контроле — модуль координаты Z камеры; при смещении Target X расстояние до цели больше. Управление указателем отключено, чтобы параметры оставались точными.</p>
     <div className="lab-layout">{active?<SceneCanvas parameters={p} loadScene={loadScene} resetVersion={0} label="Два куба в перспективной или ортографической проекции"/>:<div className="lab-viewport lab-preview"><div>WebGL не запущен.<p>Запустите сцену для сравнения проекций.</p></div></div>}
     <div className="lab-controls"><div className="lab-tabs" role="group" aria-label="Проекция"><button aria-pressed={p.projection==='perspective'} onClick={()=>setP(v=>({...v,projection:'perspective'}))}>Perspective</button><button aria-pressed={p.projection==='orthographic'} onClick={()=>setP(v=>({...v,projection:'orthographic'}))}>Orthographic</button></div>
     {sliders.map(({id,label,min,max,step})=><label key={id} className="lab-slider"><span>{label}<output>{p[id]}</output></span><input aria-label={label} type="range" min={min} max={max} step={step} disabled={id==='fov'&&p.projection==='orthographic'||id==='span'&&p.projection==='perspective'} value={p[id]} onChange={e=>{const value=e.target.valueAsNumber;setP(v=>({...v,[id]:value} as ProjectionParameters));}}/></label>)}</div></div>
-    <p role="status">{p.projection==='perspective'?'Высота сечения на глубине '+p.distance+': '+perspectiveHeight(p.distance,p.fov).toFixed(2):'Постоянная высота области: '+p.span.toFixed(2)} ед. Near = {p.near}, Far = {p.far}.</p>
+    <p role="status">{p.projection==='perspective'?'Высота сечения через target на глубине '+targetDepth.toFixed(2)+': '+perspectiveHeight(targetDepth,p.fov).toFixed(2):'Постоянная высота области: '+p.span.toFixed(2)} ед. Near = {p.near}, Far = {p.far}.</p>
     <div className="academy-stat-grid">{([{name:'Мятный куб',x:-1.6,z:0},{name:'Оранжевый куб',x:1.6,z:4}]).map(c=>{const d=depthInterval(p,c.x,c.z);return <div key={c.name}><strong>{d.min.toFixed(2)}…{d.max.toFixed(2)}</strong><span>{c.name}: {states[d.state]}</span></div>;})}</div>
+    <div className="academy-stat-grid">
+      <div><strong>{targetDepth.toFixed(2)}</strong><span>Расстояние до target</span></div>
+      <div><strong>{(Math.atan2(p.targetX,p.distance)*180/Math.PI).toFixed(1)}°</strong><span>Отклонение взгляда от +Z</span></div>
+    </div>
+    {(focus==='perspective'||focus==='orthographic'||focus==='fov')&&<>
+      <div className="academy-stat-grid">{([{name:'Мятный',x:-1.6,z:0},{name:'Оранжевый',x:1.6,z:4}]).map(c=>{
+        const fraction=planarHeightFraction(p,depthInterval(p,c.x,c.z).center);
+        return <div key={c.name}><strong>{fraction===null?'—':(fraction*100).toFixed(1)+'%'}</strong><span>{c.name}: доля высоты плоского отрезка</span></div>;
+      })}</div>
+      <p className="academy-note">Расчёт для отрезков длиной 1,5, перпендикулярных взгляду на глубине центров кубов, без отсечения. Это не измерение силуэта объёмного Mesh.</p>
+    </>}
     <p className="academy-note">Расчёт диапазона глубины по восьми углам куба (проекция на направление взгляда). Не проверяет боковые границы кадра, перекрытие объектами или другие причины невидимости.</p>
     <div className="lab-code"><strong>TypeScript · параметры камеры</strong><pre><code>{projectionCode(p)}</code></pre><p>Фрагмент предполагает существующие camera и engine; ортографические границы нужно обновлять при resize. Сечение рассчитывается перпендикулярно направлению взгляда.</p></div>
-    <div className="lab-challenge"><h3>Диагностика видимости</h3><p>Сбросьте параметры, затем выставьте Far = 10. При исходных параметрах дальний куб полностью за Far. Сравните с расчётным диапазоном глубин. Затем измените Target X: глубина меняется вместе с направлением взгляда. Верните Far = 30. Переключите Orthographic и сравните размеры кубов.</p></div>
+    <div className="lab-challenge"><h3>Эксперимент</h3><p>{lesson.task}</p></div>
   </section>;
 }

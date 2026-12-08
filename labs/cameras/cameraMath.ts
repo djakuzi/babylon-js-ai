@@ -28,3 +28,18 @@ export function depthInterval(p:ProjectionParameters,x:number,z:number,size=1.5)
   const state:DepthState=max<p.near?'before-near':min>p.far?'after-far':min<p.near||max>p.far?'intersects':'inside';
   return {min,max,center,state};
 }
+
+export type CameraFocus='camera'|'target'|'perspective'|'orthographic'|'fov'|'clipping';
+export function cameraDefaults(focus:CameraFocus='perspective'):ProjectionParameters{
+ return {...defaults(),projection:focus==='orthographic'?'orthographic':'perspective'};
+}
+// The slider is the camera's negative Z coordinate magnitude, not distance to a shifted target.
+export function targetDistance(p:ProjectionParameters){return Math.hypot(p.distance,p.targetX);}
+export function horizontalFov(vertical:number,aspect:number){
+ return 2*Math.atan(Math.tan(radians(vertical)/2)*aspect)*180/Math.PI;
+}
+// Same-depth planar segment perpendicular to the view, not a projected cube silhouette.
+export function planarHeightFraction(p:ProjectionParameters,depth:number,height=1.5){
+ if(depth<=0)return null;
+ return height/(p.projection==='perspective'?perspectiveHeight(depth,p.fov):p.span);
+}

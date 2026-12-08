@@ -28,26 +28,27 @@ const height = 2 * d * Math.tan(fov / 2);
 При d = 5 и FOV 60° высота сечения около 5,77; при d = 10 — около 11,55. Объект высотой 1 на плоскости, перпендикулярной взгляду, занимает соответственно около 17,3% и 8,7% высоты изображения. Глубина измеряется вдоль направления взгляда, не как расстояние до произвольной точки сбоку. Формула предполагает обычную симметричную проекцию.
 
 <figure style={{margin: '1.5rem 0', textAlign: 'center'}}>
-  <svg viewBox="0 0 480 240" width="100%" role="img" aria-label="Перспективная проекция: высота сечения H на глубине d и 2H на глубине 2d" style={{maxWidth: 640, height: 'auto', display: 'block', margin: '0 auto'}}>
-    <path d="M36 120 L396 30 L396 210 Z" fill="currentColor" fillOpacity="0.05" stroke="currentColor" strokeOpacity="0.65" strokeWidth="1.5" />
-    <path d="M36 120 H416" stroke="currentColor" strokeDasharray="5 5" strokeOpacity="0.6" />
-    <path d="M216 75 V165 M396 30 V210" stroke="currentColor" strokeWidth="3" />
-    <circle cx="36" cy="120" r="5" fill="currentColor" />
+  <svg viewBox="0 0 275 240" width="100%" role="img" aria-label="Перспективная проекция: высота сечения H на глубине d и 2H на глубине 2d" style={{maxWidth: 640, height: 'auto', display: 'block', margin: '0 auto'}}>
+    <path d="M70 120 L220 33.3975 L220 206.6025 Z" fill="currentColor" fillOpacity="0.05" stroke="currentColor" strokeOpacity="0.65" strokeWidth="1.5" />
+    <path d="M70 120 H245" stroke="currentColor" strokeDasharray="5 5" strokeOpacity="0.6" />
+    <path d="M145 76.6987 V163.3013 M220 33.3975 V206.6025" stroke="currentColor" strokeWidth="3" />
+    <circle cx="70" cy="120" r="5" fill="currentColor" />
     <g fill="currentColor" fontSize="16" textAnchor="middle">
-      <text x="36" y="146">Камера</text>
-      <text x="216" y="64">H</text>
-      <text x="396" y="21">2H</text>
-      <text x="216" y="230">d</text>
-      <text x="396" y="230">2d</text>
+      <text x="70" y="146">Камера</text>
+      <text x="145" y="67.6987">H</text>
+      <text x="220" y="24.3975">2H</text>
+      <text x="145" y="230">d</text>
+      <text x="220" y="230">2d</text>
+      <text x="99" y="115" fontSize="12">60°</text>
     </g>
-    <path d="M216 168 V212 M396 212 V220" stroke="currentColor" strokeDasharray="3 4" strokeOpacity="0.5" />
+    <path d="M145 166.3013 V220 M220 209.6025 V220" stroke="currentColor" strokeDasharray="3 4" strokeOpacity="0.5" />
   </svg>
-  <figcaption>Сечение в вертикальной плоскости: при удвоении глубины сечение становится вдвое выше. Угол раскрытия неизменен.</figcaption>
+  <figcaption>Сечение в вертикальной плоскости при FOV 60°: масштаб по обеим осям одинаков, при удвоении глубины высота удваивается.</figcaption>
 </figure>
 
 ## Реальный эксперимент
 
-<CameraSimulator />
+<CameraSimulator focus="perspective" />
 
 При исходных настройках одинаковые кубы расположены на разных глубинах. Сравните мятный и оранжевый. Измените Distance с 7 до 12 при неизменном FOV и target. Оба станут меньше, но отношение их видимых размеров также изменится. Куб объёмный, поэтому вычисление для плоского объекта служит приближением, а не точным измерением его силуэта.
 

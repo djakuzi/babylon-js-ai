@@ -9,7 +9,7 @@ test('visual capture inventory has stable unique placement IDs and valid source 
  assert.equal(entries.filter(x=>x.kind==='mermaid').length,10);
  assert.equal(entries.filter(x=>x.kind==='inline').length,1);
  assert.equal(entries.filter(x=>x.kind==='component').length,63);
- for(const entry of entries)assert.match(entry.route,/^learn\/beginner\/beginner-[a-z-]+\/$/);
+ for(const entry of entries)assert.match(entry.route,/^learn\/beginner\/beginner-[a-z0-9-]+\/$/);
 });
 test('malformed or missing inventory rows fail instead of silently reducing coverage',()=>{
  assert.throws(()=>parseInventory(source.replace('| BEG-V001 |','| BEG-V001 | invalid |')),/Unrecognized inventory row/);
