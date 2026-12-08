@@ -362,14 +362,77 @@ async function auditVisuals(browser,address,output){
         await settle();await capture('target-'+target);
        }
       }
-      if(item.id==='BEG-V051'){
-       await lab.getByRole('slider',{name:'Полный угол конуса',exact:true}).press('Home');await settle();await capture('cone-20');
-       await lab.getByRole('slider',{name:'Полный угол конуса',exact:true}).press('End');await settle();await capture('cone-100');
-      }else if(item.id==='BEG-V045'){
+      if(['BEG-V045','BEG-V046','BEG-V047','BEG-V048','BEG-V049','BEG-V050','BEG-V051'].includes(item.id)){
+       const key=lab.getByRole('checkbox',{name:'Основной свет',exact:true});
+       const fill=lab.getByRole('checkbox',{name:'Холодный заполняющий свет',exact:true});
+       const count=async n=>lab.getByRole('status').filter({hasText:'Включённых источников: '+n+'.'}).waitFor();
+       const code=lab.locator('.lab-code pre code');
+       const assertCode=async fragment=>assert.ok((await code.innerText()).includes(fragment),fragment);
+       if(item.id==='BEG-V046'){
+        // Color inputs have no consistently exposed textbox role. Use their accessible labels.
+        const skyColor=lab.getByLabel('Цвет света',{exact:true});
+        const ground=lab.getByLabel('Цвет земли',{exact:true});
+        const originalGround=await ground.inputValue();
+        const value=await skyColor.inputValue();
+        await ground.fill(value);
+        await assertCode('key.groundColor = Color3.FromHexString("'+value+'");');
+        await settle();await capture('matching-hemisphere-colors');
+        await ground.fill(originalGround);
+        await assertCode('key.groundColor = Color3.FromHexString("'+originalGround+'");');
+        await settle();await capture('different-hemisphere-colors');
+       }else if(item.id==='BEG-V047'){
+        const color=lab.getByLabel('Цвет света',{exact:true});
+        for(const [hex,name] of [['#ff0000','red'],['#0000ff','blue'],['#ffffff','white']]){
+         await color.fill(hex);
+         await assertCode('key.diffuse = Color3.FromHexString("'+hex+'");');
+         await settle();await capture('color-'+name);
+        }
+        await setSlider('Интенсивность',0);
+        await count(1);await assertCode('key.intensity = 0;');await assertCode('key.setEnabled(true);');
+        await settle();await capture('enabled-intensity-zero');
+        await key.uncheck();await count(0);await assertCode('key.setEnabled(false);');
+        await settle();await capture('disabled-intensity-zero');
+       }else if(item.id==='BEG-V048'){
+        for(const [a,b] of [[false,false],[true,false],[false,true],[true,true]]){
+         await key.setChecked(a);await fill.setChecked(b);await count(Number(a)+Number(b));
+         await assertCode('key.setEnabled('+a+');');await assertCode('fill.setEnabled('+b+');');
+         await settle();await capture('key-'+Number(a)+'-fill-'+Number(b));
+        }
+       }else if(item.id==='BEG-V049'){
+        await fill.uncheck();await count(1);
+        for(const angle of [0,180]){
+         await setSlider('Азимут направления',angle);await settle();await capture('surface-azimuth-'+angle);
+        }
+       }else if(item.id==='BEG-V051'){
+        for(const angle of [20,55,100]){
+         await setSlider('Полный угол конуса',angle);
+         const radius=(3*Math.tan(angle*Math.PI/360)).toFixed(2);
+         await lab.getByRole('status').filter({hasText:'Радиус идеального конуса на расстоянии 3 вдоль оси: '+radius+' ед.'}).waitFor();
+         await assertCode(angle+' * Math.PI / 180');
+         await settle();await capture('cone-'+angle);
+        }
+       }
+       if(['BEG-V046','BEG-V047','BEG-V048','BEG-V049','BEG-V051'].includes(item.id)){
+        await lab.getByRole('button',{name:'Сброс',exact:true}).click();
+        await count(item.id==='BEG-V048'?2:1);
+        assert.equal(await key.isChecked(),true);
+        assert.equal(await lab.getByRole('slider',{name:'Интенсивность',exact:true}).inputValue(),'1');
+        assert.equal(await lab.getByLabel('Цвет света',{exact:true}).inputValue(),'#ffffff');
+        if(item.id==='BEG-V046')assert.equal(await lab.getByLabel('Цвет земли',{exact:true}).inputValue(),'#303a50');
+        if(item.id==='BEG-V051')assert.equal(await lab.getByRole('slider',{name:'Полный угол конуса',exact:true}).inputValue(),'55');
+       }
+      }
+      if(item.id==='BEG-V045'){
        await lab.getByRole('slider',{name:'Азимут направления',exact:true}).press('End');await settle();await capture('azimuth-180');
       }else if(item.id==='BEG-V050'){
        await lab.getByRole('slider',{name:'Положение X',exact:true}).press('Home');await settle();await capture('position-left');
        await lab.getByRole('slider',{name:'Положение X',exact:true}).press('End');await settle();await capture('position-right');
+       await setSlider('Дальность range',3);
+       assert.ok((await lab.locator('.lab-code pre code').innerText()).includes('key.range = 3;'));
+       await settle();await capture('position-right-range-3');
+       await lab.getByRole('button',{name:'Сброс',exact:true}).click();
+       assert.equal(await lab.getByRole('slider',{name:'Положение X',exact:true}).inputValue(),'0');
+       assert.equal(await lab.getByRole('slider',{name:'Дальность range',exact:true}).inputValue(),'10');
       }
       if(item.id==='BEG-V053'){
        const alpha=lab.getByRole('slider',{name:'Alpha',exact:true});
