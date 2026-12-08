@@ -31,3 +31,18 @@ export function twoLayers(first:RGB,second:RGB,background:RGB,alpha:number,rever
  // Source-over an opaque background; round only for presentation.
  return reverse?composite(second,composite(first,background,alpha),alpha):composite(first,composite(second,background,alpha),alpha);
 }
+
+export const alphaSamples:{orange:RGB;blue:RGB;background:RGB}={orange:[240,110,60],blue:[40,110,210],background:[30,30,30]};
+export function layerRegions(alpha:number,blueInFront:boolean){
+ const {orange,blue,background}=alphaSamples;
+ return {orangeOnly:composite(orange,background,alpha),blueOnly:composite(blue,background,alpha),
+  overlap:twoLayers(orange,blue,background,alpha,blueInFront),background};
+}
+// Teaching models only, not the complete StandardMaterial shader.
+export function diffuseChannels(material:string,light:string):RGB{
+ const a=channels(material),b=channels(light);
+ return [a[0]*b[0],a[1]*b[1],a[2]*b[2]];
+}
+export function specularProfile(degrees:number,power:number){
+ return Math.pow(Math.max(0,Math.cos(degrees*Math.PI/180)),power);
+}

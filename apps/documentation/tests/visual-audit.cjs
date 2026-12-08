@@ -54,6 +54,16 @@ async function captureVariants(lab,item,capture){
   await lab.getByRole('button',{name:'Rotate → Scale',exact:true}).click();
   await capture('rotate-scale');
   await lab.getByRole('slider',{name:'Масштаб X',exact:true}).press('Home');await capture('scale-half');
+ }else if(item.id==='BEG-V052'){
+  const alpha=lab.getByRole('slider',{name:'Alpha blend',exact:true});
+  await alpha.press('Home');await capture('alpha-zero');
+  await alpha.press('End');await capture('alpha-one');
+  for(let i=0;i<10;i++)await alpha.press('ArrowLeft');
+  await lab.getByRole('status').filter({hasText:'RGB двух слоёв: 138, 90, 90'}).waitFor();
+  await capture('orange-front');
+  await lab.getByRole('checkbox',{name:'Синий слой спереди'}).check();
+  await lab.getByRole('status').filter({hasText:'RGB двух слоёв: 88, 90, 128'}).waitFor();
+  await capture('blue-front');
  }else if(item.id==='BEG-V026'){
   const checks=lab.getByRole('checkbox');assert.equal(await checks.count(),2);
   await checks.nth(1).check();await capture('reverse-winding');
@@ -154,6 +164,21 @@ async function auditVisuals(browser,address,output){
       }else if(item.id==='BEG-V050'){
        await lab.getByRole('slider',{name:'Положение X',exact:true}).press('Home');await settle();await capture('position-left');
        await lab.getByRole('slider',{name:'Положение X',exact:true}).press('End');await settle();await capture('position-right');
+      }
+      if(item.id==='BEG-V053'){
+       const alpha=lab.getByRole('slider',{name:'Alpha',exact:true});
+       await alpha.press('Home');await settle();await capture('alpha-zero');
+       await alpha.press('End');await settle();await capture('alpha-one');
+      }else if(item.id==='BEG-V058'){
+       const power=lab.getByRole('slider',{name:'Specular Power',exact:true});
+       await power.press('Home');await settle();await capture('power-4');
+       await power.press('End');await settle();await capture('power-128');
+      }else if(item.id==='BEG-V056'){
+       await lab.getByRole('checkbox',{name:'Общий материал сферы и куба'}).check();
+       await settle();await capture('shared-emissive');
+      }else if(item.id==='BEG-V060'){
+       await lab.getByRole('checkbox',{name:'Общий материал сферы и куба'}).check();
+       await settle();await capture('shared-wireframe');
       }
       await lab.getByRole('button',{name:isManual?'Освободить сцену':'Остановить 3D',exact:true}).click();
       assert.equal(await canvas.count(),0);
