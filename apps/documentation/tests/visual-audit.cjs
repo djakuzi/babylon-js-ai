@@ -526,18 +526,126 @@ async function auditVisuals(browser,address,output){
        assert.equal(await light.isChecked(),item.id!=='BEG-V056');
        assert.equal(await wire.isChecked(),item.id==='BEG-V060');
       }
-      if(item.id==='BEG-V066'){
-       await lab.getByRole('combobox',{name:'Сценарий',exact:true}).selectOption('clipped');
-       await lab.getByTestId('depth-state').filter({hasText:'Целиком перед Near'}).waitFor();
-       await settle();await capture('near-clipped');
-       await lab.getByRole('combobox',{name:'camera.minZ',exact:true}).selectOption('0.1');
-       await lab.getByTestId('depth-state').filter({hasText:'Внутри диапазона глубины'}).waitFor();
-       await settle();await capture('near-restored');
-      }else if(item.id==='BEG-V062'){
-       await lab.getByRole('combobox',{name:'Сценарий',exact:true}).selectOption('scale');
-       await settle();await capture('scale-zero');
-       await lab.getByRole('combobox',{name:'mesh.scaling',exact:true}).selectOption('1');
-       await settle();await capture('scale-restored');
+      if(['BEG-V062','BEG-V063','BEG-V066'].includes(item.id)){
+       // Read Babylon.js' reported state, not just the requested control values.
+       const baseline={enabled:true,alpha:1,near:.1,y:1,scale:1,angle:Math.PI/2};
+       const snapshot=async expected=>{
+        await page.waitForFunction(expected=>{
+         const code=document.querySelector('[aria-label="Broken Scene"] .lab-code pre code');
+         try{
+          const data=JSON.parse(code?.textContent||'');
+          return Object.entries(expected).every(([k,v])=>typeof v==='number'?Math.abs(data[k]-v)<1e-5:data[k]===v);
+         }catch{return false;}
+        },expected,{timeout:15000});
+        const data=JSON.parse(await lab.locator('.lab-code pre code').innerText());
+        assert.equal(data.meshes,3);assert.equal(data.vertices,24);assert.equal(data.indices,36);
+        assert.equal(data.visible,true);assert.equal(data.visibility,1);
+        assert.equal(data.camera,'observer');assert.equal(data.material,'container-material');
+        assert.equal(data.far,40);
+        return data;
+       };
+       const fieldNames={alpha:'material.alpha',near:'camera.minZ',y:'mesh.position.y',scale:'mesh.scaling',angle:'mesh.rotation.y (рад)'};
+       const setField=async(k,value)=>{
+        if(k==='enabled')await lab.getByRole('checkbox',{name:'mesh.isEnabled()',exact:true}).setChecked(value);
+        else await lab.getByRole('combobox',{name:fieldNames[k],exact:true}).selectOption(String(value));
+       };
+       if(item.id==='BEG-V063'){
+        const before=await snapshot(baseline);
+        await setField('enabled',false);
+        const disabled=await snapshot({...baseline,enabled:false});
+        assert.deepEqual(disabled.worldPosition,before.worldPosition);
+        await settle();await capture('registered-but-disabled');
+        await lab.getByRole('button',{name:'Сброс сценария',exact:true}).click();
+        const restored=await snapshot(baseline);
+        assert.deepEqual(restored,before);await settle();await capture('inspection-restored');
+        row.inspectionEvidence={before,disabled,restored};
+       }else{
+        const cases=item.id==='BEG-V066'?
+         [['disabled','enabled',false],['transparent','alpha',0],['clipped','near',10]]:
+         [['position','y',12],['scale','scale',0],['radians','angle',90]];
+        const scenario=lab.getByRole('combobox',{name:'Сценарий',exact:true});
+        const verify=lab.getByRole('button',{name:'Проверить исправление',exact:true});
+        const result=lab.getByRole('status').filter({hasText:'Исправление принято: параметры совпадают с эталоном.'});
+        row.faultEvidence=[];
+        for(const [id,key,value] of cases){
+         await scenario.selectOption(id);
+         const broken=await snapshot({...baseline,[key]:value});
+         await verify.click();
+         await lab.getByRole('status').filter({hasText:'Проверка не пройдена:'}).waitFor();
+         if(id==='clipped')assert.equal(broken.depthState,'outside-near');
+         await settle();await capture(id+'-broken');
+         await setField(key,baseline[key]);
+         const repaired=await snapshot(baseline);
+         assert.equal(repaired.depthState,'inside-depth');
+         assert.ok(Math.abs(repaired.depthMin-6.4498062)<1e-4);
+         assert.ok(Math.abs(repaired.depthMax-9.6747093)<1e-4);
+         await verify.click();await result.waitFor();
+         await settle();await capture(id+'-repaired');
+         await lab.getByRole('button',{name:'Сброс сценария',exact:true}).click();
+         const reset=await snapshot({...baseline,[key]:value});
+         assert.deepEqual(reset,broken);
+         assert.equal(await result.count(),0);
+         row.faultEvidence.push({id,key,broken,repaired,reset});
+        }
+       }
+      }else if(item.id==='BEG-V061'){
+       // Record actual Engine samples. No expected FPS or GPU time threshold.
+       const record=lab.getByRole('button',{name:'Зафиксировать замер',exact:true});
+       const clear=lab.getByRole('button',{name:'Очистить замеры',exact:true});
+       const table=lab.getByRole('table',{name:'Сравнение замеров'});
+       const stats=lab.locator('.academy-stat-grid strong');
+       const readStats=async()=>await stats.allTextContents();
+       const resume=async()=>{
+        await canvas.evaluate(el=>{
+         const bottom=Math.max(0,document.querySelector('.navbar')?.getBoundingClientRect().bottom||0);
+         window.scrollTo({top:window.scrollY+el.getBoundingClientRect().top-bottom-12,behavior:'instant'});
+        });
+        await lab.locator('.lab-paused').waitFor({state:'hidden',timeout:30000});
+        await settle();
+       };
+       const sample=async count=>{
+        await setSlider('Дополнительные кубы',count);
+        await resume();
+        await page.waitForFunction(count=>{
+         const nodes=document.querySelectorAll('[aria-label="Metrics Lab"] .academy-stat-grid strong');
+         return nodes.length===6&&Number(nodes[2].textContent)===3+count&&Number(nodes[0].textContent)>0&&Number(nodes[1].textContent)>0;
+        },count,{timeout:20000});
+        const actual=(await readStats()).map(Number);
+        assert.ok(actual.every(Number.isFinite));
+        await record.click();
+        await table.waitFor();
+        const rows=await table.locator('tbody tr').evaluateAll(nodes=>nodes.map(tr=>Array.from(tr.querySelectorAll('td'),td=>Number(td.textContent))));
+        const recorded=rows.find(values=>values[0]===count);
+        assert.ok(recorded&&recorded.length===7&&recorded.every(Number.isFinite));
+        assert.equal(recorded[1],3+count);assert.ok(recorded[5]>0&&recorded[6]>0);
+        return recorded;
+       };
+       row.metricSeries=[];
+       row.metricEnvironment={browser:await page.evaluate(()=>navigator.userAgent),viewport:mode.name,buffer:await canvas.evaluate(c=>[c.width,c.height]),css:await canvas.evaluate(c=>[c.clientWidth,c.clientHeight])};
+       for(let series=0;series<3;series++){
+        if(await clear.isEnabled())await clear.click();
+        const samples=[];
+        for(const count of [0,100,200])samples.push(await sample(count));
+        for(const [index,count] of [0,100,200].entries()){
+         const current=samples[index],base=samples[0];
+         assert.deepEqual([current[1]-base[1],current[3]-base[3],current[4]-base[4]],[count,count*24,count*36]);
+        }
+        // Capture the final loaded scene, then confirm that geometry returns to baseline.
+        if(series===2)await capture('metrics-200');
+        await lab.getByRole('button',{name:'Сброс',exact:true}).click();
+        await resume();
+        await page.waitForFunction(()=>{
+         const nodes=document.querySelectorAll('[aria-label="Metrics Lab"] .academy-stat-grid strong');
+         return Number(nodes[2]?.textContent)===3;
+        },{},{timeout:20000});
+        const restored=(await readStats()).map(Number);
+        assert.deepEqual([restored[2],restored[4],restored[5]],[samples[0][1],samples[0][3],samples[0][4]]);
+        assert.equal(await table.locator('tbody tr').count(),3,'Reset must preserve the measurement journal');
+        row.metricSeries.push({samples,restored});
+       }
+       if(await clear.isEnabled())await clear.click();
+       assert.equal(await table.count(),0);
+       await capture('metrics-restored');
       }
       if(item.id==='BEG-V071'){
        await lab.getByRole('button',{name:'Эталон',exact:true}).click();await settle();await capture('reference');

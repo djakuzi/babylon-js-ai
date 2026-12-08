@@ -25,3 +25,19 @@ test('additional cube geometry is counted independently from baseline',()=>{
  assert.deepEqual(geometryDelta(100),{meshes:100,vertices:2400,indices:3600});
  assert.deepEqual(geometryDelta(200),{meshes:200,vertices:4800,indices:7200});
 });
+
+
+test('debugging: restoring an unrelated property cannot repair any of the six isolated faults',()=>{
+ for(const c of cases){
+  const faulty=broken(c.id),key=Object.keys(c.patch)[0];
+  assert.equal(matches({...faulty,[key]:baseline[key]}),true);
+  for(const other of Object.keys(baseline).filter(k=>k!==key))assert.equal(matches({...faulty,[other]:baseline[other]}),false);
+ }
+});
+test('debugging: depth intervals include exact boundaries and reject malformed inputs',()=>{
+ for(const near of [.1,5,10])for(const far of [20,40])for(const min of [-2,.1,5,10,20,40,41])for(const max of [min,min+1,min+30]){
+  const expected=max<near?'outside-near':min>far?'outside-far':min>=near&&max<=far?'inside-depth':'intersects';
+  assert.deepEqual(depthRange([max,min,(max+min)/2],near,far),{min,max,state:expected});
+ }
+ for(const args of [[[1],2,2],[[1],3,2],[[Infinity],.1,40],[[1],NaN,40],[[1],.1,Infinity]])assert.throws(()=>depthRange(...args));
+});
