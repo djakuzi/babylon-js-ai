@@ -10,3 +10,29 @@ test('box does not include unrelated detail option',()=>assert.doesNotMatch(crea
 
 import {windingArrows} from '../../../labs/geometry/geometryModel.ts';
 test('winding rejects out of range and incomplete triangle indices',()=>{assert.throws(()=>windingArrows([0,1,99]),/Invalid triangle indices/);assert.throws(()=>windingArrows([0,1]),/Invalid triangle indices/);});
+
+import {quadDiagram} from '../../../labs/geometry/geometryModel.ts';
+import {resolutionDiagram} from '../../../labs/engine-scene/resizeMath.ts';
+test('XY square is drawn without anisotropic scaling',()=>{
+ const [a,b,c,d]=quadDiagram;
+ const length=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
+ assert.equal(length(a,b),length(b,c));
+ assert.equal(length(c,d),length(d,a));
+ assert.equal(length(a,c),length(b,d));
+});
+test('resolution diagram preserves aspect and square grid spacing',()=>{
+ for(const width of [320,640,1280])for(const dpr of [1,2,3])for(const scale of [.25,1]){
+  const p=resolutionDiagram(width,360,dpr,scale);
+  assert.ok(Math.abs(p.width/p.height-width/360)<1e-10);
+  assert.ok(p.width<=280+1e-8&&p.height<=160+1e-8);
+  for(const [lines,bound] of [[p.vertical,p.width],[p.horizontal,p.height]]){
+   assert.ok(lines.every((v,i)=>v>0&&v<bound&&Math.abs(v-(i+1)*p.step)<1e-8));
+  }
+ }
+});
+test('lesson focus chooses useful initial geometry without changing controls',()=>{
+ assert.equal(defaults('vertices').shape,'box');
+ assert.equal(defaults('vertices').wireframe,true);
+ assert.equal(defaults('normals').normals,true);
+ assert.equal(defaults('parameters').shape,'sphere');
+});

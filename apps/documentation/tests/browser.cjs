@@ -143,7 +143,7 @@ async function main() {
     await page.getByText(/180° = 3.14159 рад/).waitFor();
     await page.goto(address + 'learn/beginner/beginner-mathematics-handedness/');
     await page.getByRole('button', { name: 'Right-handed', exact: true }).click();
-    await page.getByText(/P = \(1, 1, -2\)/).waitFor();
+    await page.getByRole('region',{name:'Handedness Explorer'}).getByRole('status').filter({hasText:/P = \(1, 1, -2\)/}).waitFor();
     await page.goto(address + 'learn/beginner/beginner-geometry-meshbuilder/');
     await page.getByRole('button', { name: 'Запустить 3D' }).click();
     await page.locator('.lab-canvas').waitFor({ state: 'visible' });

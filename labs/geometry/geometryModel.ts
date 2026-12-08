@@ -1,6 +1,9 @@
 export type Shape = 'box' | 'sphere' | 'cylinder' | 'plane';
 export type GeometryParameters = { shape: Shape; size: number; detail: number; wireframe: boolean; normals: boolean };
-export const defaults = (): GeometryParameters => ({shape:'sphere',size:2,detail:8,wireframe:false,normals:false});
+export type GeometryFocus = 'mesh' | 'vertices' | 'normals' | 'primitives' | 'parameters';
+export function defaults(focus:GeometryFocus='parameters'):GeometryParameters {
+  return {shape:focus==='vertices'||focus==='normals'||focus==='mesh'?'box':'sphere',size:2,detail:8,wireframe:focus==='vertices',normals:focus==='normals'};
+}
 export function creationCode(p: GeometryParameters) {
   const size=p.size, detail=p.detail;
   const calls:Record<Shape,string> = {
@@ -27,7 +30,7 @@ export type DiagramPoint = readonly [number,number];
 export const quadDiagram:DiagramPoint[]=Array.from({length:positions.length/3},(_,i)=>{
  const x=positions[3*i],y=positions[3*i+1];
  if(x===undefined||y===undefined)throw Error('Missing vertex coordinate');
- return [140+95*x,85-60*y];
+ return [140+60*x,85-60*y];
 });
 export function windingArrows(indices:number[]){
  const result:{triangle:number;edge:number;start:DiagramPoint;tip:DiagramPoint;left:DiagramPoint;right:DiagramPoint}[]=[];

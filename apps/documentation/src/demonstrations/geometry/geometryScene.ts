@@ -1,6 +1,7 @@
 import { ArcRotateCamera, Color3, Color4, HemisphericLight, MeshBuilder, Scene, StandardMaterial, Vector3, VertexBuffer, type Mesh, type LinesMesh } from '@babylonjs/core';
 import type { SceneFactory } from '../../runtime/sceneContract';
 import type { GeometryParameters } from '../../generated/labs/geometry/geometryModel';
+import {vectorArrowhead} from '../../generated/labs/mathematics/vectorMath';
 export type GeometryStats = {vertices:number;indices:number};
 export type SceneParameters = GeometryParameters & {report:(stats:GeometryStats)=>void};
 export const createGeometryScene:SceneFactory<SceneParameters>=(engine,canvas)=>{
@@ -33,7 +34,13 @@ export const createGeometryScene:SceneFactory<SceneParameters>=(engine,canvas)=>
         for(let i=0;i<positions.length;i+=3*stride){
           const p=new Vector3(positions[i],positions[i+1],positions[i+2]);
           const n=new Vector3(normals[i],normals[i+1],normals[i+2]);
-          if(n.lengthSquared()>0)lines.push([p,p.add(n.normalize().scale(.24))]);
+          if(n.lengthSquared()>0){
+            const tip=p.add(n.normalize().scale(.24));
+            lines.push([p,tip]);
+            for(const wing of vectorArrowhead([p.x,p.y,p.z],[tip.x,tip.y,tip.z])){
+              lines.push(wing.map(v=>new Vector3(...v)));
+            }
+          }
         }
         if(lines.length){normalLines=MeshBuilder.CreateLineSystem('sampled-vertex-normals',{lines},scene);normalLines.color=new Color3(1,.7,.25);}
       }

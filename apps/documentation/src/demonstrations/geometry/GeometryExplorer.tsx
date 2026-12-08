@@ -1,15 +1,22 @@
 import { useState } from 'react';
 import SceneCanvas from '../../components/laboratory/SceneCanvas';
-import { defaults,creationCode,type Shape } from '../../generated/labs/geometry/geometryModel';
+import { defaults,creationCode,type Shape,type GeometryFocus } from '../../generated/labs/geometry/geometryModel';
 import type { GeometryStats } from './geometryScene';
 const loadScene=()=>import('./geometryScene').then(m=>m.createGeometryScene);
 const shapes: {id:Shape;label:string}[]=[{id:'box',label:'Box'},{id:'sphere',label:'Sphere'},{id:'cylinder',label:'Cylinder'},{id:'plane',label:'Plane'}];
-export default function GeometryExplorer(){
-  const [p,setP]=useState(defaults);const [active,setActive]=useState(false);const [reset,setReset]=useState(0);
+const prompts:Record<GeometryFocus,{title:string;task:string}>={
+ mesh:{title:'Форма и данные Mesh',task:'Сравните куб и сферу. Включите wireframe и убедитесь, что меняется представление, а не число вершинных записей.'},
+ vertices:{title:'Вершины, рёбра и индексы',task:'Начните с куба в wireframe. Найдите диагонали граней и сравните 24 вершинные записи с восемью пространственными углами.'},
+ normals:{title:'Направления нормалей поверхности',task:'Начните с куба и найдите разные направления нормалей в одном углу. Затем выберите сферу и сравните нормали с силуэтом.'},
+ primitives:{title:'Сравните четыре базовые формы',task:'Поочерёдно выберите Box, Sphere, Cylinder и Plane. Поверните камеру вокруг плоскости и сравните форму и счётчики.'},
+ parameters:{title:'Как размер и детализация меняют Mesh',task:'Зафиксируйте размер сферы. Сравните детализацию 4, 16 и 32; затем измените размер при неизменной детализации.'},
+};
+export default function GeometryExplorer({focus='parameters'}:{focus?:GeometryFocus}){
+  const [p,setP]=useState(()=>defaults(focus));const [active,setActive]=useState(false);const [reset,setReset]=useState(0);
   const [stats,setStats]=useState<GeometryStats|null>(null);
   return <section className="academy-lab" aria-label="Geometry Explorer">
-    <div className="lab-heading"><div><p className="academy-kicker">LAB / GEOMETRY EXPLORER</p><h2>Исследуйте структуру Mesh</h2></div><div className="lab-actions"><button className="button button--primary" onClick={()=>{setStats(null);setActive(v=>!v);}}>{active?'Остановить 3D':'Запустить 3D'}</button><button className="button button--secondary" onClick={()=>{setP(defaults());setReset(n=>n+1);}}>Сброс</button></div></div>
-    <p>Выберите примитив, включите wireframe, затем измените детализацию. Предскажите, изменятся ли число треугольников и размер. Оранжевые линии показывают выборку вершинных нормалей, не все нормали.</p>
+    <div className="lab-heading"><div><p className="academy-kicker">LAB / GEOMETRY EXPLORER</p><h2>{prompts[focus].title}</h2></div><div className="lab-actions"><button className="button button--primary" onClick={()=>{setStats(null);setActive(v=>!v);}}>{active?'Остановить 3D':'Запустить 3D'}</button><button className="button button--secondary" onClick={()=>{setP(defaults(focus));setReset(n=>n+1);}}>Сброс</button></div></div>
+    <p>{prompts[focus].task} Оранжевые стрелки показывают выборку направлений вершинных нормалей одинаковой визуальной длины, не все нормали.</p>
     <div className="lab-layout">{active?<SceneCanvas parameters={{...p,report:setStats}} loadScene={loadScene} resetVersion={reset} label="Геометрия, рёбра треугольников и нормали"/>:<div className="lab-viewport lab-preview"><div>WebGL не запущен.<p>Параметры и код доступны без GPU.</p></div></div>}
     <div className="lab-controls"><div className="lab-tabs" role="group" aria-label="Примитив">{shapes.map(s=><button key={s.id} aria-pressed={p.shape===s.id} onClick={()=>setP(v=>({...v,shape:s.id}))}>{s.label}</button>)}</div>
     <label className="lab-slider"><span>Размер <output>{p.size}</output></span><input aria-label="Размер примитива" type="range" min="1" max="3" step=".25" value={p.size} onChange={e=>setP(v=>({...v,size:e.target.valueAsNumber}))}/></label>
