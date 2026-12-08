@@ -24,3 +24,44 @@ test('plan and clearance derive from the same footprint dimensions',()=>{
  }
  assert.equal(relayDimensions.tower.diameter,.6);
 });
+
+
+test('composition and architecture have distinct inclusive mast clearance intervals',()=>{
+ for(const sign of [-1,1]){
+  for(const x of [1.7,1.75,2,2.7])assert.ok(criteria('composition',{...reference,towerX:sign*x}).every(c=>c.pass));
+  for(const x of [1.75,2,2.7])assert.ok(criteria('architecture',{...reference,towerX:sign*x}).every(c=>c.pass));
+  assert.equal(criteria('composition',{...reference,towerX:sign*1.69}).find(c=>c.id==='separation').pass,false);
+  assert.equal(criteria('composition',{...reference,towerX:sign*2.71}).find(c=>c.id==='support').pass,false);
+  assert.equal(criteria('architecture',{...reference,towerX:sign*1.7}).find(c=>c.id==='roof-clearance').pass,false);
+ }
+});
+test('changing mast height preserves support and beacon contact after recalculation',()=>{
+ const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-9);
+ const before=geometry(reference),after=geometry({...reference,towerHeight:3});
+ close(before.towerY,1.65);close(before.beaconY,3.1);
+ close(after.towerY,1.9);close(after.towerTop,3.4);close(after.beaconY,3.6);
+ close(after.towerY-1.5,after.baseTop);close(after.beaconY-.2,after.towerTop);
+ close(after.towerClearance,before.towerClearance);close(after.edgeClearance,before.edgeClearance);
+});
+test('practice modes expose only their intended assessment contracts',()=>{
+ const expected={composition:4,architecture:7,presentation:4,reproduce:14};
+ for(const [mode,count] of Object.entries(expected)){
+  const checks=criteria(mode,reference);
+  assert.equal(checks.length,count);assert.equal(new Set(checks.map(c=>c.id)).size,count);
+ }
+ const p={...reference,key:0,fill:0};
+ assert.ok(criteria('composition',p).every(c=>c.pass));
+ assert.ok(criteria('architecture',p).every(c=>c.pass));
+ assert.equal(criteria('presentation',p).find(c=>c.id==='light').pass,false);
+});
+test('reproduction separates geometry, camera and appearance corrections',()=>{
+ let p=defaults('reproduce');
+ const count=()=>criteria('reproduce',p).filter(c=>c.pass).length;
+ assert.equal(count(),2);
+ p={...p,baseWidth:6,towerHeight:2.5,towerX:1.75,roofWidth:2.8,roofY:2.55};
+ assert.equal(count(),8);
+ p={...p,alpha:-60,beta:55,radius:12};
+ assert.equal(count(),10);
+ p={...p,key:1,fill:.35,azimuth:-45,bodyColor:'#527f96',beacon:true};
+ assert.equal(count(),14);
+});
