@@ -74,6 +74,7 @@ async function main() {
     await page.waitForFunction(()=>document.getElementById(decodeURIComponent(location.hash.slice(1)))!==null);
     await page.goto(address + 'beginner/');
     await page.getByRole('heading', { name: 'Beginner', exact: true }).waitFor();
+    await page.getByText('LEVEL 01 / FOUNDATION',{exact:true}).waitFor();
     await page.getByRole('searchbox').fill('Vector3');
     assert.ok(await page.getByRole('heading', { name: /Математика 3D/ }).isVisible());
     assert.equal(await page.getByRole('heading', { name: /Освещение/ }).count(), 0);

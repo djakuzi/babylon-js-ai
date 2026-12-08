@@ -7,3 +7,6 @@ test('reverse winding swaps two indices per face',()=>assert.deepEqual(quadIndic
 test('triangle count reflects index triples',()=>{assert.equal(triangleCount(quadIndices(false,false)),1);assert.equal(triangleCount(quadIndices(true,false)),2);});
 test('sphere and cylinder use distinct detail options',()=>{assert.match(creationCode(defaults()),/segments: 8/);assert.match(creationCode({...defaults(),shape:'cylinder'}),/tessellation: 8/);});
 test('box does not include unrelated detail option',()=>assert.doesNotMatch(creationCode({...defaults(),shape:'box'}),/segments|tessellation/));
+
+import {windingArrows} from '../../../labs/geometry/geometryModel.ts';
+test('winding rejects out of range and incomplete triangle indices',()=>{assert.throws(()=>windingArrows([0,1,99]),/Invalid triangle indices/);assert.throws(()=>windingArrows([0,1]),/Invalid triangle indices/);});

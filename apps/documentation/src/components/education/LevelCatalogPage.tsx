@@ -15,7 +15,7 @@ export default function LevelCatalogPage({ levelId }: { levelId: string }) {
 
 function LevelCatalog({ level }: { level: LevelData }) {
   const { modules, lessons, availableLessons, readyLessons } = level;
-  const order = [...academy.levels.keys()].indexOf(level.id) + 1;
+  const order = Array.from(academy.levels.keys()).indexOf(level.id) + 1;
   const [query, setQuery] = useState('');
   const [availableOnly, setAvailableOnly] = useState(false);
   const [fullText,setFullText]=useState(false);

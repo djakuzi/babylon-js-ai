@@ -24,17 +24,18 @@ export function triangleCount(indices: ArrayLike<number>) {return Math.floor(ind
 
 export type DiagramPoint = readonly [number,number];
 // Screen positions are an affine projection of the actual vertex data.
-export const quadDiagram:DiagramPoint[]=Array.from({length:positions.length/3},(_,i)=>[
-  140+95*positions[3*i],85-60*positions[3*i+1],
-]);
+export const quadDiagram:DiagramPoint[]=Array.from({length:positions.length/3},(_,i)=>{
+ const x=positions[3*i],y=positions[3*i+1];
+ if(x===undefined||y===undefined)throw Error('Missing vertex coordinate');
+ return [140+95*x,85-60*y];
+});
 export function windingArrows(indices:number[]){
  const result:{triangle:number;edge:number;start:DiagramPoint;tip:DiagramPoint;left:DiagramPoint;right:DiagramPoint}[]=[];
  for(let i=0;i<indices.length;i+=3){
-  const triangle=indices.slice(i,i+3).map(v=>quadDiagram[v]);
-  if(triangle.length!==3||triangle.some(p=>!p))throw Error('Invalid triangle indices');
-  const center:DiagramPoint=[triangle.reduce((s,p)=>s+p[0],0)/3,triangle.reduce((s,p)=>s+p[1],0)/3];
-  for(let edge=0;edge<3;edge++){
-   const a=triangle[edge],b=triangle[(edge+1)%3];
+  const [p0,p1,p2]=indices.slice(i,i+3).map(v=>quadDiagram[v]);
+  if(!p0||!p1||!p2)throw Error('Invalid triangle indices');
+  const center:DiagramPoint=[(p0[0]+p1[0]+p2[0])/3,(p0[1]+p1[1]+p2[1])/3];
+  for(const [edge,a,b] of [[0,p0,p1],[1,p1,p2],[2,p2,p0]] as const){
    const offset=(p:DiagramPoint):DiagramPoint=>[.8*p[0]+.2*center[0],.8*p[1]+.2*center[1]];
    const from=offset(a),to=offset(b);
    const start:DiagramPoint=[from[0]+.22*(to[0]-from[0]),from[1]+.22*(to[1]-from[1])];

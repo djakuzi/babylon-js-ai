@@ -3,7 +3,7 @@ export type ProjectSearchIndex = {version:1; mode:'dev'|'build'; entries:Project
 export type SearchHit = ProjectSearchEntry & {score:number; excerpt:string};
 
 export function normalize(value:string){return value.toLowerCase().replace(/ё/g,'е');}
-export function queryTerms(query:string){return [...new Set(normalize(query.slice(0,160)).trim().split(/\s+/).filter(Boolean))];}
+export function queryTerms(query:string){return Array.from(new Set(normalize(query.slice(0,160)).trim().split(/\s+/).filter(Boolean)));}
 
 export function highlightParts(value:string,terms:string[]){
  const normalized=normalize(value);

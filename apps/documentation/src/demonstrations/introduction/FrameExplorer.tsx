@@ -5,7 +5,7 @@ const stages=[
   {name:'Проекция',detail:'Положение вершин преобразуется относительно камеры; видимая часть попадает в область изображения.',data:'Координаты вершин на экране (схематично)'},
   {name:'Растеризация',detail:'Из треугольников получаются потенциальные фрагменты, связанные с образцами изображения.',data:'Кандидаты на запись цвета и глубины'},
   {name:'Изображение',detail:'После вычисления цвета и проверок видимости результат становится частью буфера кадра.',data:'Цветовые значения для вывода'},
-];
+] as const;
 import {coverage} from '../../generated/labs/introduction/rasterMath';
 import {frameVertices,frameProjection,frameResolution,worldDiagram,type ImagePoint} from '../../generated/labs/introduction/frameModel';
 
