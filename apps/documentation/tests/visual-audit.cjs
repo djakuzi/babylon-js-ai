@@ -196,21 +196,22 @@ async function auditVisuals(browser,address,output){
      }
      // GPU evidence must show the live canvas itself, not the sticky navbar.
      // Explicitly position the canvas below navigation before the browser takes an element screenshot.
-     const captureCanvas=async(canvas,name)=>{
+     const captureCanvas=async(canvas,name,manualFrame=false)=>{
       await canvas.evaluate(el=>{
        const nav=document.querySelector('.navbar');
        const navBottom=Math.max(0,nav?.getBoundingClientRect().bottom||0);
        window.scrollTo({top:window.scrollY+el.getBoundingClientRect().top-navBottom-12,behavior:'instant'});
       });
-      await lab.locator('.lab-paused').waitFor({state:'hidden',timeout:30000});
+      // A manual frame deliberately stops the render loop after one render.
+      await lab.locator('.lab-paused').waitFor({state:manualFrame?'visible':'hidden',timeout:30000});
       await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
       assert.equal(await lab.locator('.lab-overlay[role=alert]').count(),0);
-      const geometry=await canvas.evaluate(el=>{
+      const geometry=await canvas.evaluate((el,manualFrame)=>{
        const r=el.getBoundingClientRect(),nav=document.querySelector('.navbar');
        const navBottom=Math.max(0,nav?.getBoundingClientRect().bottom||0);
        const samples=[[r.left+12,r.top+12],[r.right-12,r.top+12],[r.left+r.width/2,r.top+r.height/2],[r.left+12,r.bottom-12],[r.right-12,r.bottom-12]];
-       return {top:r.top,bottom:r.bottom,left:r.left,right:r.right,navBottom,viewportWidth:innerWidth,viewportHeight:innerHeight,hits:samples.map(([x,y])=>document.elementFromPoint(x,y)===el)};
-      });
+       return {top:r.top,bottom:r.bottom,left:r.left,right:r.right,navBottom,viewportWidth:innerWidth,viewportHeight:innerHeight,manualFrame,hits:samples.map(([x,y],i)=>{const hit=document.elementFromPoint(x,y);return hit===el||(manualFrame&&i!==2&&hit===el.parentElement.querySelector('.lab-paused'));})};
+      },manualFrame);
       (row.canvasViewportEvidence??=[]).push({file:name,...geometry});
       assert.ok(geometry.top>=geometry.navBottom&&geometry.bottom<=geometry.viewportHeight+1&&geometry.left>=-1&&geometry.right<=geometry.viewportWidth+1&&geometry.hits.every(Boolean),'Live canvas is obscured or outside the real viewport');
       await canvas.screenshot({path:path.join(output,name),animations:'disabled',timeout:30000});
@@ -272,8 +273,14 @@ async function auditVisuals(browser,address,output){
       await canvas.scrollIntoViewIfNeeded();
       await lab.locator('.lab-canvas[data-rendered=true]').waitFor({state:'visible',timeout:30000});
       const name=mode.name+'-'+item.id+'-canvas.png';
-      await captureCanvas(canvas,name);
+      if(isManual)await lab.getByText('Выполнено вызовов scene.render(): 1',{exact:true}).waitFor();
+      await captureCanvas(canvas,name,isManual);
       await capture('active');
+      if(isManual){
+       assert.equal(await lab.getByText('Выполнено вызовов scene.render(): 1',{exact:true}).count(),1,'Capturing a retained manual frame must not advance the counter');
+       assert.ok(await lab.locator('.lab-paused').isVisible());
+       row.manualFrameCount=1;
+      }
       if(!isManual)liveCanvas=canvas;
       const setSlider=async(label,desired)=>{
        const slider=lab.getByRole('slider',{name:label,exact:true});
@@ -315,6 +322,45 @@ async function auditVisuals(browser,address,output){
       }else if(item.id==='BEG-V024'){
        await lab.getByRole('button',{name:'Sphere',exact:true}).click();
        await capture('sphere-normals');
+      }
+      if(item.id==='BEG-V038'){
+       const orange=lab.locator('.academy-stat-grid > div').filter({hasText:'Оранжевый куб:'});
+       const mint=lab.locator('.academy-stat-grid > div').filter({hasText:'Мятный куб:'});
+       await setSlider('Far',10);await orange.filter({hasText:'За Far'}).waitFor();await settle();await capture('far-10');
+       await setSlider('Far',11);await orange.filter({hasText:'Пересекает границу'}).waitFor();await settle();await capture('far-11');
+       await setSlider('Far',30);await setSlider('Near',8.1);await mint.filter({hasText:'Перед Near'}).waitFor();await settle();await capture('near-8-1');
+       await lab.getByRole('button',{name:'Сброс',exact:true}).click();
+       await mint.filter({hasText:'В диапазоне глубин'}).waitFor();await orange.filter({hasText:'В диапазоне глубин'}).waitFor();
+      }else if(item.id==='BEG-V040'){
+       const fractions=lab.locator('.academy-stat-grid > div').filter({hasText:'доля высоты плоского отрезка'});
+       assert.equal(await fractions.count(),2);
+       for(const span of [6,3]){
+        await setSlider('Высота ортографической области',span);
+        for(const entry of await fractions.all())assert.equal(await entry.locator('strong').innerText(),(150/span).toFixed(1)+'%');
+        await settle();await capture('span-'+span);
+       }
+       await setSlider('Расстояние камеры',12);
+       for(const entry of await fractions.all())assert.equal(await entry.locator('strong').innerText(),'50.0%');
+       await settle();await capture('span-3-distance-12');
+      }else if(item.id==='BEG-V039'){
+       const fractions=lab.locator('.academy-stat-grid > div').filter({hasText:'доля высоты плоского отрезка'});
+       for(const fov of [30,90]){
+        await setSlider('FOV (°)',fov);
+        for(const [index,depth] of [7,11].entries()){
+         const expected=(150/(2*depth*Math.tan(fov*Math.PI/360))).toFixed(1)+'%';
+         assert.equal(await fractions.nth(index).locator('strong').innerText(),expected);
+        }
+        await settle();await capture('fov-'+fov);
+       }
+      }else if(item.id==='BEG-V043'){
+       const distance=lab.locator('.academy-stat-grid > div').filter({hasText:'Расстояние до target'}).locator('strong');
+       const angle=lab.locator('.academy-stat-grid > div').filter({hasText:'Отклонение взгляда от +Z'}).locator('strong');
+       for(const target of [-2,0,2]){
+        await setSlider('Target X',target);
+        assert.equal(await distance.innerText(),Math.hypot(7,target).toFixed(2));
+        assert.equal(await angle.innerText(),(Math.atan2(target,7)*180/Math.PI).toFixed(1)+'°');
+        await settle();await capture('target-'+target);
+       }
       }
       if(item.id==='BEG-V051'){
        await lab.getByRole('slider',{name:'Полный угол конуса',exact:true}).press('Home');await settle();await capture('cone-20');
