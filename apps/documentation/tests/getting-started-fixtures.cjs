@@ -60,6 +60,7 @@ async function variants(){
   'Object.assign(window, { __qaReadScene: () => {',
   ' const c = scene.activeCamera as unknown as {name:string;alpha:number;beta:number;radius:number};',
   ' return { frames: qaFrames, camera: c?.name, orbit: [c?.alpha,c?.beta,c?.radius],',
+  ' engine: {webGL: engine.webGLVersion, renderWidth: engine.getRenderWidth(), renderHeight: engine.getRenderHeight(), antialias: (canvas.getContext(engine.webGLVersion===2?"webgl2":"webgl") as WebGLRenderingContext | WebGL2RenderingContext | null)?.getContextAttributes()?.antialias ?? null, scenes: engine.scenes.length},',
   ' clear: scene.clearColor.asArray(), lights: scene.lights.map(l=>({name:l.name,enabled:l.isEnabled()})),',
   ' css: [canvas.clientWidth,canvas.clientHeight], buffer: [canvas.width,canvas.height],',
   ' meshes: scene.meshes.map(m=>{m.computeWorldMatrix(true);const b=m.getBoundingInfo().boundingBox;',
@@ -69,4 +70,68 @@ async function variants(){
  return {cases,css,packageJson,tsconfig,probe};
 }
 
-module.exports={variants,substitute};
+// Separate independent solutions for Engine & Scene. Reuse the same disposable
+// projects and browser infrastructure, not the educational lab runtime.
+function engineSceneVariants(data){
+ const base=data.cases.find(c=>c.id==='dev-baseline');assert.ok(base);
+ const aa={...base,id:'engine-aa-off',main:substitute(base.main,'new Engine(canvas, true)','new Engine(canvas, false)')};
+ let main=base.main;
+ const controls=String.raw`
+let qaRunning = true;
+let qaCompleted = 0, qaCleanup = 0, qaEvents = 0, qaResizeEvents = 0, qaSceneDisposed = 0, qaEngineDisposed = 0;
+const qaAbort = new AbortController();
+let qaObserver: ResizeObserver | undefined;
+const small = scene.getMeshByName('small');
+if (!small) throw new Error('Second mesh not registered');
+scene.onDisposeObservable.add(() => { qaSceneDisposed++; });
+engine.onDisposeObservable.add(() => { qaEngineDisposed++; });
+canvas.style.width = '70%';
+canvas.style.height = '620px';
+const qaActions: Record<string, () => void> = {
+  'qa-toggle': () => small.setEnabled(!small.isEnabled()),
+  'qa-pause': () => { if (!qaRunning) return; engine.stopRenderLoop(render); qaRunning = false; world.mesh.position.y = .5; },
+  'qa-resume': () => { if (qaRunning) return; engine.runRenderLoop(render); qaRunning = true; },
+  'qa-width': () => { canvas.style.width = canvas.style.width === '70%' ? '100%' : '70%'; },
+  'qa-scale': () => { engine.setHardwareScalingLevel(engine.getHardwareScalingLevel() === 1 ? 2 : 1); resize(); },
+  'qa-close': () => { dispose(); dispose(); }
+};
+Object.assign(window, { __qaExercise: () => ({
+  completed: qaCompleted, cleanup: qaCleanup, events: qaEvents, resizeEvents: qaResizeEvents,
+  sceneDisposed: qaSceneDisposed, engineDisposed: qaEngineDisposed, running: qaRunning,
+  loops: engine.activeRenderLoops.length, y: world.mesh.position.y
+}) });
+`;
+ main=substitute(main,'let disposed = false;','let disposed = false;\n'+controls);
+ main=substitute(main,'const render = () => { if (!disposed) scene.render(); };','const render = () => { if (!disposed) { scene.render(); qaCompleted++; } };');
+ main=substitute(main,'const resize = () => { if (!disposed) engine.resize(); };','const resize = () => { if (!disposed && canvas.clientWidth > 0 && canvas.clientHeight > 0) { engine.resize(); qaResizeEvents++; } };');
+ main=substitute(main,"  window.removeEventListener('resize', resize);","  qaCleanup++; qaRunning = false;\n  qaAbort.abort(); qaObserver?.disconnect();");
+ main=substitute(main,"  window.addEventListener('resize', resize);",String.raw`  qaObserver = new ResizeObserver(resize);
+  qaObserver.observe(canvas);
+  for (const [id, action] of Object.entries(qaActions)) {
+    const button = document.getElementById(id);
+    if (!button) throw new Error('Missing exercise control ' + id);
+    button.addEventListener('click', () => { qaEvents++; action(); }, { signal: qaAbort.signal });
+  }
+  engine.setHardwareScalingLevel(1);
+  resize();`);
+ const world=substitute(base.world,'    return { scene, camera, light, mesh, material };',String.raw`    const small = MeshBuilder.CreateBox('small', { size: 1 }, scene);
+    small.position.x = 2;
+    const accent = new StandardMaterial('accent', scene);
+    accent.diffuseColor = new Color3(1,.35,.08);
+    small.material = accent;
+    camera.alpha = -Math.PI / 2;
+    camera.radius = 9;
+    return { scene, camera, light, mesh, material };`);
+ const html=substitute(base.html,'<canvas id="renderCanvas"',String.raw`<div aria-label="Engine and Scene exercise controls">
+ <button id="qa-toggle">Toggle small</button>
+ <button id="qa-pause">Pause</button>
+ <button id="qa-resume">Resume</button>
+ <button id="qa-width">Width</button>
+ <button id="qa-scale">Scaling</button>
+ <button id="qa-close">Close scene</button>
+</div>
+<canvas id="renderCanvas"`);
+ return [aa,{id:'engine-scene-exercise',main,world,html}];
+}
+
+module.exports={variants,substitute,engineSceneVariants};

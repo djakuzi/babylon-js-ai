@@ -11,7 +11,7 @@ const source=path.resolve(__dirname,'../../../examples/first-scene');
 const output=path.resolve(process.env.QA_DIR||'test-results/qa');
 const artifact=path.resolve(process.env.STANDALONE_DIR||'.');
 
-const {variants,substitute}=require('./getting-started-fixtures.cjs');
+const {variants,substitute,engineSceneVariants}=require('./getting-started-fixtures.cjs');
 async function prepare(root,data){
  await fs.writeFile(path.join(root,'package.json'),data.packageJson);
  await fs.symlink(path.join(source,'node_modules'),path.join(root,'node_modules'),'dir');
@@ -59,6 +59,7 @@ async function main(){
  const identity=JSON.parse(await fs.readFile(path.join(artifact,'release-info.json'),'utf8'));
  if(process.env.GITHUB_SHA)assert.equal(identity.sha,process.env.GITHUB_SHA);
  const data=await variants(),root=await fs.mkdtemp(path.join(os.tmpdir(),'academy-getting-started-'));
+ data.cases.push(...engineSceneVariants(data));
  const report={sha:identity.sha,node:process.version,npm:execFileSync('npm',['--version'],{encoding:'utf8'}).trim(),cases:[]};
  let browser,server,previewServer;
  try{
@@ -136,6 +137,52 @@ async function main(){
       await drag(page,canvas);await page.waitForTimeout(500);vector((await read()).orbit,state.orbit);
      }else if(c.id==='second-mesh'){
       assert.equal(state.meshes.length,2);assert.equal(c.main,data.cases[0].main);
+     }else if(c.id==='engine-aa-off'){
+      assert.equal(state.engine.scenes,1);assert.equal(state.engine.antialias,false);
+      assert.equal(state.engine.webGL,baseline.engine.webGL);assert.deepEqual(state.buffer,baseline.buffer);assert.deepEqual(state.orbit,baseline.orbit);
+      assert.deepEqual(state.meshes,baseline.meshes);
+      row.comparison={requested:[true,false],actual:[baseline.engine.antialias,state.engine.antialias],render:[state.engine.renderWidth,state.engine.renderHeight],pixelFiles:['dev-baseline.png',shot.file]};
+     }else if(c.id==='engine-scene-exercise'){
+      const exercise=()=>page.evaluate(()=>window.__qaExercise());
+      const click=id=>page.locator('#qa-'+id).click();
+      const waitFrames=async()=>{
+       const current=(await exercise()).completed;
+       await page.waitForFunction(current=>window.__qaExercise().completed>current,current);
+      };
+      assert.equal(state.meshes.length,2);assert.ok(shot.orange>10&&shot.teal>20);
+      assert.equal((await exercise()).loops,1);
+      row.sceneEvidence=[state.meshes];
+      await click('toggle');await waitFrames();
+      let next=await read();assert.equal(next.meshes.length,2);assert.equal(next.meshes.find(m=>m.name==='small').enabled,false);assert.equal(next.meshes.find(m=>m.name==='box').enabled,true);
+      row.sceneEvidence.push(next.meshes);
+      const hidden=await sample(page,canvas,'engine-scene-disabled.png',bg);assert.equal(hidden.orange,0);assert.ok(hidden.teal>20);row.files.push(hidden);
+      await click('toggle');await waitFrames();next=await read();
+      assert.equal(next.meshes.length,2);assert.equal(next.meshes.find(m=>m.name==='small').enabled,true);row.sceneEvidence.push(next.meshes);
+      const visible=await sample(page,canvas,'engine-scene-restored.png',bg);assert.ok(visible.orange>10);row.files.push(visible);
+      await click('pause');await click('pause');
+      const paused=await exercise();assert.equal(paused.loops,0);assert.equal(paused.y,.5);
+      await page.waitForTimeout(1000);const later=await exercise();assert.equal(later.completed,paused.completed);
+      assert.equal((await read()).meshes.length,2);
+      await click('resume');await click('resume');await waitFrames();await page.waitForTimeout(1000);
+      const resumed=await exercise();assert.equal(resumed.loops,1);assert.ok(resumed.completed>later.completed);
+      row.loopEvidence={paused,later,resumed};
+      row.files.push(await sample(page,canvas,'engine-loop-resumed.png',bg));
+      row.resizeEvidence=[];
+      for(const [width,scale,action] of [[700,1,null],[700,2,'scale'],[1000,2,'width'],[1000,1,'scale']]){
+       if(action)await click(action);
+       await page.waitForFunction(([width,scale])=>{const s=window.__qaReadScene();return s.css[0]===width&&s.css[1]===620&&Math.abs(s.buffer[0]-width/scale)<=1&&Math.abs(s.buffer[1]-620/scale)<=1;},[width,scale]);
+       await waitFrames();const measured=await read();
+       assert.deepEqual([measured.engine.renderWidth,measured.engine.renderHeight],measured.buffer);
+       row.resizeEvidence.push({widthPercent:width/10,hardwareScaling:scale,css:measured.css,buffer:measured.buffer});
+       row.files.push(await sample(page,canvas,'engine-resize-'+width+'-'+scale+'.png',bg));
+      }
+      await click('close');
+      const closed=await exercise();assert.equal(closed.cleanup,1);assert.equal(closed.sceneDisposed,1);assert.equal(closed.engineDisposed,1);assert.equal(closed.loops,0);assert.equal(closed.running,false);
+      await click('close');await click('resume');await click('toggle');
+      await page.evaluate(()=>{window.dispatchEvent(new Event('resize'));document.querySelector('#renderCanvas').style.width='70%';});
+      await page.waitForTimeout(1000);
+      const afterClose=await exercise();assert.deepEqual(afterClose,closed,'No frame, resize, or own handler after disposal');
+      row.disposeEvidence={closed,afterClose};
      }
     }
     assert.deepEqual(row.errors,[]);

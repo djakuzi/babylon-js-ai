@@ -87,6 +87,26 @@ async function captureVariants(lab,item,capture){
   const angle=lab.getByRole('slider',{name:'Угол в градусах'});
   await angle.press('Home');await capture('negative-full-turn');
   await angle.press('End');await capture('positive-full-turn');
+ }else if(item.id==='BEG-V019'){
+  const stats=lab.locator('.academy-stat-grid strong');
+  const step=async(label,expected)=>{
+   await lab.getByRole('button',{name:label,exact:true}).click();
+   assert.deepEqual((await stats.allTextContents()).map(Number),expected);
+  };
+  for(let cycle=0;cycle<2;cycle++){
+   await step('Создать Engine',[1,0,0,0]);
+   await step('Создать Scene и подписку',[1,1,0,1]);
+   await step('Запустить цикл',[1,1,1,1]);
+   await step('Удалить подписку и Scene',[1,1,1,1]);
+   await lab.getByRole('status').filter({hasText:'Нарушен учебный контракт владения'}).waitFor();
+   if(cycle===0)await capture('rejected-dispose');
+   await step('Остановить цикл',[1,1,0,1]);
+   if(cycle===0)await capture('stopped');
+   await step('Удалить подписку и Scene',[1,0,0,0]);
+   await step('Освободить Engine',[0,0,0,0]);
+   await lab.getByRole('status').filter({hasText:'Полный цикл завершён'}).waitFor();
+   await capture('complete-'+(cycle+1));
+  }
  }else if(item.id==='BEG-V021'){
   const width=lab.getByRole('slider',{name:'Ширина CSS',exact:true});
   const dpr=lab.getByRole('slider',{name:'DPR',exact:true});
@@ -264,7 +284,7 @@ async function auditVisuals(browser,address,output){
       // Long static sections can contain the sticky navbar in an element screenshot.
       // Keep a genuine viewport image with the navbar, then capture the full section
       // at document scroll origin. No CSS override and no hidden navigation.
-      const staticEvidence=fixedDiagram||item.id==='BEG-V006'||(mode.name.startsWith('mobile')&&['BEG-V001','BEG-V004','BEG-V011','BEG-V016','BEG-V026','BEG-V028','BEG-V052','BEG-V074'].includes(item.id));
+      const staticEvidence=fixedDiagram||['BEG-V006','BEG-V019','BEG-V020','BEG-V021'].includes(item.id)||(mode.name.startsWith('mobile')&&['BEG-V001','BEG-V004','BEG-V011','BEG-V016','BEG-V026','BEG-V028','BEG-V052','BEG-V074'].includes(item.id));
       if(staticEvidence){
        await lab.evaluate(el=>{
         const nav=document.querySelector('.navbar');
@@ -327,7 +347,20 @@ async function auditVisuals(browser,address,output){
        assert.ok(Math.abs(Number(await slider.inputValue())-desired)<1e-8);
       };
       const settle=()=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
-      if(item.id==='BEG-V006'){
+      if(item.id==='BEG-V020'){
+       for(let count=2;count<=4;count++){
+        await canvas.evaluate(el=>{
+         const bottom=Math.max(0,document.querySelector('.navbar')?.getBoundingClientRect().bottom||0);
+         window.scrollTo({top:window.scrollY+el.getBoundingClientRect().top-bottom-12,behavior:'instant'});
+        });
+        await lab.getByRole('button',{name:'Следующий кадр',exact:true}).click();
+        await lab.getByText('Выполнено вызовов scene.render(): '+count,{exact:true}).waitFor();
+        await captureCanvas(canvas,mode.name+'-'+item.id+'-step-'+count+'-canvas.png',true);
+        await capture('step-'+count);
+        assert.equal(await lab.getByText('Выполнено вызовов scene.render(): '+count,{exact:true}).count(),1);
+       }
+       row.manualFinalCount=4;
+      }else if(item.id==='BEG-V006'){
        const mesh=lab.getByRole('checkbox',{name:'Mesh включён',exact:true});
        const light=lab.getByRole('checkbox',{name:'Light включён',exact:true});
        const background=lab.getByLabel('Фон',{exact:true});
