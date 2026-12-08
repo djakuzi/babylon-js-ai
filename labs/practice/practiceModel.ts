@@ -7,8 +7,20 @@ export function defaults(mode:Mode):Parameters{
   if(mode==='presentation')return {...reference,alpha:0,beta:85,radius:6,key:0,fill:0};
   return {...reference,baseWidth:4,towerHeight:1.5,towerX:-1.5,roofWidth:2,roofY:2.8,alpha:-90,beta:75,radius:9,key:.5,fill:0,azimuth:45,bodyColor:'#bb7555',beacon:false};
 }
+export const relayDimensions={base:{width:6,height:.4,depth:4},body:{width:2.4,height:2,depth:2.4},roof:{width:2.8,height:.3},tower:{height:2.5,diameter:.6},beacon:{diameter:.4}} as const;
+export type Footprint={id:string;x:number;z:number;width:number;depth:number};
+export function relayFootprints(p:Parameters):Footprint[]{
+ const d=relayDimensions;
+ return [
+  {id:'base',x:0,z:0,width:p.baseWidth,depth:d.base.depth},
+  {id:'body',x:0,z:0,width:d.body.width,depth:d.body.depth},
+  {id:'roof',x:0,z:0,width:p.roofWidth,depth:p.roofWidth},
+  {id:'tower',x:p.towerX,z:0,width:d.tower.diameter,depth:d.tower.diameter},
+ ];
+}
 export function geometry(p:Parameters){
-  return {baseTop:.4,bodyY:1.4,bodyTop:2.4,roofBottom:p.roofY-.15,roofTop:p.roofY+.15,roofClearance:Math.abs(p.towerX)-p.roofWidth/2-.3,towerY:.4+p.towerHeight/2,towerTop:.4+p.towerHeight,beaconY:.4+p.towerHeight+.2,towerClearance:Math.abs(p.towerX)-1.2-.3,edgeClearance:p.baseWidth/2-Math.abs(p.towerX)-.3};
+  const d=relayDimensions,top=d.base.height,r=d.tower.diameter/2;
+  return {baseTop:top,bodyY:top+d.body.height/2,bodyTop:top+d.body.height,roofBottom:p.roofY-d.roof.height/2,roofTop:p.roofY+d.roof.height/2,roofClearance:Math.abs(p.towerX)-p.roofWidth/2-r,towerY:top+p.towerHeight/2,towerTop:top+p.towerHeight,beaconY:top+p.towerHeight+d.beacon.diameter/2,towerClearance:Math.abs(p.towerX)-d.body.width/2-r,edgeClearance:p.baseWidth/2-Math.abs(p.towerX)-r};
 }
 export type Criterion={id:string;label:string;pass:boolean};
 const equal=(a:number,b:number)=>Math.abs(a-b)<1e-6;

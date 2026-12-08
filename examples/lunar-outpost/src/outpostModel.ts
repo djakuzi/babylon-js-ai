@@ -5,6 +5,18 @@ export const defaults=():Settings=>({view:'overview',lighting:'day',wireframe:fa
 export const views:Record<View,{alpha:number;beta:number;radius:number}>={overview:{alpha:-65,beta:47,radius:25},front:{alpha:-90,beta:78,radius:27},top:{alpha:-90,beta:12,radius:30}};
 export const lighting:Record<Lighting,{key:number;fill:number;entrance:number}>={day:{key:1.05,fill:.38,entrance:0},night:{key:.13,fill:.32,entrance:2}};
 export const layout={platform:{width:18,height:.4,depth:12},habitat:{width:4,height:2.6,depth:3,x:-3,z:0},lab:{width:4,height:2.6,depth:3,x:2,z:0},mast:{x:6,z:3,height:4,diameter:.6},solar:{x:-5,z:-3.7,width:4,depth:2},rover:{x:5,z:-3.5}};
+export function outpostFootprints(){
+ const {platform,habitat,lab,mast,solar,rover}=layout;
+ return [
+  {id:'platform',x:0,z:0,width:platform.width,depth:platform.depth},
+  {id:'habitat',x:habitat.x,z:habitat.z,width:habitat.width,depth:habitat.depth},
+  {id:'laboratory',x:lab.x,z:lab.z,width:lab.width,depth:lab.depth},
+  {id:'connection',x:(habitat.x+habitat.width/2+lab.x-lab.width/2)/2,z:0,width:gap(habitat.x,habitat.width,lab.x,lab.width),depth:1.6},
+  {id:'mast',x:mast.x,z:mast.z,width:mast.diameter,depth:mast.diameter},
+  {id:'solar',x:solar.x,z:solar.z,width:solar.width,depth:solar.depth},
+  {id:'rover',x:rover.x,z:rover.z,width:2,depth:1.25},
+ ];
+}
 export function restingCenter(baseTop:number,height:number){return baseTop+height/2;}
 export function gap(a:number,aw:number,b:number,bw:number){return Math.abs(a-b)-(aw+bw)/2;}
 export function code(p:Settings){
@@ -46,5 +58,5 @@ export function decodeRubricDraft(raw:string|null):RubricDraft{
 }
 export function reportFor(draft:RubricDraft):string{
  const result=evaluate(draft.ratings);
- return ['Lunar Outpost — самооценка',...rubric.map(c=>c.label+': '+(draft.ratings[c.id]??0)+'/2'),'Баллы: '+result.score+'/100','Критические пробелы: '+(result.missing.join(', ')||'нет'),'Доказательства: '+draft.evidence].join('\n');
+ return ['Lunar Outpost — самооценка',...rubric.map(c=>c.label+': '+(draft.ratings[c.id]??0)+'/2'),'Баллы: '+result.score+'/100','Критические пробелы: '+(result.missing.join(', ')||'нет'),'Результат самооценки: '+(result.pass?'порог достигнут':'требуется доработка'),'Доказательства: '+draft.evidence].join('\n');
 }

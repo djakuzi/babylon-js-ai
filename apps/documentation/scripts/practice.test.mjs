@@ -11,3 +11,16 @@ test('generated code expresses exact camera and mast settings',()=>{assert.match
 
 test('roof clearance is stricter than body clearance in architecture',()=>{const p={...reference,towerX:1.7};assert.ok(criteria('composition',p).every(c=>c.pass));assert.equal(criteria('architecture',p).find(c=>c.id==='roof-clearance').pass,false);assert.equal(criteria('architecture',reference).find(c=>c.id==='roof-clearance').pass,true);});
 test('square roof changes both horizontal scale axes',()=>assert.match(code(reference),/roof.scaling.x = roof.scaling.z = 2.8 \/ 2.8/));
+
+import {relayDimensions,relayFootprints} from '../../../labs/practice/practiceModel.ts';
+test('plan and clearance derive from the same footprint dimensions',()=>{
+ for(const x of [-3,-1.75,0,1.75,3])for(const baseWidth of [4,6,8]){
+  const p={...reference,towerX:x,baseWidth};
+  const [base,body,roof,tower]=relayFootprints(p),g=geometry(p);
+  assert.equal(base.width,baseWidth);assert.equal(tower.x,x);
+  assert.ok(Math.abs(g.edgeClearance-(base.width/2-Math.abs(tower.x)-tower.width/2))<1e-10);
+  assert.ok(Math.abs(g.towerClearance-(Math.abs(tower.x)-body.width/2-tower.width/2))<1e-10);
+  assert.ok(Math.abs(g.roofClearance-(Math.abs(tower.x)-roof.width/2-tower.width/2))<1e-10);
+ }
+ assert.equal(relayDimensions.tower.diameter,.6);
+});

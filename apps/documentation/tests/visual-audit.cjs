@@ -64,6 +64,11 @@ async function captureVariants(lab,item,capture){
   await lab.getByRole('checkbox',{name:'Синий слой спереди'}).check();
   await lab.getByRole('status').filter({hasText:'RGB двух слоёв: 88, 90, 128'}).waitFor();
   await capture('blue-front');
+ }else if(item.id==='BEG-V074'){
+  const ratings=lab.getByRole('combobox');
+  for(const select of await ratings.all())await select.selectOption('2');
+  await lab.getByText(/100\/100. Порог самооценки достигнут/).waitFor();await capture('full-self-rating');
+  await ratings.first().selectOption('0');await capture('critical-gap');
  }else if(item.id==='BEG-V026'){
   const checks=lab.getByRole('checkbox');assert.equal(await checks.count(),2);
   await checks.nth(1).check();await capture('reverse-winding');
@@ -192,6 +197,15 @@ async function auditVisuals(browser,address,output){
        await settle();await capture('scale-zero');
        await lab.getByRole('combobox',{name:'mesh.scaling',exact:true}).selectOption('1');
        await settle();await capture('scale-restored');
+      }
+      if(item.id==='BEG-V071'){
+       await lab.getByRole('button',{name:'Эталон',exact:true}).click();await settle();await capture('reference');
+       await lab.getByRole('button',{name:'Моя сцена',exact:true}).click();await settle();await capture('working');
+      }else if(item.id==='BEG-V072'||item.id==='BEG-V073'){
+       await lab.getByRole('button',{name:'Фасад',exact:true}).click();await settle();await capture('front');
+       await lab.getByRole('button',{name:'Сверху',exact:true}).click();await settle();await capture('top');
+       await lab.getByRole('button',{name:'Ночь',exact:true}).click();
+       await lab.getByRole('checkbox',{name:'Открыть шлюз'}).check();await settle();await capture('night-door');
       }
       await lab.getByRole('button',{name:isManual?'Освободить сцену':'Остановить 3D',exact:true}).click();
       assert.equal(await canvas.count(),0);

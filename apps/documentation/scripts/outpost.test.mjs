@@ -14,3 +14,19 @@ test('preset code includes door, night and wireframe',()=>{const c=code({...defa
 test('rubric drafts round-trip and reject invalid ratings',()=>{const draft={ratings:{geometry:2,camera:1,material:99,unknown:2},evidence:'build log'};assert.deepEqual(decodeRubricDraft(JSON.stringify(draft)),{ratings:{geometry:2,camera:1},evidence:'build log'});assert.deepEqual(decodeRubricDraft('{bad'),{ratings:{},evidence:''});});
 test('rubric report records evidence and numerical score',()=>{const report=reportFor({ratings:{geometry:2},evidence:'proof'});assert.match(report,/Баллы: 20\/100/);assert.match(report,/Доказательства: proof/);});
 test('solar panel lies on platform and is separated from habitat footprint',()=>{assert.ok(Math.abs(layout.solar.x)+layout.solar.width/2<=layout.platform.width/2);assert.ok(Math.abs(layout.solar.z)+layout.solar.depth/2<=layout.platform.depth/2);assert.ok(gap(layout.solar.z,layout.solar.depth,layout.habitat.z,layout.habitat.depth)>0);});
+
+import {outpostFootprints} from '../src/generated/reference/lunar-outpost/outpostModel.ts';
+test('capstone footprint plan preserves platform bounds and connecting gap',()=>{
+ const footprints=outpostFootprints(),platform=footprints.find(x=>x.id==='platform');
+ for(const item of footprints){
+  assert.ok(Math.abs(item.x)+item.width/2<=platform.width/2);
+  assert.ok(Math.abs(item.z)+item.depth/2<=platform.depth/2);
+ }
+ const connection=footprints.find(x=>x.id==='connection');
+ assert.equal(connection.x,-.5);assert.equal(connection.width,1);
+});
+test('critical criteria alone total the self-assessment threshold',()=>{
+ const ratings=Object.fromEntries(rubric.filter(c=>c.critical).map(c=>[c.id,2]));
+ assert.deepEqual(evaluate(ratings),{score:80,missing:[],pass:true});
+ assert.match(reportFor({ratings,evidence:''}),/Результат самооценки: порог достигнут/);
+});
