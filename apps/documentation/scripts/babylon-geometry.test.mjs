@@ -65,3 +65,24 @@ test('absolute translation remains idempotent across successive updates without 
   point(Vector3.TransformCoordinates(Vector3.Zero(),mesh.computeWorldMatrix(true)),expected);
  }
 }));
+
+
+test('first mesh lesson: source dimensions, world dimensions and separation',()=>withScene(scene=>{
+ const large=MeshBuilder.CreateBox('box',{size:1.5},scene);
+ const small=MeshBuilder.CreateBox('small',{size:.75},scene);
+ const dimensions=mesh=>{
+  mesh.computeWorldMatrix(true);
+  const bounds=mesh.getBoundingInfo().boundingBox;
+  return {local:bounds.maximum.subtract(bounds.minimum),world:bounds.maximumWorld.subtract(bounds.minimumWorld),min:bounds.minimumWorld.x,max:bounds.maximumWorld.x};
+ };
+ large.scaling.setAll(2);small.position.x=-2;
+ const a=dimensions(large),b=dimensions(small);
+ point(a.local,[1.5,1.5,1.5]);point(a.world,[3,3,3]);point(b.world,[.75,.75,.75]);
+ near(a.min-b.max,.125);
+ assert.equal(large.getTotalVertices(),24);
+ const one=MeshBuilder.CreateBox('practice-small',{size:1},scene),two=MeshBuilder.CreateBox('practice-large',{size:2},scene);
+ one.position.x=-2;two.position.x=2;one.scaling.setAll(2);
+ const left=dimensions(one),right=dimensions(two);
+ point(left.local,[1,1,1]);point(left.world,[2,2,2]);point(right.world,[2,2,2]);
+ near(right.min-left.max,2);
+}));
