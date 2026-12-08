@@ -26,6 +26,19 @@ async function auditReset(lab,id){
   assert.equal(await status.innerText(),before);
   return true;
  }
+ if(id==='frame-explorer'){
+  const next=lab.getByRole('button',{name:'Следующий этап',exact:true});
+  const previous=lab.getByRole('button',{name:'Назад',exact:true});
+  assert.equal(await previous.isDisabled(),true);
+  assert.equal(await next.isEnabled(),true);
+  for(let i=0;i<3;i++)await next.click();
+  assert.equal(await next.isDisabled(),true);
+  assert.equal(await previous.isEnabled(),true);
+  await reset.click();
+  assert.equal(await previous.isDisabled(),true);
+  assert.equal(await next.isEnabled(),true);
+  return true;
+ }
  const before=await controls(lab);
  assert.ok(before.length>0,'Missing controls: '+id);
  // Exercise a slider and, where available, a toggle or alternate tab.
