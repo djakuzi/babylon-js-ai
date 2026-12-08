@@ -30,3 +30,45 @@ test('critical criteria alone total the self-assessment threshold',()=>{
  assert.deepEqual(evaluate(ratings),{score:80,missing:[],pass:true});
  assert.match(reportFor({ratings,evidence:''}),/Результат самооценки: порог достигнут/);
 });
+
+
+test('capstone: rubric threshold is exactly the critical gate for every valid rating combination',()=>{
+ const ids=rubric.map(c=>c.id);
+ for(let n=0;n<3**ids.length;n++){
+  let digits=n;const ratings={};
+  for(const id of ids){ratings[id]=digits%3;digits=Math.floor(digits/3);}
+  const actual=evaluate(ratings);
+  const score=rubric.reduce((sum,c)=>sum+c.points*ratings[c.id]/2,0);
+  const missing=rubric.filter(c=>c.critical&&ratings[c.id]!==2).map(c=>c.id);
+  assert.deepEqual(actual,{score,missing,pass:missing.length===0&&score>=80});
+ }
+});
+test('capstone: documented support heights and full connector width are consistent',()=>{
+ const top=layout.platform.height;
+ const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-9);
+ close(restingCenter(top,layout.habitat.height),1.7);
+ close(restingCenter(top,layout.mast.height),2.4);
+ close(top+layout.mast.height+.25,4.65);
+ close(restingCenter(top,.65),.725);
+ close(restingCenter(top,.65)-.325,top);
+ const bridge=outpostFootprints().find(x=>x.id==='connection');
+ close(bridge.x-bridge.width/2,layout.habitat.x+layout.habitat.width/2);
+ close(bridge.x+bridge.width/2,layout.lab.x-layout.lab.width/2);
+});
+test('capstone: generated state fragments reflect all 48 independent settings combinations',()=>{
+ for(const view of Object.keys(views))for(const mode of Object.keys(lighting))
+ for(const doorOpen of [false,true])for(const beacon of [false,true])for(const wireframe of [false,true]){
+  const p={view,lighting:mode,doorOpen,beacon,wireframe},c=code(p),v=views[view],l=lighting[mode];
+  for(const line of [
+   'camera.alpha = '+v.alpha+' * Math.PI / 180;',
+   'camera.beta = '+v.beta+' * Math.PI / 180;',
+   'camera.radius = '+v.radius+';',
+   'sun.intensity = '+l.key+';',
+   'fill.intensity = '+l.fill+';',
+   'entrance.intensity = '+l.entrance+';',
+   'door.rotation.y = '+(doorOpen?'Math.PI / 2':'0')+';',
+   'beacon.setEnabled('+beacon+');',
+   'material.wireframe = '+wireframe+';',
+  ])assert.ok(c.split('\n').some(x=>x.trim()===line),line);
+ }
+});
