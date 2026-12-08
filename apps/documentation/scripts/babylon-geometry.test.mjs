@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {NullEngine,Scene,MeshBuilder,VertexBuffer,VertexData,Vector3,Axis,Space} from '@babylonjs/core';
+import {NullEngine,Scene,MeshBuilder,VertexBuffer,VertexData,Vector3,Axis,Space,StandardMaterial} from '@babylonjs/core';
 function withScene(run){const engine=new NullEngine();const scene=new Scene(engine);try{return run(scene);}finally{try{scene.dispose();}finally{engine.dispose();}}}
 const near=(actual,expected)=>assert.ok(Math.abs(actual-expected)<1e-5,`${actual} != ${expected}`);
 const point=(actual,expected)=>actual.asArray().forEach((v,i)=>near(v,expected[i]));
@@ -85,4 +85,53 @@ test('first mesh lesson: source dimensions, world dimensions and separation',()=
  const left=dimensions(one),right=dimensions(two);
  point(left.local,[1,1,1]);point(left.world,[2,2,2]);point(right.world,[2,2,2]);
  near(right.min-left.max,2);
+}));
+
+
+test('geometry lesson: separate geometry retains shared material and original local positions',()=>withScene(scene=>{
+ const original=MeshBuilder.CreateBox('panel',{size:2},scene);
+ original.material=new StandardMaterial('paint',scene);
+ const before=Array.from(original.getVerticesData(VertexBuffer.PositionKind));
+ const clone=original.clone('panel-2');assert.ok(clone);
+ assert.equal(clone.geometry,original.geometry);
+ clone.position.x=3;clone.scaling.setAll(2);clone.computeWorldMatrix(true);
+ assert.equal(original.getTotalVertices(),24);assert.equal(clone.getTotalVertices(),24);
+ assert.deepEqual(Array.from(clone.getVerticesData(VertexBuffer.PositionKind)),before);
+ assert.deepEqual(Array.from(original.getVerticesData(VertexBuffer.PositionKind)),before);
+ clone.makeGeometryUnique();
+ assert.notEqual(clone.geometry,original.geometry);
+ assert.equal(clone.material,original.material);
+ assert.deepEqual(Array.from(clone.getVerticesData(VertexBuffer.PositionKind)),before);
+}));
+test('normals lesson: four top face records have upward normals, not all top corners',()=>withScene(scene=>{
+ const box=MeshBuilder.CreateBox('box',{size:2},scene);
+ const positions=box.getVerticesData(VertexBuffer.PositionKind),normals=box.getVerticesData(VertexBuffer.NormalKind);
+ let top=0,up=0;
+ for(let i=0;i<positions.length;i+=3){
+  if(Math.abs(positions[i+1]-1)<1e-5){
+   top++;
+   if(Math.abs(normals[i])<1e-5&&Math.abs(normals[i+1]-1)<1e-5&&Math.abs(normals[i+2])<1e-5)up++;
+  }
+ }
+ assert.equal(top,12);assert.equal(up,4);
+}));
+test('primitives lesson: vertical bounds meet at the two intended contacts',()=>withScene(scene=>{
+ const base=MeshBuilder.CreateBox('base',{width:4,height:.4,depth:4},scene);base.position.y=.2;
+ const mast=MeshBuilder.CreateCylinder('mast',{height:2,diameter:.4},scene);mast.position.y=1.4;
+ const beacon=MeshBuilder.CreateSphere('beacon',{diameter:.6},scene);beacon.position.y=2.7;
+ function range(mesh){mesh.computeWorldMatrix(true);const box=mesh.getBoundingInfo().boundingBox;return [box.minimumWorld.y,box.maximumWorld.y];}
+ const [lo,hi]=range(base),[mastLo,mastHi]=range(mast),[beaconLo,beaconHi]=range(beacon);
+ near(lo,0);near(hi,.4);near(mastLo,hi);near(mastHi,2.4);near(beaconLo,mastHi);near(beaconHi,3);
+}));
+test('MeshBuilder lesson: detail changes record counts while size alone does not',()=>withScene(scene=>{
+ for(const build of [
+  (size,detail)=>MeshBuilder.CreateSphere('sphere',{diameter:size,segments:detail},scene),
+  (size,detail)=>MeshBuilder.CreateCylinder('cylinder',{height:size,diameter:size,tessellation:detail},scene),
+ ]){
+  function measure(size,detail){const mesh=build(size,detail);const result=[mesh.getTotalVertices(),mesh.getTotalIndices()];mesh.dispose();return result;}
+  const rows=[4,16,32].map(detail=>measure(2,detail));
+  for(let i=1;i<rows.length;i++){assert.ok(rows[i][0]>rows[i-1][0]);assert.ok(rows[i][1]>rows[i-1][1]);}
+  assert.deepEqual(measure(1,16),measure(3,16));
+  for(const [,indices] of rows)assert.equal(indices%3,0);
+ }
 }));
