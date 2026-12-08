@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {NullEngine,Scene,ArcRotateCamera,UniversalCamera,Camera,Vector3,DirectionalLight,HemisphericLight,PointLight,SpotLight,StandardMaterial} from '@babylonjs/core';
+import {NullEngine,Scene,ArcRotateCamera,UniversalCamera,Camera,Vector3,DirectionalLight,HemisphericLight,PointLight,SpotLight,StandardMaterial,Color3,MeshBuilder} from '@babylonjs/core';
 import {defaults,depthInterval,orthoBounds} from '../../../labs/cameras/cameraMath.ts';
 function withScene(run){const engine=new NullEngine({renderWidth:800,renderHeight:400,textureSize:512,deterministicLockstep:false,lockstepMaxSteps:4});const scene=new Scene(engine);try{return run(scene);}finally{try{scene.dispose();}finally{engine.dispose();}}}
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-5,`${a} != ${b}`);
@@ -95,4 +95,51 @@ test('orthographic lesson: reducing area height doubles projected segment withou
   return Math.abs(Vector3.TransformCoordinates(new Vector3(0,.5,4),p).y-Vector3.TransformCoordinates(new Vector3(0,-.5,4),p).y);
  });
  near(sizes[1]/sizes[0],2);near(sizes[0]/2,.1);
+}));
+
+
+test('lighting lesson: opposite ray directions exchange the Z face diffuse factors',()=>{
+ const top=Vector3.Up(),front=new Vector3(0,0,-1),back=new Vector3(0,0,1);
+ const factors=direction=>[top,front,back].map(n=>Math.max(0,Vector3.Dot(n,direction.normalizeToNew().negate())));
+ const a=factors(new Vector3(0,-1,1)),b=factors(new Vector3(0,-1,-1));
+ for(const [actual,expected] of [[a,[Math.SQRT1_2,Math.SQRT1_2,0]],[b,[Math.SQRT1_2,0,Math.SQRT1_2]]]){
+  actual.forEach((value,i)=>near(value,expected[i]));
+ }
+});
+test('point light lesson: nearest surfaces distinguish near and far cube at range 3',()=>withScene(scene=>{
+ const lamp=new PointLight('lamp',new Vector3(2,2,0),scene);lamp.range=3;
+ const distances=[2,-2].map(x=>{
+  const box=MeshBuilder.CreateBox('station',{size:1},scene);box.position.set(x,.5,0);box.computeWorldMatrix(true);
+  const {minimumWorld:min,maximumWorld:max}=box.getBoundingInfo().boundingBox;
+  const nearest=new Vector3(...['x','y','z'].map(k=>Math.max(min[k],Math.min(max[k],lamp.position[k]))));
+  return Vector3.Distance(lamp.position,nearest);
+ });
+ near(distances[0],1);near(distances[1],Math.sqrt(13.25));
+ assert.ok(distances[0]<lamp.range&&distances[1]>lamp.range);
+}));
+test('spot lesson: vertical cones have geometric radii at floor depth 4',()=>withScene(scene=>{
+ for(const [x,angle] of [[-4,30],[4,75]]){
+  const position=new Vector3(x,4,0),target=new Vector3(x,0,0);
+  const direction=target.subtract(position).normalize();
+  const spot=new SpotLight('spot',position,direction,angle*Math.PI/180,2,scene);spot.range=10;
+  near(spot.direction.y,-1);near(spot.direction.length(),1);
+  near(Vector3.Distance(position,target),4);
+  near(4*Math.tan(spot.angle/2),angle===30?1.0717967697244908:3.0693079519158416);
+  if(x===-4){
+   spot.direction.copyFrom(new Vector3(-2,0,0).subtract(position).normalize());
+   assert.deepEqual(spot.position.asArray(),[-4,4,0]);near(spot.direction.length(),1);
+  }
+ }
+}));
+test('light combination lesson: enabled count independent of registered lights and intensity',()=>withScene(scene=>{
+ const key=new DirectionalLight('key',new Vector3(0,-1,1),scene);
+ const fill=new HemisphericLight('fill',Vector3.Up(),scene);
+ const spot=new SpotLight('spot',new Vector3(0,4,-3),new Vector3(0,-4,3).normalize(),Math.PI/4,2,scene);
+ const lights=[key,fill,spot];
+ for(let count=0;count<=3;count++){
+  lights.forEach((light,i)=>light.setEnabled(i<count));
+  assert.equal(scene.lights.length,3);assert.equal(scene.lights.filter(light=>light.isEnabled()).length,count);
+ }
+ key.intensity=0;assert.equal(key.isEnabled(),true);
+ const color=Color3.Red().multiply(Color3.Blue());assert.deepEqual(color.asArray(),[0,0,0]);
 }));
