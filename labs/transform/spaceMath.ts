@@ -10,7 +10,7 @@ export function spaceCode(p: Parameters) {
     'mesh.setPivotPoint(new Vector3('+ (p.edge?-1:0) +', 0, 0), Space.LOCAL);',
     rotation,
   ].join('\n');
-  return ['mesh.position.set(0, 0, 0);',rotation,
+  return ['mesh.position.set(0, 0, 0);',rotation,'mesh.computeWorldMatrix(true);',
     'mesh.translate(Axis.X, '+p.distance+', Space.'+(p.local?'LOCAL':'WORLD')+');'].join('\n');
 }
 export type Point = [number,number];

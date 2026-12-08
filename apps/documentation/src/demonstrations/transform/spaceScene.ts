@@ -28,7 +28,12 @@ export const createSpaceScene: SceneFactory<SceneParameters> = (engine,canvas) =
       mesh.position.set(0,0,0);mesh.rotation.set(0,0,0);
       mesh.setPivotPoint(new Vector3(p.mode==='pivot'&&p.edge?-1:0,0,0),Space.LOCAL);
       mesh.rotation.y=p.angle*Math.PI/180;
-      if(p.mode==='space')mesh.translate(Axis.X,p.distance,p.local?Space.LOCAL:Space.WORLD);
+      if(p.mode==='space'){
+        // Several slider changes can happen before the next scene.render().
+        // translate uses the current world/local transform, so flush the reset first.
+        mesh.computeWorldMatrix(true);
+        mesh.translate(Axis.X,p.distance,p.local?Space.LOCAL:Space.WORLD);
+      }
       const world=mesh.computeWorldMatrix(true);
       const center=Vector3.TransformCoordinates(Vector3.Zero(),world);
       const absolutePivot=mesh.getAbsolutePivotPoint();

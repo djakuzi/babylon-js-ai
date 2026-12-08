@@ -49,3 +49,19 @@ test('Babylon TRS is independent of property assignment order and preserves vert
  const bounds=mesh.getBoundingInfo().boundingBox;
  point(bounds.maximumWorld.subtract(bounds.minimumWorld),[1,1,4]);assert.equal(mesh.getTotalVertices(),24);
 }));
+
+test('absolute translation remains idempotent across successive updates without a render',()=>withScene(scene=>{
+ const mesh=MeshBuilder.CreateBox('subject',{},scene);
+ for(const [angle,distance,local,expected] of [
+  [90,-2,false,[-2,0,0]],[90,2,false,[2,0,0]],[90,2,false,[2,0,0]],
+  [90,2,true,[0,0,-2]],[90,-2,true,[0,0,2]],[0,2,true,[2,0,0]],
+  [90,0,false,[0,0,0]],
+ ]){
+  mesh.position.set(0,0,0);mesh.rotation.set(0,0,0);
+  mesh.setPivotPoint(Vector3.Zero(),Space.LOCAL);
+  mesh.rotation.y=angle*Math.PI/180;
+  mesh.computeWorldMatrix(true);
+  mesh.translate(Axis.X,distance,local?Space.LOCAL:Space.WORLD);
+  point(Vector3.TransformCoordinates(Vector3.Zero(),mesh.computeWorldMatrix(true)),expected);
+ }
+}));
