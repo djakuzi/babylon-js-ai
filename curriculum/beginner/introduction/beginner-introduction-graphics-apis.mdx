@@ -17,13 +17,35 @@ import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
 
 ## Слои
 
-```mermaid
-flowchart TD
-    A["Приложение: правила и интерфейс"] --> B["Babylon.js: сцена, камера, материалы"]
-    B --> C["WebGL или WebGPU"]
-    C --> D["Браузер и графический стек"]
-    D --> E["GPU"]
-```
+<figure style={{margin: '1.5rem 0', textAlign: 'center'}}>
+  <svg viewBox="0 0 320 408" width="100%" role="img" aria-label="Пять слоёв: приложение, Babylon.js, WebGL или WebGPU, браузер и драйвер, GPU" style={{maxWidth: 480, height: 'auto', display: 'block', margin: '0 auto'}}>
+    <g data-diagram-node="">
+      <rect x="24" y="8" width="272" height="64" rx="7" fill="currentColor" fillOpacity=".045" stroke="currentColor" strokeOpacity=".65" />
+      <text x="160" y="36" textAnchor="middle" fill="currentColor" fontSize="14"><tspan x="160">Приложение</tspan><tspan x="160" dy="18">Правила и интерфейс</tspan></text>
+    </g>
+    <g data-diagram-node="">
+      <rect x="24" y="90" width="272" height="64" rx="7" fill="currentColor" fillOpacity=".10" stroke="currentColor" strokeOpacity=".65" />
+      <text x="160" y="118" textAnchor="middle" fill="currentColor" fontSize="14"><tspan x="160">Babylon.js</tspan><tspan x="160" dy="18">Сцена, камера, материалы</tspan></text>
+    </g>
+    <g data-diagram-node="">
+      <rect x="24" y="172" width="272" height="64" rx="7" fill="currentColor" fillOpacity=".045" stroke="currentColor" strokeOpacity=".65" />
+      <text x="160" y="200" textAnchor="middle" fill="currentColor" fontSize="14"><tspan x="160">WebGL или WebGPU</tspan><tspan x="160" dy="18">Графические API</tspan></text>
+    </g>
+    <g data-diagram-node="">
+      <rect x="24" y="254" width="272" height="64" rx="7" fill="currentColor" fillOpacity=".045" stroke="currentColor" strokeOpacity=".65" />
+      <text x="160" y="282" textAnchor="middle" fill="currentColor" fontSize="14"><tspan x="160">Браузер и драйвер</tspan><tspan x="160" dy="18">Графический стек</tspan></text>
+    </g>
+    <g data-diagram-node="">
+      <rect x="24" y="336" width="272" height="64" rx="7" fill="currentColor" fillOpacity=".045" stroke="currentColor" strokeOpacity=".65" />
+      <text x="160" y="364" textAnchor="middle" fill="currentColor" fontSize="14"><tspan x="160">GPU</tspan><tspan x="160" dy="18">Выполнение команд</tspan></text>
+    </g>
+    <path d="M160 72 L160 88 M156.64 81.86 L160 88 L163.36 81.86" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M160 154 L160 170 M156.64 163.86 L160 170 L163.36 163.86" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M160 236 L160 252 M156.64 245.86 L160 252 L163.36 245.86" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M160 318 L160 334 M156.64 327.86 L160 334 L163.36 327.86" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+  <figcaption>Приложение использует API движка, движок обращается к графическому API, браузер и драйвер обеспечивают выполнение команд на GPU. Это уровни ответственности, а не строгая временная последовательность.</figcaption>
+</figure>
 
 WebGL — браузерный API для графики, основанный на OpenGL ES. WebGPU — более низкоуровневый по модели управления современный API для графики и вычислений. Они предоставляют способы создавать ресурсы и отдавать графические команды, но не предоставляют готовую предметную модель конфигуратора автомобиля.
 

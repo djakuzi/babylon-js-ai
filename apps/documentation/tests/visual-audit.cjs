@@ -118,6 +118,40 @@ async function auditVisuals(browser,address,output){
       // Evidence is retained for review; a browser metric alone cannot establish readability.
       if(row.diagramMetrics.minEffectiveFontPx!==null&&row.diagramMetrics.minEffectiveFontPx<12)row.diagramReadabilityWarning=true;
      }
+     // Static replacements retain real mouse movement, rather than suppressing the former Mermaid error.
+     // Exercise remaining Mermaid nodes too: a successful screenshot alone cannot detect mouseout failures.
+     const fixedDiagram=['BEG-V005','BEG-V008','BEG-V065'].includes(item.id);
+     if(fixedDiagram){
+      assert.equal(item.kind,'inline');
+      const metrics=await lab.evaluate(svg=>{
+       const matrix=svg.getScreenCTM();
+       const scale=matrix?Math.min(Math.hypot(matrix.a,matrix.b),Math.hypot(matrix.c,matrix.d)):0;
+       const labels=Array.from(svg.querySelectorAll('text')).filter(node=>node.textContent?.trim());
+       return {count:labels.length,minEffectiveFontPx:Math.min(...labels.map(node=>Number.parseFloat(getComputedStyle(node).fontSize)))*scale};
+      });
+      row.diagramMetrics=metrics;
+      assert.ok(metrics.count>=5&&metrics.minEffectiveFontPx>=12,'Static diagram labels must remain at least 12 CSS pixels');
+     }
+     if(mode.name.startsWith('desktop')&&(fixedDiagram||item.kind==='mermaid')){
+      const nodes=lab.locator(fixedDiagram?'g[data-diagram-node]':'g.node');
+      const count=await nodes.count();
+      assert.ok(count>0,'Expected diagram nodes to test pointer events');
+      for(const node of await nodes.all()){
+       await node.hover({timeout:10000});
+       await page.mouse.move(0,0);
+       await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+       assert.deepEqual(errors,[],'Diagram pointer interaction caused a pageerror');
+      }
+      row.pointerNodesChecked=count;
+     }
+     if(item.id==='BEG-V005'){
+      row.webgl2Available=await page.evaluate(()=>{
+       const canvas=document.createElement('canvas');
+       const webgl2=canvas.getContext('webgl2');
+       return webgl2!==null;
+      });
+      assert.equal(typeof row.webgl2Available,'boolean');
+     }
      let liveCanvas;
      const capture=async state=>{
       if(liveCanvas){

@@ -17,21 +17,81 @@ import BrokenScene from '@site/src/demonstrations/debugging/BrokenScene';
 
 ## Дерево решений
 
-```mermaid
-flowchart TD
- A{"Ошибки в Console?"} -->|Да| A1["Устранить первую ошибку"]
- A -->|Нет| B{"Canvas и буфер ненулевые?"}
- B -->|Нет| B1["Проверить CSS и resize"]
- B -->|Да| C{"Engine и кадры работают?"}
- C -->|Нет| C1["Проверить запуск и render loop"]
- C -->|Да| D{"Есть активная камера?"}
- D -->|Нет| D1["Назначить камеру"]
- D -->|Да| E{"Контрольный объект виден?"}
- E -->|Да| F["Проверить состояние конкретного Mesh"]
- E -->|Нет| G["Проверить ракурс, проекцию и свет"]
- F --> H["Проверить clipping, material, alpha и свет"]
- G --> H
-```
+<figure style={{margin: '1.5rem 0', textAlign: 'center'}}>
+  <svg viewBox="0 0 320 686" width="100%" role="img" aria-label="Дерево решений: Console, размеры canvas, Engine и кадры, камера, контрольный объект" style={{maxWidth: 480, height: 'auto', display: 'block', margin: '0 auto'}}>
+    <g data-diagram-node="">
+      <rect x="5" y="8" width="140" height="64" rx="7" fill="currentColor" fillOpacity=".10" stroke="currentColor" strokeOpacity=".65" />
+      <text x="75" y="36" textAnchor="middle" fill="currentColor" fontSize="14"><tspan x="75">Ошибки</tspan><tspan x="75" dy="18">в Console?</tspan></text>
+    </g>
+    <g data-diagram-node="">
+      <rect x="184" y="8" width="131" height="64" rx="7" fill="currentColor" fillOpacity=".045" stroke="currentColor" strokeOpacity=".65" />
+      <text x="249.5" y="36" textAnchor="middle" fill="currentColor" fontSize="14"><tspan x="249.5">Устранить</tspan><tspan x="249.5" dy="18">первую ошибку</tspan></text>
+    </g>
+    <path d="M145 40 L184 40 M177.86 43.36 L184 40 L177.86 36.64" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    <text x="164.5" y="31" textAnchor="middle" fill="currentColor" fontSize="13">Да</text>
+    <path d="M75 80 L75 106 M71.64 99.86 L75 106 L78.36 99.86" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    <text x="83" y="99" fill="currentColor" fontSize="13">Нет</text>
+    <g data-diagram-node="">
+      <rect x="5" y="108" width="140" height="64" rx="7" fill="currentColor" fillOpacity=".10" stroke="currentColor" strokeOpacity=".65" />
+      <text x="75" y="136" textAnchor="middle" fill="currentColor" fontSize="14"><tspan x="75">Canvas и буфер</tspan><tspan x="75" dy="18">ненулевые?</tspan></text>
+    </g>
+    <g data-diagram-node="">
+      <rect x="184" y="108" width="131" height="64" rx="7" fill="currentColor" fillOpacity=".045" stroke="currentColor" strokeOpacity=".65" />
+      <text x="249.5" y="136" textAnchor="middle" fill="currentColor" fontSize="14"><tspan x="249.5">Проверить</tspan><tspan x="249.5" dy="18">CSS и resize</tspan></text>
+    </g>
+    <path d="M145 140 L184 140 M177.86 143.36 L184 140 L177.86 136.64" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    <text x="164.5" y="131" textAnchor="middle" fill="currentColor" fontSize="13">Нет</text>
+    <path d="M75 180 L75 206 M71.64 199.86 L75 206 L78.36 199.86" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    <text x="83" y="199" fill="currentColor" fontSize="13">Да</text>
+    <g data-diagram-node="">
+      <rect x="5" y="208" width="140" height="64" rx="7" fill="currentColor" fillOpacity=".10" stroke="currentColor" strokeOpacity=".65" />
+      <text x="75" y="236" textAnchor="middle" fill="currentColor" fontSize="14"><tspan x="75">Engine и кадры</tspan><tspan x="75" dy="18">работают?</tspan></text>
+    </g>
+    <g data-diagram-node="">
+      <rect x="184" y="208" width="131" height="64" rx="7" fill="currentColor" fillOpacity=".045" stroke="currentColor" strokeOpacity=".65" />
+      <text x="249.5" y="236" textAnchor="middle" fill="currentColor" fontSize="14"><tspan x="249.5">Проверить запуск</tspan><tspan x="249.5" dy="18">и render loop</tspan></text>
+    </g>
+    <path d="M145 240 L184 240 M177.86 243.36 L184 240 L177.86 236.64" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    <text x="164.5" y="231" textAnchor="middle" fill="currentColor" fontSize="13">Нет</text>
+    <path d="M75 280 L75 306 M71.64 299.86 L75 306 L78.36 299.86" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    <text x="83" y="299" fill="currentColor" fontSize="13">Да</text>
+    <g data-diagram-node="">
+      <rect x="5" y="308" width="140" height="64" rx="7" fill="currentColor" fillOpacity=".10" stroke="currentColor" strokeOpacity=".65" />
+      <text x="75" y="336" textAnchor="middle" fill="currentColor" fontSize="14"><tspan x="75">Есть активная</tspan><tspan x="75" dy="18">камера?</tspan></text>
+    </g>
+    <g data-diagram-node="">
+      <rect x="184" y="308" width="131" height="64" rx="7" fill="currentColor" fillOpacity=".045" stroke="currentColor" strokeOpacity=".65" />
+      <text x="249.5" y="336" textAnchor="middle" fill="currentColor" fontSize="14"><tspan x="249.5">Назначить</tspan><tspan x="249.5" dy="18">камеру</tspan></text>
+    </g>
+    <path d="M145 340 L184 340 M177.86 343.36 L184 340 L177.86 336.64" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    <text x="164.5" y="331" textAnchor="middle" fill="currentColor" fontSize="13">Нет</text>
+    <path d="M75 380 L75 406 M71.64 399.86 L75 406 L78.36 399.86" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    <text x="83" y="399" fill="currentColor" fontSize="13">Да</text>
+    <g data-diagram-node="">
+      <rect x="5" y="408" width="140" height="64" rx="7" fill="currentColor" fillOpacity=".10" stroke="currentColor" strokeOpacity=".65" />
+      <text x="75" y="436" textAnchor="middle" fill="currentColor" fontSize="14"><tspan x="75">Контрольный</tspan><tspan x="75" dy="18">объект виден?</tspan></text>
+    </g>
+    <g data-diagram-node="">
+      <rect x="184" y="408" width="131" height="64" rx="7" fill="currentColor" fillOpacity=".045" stroke="currentColor" strokeOpacity=".65" />
+      <text x="249.5" y="436" textAnchor="middle" fill="currentColor" fontSize="14"><tspan x="249.5">Проверить ракурс,</tspan><tspan x="249.5" dy="18">проекцию и свет</tspan></text>
+    </g>
+    <path d="M145 440 L184 440 M177.86 443.36 L184 440 L177.86 436.64" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    <text x="164.5" y="431" textAnchor="middle" fill="currentColor" fontSize="13">Нет</text>
+    <path d="M75 480 L75 506 M71.64 499.86 L75 506 L78.36 499.86" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    <text x="83" y="499" fill="currentColor" fontSize="13">Да</text>
+    <g data-diagram-node="">
+      <rect x="5" y="508" width="140" height="62" rx="7" fill="currentColor" fillOpacity=".045" stroke="currentColor" strokeOpacity=".65" />
+      <text x="75" y="535" textAnchor="middle" fill="currentColor" fontSize="14"><tspan x="75">Проверить</tspan><tspan x="75" dy="18">конкретный Mesh</tspan></text>
+    </g>
+    <path d="M75 570 V586 H160 V606 M249.5 472 V586 H160" fill="none" stroke="currentColor" strokeWidth="1.5" />
+    <path d="M160 606 L160 614 M156.64 607.86 L160 614 L163.36 607.86" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    <g data-diagram-node="">
+      <rect x="24" y="614" width="272" height="60" rx="7" fill="currentColor" fillOpacity=".10" stroke="currentColor" strokeOpacity=".65" />
+      <text x="160" y="640" textAnchor="middle" fill="currentColor" fontSize="14"><tspan x="160">Проверить clipping,</tspan><tspan x="160" dy="18">material, alpha и свет</tspan></text>
+    </g>
+  </svg>
+  <figcaption>Сначала устраните первую ошибку Console, затем проверьте размеры, цикл кадров и активную камеру. Если контрольный объект виден, исследуйте состояние конкретного Mesh; иначе исследуйте ракурс, проекцию и свет. В обоих случаях проверьте clipping, material, alpha и освещение. После устранения причины повторите проверку.</figcaption>
+</figure>
 
 Если отсутствует вся сцена, проверьте ошибки инициализации, размер буфера и вызовы render. Если фон меняется, это полезный сигнал, но не доказательство корректного рендеринга всех объектов. Если один контрольный объект виден, Engine и камера работают хотя бы для части сцены. Не исключайте clipping или материал конкретного Mesh.
 

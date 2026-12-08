@@ -42,10 +42,10 @@ slug: /project/workflow/foundation-visual-inventory
 | BEG-V002 | introduction/babylon | 31 | Mermaid | Отношения объектов, Engine/Scene/Mesh и направление связей |
 | BEG-V003 | introduction/cpu-gpu | 51 | Mermaid | Поток данных и команд, не смешивать CPU и GPU ответственность |
 | BEG-V004 | introduction/frame | 22 | FrameExplorer | Четыре этапа одной формы, согласованность проекции и растеризации, шаги назад/вперёд |
-| BEG-V005 | introduction/graphics-apis | 20 | Mermaid | Уровни API и движка, корректные отношения |
+| BEG-V005 | introduction/graphics-apis | 20 | Inline SVG | Уровни API и движка, корректные отношения |
 | BEG-V006 | getting-started/first-scene | 68 | FirstSceneLab | Запуск, управление, соответствие коду, реальный кадр |
 | BEG-V007 | getting-started/minimal-app | 22 | Mermaid | Файлы и точка входа |
-| BEG-V008 | getting-started/setup | 37 | Mermaid | Инструменты и их ответственность |
+| BEG-V008 | getting-started/setup | 37 | Inline SVG | Инструменты и их ответственность |
 | BEG-V009 | mathematics/space | 26 | VectorLab: point | Положение точки, базис, камера и координатная сетка |
 | BEG-V010 | mathematics/axes | 43 | VectorLab: point | Метки осей, положительные/отрицательные направления, проекции |
 | BEG-V011 | mathematics/handedness | 34 | HandednessLab | Одна физическая точка, смена базиса LH/RH, Z=0 и ненулевые знаки |
@@ -102,7 +102,7 @@ slug: /project/workflow/foundation-visual-inventory
 | BEG-V062 | debugging/debug-transforms | 43 | BrokenScene | Диагностика transform |
 | BEG-V063 | debugging/inspect-objects | 40 | BrokenScene: inspect=true | Свойства объекта и наблюдаемая сцена |
 | BEG-V064 | debugging/inspector | 22 | Mermaid | Порядок диагностики Inspector |
-| BEG-V065 | debugging/invisible-scene | 20 | Mermaid | Дерево причин невидимости |
+| BEG-V065 | debugging/invisible-scene | 20 | Inline SVG | Дерево причин невидимости |
 | BEG-V066 | debugging/invisible-scene | 46 | BrokenScene | Неисправности, восстановление, наблюдаемые значения |
 | BEG-V067 | practice/architecture-scene | 22 | RelayWorkshop: architecture | Границы ответственности сцены |
 | BEG-V068 | practice/architecture-scene | 28 | Mermaid | Зависимости и порядок сборки |
@@ -115,7 +115,7 @@ slug: /project/workflow/foundation-visual-inventory
 
 В трёх уроках (getting-started/first-mesh, engine-scene/dispose, engine-scene/scene) при первичном поиске не найдено отдельного встроенного визуального компонента или диаграммы. Проверить педагогическую необходимость иллюстрации и текстовые ссылки при F05.
 
-По обнаруженным местам: 10 Mermaid, 63 включения React-демонстраций/рубрики (24 разных компонента), 1 inline SVG. VectorLab используется шесть раз в четырёх режимах; CameraSimulator — в шести уроках; GeometryExplorer — в пяти; LightStudio — в семи; MaterialStudio — в восьми. 25 опорных лабораторных сценариев CI включают два режима SpacePivotLab. RasterLab содержит два SVG; FrameExplorer — четыре последовательных состояния SVG. Это ещё не инвентаризация всех дочерних объектов.
+По текущим 74 местам: 7 Mermaid, 63 включения React-демонстраций/рубрики (24 разных компонента), 4 inline SVG (BEG-V005, BEG-V008 и BEG-V065 заменены при F05; ID сохранены). VectorLab используется шесть раз в четырёх режимах; CameraSimulator — в шести уроках; GeometryExplorer — в пяти; LightStudio — в семи; MaterialStudio — в восьми. 25 опорных лабораторных сценариев CI включают два режима SpacePivotLab. RasterLab содержит два SVG; FrameExplorer — четыре последовательных состояния SVG. Это ещё не инвентаризация всех дочерних объектов.
 
 ## Первые наблюдения по исходникам
 
@@ -336,3 +336,8 @@ QA: при съёмке интерактивного состояния акти
 | V073–074 | Эталон различим; форма самооценки на mobile длинная, её текст требует отдельной полноразмерной проверки. |
 
 VIS-016: проверены полноразмерные мобильные PNG V002 (358×171), V017 (358×81), V064 (358×33), V068 (358×156). Длинная цепочка Inspector V064 практически нечитаема, V017 и подписи ветвей V068 слишком мелкие. V002, V017, V064 переведены в TD, V017/V068 получили короткие узлы с вынесенной в текст расшифровкой; связи сохранены. В audit добавлены diagramMetrics (размер SVG, масштаб, количество меток, минимальный эффективный CSS font-size) и предупреждение ниже 12px. Это ориентир для проверки, не нормативная оценка доступности. Новые кадры обязательны. Все финальные баллы по-прежнему открыты.
+
+
+### F05 — целевые исправления CUR-035/CUR-036
+
+По фактическим артефактам CI 48123812811 (bd2119e): BEG-V005 pageerror в двух desktop-темах; BEG-V008 mobile 9,91 px; BEG-V065 desktop 11,14 px, mobile 4,85 px. Три статические схемы заменены на inline SVG с подписанными узлами и стрелками, читаемыми текстовыми эквивалентами и currentColor. Не добавлены пакеты; исходные ID сохранены. Новая проверка требует эффективный размер не менее 12 CSS px, desktop hover/mouseout у всех узлов этих схем и оставшихся Mermaid, отсутствие pageerror; BEG-V005 дополнительно выполняет браузерный пример getContext('webgl2'). Новый CI и фактический рендер не подтверждены. Это целевое исключение проблемной реализации, не доказательство исправления зависимости Mermaid.
