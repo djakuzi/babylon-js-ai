@@ -647,9 +647,83 @@ async function auditVisuals(browser,address,output){
        assert.equal(await table.count(),0);
        await capture('metrics-restored');
       }
-      if(item.id==='BEG-V071'){
-       await lab.getByRole('button',{name:'Эталон',exact:true}).click();await settle();await capture('reference');
-       await lab.getByRole('button',{name:'Моя сцена',exact:true}).click();await settle();await capture('working');
+      if(['BEG-V067','BEG-V069','BEG-V070','BEG-V071'].includes(item.id)){
+       const code=lab.locator('.lab-code pre code');
+       const check=lab.getByRole('button',{name:'Проверить композицию',exact:true});
+       const result=lab.getByRole('status').filter({hasText:'Выполнено '});
+       const reset=lab.getByRole('button',{name:'Сброс',exact:true});
+       const initial=await code.innerText();
+       await canvas.evaluate(node=>{window.__qaRelayCanvas=node;});
+       row.practiceEvidence=[];
+       const score=async(passed,total,name)=>{
+        await check.click();
+        await result.filter({hasText:'Выполнено '+passed+' из '+total+' требований.'}).waitFor();
+        row.practiceEvidence.push({name,passed,total});
+       };
+       const values=async pairs=>{for(const [label,value] of pairs)await setSlider(label,value);};
+       const stat=async(label,expected)=>{
+        const value=lab.locator('.academy-stat-grid > div').filter({hasText:label}).locator('strong');
+        assert.equal(await value.innerText(),expected);
+       };
+       const plan=lab.getByRole('img',{name:'Масштабный план станции сверху',exact:true});
+       const marker=()=>plan.locator('circle').getAttribute('cx');
+       const composition=[['Ширина платформы',6],['Высота мачты',2.5],['Мачта X',2.25]];
+       const architecture=[['Сторона крыши',2.8],['Крыша Y',2.55]];
+       const view=[['Alpha камеры',-60],['Beta камеры',55],['Радиус камеры',12]];
+       const lighting=[['Основной свет',1],['Заполняющий свет',.35],['Азимут света',-45]];
+       if(item.id==='BEG-V070'){
+        await score(1,4,'initial');
+        await values(composition);
+        await stat('Запас до края платформы','0.45');await stat('Зазор между корпусом и мачтой','0.75');
+        assert.equal(Number(await marker()),227.5);
+        await score(4,4,'independent-placement');await settle();await capture('composition-solved');
+        await setSlider('Высота мачты',3);
+        assert.ok((await code.innerText()).includes('beacon.position.set(2.25, 3.6, 0);'));
+        await score(3,4,'mast-height-three');await settle();await capture('mast-height-three');
+       }else if(item.id==='BEG-V067'){
+        await score(5,7,'initial');await values(architecture);await setSlider('Мачта X',2.25);
+        await score(7,7,'architecture-solved');await stat('Горизонтальный зазор мачты до крыши','0.55');
+        await settle();await capture('architecture-solved');
+        await setSlider('Крыша Y',2.8);await score(6,7,'roof-disconnected');
+        await stat('Зазор крыши по Y','0.25');await settle();await capture('roof-disconnected');
+       }else if(item.id==='BEG-V069'){
+        await score(1,4,'initial');await values(view);
+        await score(3,4,'camera-only');await settle();await capture('lights-off');
+        await setSlider('Основной свет',1);await settle();await capture('key-only');
+        await values([['Основной свет',0],['Заполняющий свет',.35]]);await settle();await capture('fill-only');
+        await values(lighting);await score(4,4,'key-and-fill');await settle();await capture('overview');
+        await values([['Alpha камеры',-90],['Beta камеры',85]]);await settle();await capture('facade');
+        await values([['Alpha камеры',-60],['Beta камеры',25],['Радиус камеры',14]]);await settle();await capture('elevated');
+       }else{
+        await score(2,14,'initial');
+        const referenceButton=lab.getByRole('button',{name:'Эталон',exact:true});
+        const workingButton=lab.getByRole('button',{name:'Моя сцена',exact:true});
+        const workingMarker=await marker();
+        await referenceButton.click();assert.equal(await code.innerText(),initial);
+        assert.equal(Number(await marker()),212.5);
+        for(const slider of await lab.getByRole('slider').all())assert.equal(await slider.isDisabled(),true);
+        assert.equal(await check.isDisabled(),true);
+        await settle();await capture('reference');
+        await workingButton.click();assert.equal(await code.innerText(),initial);
+        assert.equal(await marker(),workingMarker);
+        for(const slider of await lab.getByRole('slider').all())assert.equal(await slider.isEnabled(),true);
+        await settle();await capture('working');
+        await values([...composition.slice(0,2),['Мачта X',1.75],...architecture]);
+        await score(8,14,'geometry');await settle();await capture('geometry');
+        await values(view);await score(10,14,'camera');await settle();await capture('camera');
+        await values(lighting);
+        await lab.getByRole('combobox',{name:'Цвет корпуса',exact:true}).selectOption('#527f96');
+        await lab.getByRole('checkbox',{name:'Маяк',exact:true}).check();
+        await score(14,14,'appearance');const solved=await code.innerText();
+        await settle();await capture('solved');
+        await referenceButton.click();assert.equal(await code.innerText(),solved);
+        await workingButton.click();assert.equal(await code.innerText(),solved);
+        await score(14,14,'reference-roundtrip');
+       }
+       assert.equal(await canvas.evaluate(node=>node===window.__qaRelayCanvas),true,'Parameter changes must preserve Canvas identity');
+       await reset.click();assert.equal(await code.innerText(),initial);assert.equal(await result.count(),0);
+       await score(item.id==='BEG-V067'?5:item.id==='BEG-V071'?2:1,item.id==='BEG-V067'?7:item.id==='BEG-V071'?14:4,'reset');
+       assert.equal(await canvas.evaluate(node=>node===window.__qaRelayCanvas),true);
       }else if(item.id==='BEG-V072'||item.id==='BEG-V073'){
        await lab.getByRole('button',{name:'Фасад',exact:true}).click();await settle();await capture('front');
        await lab.getByRole('button',{name:'Сверху',exact:true}).click();await settle();await capture('top');

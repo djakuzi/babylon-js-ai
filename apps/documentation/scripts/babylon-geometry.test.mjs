@@ -175,3 +175,51 @@ test('nonuniform lesson: quarter-turn swaps platform world width and depth',()=>
   point(bounds.maximumWorld.subtract(bounds.minimumWorld),expected);near(bounds.minimumWorld.y,0);
  }
 }));
+
+
+// Independent solutions from the lesson specification. No import of the lab model or factory.
+test('practice geometry: independently assembled relay keeps world contacts when mast height changes',()=>withScene(scene=>{
+ const platform=MeshBuilder.CreateBox('deck',{width:6,height:.4,depth:4},scene);platform.position.y=.2;
+ const hull=MeshBuilder.CreateBox('hull',{width:2.4,height:2,depth:2.4},scene);hull.position.y=1.4;
+ const mast=MeshBuilder.CreateCylinder('mast',{height:2.5,diameter:.6,tessellation:16},scene);
+ const lamp=MeshBuilder.CreateSphere('lamp',{diameter:.4,segments:16},scene);
+ const objects=[platform,hull,mast,lamp],geometries=objects.map(mesh=>mesh.geometry);
+ const bounds=mesh=>{mesh.computeWorldMatrix(true);return mesh.getBoundingInfo().boundingBox;};
+ for(const x of [-2.25,2.25])for(const height of [2.5,3,2.5]){
+  mast.scaling.y=height/2.5;mast.position.set(x,.4+height/2,0);
+  lamp.position.set(x,.4+height+.2,0);
+  const a=bounds(platform),b=bounds(hull),c=bounds(mast),d=bounds(lamp);
+  near(a.minimumWorld.y,0);near(a.maximumWorld.y,.4);
+  near(b.minimumWorld.y,a.maximumWorld.y);near(c.minimumWorld.y,a.maximumWorld.y);
+  near(c.maximumWorld.y,.4+height);near(d.minimumWorld.y,c.maximumWorld.y);
+  near(d.maximumWorld.y,.4+height+.4);
+  const gap=x>0?c.minimumWorld.x-b.maximumWorld.x:b.minimumWorld.x-c.maximumWorld.x;
+  const edge=x>0?a.maximumWorld.x-c.maximumWorld.x:c.minimumWorld.x-a.minimumWorld.x;
+  near(gap,.75);near(edge,.45);
+  assert.equal(scene.meshes.length,4);objects.forEach((mesh,i)=>assert.equal(mesh.geometry,geometries[i]));
+ }
+}));
+test('practice architecture: body height changes preserve roof contact and facade attachments',()=>withScene(scene=>{
+ const deck=MeshBuilder.CreateBox('deck',{width:6,height:.4,depth:4},scene);deck.position.y=.2;
+ const body=MeshBuilder.CreateBox('hull',{width:2.4,height:2,depth:2.4},scene);
+ const roof=MeshBuilder.CreateBox('cover',{width:2.8,height:.3,depth:2.8},scene);
+ const door=MeshBuilder.CreateBox('door',{width:.7,height:1.35,depth:.12},scene);door.position.set(0,1.075,-1.23);
+ const panels=[-.8,.8].map(x=>{const mesh=MeshBuilder.CreateBox('panel',{width:.42,height:.42,depth:.08},scene);mesh.position.set(x,1.75,-1.23);return mesh;});
+ const panelMaterial=new StandardMaterial('panel-paint',scene);
+ body.material=new StandardMaterial('hull-paint',scene);roof.material=new StandardMaterial('cover-paint',scene);door.material=new StandardMaterial('door-paint',scene);
+ for(const panel of panels)panel.material=panelMaterial;
+ const objects=[deck,body,roof,door,...panels],geometry=objects.map(mesh=>mesh.geometry),materials=objects.map(mesh=>mesh.material);
+ const bounds=mesh=>{mesh.computeWorldMatrix(true);return mesh.getBoundingInfo().boundingBox;};
+ for(const [height,roofCenter,lower,upper] of [[2,2.55,2.4,2.7],[2.5,3.05,2.9,3.2],[2,2.55,2.4,2.7]]){
+  body.scaling.y=height/2;body.position.y=.4+height/2;roof.position.y=.4+height+.15;
+  const b=bounds(body),r=bounds(roof),d=bounds(door);
+  near(b.minimumWorld.y,.4);near(b.maximumWorld.y,lower);near(roof.position.y,roofCenter);
+  near(r.minimumWorld.y,b.maximumWorld.y);near(r.maximumWorld.y,upper);
+  near(b.minimumWorld.x-r.minimumWorld.x,.2);near(r.maximumWorld.z-b.maximumWorld.z,.2);
+  near(d.minimumWorld.y,.4);near(d.maximumWorld.y,1.75);near(d.minimumWorld.z,-1.29);near(d.maximumWorld.z,-1.17);
+  panels.forEach((p,i)=>{const a=bounds(p);near(p.position.x,i===0?-.8:.8);near(p.position.y,1.75);near(a.minimumWorld.z,-1.27);near(a.maximumWorld.z,-1.19);assert.equal(p.material,panelMaterial);});
+  assert.equal(new Set([body.material,roof.material,door.material,panelMaterial]).size,4);
+  assert.equal(scene.meshes.length,6);
+  objects.forEach((mesh,i)=>{assert.equal(mesh.geometry,geometry[i]);assert.equal(mesh.material,materials[i]);});
+ }
+}));

@@ -1,11 +1,12 @@
-import {ArcRotateCamera,Color3,Color4,DirectionalLight,HemisphericLight,MeshBuilder,Scene,StandardMaterial,Vector3} from '@babylonjs/core';
+import {ArcRotateCamera,Camera,Color3,Color4,DirectionalLight,HemisphericLight,MeshBuilder,Scene,StandardMaterial,Vector3} from '@babylonjs/core';
 import type {SceneFactory} from '../../runtime/sceneContract';
-import {geometry,relayDimensions,type Parameters} from '../../generated/labs/practice/practiceModel';
+import {geometry,relayDimensions,relayView,type Parameters} from '../../generated/labs/practice/practiceModel';
 export const createPracticeScene:SceneFactory<Parameters>=(engine)=>{
  const scene=new Scene(engine);
  try {
   scene.clearColor=new Color4(.055,.09,.13,1);
-  const camera=new ArcRotateCamera('overview',-Math.PI/3,Math.PI/3,12,new Vector3(0,1.2,0),scene);
+  const camera=new ArcRotateCamera('overview',-Math.PI/3,Math.PI/3,12,new Vector3(...relayView.target),scene);
+  camera.fovMode=Camera.FOVMODE_VERTICAL_FIXED;camera.fov=relayView.fov;
   scene.activeCamera=camera;
   const key=new DirectionalLight('key',new Vector3(-1,-1,1),scene);
   const fill=new HemisphericLight('fill',Vector3.Up(),scene);fill.groundColor=new Color3(.12,.16,.22);fill.diffuse=new Color3(.65,.8,1);

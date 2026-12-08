@@ -12,7 +12,7 @@ test('generated code expresses exact camera and mast settings',()=>{assert.match
 test('roof clearance is stricter than body clearance in architecture',()=>{const p={...reference,towerX:1.7};assert.ok(criteria('composition',p).every(c=>c.pass));assert.equal(criteria('architecture',p).find(c=>c.id==='roof-clearance').pass,false);assert.equal(criteria('architecture',reference).find(c=>c.id==='roof-clearance').pass,true);});
 test('square roof changes both horizontal scale axes',()=>assert.match(code(reference),/roof.scaling.x = roof.scaling.z = 2.8 \/ 2.8/));
 
-import {relayDimensions,relayFootprints} from '../../../labs/practice/practiceModel.ts';
+import {relayDimensions,relayFootprints,relayView} from '../../../labs/practice/practiceModel.ts';
 test('plan and clearance derive from the same footprint dimensions',()=>{
  for(const x of [-3,-1.75,0,1.75,3])for(const baseWidth of [4,6,8]){
   const p={...reference,towerX:x,baseWidth};
@@ -64,4 +64,22 @@ test('reproduction separates geometry, camera and appearance corrections',()=>{
  assert.equal(count(),10);
  p={...p,key:1,fill:.35,azimuth:-45,bodyColor:'#527f96',beacon:true};
  assert.equal(count(),14);
+});
+
+test('practice view fixes vertical FOV and target before orbital parameters',()=>{
+ assert.deepEqual(relayView.target,[0,1.2,0]);assert.equal(relayView.fov,.8);
+ for(const mode of ['composition','architecture','presentation','reproduce']){
+  const fragment=code(defaults(mode));
+  assert.ok(fragment.includes('camera.setTarget(new Vector3(0, 1.2, 0));'));
+  assert.ok(fragment.includes('camera.fovMode = Camera.FOVMODE_VERTICAL_FIXED;'));
+  assert.ok(fragment.includes('camera.fov = 0.8;'));
+  assert.ok(fragment.indexOf('camera.setTarget(')<fragment.indexOf('camera.alpha ='));
+ }
+});
+test('practice: hundredth-unit sweep distinguishes composition and architecture intervals',()=>{
+ for(let step=-300;step<=300;step++){
+  const p={...reference,towerX:step/100};
+  assert.equal(criteria('composition',p).every(c=>c.pass),Math.abs(step)>=170&&Math.abs(step)<=270);
+  assert.equal(criteria('architecture',p).every(c=>c.pass),Math.abs(step)>=175&&Math.abs(step)<=270);
+ }
 });

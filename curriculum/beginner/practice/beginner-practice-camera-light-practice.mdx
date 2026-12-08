@@ -33,6 +33,9 @@ import RelayWorkshop from '@site/src/demonstrations/practice/RelayWorkshop';
 <summary>Разбор настройки камеры и света после попытки</summary>
 
 ```ts
+camera.setTarget(new Vector3(0, 1.2, 0));
+camera.fovMode = Camera.FOVMODE_VERTICAL_FIXED;
+camera.fov = 0.8;
 camera.alpha = -60 * Math.PI / 180;
 camera.beta = 55 * Math.PI / 180;
 camera.radius = 12;
@@ -43,7 +46,7 @@ key.intensity = 1;
 fill.intensity = 0.35;
 ```
 
-Фрагмент предполагает существующие ArcRotateCamera, DirectionalLight и HemisphericLight. Для свободного осмотра в самостоятельном приложении настройте attachControl и разумные ограничения орбиты. В лаборатории ввод камеры отключён, чтобы каждый набор контролов соответствовал воспроизводимому ракурсу. Для совпадения с лабораторией задайте target = (0, 1.2, 0), используйте перспективу и оставьте постоянный FOV.
+Фрагмент предполагает существующие ArcRotateCamera, DirectionalLight и HemisphericLight. Для свободного осмотра в самостоятельном приложении настройте attachControl и разумные ограничения орбиты. В лаборатории ввод камеры отключён, чтобы каждый набор контролов соответствовал воспроизводимому ракурсу. Для совпадения с лабораторией импортируйте Camera и Vector3, задайте target = (0; 1,2; 0), используйте перспективу и вертикальный FOV = 0,8 радиана (около 45,84°). Сохраняйте его во всех сравниваемых кадрах.
 
 </details>
 

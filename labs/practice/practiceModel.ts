@@ -7,6 +7,8 @@ export function defaults(mode:Mode):Parameters{
   if(mode==='presentation')return {...reference,alpha:0,beta:85,radius:6,key:0,fill:0};
   return {...reference,baseWidth:4,towerHeight:1.5,towerX:-1.5,roofWidth:2,roofY:2.8,alpha:-90,beta:75,radius:9,key:.5,fill:0,azimuth:45,bodyColor:'#bb7555',beacon:false};
 }
+// A fixed vertical field of view and target make the comparison reproducible.
+export const relayView={target:[0,1.2,0] as const,fov:.8};
 export const relayDimensions={base:{width:6,height:.4,depth:4},body:{width:2.4,height:2,depth:2.4},roof:{width:2.8,height:.3},tower:{height:2.5,diameter:.6},beacon:{diameter:.4}} as const;
 export type Footprint={id:string;x:number;z:number;width:number;depth:number};
 export function relayFootprints(p:Parameters):Footprint[]{
@@ -46,6 +48,9 @@ export function code(p:Parameters){
    'beacon.position.set('+p.towerX+', '+g.beaconY+', 0);',
    'beacon.setEnabled('+p.beacon+');',
    'bodyMaterial.diffuseColor = Color3.FromHexString("'+p.bodyColor+'");',
+   'camera.setTarget(new Vector3('+relayView.target.join(', ')+'));',
+   'camera.fovMode = Camera.FOVMODE_VERTICAL_FIXED;',
+   'camera.fov = '+relayView.fov+';',
    'camera.alpha = '+p.alpha+' * Math.PI / 180;',
    'camera.beta = '+p.beta+' * Math.PI / 180;',
    'camera.radius = '+p.radius+';',
