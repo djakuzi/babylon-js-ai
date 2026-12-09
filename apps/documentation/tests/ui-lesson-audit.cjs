@@ -11,6 +11,9 @@ const first=available[0],second=available[1],last=available.at(-1);
 async function auditLessonLinks(page,id,address){
  const lesson=byId.get(id),i=available.findIndex(l=>l.id===id);
  assert.ok(lesson&&i>=0);
+ // SPA history can update before the new MDX and its navigation commit.
+ // Wait for the destination document, then assert exact canonical links.
+ await page.getByRole('heading',{level:1,name:lesson.title,exact:true}).waitFor({state:'visible',timeout:15000});
  const nav=page.getByRole('navigation',{name:'Последовательность курса',exact:true});
  const prereq=page.getByRole('region',{name:'Результаты и зависимости',exact:true});
  const hrefs=async locator=>locator.evaluateAll(nodes=>nodes.map(a=>a.href));
