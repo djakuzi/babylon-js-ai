@@ -473,7 +473,7 @@ async function main(){
       const reopened=await check(2);assert.deepEqual(reopened.state.meshes,initial.meshes);assert.equal(reopened.state.sceneDisposals,0);assert.equal(reopened.state.engineDisposals,0);row.architecture.reload={pagehide,reopened,file:await capture('reopened')};
       await click('close');const closed=await life();assert.equal(closed.disposed,true);assert.equal(closed.sceneDisposals,1);assert.equal(closed.engineDisposals,1);assert.equal(closed.loops,0);
       await click('close');await click('tall');await page.evaluate(()=>window.dispatchEvent(new Event('resize')));await page.waitForTimeout(300);assert.deepEqual(await life(),closed);row.disposeEvidence={closed,after:await life()};
-      await auditArchitectureTabClose({page,row,c,bg,output,sample,collector:closeCollector});
+      await auditArchitectureTabClose({browser,row,c,bg,output,sample,collector:closeCollector});
      }else if(c.id==='practice-relay-geometry'){
       const relay=()=>page.evaluate(()=>window.__qaRelay());
       const click=id=>page.locator('#qa-'+id).click();

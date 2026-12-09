@@ -4,7 +4,7 @@ slug: /project/workflow/foundation-laboratory-acceptance
 
 # F07 — журнал индивидуальной приёмки лабораторий
 
-Текущая окончательная приёмка F07: 6/25. Не смешивать с F05 (уроки), F06 (визуальные места) или общим smoke test. Изменения статуса только после доказательств.
+Текущая окончательная приёмка F07: 11/25. Не смешивать с F05 (уроки), F06 (визуальные места) или общим smoke test. Изменения статуса только после доказательств.
 
 ## Метод и границы
 
@@ -20,19 +20,19 @@ CI [№282](https://github.com/djakuzi/babylon-js-ai/actions/runs/48344293854), 
 | --- | --- | --- | --- | --- |
 | raster | RasterLab / V001 | модель | ОК | ОК |
 | frame-explorer | FrameExplorer / V004 | модель | ОК | ОК |
-| first-scene | Scene Builder / V006 | GPU | ОК | Ч |
-| frame-controller | Frame Controller / V020 | GPU | ОК | Ч |
-| resize | ResizeLab / V021 | модель | ОК | Ч |
+| first-scene | Scene Builder / V006 | GPU | ОК | ОК |
+| frame-controller | Frame Controller / V020 | GPU | ОК | ОК |
+| resize | ResizeLab / V021 | модель | ОК | ОК |
 | lifecycle | LifecycleLab / V019 | модель | ОК | ОК |
-| vector | Vector Laboratory | GPU | ОК | Ч |
+| vector | Vector Laboratory | GPU | ОК | ОК |
 | handedness | Handedness Explorer | модель | ОК | ОК |
 | angles | Angle Lab | модель | ОК | ОК |
 | geometry | Geometry Explorer | GPU | ОК | Ч |
 | indices | Index Lab | модель | ОК | ОК |
 | transform | Transform Studio | GPU | ОК | Ч |
-| space | Space Explorer | GPU | ОК | НП |
-| pivot | Pivot Lab | GPU | ОК | НП |
-| composition | Composition Lab | модель | ОК | НП |
+| space | Space Explorer | GPU | ОК | Ч |
+| pivot | Pivot Lab | GPU | ОК | Ч |
+| composition | Composition Lab | модель | ОК | ОК |
 | camera-projection | Camera Simulator | GPU | ОК | НП |
 | camera-navigation | Camera Navigation Lab | GPU | ОК | НП |
 | light | Light Studio | GPU | ОК | НП |
@@ -114,3 +114,25 @@ New opt-in auditSnapshot returns actual IDs, counts, index range, local bounds, 
 V029 nonuniform (2,.5,1) local3.2/.6/.9, yaw90 changes direction not local size; V031 positions (2,1,-1)/(2,0,-1)/(-2,1,2), center on grid distinct from base; V032 yaw90/180 and two pitch+yaw orders, visual marker distinguishes rotation, code uses radians; V033 scale2→.5→1, dimensions3.2/2.4/1.8→.8/.6/.45→1.6/1.2/.9. All four mode rows validate actual UI values and generated code. Screenshots show small but distinct marker and world axes/grid; half-size object especially small mobile, camera zoom available. UI explicitly distinguishes local lengths and world AABB, marker excluded from dimensions. Combined representative /labs/transform/ old smoke reset passed. Added actual world snapshot of main Mesh and child marker, source identity references, world/local bounds, rotation, scale, wireframe, axes. Nine-state combined-route audit validates independent Y rotation and marker parent transform, world AABB for nonuniform scaling followed by yaw, exact local geometry 24/36 and unchanged references, local UI dimensions, solved target, toggles, reset and resize. Pitch+yaw states previously checked visually, not newly measured by runtime assertions; clipboard/fullscreen separate F08 review. Other focus routes reuse same factory; not claiming every route lifecycle verified. Shared generic release evidence still required.
 
 Vector snapshot additionally narrows scene.meshes to Mesh via instanceof before accessing geometry and requires all scene meshes accounted for, to avoid assuming AbstractMesh API. CJS syntax checked using Function; TypeScript, actual new browser checks and disposal counters pending. CI №284/287/289 no jobs returned, №290 pending at check. F07 6/25, 19 remaining; F05 68/72 unchanged, F06/F08/F09 open. No new release.
+
+
+## F07 — подтверждение №290 и Space/Pivot/Composition
+
+[CI №290](https://github.com/djakuzi/babylon-js-ai/actions/runs/48352416795), SHA a28c2201cdf2ca460be83bfdd41dc1555ae22b92. Actually read [documentation-lab-audit 16309607935](https://github.com/djakuzi/babylon-js-ai/actions/runs/48352416795/artifacts/16309607935): labs-identity.json records same SHA, Chromium145.0.7632.6, Node22.23.5, 50 rows; labs.json 50/50, no failed/error. 30 GPU rows with two actual releases each, plus 8 nested vector mode rows with two releases each = 76 successful snapshots: Scene/Engine 1/1, order Scene→Engine, loops/scenes0, no subsequent audited events after resize. This is measured ownership, not exhaustive GPU/heap leak detection. Shared SceneCanvas blob b5cbbb9ffb8ef8c717f9e351a36a6d5f20d4236c unchanged at 70b2a85ff807ce8e56e57e983c37b54fc9c661a6. The separate geometry/transform runtime checks of №291 not executed because of TS2345; corrected normal sampling triple in current commit.
+
+### Four previous partial labs accepted
+
+- Scene Builder: previous visual/behavior/resize review №282; №290 both modes actual releases on first and second start, actual context-lost/restored with no early disposal; scene rendered after restore, reset/pixel checks repeated. No blanket GPU leak claim. Accepted.
+- Frame Controller: reviewed all 12 new state canvas PNG plus 4 generic canvas/lab captures. Both modes manual frame1/2/3, continuous→pause at frame8, loops0; resize while paused changes 454×341→340×341 and 330×248→247×248 without rendering, manual frame9, restore without extra frame, manual frame10. Fresh runtime first frame1, 2 releases per mode. Frame-dependent rotation as educational experiment; physical devices not tested. Accepted.
+- Canvas Resolution: reviewed 12 actual state screenshots plus two baseline sections from new ZIP. Both modes actual six-state evidence: CSS640×360 DPR1 scale1=640×360 (230400px); DPR2 scale1=1280×720 (921600); DPR2 scale.25=320×180 (57600); DPR2 scale.5=640×360; maximum CSS1280×360 DPR3 scale1=3840×1080 (4147200); reset. Actual SVG axes/circle/grid and RGBA8 bytes/model validated; no canvas, GPU lifecycle N/P. At maximum viewBox has empty space, not a geometry error. Accepted.
+- Vector Laboratory: all 8 mode rows, 22 non-baseline semantic states (point2/difference4/sum2/distance3 per viewport), actual marker coordinates and line vertex arrays, arrow tips, unchanged geometry/material references, coincident and zero cases, reset, resize and restore, two releases per route and mode. Reviewed 44 PNG (40 mode-specific + four generic lab/canvas), small mobile markers/labels but readable axes and UI values. Previous four-mode visual review retained. vectorScene changed since successful SHA only audit filtering scene.meshes to Mesh and length assertion; user-facing behavior unchanged, strengthened condition not yet reexecuted (№291 TS failure elsewhere). Accepted for tested functional behavior and actual recorded evidence, not claiming latest SHA passed.
+
+### Space Explorer and Pivot Lab — partial, numerical and cleanup gates confirmed
+
+V034 and V030 four visuals.json from №282, no overflow/failure; 32 Space canvas and 24 Pivot canvas reviewed. Source SpacePivotLab 21c6375783616bef0ce3f7f3ae144c08a1fd35f3, spaceScene c31c67799a39c9bb459a9f3422412ee6d1df3416 unchanged between №290 and 70b2a85ff807ce8e56e57e983c37b54fc9c661a6. UI numeric values are derived from actual mesh world matrix/getAbsolutePivotPoint, not only model. V034 World yaw90 distance2 center(2;0;0), Local same angle/distance center(0;0;-2), negative distance or yaw-90 gives(0;0;2), yaw0 both modes same, reset origin. V030 center pivot at yaw90 stationary; edge pivot(-1;0;0) at yaw0/45/90 while geometric center (0;0;0)→(-.293;0;-.707)→(-1;0;-1); reset origin. Gold marker overlay intentionally clears depth group for diagnostic visibility, not physical geometry. Actual pictures show door nearly edge-on at 90 and small distant geometry along grid on mobile; numerical display resolves ambiguity, free orbit available. Both labs in №290 2×2 release observations and reset, but active non-default resize not tested individually. Added shared auditSpacePivotResize: same actual world coordinates before/after real CSS/buffer resize and restored width, retain selected mode and sliders, reset and generic same canvas + two release gates. 4 new rows expected, not yet executed. Keep both partial until confirmation.
+
+### Composition Lab — accepted
+
+V028 pure 2D model, 32 actual full sections across four visual modes №282; all 4 original/transformed polygon vertices independently compared to rotation/scale arithmetic, actual SVG points and status text. sx2 angle90 gives vertex(1,.5)→(-.5;2) for Scale→Rotate vs(-1;1) for Rotate→Scale; sx.5 and angle45 tested; exact same polygon with sx1 or angle0, reset sx2/90/Scale→Rotate. Pictures show distinct vertical rectangle vs square, slanted shapes at45, original dashed contour retained. No page overflow; on mobile diagram compact and long explanatory paragraph, not a WebGL scene. Explicit statement this is not a switch for Mesh TRS order. React local state, no external resources, no canvas; generic reset and model smoke in №290 both modes. Accepted.
+
+F07 now 11/25, 14 remain. F05 69/72, Inspector confirmed; Architecture/Build/Review remain. CJS syntax checks only for new code; no new TypeScript or browser execution claimed. №291 Verify fails, current changes require rerun. 

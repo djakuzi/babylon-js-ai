@@ -61,8 +61,11 @@ export const createGeometryScene:SceneFactory<SceneParameters>=(engine,canvas)=>
       // Actual buffer values, not the calculated line coordinates passed to MeshBuilder.
       // Each guide consists of 2 shaft vertices + 2 three-vertex arrowhead strokes.
       const sourceOffsets:number[]=[];
-      for(let i=0;i<normals.length;i+=3*stride)
-        if(Math.hypot(normals[i],normals[i+1],normals[i+2])>0)sourceOffsets.push(i);
+      for(let i=0;i<normals.length;i+=3*stride){
+        const x=normals[i],y=normals[i+1],z=normals[i+2];
+        if(x===undefined||y===undefined||z===undefined)throw Error('Incomplete vertex normal');
+        if(Math.hypot(x,y,z)>0)sourceOffsets.push(i);
+      }
       const samples=sourceOffsets.flatMap((offset,j)=>{
         if(j>=12&&j!==sourceOffsets.length-1)return [];
         return [{source:positions.slice(offset,offset+3),normal:normals.slice(offset,offset+3),

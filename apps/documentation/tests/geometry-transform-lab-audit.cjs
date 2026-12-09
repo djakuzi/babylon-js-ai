@@ -143,4 +143,41 @@ async function auditTransformRuntime(args){
  validateTransform(await last(page,id),zero,0,unit,false,true,initial);
  return {states,resize};
 }
-module.exports={auditGeometryRuntime,auditTransformRuntime,validateGeometry,validateTransform};
+
+async function auditSpacePivotResize(args){
+ const {lab,canvas,id,kind}=args;
+ assert.ok(kind==='space'||kind==='pivot');
+ const center=lab.getByTestId('space-center'),pivot=lab.getByTestId('space-pivot');
+ const read=async()=>({center:await center.innerText(),pivot:kind==='pivot'?await pivot.innerText():null});
+ const expected=kind==='space'?{center:'(0; 0; -2)',pivot:null}:{center:'(-1; 0; -1)',pivot:'(-1; 0; 0)'};
+ const resetExpected={center:'(0; 0; 0)',pivot:kind==='pivot'?'(0; 0; 0)':null};
+ const expectState=async state=>{
+  await center.filter({hasText:state.center}).waitFor();
+  if(state.pivot!==null)await pivot.filter({hasText:state.pivot}).waitFor();
+  assert.deepEqual(await read(),state);
+ };
+ await expectState(resetExpected);
+ if(kind==='space'){
+  await setSlider(lab,'Смещение вдоль X',2);
+  await lab.getByRole('button',{name:'Local',exact:true}).click();
+ }else await lab.getByRole('button',{name:'Левый край',exact:true}).click();
+ await setSlider(lab,'Вращение Y',90);
+ await expectState(expected);
+ const before=await read(),file=await capture(args,kind+'-runtime-before');
+ // The generic smoke retains the exact Canvas node; verify non-default
+ // parameters survive real CSS/buffer resize and reset remains independent.
+ const resize=await resizeAndRestore(args,id,kind+'-runtime');
+ await expectState(expected);
+ const after=await read();
+ const angle=Number(await lab.getByRole('slider',{name:'Вращение Y',exact:true}).inputValue());
+ assert.equal(angle,90);
+ assert.equal(await lab.getByRole('button',{name:kind==='space'?'Local':'Левый край',exact:true}).getAttribute('aria-pressed'),'true');
+ if(kind==='space')assert.equal(Number(await lab.getByRole('slider',{name:'Смещение вдоль X',exact:true}).inputValue()),2);
+ await lab.getByRole('button',{name:'Сброс',exact:true}).click();
+ await expectState(resetExpected);
+ assert.equal(Number(await lab.getByRole('slider',{name:'Вращение Y',exact:true}).inputValue()),0);
+ assert.equal(await lab.getByRole('button',{name:kind==='space'?'World':'Центр',exact:true}).getAttribute('aria-pressed'),'true');
+ if(kind==='space')assert.equal(Number(await lab.getByRole('slider',{name:'Смещение вдоль X',exact:true}).inputValue()),0);
+ return {kind,before,after,reset:await read(),file,resize,resetFile:await capture(args,kind+'-runtime-reset')};
+}
+module.exports={auditGeometryRuntime,auditTransformRuntime,auditSpacePivotResize,validateGeometry,validateTransform};

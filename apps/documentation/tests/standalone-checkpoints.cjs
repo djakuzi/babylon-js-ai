@@ -26,7 +26,8 @@ async function auditDevCheckpoints({dir,browser,row,c,output,sample}){
  const {createServer}=await import(pathToFileURL(require.resolve('vite',{paths:[dir]})).href);
  const tsc=require.resolve('typescript/bin/tsc',{paths:[dir]});
  execFileSync(process.execPath,[tsc,'--noEmit','-p',path.join(dir,'tsconfig.json')],{cwd:dir,stdio:'pipe'});
- const server=await createServer({root:dir,configFile:false,server:{host:'127.0.0.1',port:0,strictPort:true},optimizeDeps:{entries:['index.html','bootstrap.html']}});
+ const server=await createServer({root:dir,configFile:false,// Vite 7 treats port 0 as its default 5173, already used by the shared dev server.
+  server:{host:'127.0.0.1',port:5174,strictPort:false},optimizeDeps:{entries:['index.html','bootstrap.html']}});
  let context,page;
  try{
   await server.listen();context=await browser.newContext({viewport:{width:1000,height:800}});
@@ -81,12 +82,17 @@ function closeEvidenceCollector(){
   throw Error('No real tab-close pagehide evidence received');
  }};
 }
-async function auditArchitectureTabClose({page,row,c,bg,output,sample,collector}){
- const context=page.context(),token=collector.issue(),viewport={width:820,height:650};
- let tab=await cleanPage(context,viewport),reopened;
- const errors=observe(tab),initial=()=>tab.evaluate(()=>window.__qaArchitecture());
- row.architecture.tabClose={success:false,errors};
+async function auditArchitectureTabClose({browser,row,c,bg,output,sample,collector}){
+ const token=collector.issue(),viewport={width:820,height:650};
+ // browser.newPage() owns an implicit single-page context. Use an explicit
+ // context for the independent real tab-close/reopen experiment.
+ const context=await browser.newContext({viewport});
+ let tab,reopened;
+ row.architecture.tabClose={success:false};
  try{
+  tab=await cleanPage(context,viewport);
+  const errors=observe(tab),initial=()=>tab.evaluate(()=>window.__qaArchitecture());
+  row.architecture.tabClose.errors=errors;
   const url=new URL(row.address);url.searchParams.set('qaCloseToken',token);
   assert.equal((await tab.goto(url.href,{waitUntil:'load'})).status(),200);
   await tab.waitForFunction(()=>window.__qaArchitectureLifecycle?.().completed>=5,undefined,{timeout:60000});
@@ -105,6 +111,6 @@ async function auditArchitectureTabClose({page,row,c,bg,output,sample,collector}
   const shot=await sample(reopened,reopened.locator('#renderCanvas'),c.id+'-actual-tab-reopened.png',bg);assert.ok(shot.foreground>50);row.files.push(shot);
   await reopened.locator('#qa-close').click();const cleanup=await reopened.evaluate(()=>window.__qaArchitectureLifecycle());assert.ok(lifeOK(cleanup));assert.deepEqual(reopenErrors,[]);
   Object.assign(row.architecture.tabClose,{reopened:state,cleanup,file:shot.file,reopenErrors,success:true});
- }finally{if(!tab.isClosed())await tab.close();await reopened?.close();}
+ }finally{await context.close();}
 }
 module.exports={auditDevCheckpoints,closeEvidenceCollector,auditArchitectureTabClose};
