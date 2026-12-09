@@ -39,6 +39,20 @@ function lockedManifest(lock,expected){
  }
  return {name:root.name||lock.name,version:root.version||lock.version,private:true,dependencies:root.dependencies||{},devDependencies:root.devDependencies||{}};
 }
+// Maintainer advisory GHSA-p4f5-76q4-ffq7: registry feeds may lag.
+function knownViteFindings(lock){
+ const findings=[];
+ for(const [name,pkg] of Object.entries(lock.packages||{})){
+  if(!/(?:^|\/)node_modules\/vite$/.test(name))continue;
+  const m=String(pkg.version).match(/^(\d+)\.(\d+)\.(\d+)$/);
+  if(!m)throw Error('Unreviewed Vite version: '+pkg.version);
+  const [major,minor,patch]=m.slice(1).map(Number);
+  const atMost=(mi,pa)=>minor<mi||(minor===mi&&patch<=pa);
+  const affected=(major>=4&&major<=5)||(major===6&&atMost(4,5))||(major===7&&atMost(3,7))||(major===8&&((minor<2&&atMost(1,6))||(minor===2&&patch<=4)||(minor===3&&patch<=6)));
+  if(affected)findings.push({name,version:pkg.version,severity:'critical',advisory:'GHSA-p4f5-76q4-ffq7'});
+ }
+ return findings;
+}
 function auditOne({name,lockPath,manifestPath,inspectorVersion,output}){
  const row={name,passed:false,checks:[]};
  let temp;
@@ -46,6 +60,7 @@ function auditOne({name,lockPath,manifestPath,inspectorVersion,output}){
   const bytes=fs.readFileSync(lockPath),lock=JSON.parse(bytes);
   row.lockSha256=createHash('sha256').update(bytes).digest('hex');
   row.entries=Object.keys(lock.packages||{}).length-1;
+  row.knownUpstream=knownViteFindings(lock);
   const manifest=lockedManifest(lock,manifestPath?JSON.parse(fs.readFileSync(manifestPath,'utf8')):null);
   if(inspectorVersion&&manifest.dependencies['@babylonjs/inspector']!==inspectorVersion)throw Error('Inspector lock does not match pinned core version');
   temp=fs.mkdtempSync(path.join(os.tmpdir(),'academy-security-'));
@@ -63,7 +78,7 @@ function auditOne({name,lockPath,manifestPath,inspectorVersion,output}){
     Object.assign(check,interpret(JSON.parse(raw),result.status));
    }catch(error){check.error=String(error);check.stderr=(result.stderr||'').slice(-4000);}
   }
-  row.passed=row.checks.length===2&&row.checks.every(c=>c.passed);
+  row.passed=row.knownUpstream.length===0&&row.checks.length===2&&row.checks.every(c=>c.passed);
  }catch(error){row.error=String(error);}
  finally{if(temp)fs.rmSync(temp,{recursive:true,force:true});}
  return row;
@@ -94,4 +109,4 @@ function main(){
  if(!report.passed)process.exitCode=1;
 }
 if(require.main===module)main();
-module.exports={interpret,lockedManifest};
+module.exports={interpret,lockedManifest,knownViteFindings};

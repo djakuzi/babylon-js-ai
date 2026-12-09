@@ -31,3 +31,28 @@ slug: /project/workflow/foundation-quality-acceptance
 ## Архитектура и AI: текущий срез
 
 Прочитаны все 12 канонических SKILL.md и пять AGENTS.md, документация Architecture 2.0, текущий architecture/index, канонические генераторы и tests. Историческая строка labs разрешала Babylon.js, фактическое принятое решение — pure models; уточнены границы без переноса файлов. Проверены 14 TS models (no import or host token), curriculum core/core declaration/load, шесть TS source files standalone examples (only local and Babylon imports). В дереве Git отсутствуют пять известных generated output roots. Добавлен AST regression test с уже закреплённым TypeScript: static/type-only/dynamic/re-export/require imports, разрешение локального пути, отсутствие escape/cycles, очевидные host identifiers и tracked generated. Это ограниченный статический gate, не полный proof of purity; пять тестов ещё требуют реального Node/TS выполнения. Никаких новых пакетов. Текущие 12 Skills сохраняют независимые сценарии, дополнены конкретными задачами и ссылкой на единый протокол в verification.md; AGENTS маршрутизирует к актуальным журналам, docs/agents описывает различие structure/runtime. Все пять acceptance docs добавлены в project sidebar. Не утверждаем загрузку клиента; Codex/Claude activation и F10 open/deferred соответственно. Security job №302 pending, remediation Vite not done. F09 остаётся открыт.
+
+
+## F09/F11 — матрица текущей готовности
+
+Срез c0ea28a2b2fc63c473548481510407bd87bf209a. №299: verify, routes, laboratories and four visuals success; browser still in_progress at latest check. №300/301/302 cancelled, №303 pending. Не считать текущий main полностью проверенным.
+
+| Критерий | Доказательство / блокер | Статус |
+| --- | --- | --- |
+| F05 Curriculum | 72/72, №292 independent Outpost 90/100 | ОК |
+| F06 Visual | 74/74, №299 296/296 and all heading states | ОК |
+| F07 Laboratories | 25/25, №299 50/50 | ОК |
+| F08 UI/UX | 3/10; seven areas remain | Ч |
+| F09 Architecture and Skills | Source review complete; AST test and client activation not verified | Ч |
+| F09 Dependencies | Vite 7.2.2 affected; candidate must be generated and independently audited | Блокер |
+| F09 Security | Raw audit of canonical and actual Inspector trees required; previous security run cancelled | Блокер |
+| Regression | All required jobs for one exact release SHA, including four visual modes and security | Блокер |
+| F10 | Explicitly deferred; full release gate still requires separate decision | Отложен |
+| F11 / Issue #3 | Actual authorized AI client execution and publication approval not demonstrated | Открыт |
+| Publication | publicationApproved=false; no deploy/public verification | Запрещена |
+
+## Vite remediation candidate
+
+Local Node22.16.0/npm10.9.2 command `npm view vite@7.3.8 version --fetch-retries=0 --fetch-timeout=5000` failed with EAI_AGAIN registry.npmjs.org. No manual lockfile editing. Upstream [GHSA-p4f5-76q4-ffq7](https://github.com/vitejs/vite/security/advisories/GHSA-p4f5-76q4-ffq7) confirms fixed 7.3.8 for branch7; [advisory database issue #12192](https://github.com/github/advisory-database/issues/12192) reports the advisory may not be represented in the registry-backed advisory feed. Security gate now checks known affected locked Vite versions separately from npm audit. This does not replace future review.
+
+Added read-only Dependency Candidate workflow independent of documentation CI queue. On push changing its own workflow or manual dispatch, matrix for two standalone examples creates runner-temp copies, generates Vite7.3.8 candidate with npm, verifies no other direct dependency changed, records original/candidate hashes and exact commit, npm ci, build, both full/production npm audit JSON. Artifact retains candidate files and evidence even on failure. No auto-commit, deployment or write permission. Integrate candidate only after actual artifact review and provenance check, then rerun current main full CI. Canonical package/lock files unchanged, security gate remains blocked. Candidate workflow not yet executed.

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
-const {interpret,lockedManifest}=createRequire(import.meta.url)('./security-audit.cjs');
+const {interpret,lockedManifest,knownViteFindings}=createRequire(import.meta.url)('./security-audit.cjs');
 const empty=()=>({auditReportVersion:2,vulnerabilities:{},metadata:{vulnerabilities:{info:0,low:0,moderate:0,high:0,critical:0,total:0}}});
 const report=severity=>{const p=empty();p.vulnerabilities.fixture={name:'fixture',severity,via:[],nodes:['node_modules/fixture']};p.metadata.vulnerabilities[severity]=1;p.metadata.vulnerabilities.total=1;return p;};
 test('clean and moderate audit reports pass high threshold',()=>{assert.equal(interpret(empty(),0).passed,true);assert.equal(interpret(report('moderate'),0).passed,true);});
@@ -17,4 +17,11 @@ test('exact manifest and registry integrity required',()=>{
  const p=lock();p.packages['node_modules/lib'].version='1.2.4';assert.throws(()=>lockedManifest(p));
  const q=lock();delete q.packages['node_modules/lib'].integrity;assert.throws(()=>lockedManifest(q));
  const r=lock();r.packages[''].dependencies.lib='^1.2.3';assert.throws(()=>lockedManifest(r));
+});
+
+test('known Vite advisory is independent of registry audit',()=>{
+ for(const version of ['4.0.0','5.4.21','6.4.5','7.2.2','7.3.7','8.0.0','8.1.6','8.2.4','8.3.6'])assert.equal(knownViteFindings({packages:{'node_modules/vite':{version}}}).length,1,version);
+ for(const version of ['6.4.6','7.3.8','8.1.7','8.2.5','8.3.7','8.4.0'])assert.deepEqual(knownViteFindings({packages:{'node_modules/vite':{version}}}),[],version);
+ assert.equal(knownViteFindings({packages:{'node_modules/other/node_modules/vite':{version:'7.2.2'}}}).length,1);
+ assert.throws(()=>knownViteFindings({packages:{'node_modules/vite':{version:'7.3.8-beta.1'}}}));
 });

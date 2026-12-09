@@ -4,7 +4,7 @@ slug: /project/workflow/foundation-visual-acceptance
 
 # F06 — сводная индивидуальная приёмка
 
-Срез ceb0e7035e4907bfbf69c5cd8d9e895d2feb1c03. Актуальный сводный статус: 56/74 размещений ОК; 74/74 имеют индивидуальную оценку, 18/74 требуют дополнительного viewport evidence. Это не число уникальных компонентов и не число PNG. Сохраняются предыдущие содержательные оценки и их provenance; не приравнивать 296 capture passes к 74 окончательным оценкам. При принятии используются предыдущие ручные reviews в [инвентаре](foundation-visual-inventory.md), [F05](foundation-curriculum-acceptance.md) и [F07](foundation-laboratory-acceptance.md), а не автоматическое присвоение баллов. Материалы, которые не получили отдельной оценки, остаются Ч, даже если lesson accepted. Принятые строки требуют повторного подтверждения после изменения визуального поведения; текущая полная сборка ещё не проверена.
+Срез ceb0e7035e4907bfbf69c5cd8d9e895d2feb1c03. Актуальный сводный статус: 74/74 размещений ОК; 74/74 имеют индивидуальную оценку и 4/4 viewport modes после №299. F06 завершён; regression на SHA релиза остаётся отдельным gate. Это не число уникальных компонентов и не число PNG. Сохраняются предыдущие содержательные оценки и их provenance; не приравнивать 296 capture passes к 74 окончательным оценкам. При принятии используются предыдущие ручные reviews в [инвентаре](foundation-visual-inventory.md), [F05](foundation-curriculum-acceptance.md) и [F07](foundation-laboratory-acceptance.md), а не автоматическое присвоение баллов. Материалы, которые не получили отдельной оценки, остаются Ч, даже если lesson accepted. Принятые строки требуют повторного подтверждения после изменения визуального поведения; текущая полная сборка ещё не проверена.
 
 ## Фактический повторный срез
 
@@ -16,17 +16,17 @@ Math30, geometry25, pedagogy20, readability10, composition10, responsive5. Дл�
 
 | ID | Lesson | Score | Normalized /100 | Viewport modes | F06 | Note |
 | --- | --- | --- | ---: | --- | --- | --- |
-| BEG-V001 | introduction/graphics | 97/100 | 97.00 | 2/4 | Ч (съёмка) | Mobile heading confirmed; desktop capture missing |
+| BEG-V001 | introduction/graphics | 97/100 | 97.00 | 4/4 | ОК | №299 viewport confirmed; prior score retained. №282: Mobile heading confirmed; desktop capture missing |
 | BEG-V002 | introduction/babylon | 42/45 | 93.33 | 4/4 | ОК | Ранее оценено, №282 повторный автоматический gate |
 | BEG-V003 | introduction/cpu-gpu | 43/45 | 95.56 | 4/4 | ОК | Ранее оценено, №282 повторный автоматический gate |
-| BEG-V004 | introduction/frame | 96/100 | 96.00 | 2/4 | Ч (съёмка) | Mobile heading confirmed; desktop capture missing |
+| BEG-V004 | introduction/frame | 96/100 | 96.00 | 4/4 | ОК | №299 viewport confirmed; prior score retained. №282: Mobile heading confirmed; desktop capture missing |
 | BEG-V005 | introduction/graphics-apis | 43/45 | 95.56 | 4/4 | ОК | Ранее оценено, №282 повторный автоматический gate |
 | BEG-V006 | getting-started/first-scene | 97/100 | 97.00 | 4/4 | ОК | Ранее оценено, №282 повторный автоматический gate |
 | BEG-V007 | getting-started/minimal-app | 43/45 | 95.56 | 4/4 | ОК | Ранее оценено, №282 повторный автоматический gate |
 | BEG-V008 | getting-started/setup | 43/45 | 95.56 | 4/4 | ОК | Ранее оценено, №282 повторный автоматический gate |
 | BEG-V009 | mathematics/space | 96/100 | 96.00 | 4/4 | ОК | Ранее оценено, №282 повторный автоматический gate |
 | BEG-V010 | mathematics/axes | 96/100 | 96.00 | 4/4 | ОК | Ранее оценено, №282 повторный автоматический gate |
-| BEG-V011 | mathematics/handedness | 97/100 | 97.00 | 2/4 | Ч (съёмка) | Mobile heading confirmed; desktop capture missing |
+| BEG-V011 | mathematics/handedness | 97/100 | 97.00 | 4/4 | ОК | №299 viewport confirmed; prior score retained. №282: Mobile heading confirmed; desktop capture missing |
 | BEG-V012 | mathematics/vector3 | 97/100 | 97.00 | 4/4 | ОК | Ранее оценено, №282 повторный автоматический gate |
 | BEG-V013 | mathematics/position-direction | 97/100 | 97.00 | 4/4 | ОК | Ранее оценено, №282 повторный автоматический gate |
 | BEG-V014 | mathematics/vector-add | 96/100 | 96.00 | 4/4 | ОК | Ранее оценено, №282 повторный автоматический gate |
@@ -50,16 +50,16 @@ Math30, geometry25, pedagogy20, readability10, composition10, responsive5. Дл�
 | BEG-V032 | transformations/rotation | 96/100 | 96.00 | 4/4 | ОК | Ранее оценено, №282 повторный автоматический gate |
 | BEG-V033 | transformations/scaling | 97/100 | 97.00 | 4/4 | ОК | Ранее оценено, №282 повторный автоматический gate |
 | BEG-V034 | transformations/spaces | 95/100 | 95.00 | 4/4 | ОК | Ранее оценено, №282 повторный автоматический gate |
-| BEG-V035 | cameras/arcrotate | 94/100 | 94.00 | 0/4 | Ч (съёмка) | Initial canvas, no separate heading capture |
-| BEG-V036 | cameras/camera-controls | 94/100 | 94.00 | 0/4 | Ч (съёмка) | CUR-051 closed; heading capture missing |
-| BEG-V037 | cameras/camera | 95/100 | 95.00 | 0/4 | Ч (съёмка) | Heading capture missing |
-| BEG-V038 | cameras/clipping | 97/100 | 97.00 | 0/4 | Ч (съёмка) | Heading capture missing |
+| BEG-V035 | cameras/arcrotate | 94/100 | 94.00 | 4/4 | ОК | №299 viewport confirmed; prior score retained. №282: Initial canvas, no separate heading capture |
+| BEG-V036 | cameras/camera-controls | 94/100 | 94.00 | 4/4 | ОК | №299 viewport confirmed; prior score retained. №282: CUR-051 closed; heading capture missing |
+| BEG-V037 | cameras/camera | 95/100 | 95.00 | 4/4 | ОК | №299 viewport confirmed; prior score retained. №282: Heading capture missing |
+| BEG-V038 | cameras/clipping | 97/100 | 97.00 | 4/4 | ОК | №299 viewport confirmed; prior score retained. №282: Heading capture missing |
 | BEG-V039 | cameras/fov | 97/100 | 97.00 | 4/4 | ОК | Ранее оценено, №282 повторный автоматический gate |
 | BEG-V040 | cameras/orthographic | 97/100 | 97.00 | 4/4 | ОК | Ранее оценено, №282 повторный автоматический gate |
-| BEG-V041 | cameras/perspective | 98/100 | 98.00 | 0/4 | Ч (съёмка) | Exact 60° section, H/2H; diagram viewport missing |
-| BEG-V042 | cameras/perspective | 95/100 | 95.00 | 0/4 | Ч (съёмка) | Heading capture missing |
-| BEG-V043 | cameras/target | 95/100 | 95.00 | 0/4 | Ч (съёмка) | Heading capture missing |
-| BEG-V044 | cameras/universal | 95/100 | 95.00 | 0/4 | Ч (съёмка) | CUR-051 closed; heading capture missing |
+| BEG-V041 | cameras/perspective | 98/100 | 98.00 | 4/4 | ОК | №299 viewport confirmed; prior score retained. №282: Exact 60° section, H/2H; diagram viewport missing |
+| BEG-V042 | cameras/perspective | 95/100 | 95.00 | 4/4 | ОК | №299 viewport confirmed; prior score retained. №282: Heading capture missing |
+| BEG-V043 | cameras/target | 95/100 | 95.00 | 4/4 | ОК | №299 viewport confirmed; prior score retained. №282: Heading capture missing |
+| BEG-V044 | cameras/universal | 95/100 | 95.00 | 4/4 | ОК | №299 viewport confirmed; prior score retained. №282: CUR-051 closed; heading capture missing |
 | BEG-V045 | lighting/directional | 97/100 | 97.00 | 4/4 | ОК | Ранее оценено, №282 повторный автоматический gate |
 | BEG-V046 | lighting/hemispheric | 97/100 | 97.00 | 4/4 | ОК | Ранее оценено, №282 повторный автоматический gate |
 | BEG-V047 | lighting/light-color | 97/100 | 97.00 | 4/4 | ОК | Ранее оценено, №282 повторный автоматический gate |
@@ -82,14 +82,14 @@ Math30, geometry25, pedagogy20, readability10, composition10, responsive5. Дл�
 | BEG-V064 | debugging/inspector | 43/45 | 95.56 | 4/4 | ОК | Current static review; Inspector runtime separate |
 | BEG-V065 | debugging/invisible-scene | 42/45 | 93.33 | 4/4 | ОК | Current static review; long branching diagram |
 | BEG-V066 | debugging/invisible-scene | 97/100 | 97.00 | 4/4 | ОК | Actual absence and repair, depth and visibility distinct |
-| BEG-V067 | practice/architecture-scene | 97/100 | 97.00 | 0/4 | Ч (съёмка) | Roof contact/gap visible with numeric controls; heading pending |
+| BEG-V067 | practice/architecture-scene | 97/100 | 97.00 | 4/4 | ОК | №299 viewport confirmed; prior score retained. №282: Roof contact/gap visible with numeric controls; heading pending |
 | BEG-V068 | practice/architecture-scene | 43/45 | 95.56 | 4/4 | ОК | Current static review; dependency graph, not render order |
-| BEG-V069 | practice/camera-light-practice | 96/100 | 96.00 | 0/4 | Ч (съёмка) | Heading capture missing |
-| BEG-V070 | practice/geometry-composition | 97/100 | 97.00 | 0/4 | Ч (съёмка) | Support and height change, numeric margins; heading pending |
-| BEG-V071 | practice/reproduce | 96/100 | 96.00 | 0/4 | Ч (съёмка) | Heading capture missing |
-| BEG-V072 | final-project/brief | 95/100 | 95.00 | 0/4 | Ч (съёмка) | Small door detail; heading capture missing |
-| BEG-V073 | final-project/build | 95/100 | 95.00 | 0/4 | Ч (съёмка) | Full station small door/occlusion; heading pending |
-| BEG-V074 | final-project/review | 70/75 | 93.33 | 2/4 | Ч (съёмка) | Correct weighted model, long mobile form; desktop heading pending |
+| BEG-V069 | practice/camera-light-practice | 96/100 | 96.00 | 4/4 | ОК | №299 viewport confirmed; prior score retained. №282: Heading capture missing |
+| BEG-V070 | practice/geometry-composition | 97/100 | 97.00 | 4/4 | ОК | №299 viewport confirmed; prior score retained. №282: Support and height change, numeric margins; heading pending |
+| BEG-V071 | practice/reproduce | 96/100 | 96.00 | 4/4 | ОК | №299 viewport confirmed; prior score retained. №282: Heading capture missing |
+| BEG-V072 | final-project/brief | 95/100 | 95.00 | 4/4 | ОК | №299 viewport confirmed; prior score retained. №282: Small door detail; heading capture missing |
+| BEG-V073 | final-project/build | 95/100 | 95.00 | 4/4 | ОК | №299 viewport confirmed; prior score retained. №282: Full station small door/occlusion; heading pending |
+| BEG-V074 | final-project/review | 70/75 | 93.33 | 4/4 | ОК | №299 viewport confirmed; prior score retained. №282: Correct weighted model, long mobile form; desktop heading pending |
 
 ## Повторная проверка 11 SVG
 
@@ -116,3 +116,8 @@ Re-reviewed 96 actual PNG selections from four №282 ZIPs (48 Debugging, 48 Pra
 | BEG-V074 | 30 | Н/П | 19 | 8 | 8 | 5 | 70/75 |
 
 All 74 now scored, 56 accepted. 18 still require unified viewport evidence (№297 pending at check), not new mathematical corrections. CI №292 all eight verification jobs success at exact earlier SHA; no new latest-sha pass implied. F05 closes independently; F07 17/25 unchanged.
+
+
+## F06 — окончательная приёмка по №299
+
+[CI №299](https://github.com/djakuzi/babylon-js-ai/actions/runs/48379307322), SHA 21238f053c304f6c64fe498646c9a8a024b2698e. All four visual jobs success; downloaded actual artifacts desktop-dark 16325145814, desktop-light 16323569549, mobile-dark 16324075925, mobile-light 16322114607. Read all four visuals.json. Each has 74 unique IDs and matching SHA, no failed/overflow; 340 heading entries and 277 canvas viewport entries each. Desktop 957 files per mode, mobile 958; all 3830 referenced files present. For every heading state independently checked headingHit, headingTop >= navBottom-1, headingBottom <= viewportHeight+1, full section and viewport PNG paths. All 18 previously partial IDs have 4/4 coverage. Viewed 120 selected viewport PNGs (first and last states or single active state, 30 per mode) in twelve contact sheets. Heading below navbar, controls/canvas readable where visible, V041 geometric SVG complete at narrow viewport. Long mobile controls require scroll; scroll-to-top button occasionally overlaps peripheral region, not heading; some camera states intentionally clip objects and low-light practice starts dark. Door detail small as previously documented. No claim every one of 3830 files was individually viewed. Prior scores and substantive state reviews retained; all normalized scores >=90. F06 74/74 accepted on accumulated evidence. Later quiz/fullscreen/rubric/focus/sidebar changes require regression on exact candidate SHA; no current main full CI pass or publication claimed.
