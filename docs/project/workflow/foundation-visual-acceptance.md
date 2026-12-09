@@ -4,7 +4,7 @@ slug: /project/workflow/foundation-visual-acceptance
 
 # F06 — сводная индивидуальная приёмка
 
-Срез ceb0e7035e4907bfbf69c5cd8d9e895d2feb1c03. Актуальный сводный статус: 52/74 размещений ОК; 66/74 имеют индивидуальную оценку, 18/74 требуют дополнительного viewport evidence. Это не число уникальных компонентов и не число PNG. Сохраняются предыдущие содержательные оценки и их provenance; не приравнивать 296 capture passes к 74 окончательным оценкам. При принятии используются предыдущие ручные reviews в [инвентаре](foundation-visual-inventory.md), [F05](foundation-curriculum-acceptance.md) и [F07](foundation-laboratory-acceptance.md), а не автоматическое присвоение баллов. Материалы, которые не получили отдельной оценки, остаются Ч, даже если lesson accepted. Принятые строки требуют повторного подтверждения после изменения визуального поведения; текущая полная сборка ещё не проверена.
+Срез ceb0e7035e4907bfbf69c5cd8d9e895d2feb1c03. Актуальный сводный статус: 56/74 размещений ОК; 74/74 имеют индивидуальную оценку, 18/74 требуют дополнительного viewport evidence. Это не число уникальных компонентов и не число PNG. Сохраняются предыдущие содержательные оценки и их provenance; не приравнивать 296 capture passes к 74 окончательным оценкам. При принятии используются предыдущие ручные reviews в [инвентаре](foundation-visual-inventory.md), [F05](foundation-curriculum-acceptance.md) и [F07](foundation-laboratory-acceptance.md), а не автоматическое присвоение баллов. Материалы, которые не получили отдельной оценки, остаются Ч, даже если lesson accepted. Принятые строки требуют повторного подтверждения после изменения визуального поведения; текущая полная сборка ещё не проверена.
 
 ## Фактический повторный срез
 
@@ -12,7 +12,7 @@ slug: /project/workflow/foundation-visual-acceptance
 
 ## Рубрика и матрица
 
-Math30, geometry25, pedagogy20, readability10, composition10, responsive5. Для схем ответственности и моделей состояний без геометрии math/geometry Н/П; normalize applicable total (45) to 100. Threshold >=90. ОК = individual prior review/score and all four modes heading evidence in №282, not necessarily every changed full section manually re-reviewed at native resolution. Ч = missing individual score and/or coverage. Score provenance: V001–021 from F05 and inventory; V022–059 previous rubric tables; V060 F05 CUR-053 recheck; V069/071/072 F05; V064/065/068 current static review. V041 score retained from previous camera rubric. No score inferred from lesson score. Note: early V021 previous explicit visual score96; V019 43/45. 
+Math30, geometry25, pedagogy20, readability10, composition10, responsive5. Для схем ответственности и моделей состояний без геометрии math/geometry Н/П; normalize applicable total (45) to 100. Threshold >=90. ОК = individual prior review/score and all four modes heading evidence in №282, not necessarily every changed full section manually re-reviewed at native resolution. For V074 mathematical weighted scoring applies (30), geometric criterion N/P (25), applicable maximum75. Ч = missing individual score and/or coverage. Score provenance: V001–021 from F05 and inventory; V022–059 previous rubric tables; V060 F05 CUR-053 recheck; V069/071/072 F05; V064/065/068 current static review. V041 score retained from previous camera rubric. No score inferred from lesson score. Note: early V021 previous explicit visual score96; V019 43/45. 
 
 | ID | Lesson | Score | Normalized /100 | Viewport modes | F06 | Note |
 | --- | --- | --- | ---: | --- | --- | --- |
@@ -76,20 +76,20 @@ Math30, geometry25, pedagogy20, readability10, composition10, responsive5. Дл�
 | BEG-V058 | materials/specular | 98/100 | 98.00 | 4/4 | ОК | Ранее оценено, №282 повторный автоматический gate |
 | BEG-V059 | materials/standard | 96/100 | 96.00 | 4/4 | ОК | Ранее оценено, №282 повторный автоматический gate |
 | BEG-V060 | materials/wireframe | 96/100 | 96.00 | 4/4 | ОК | CUR-053 closed on №273; repeated wireframe gate |
-| BEG-V061 | debugging/basic-metrics | — | — | 4/4 | Ч (балл) | CUR-054 closed; new final visual rubric needed |
-| BEG-V062 | debugging/debug-transforms | — | — | 4/4 | Ч (балл) | CUR-055 closed; new final visual rubric needed |
-| BEG-V063 | debugging/inspect-objects | — | — | 4/4 | Ч (балл) | CUR-055 closed; new final visual rubric needed |
+| BEG-V061 | debugging/basic-metrics | 96/100 | 96.00 | 4/4 | ОК | Actual workload contrast; journal scroll and CPU/FPS caveat |
+| BEG-V062 | debugging/debug-transforms | 97/100 | 97.00 | 4/4 | ОК | Actual broken/repaired transform; simple dim diagnostic view |
+| BEG-V063 | debugging/inspect-objects | 97/100 | 97.00 | 4/4 | ОК | Registered but disabled and restored; numeric inspection panel |
 | BEG-V064 | debugging/inspector | 43/45 | 95.56 | 4/4 | ОК | Current static review; Inspector runtime separate |
 | BEG-V065 | debugging/invisible-scene | 42/45 | 93.33 | 4/4 | ОК | Current static review; long branching diagram |
-| BEG-V066 | debugging/invisible-scene | — | — | 4/4 | Ч (балл) | CUR-055 closed; new final visual rubric needed |
-| BEG-V067 | practice/architecture-scene | — | — | 0/4 | Ч (балл) | Roof/contact reviewed; heading capture and score pending |
+| BEG-V066 | debugging/invisible-scene | 97/100 | 97.00 | 4/4 | ОК | Actual absence and repair, depth and visibility distinct |
+| BEG-V067 | practice/architecture-scene | 97/100 | 97.00 | 0/4 | Ч (съёмка) | Roof contact/gap visible with numeric controls; heading pending |
 | BEG-V068 | practice/architecture-scene | 43/45 | 95.56 | 4/4 | ОК | Current static review; dependency graph, not render order |
 | BEG-V069 | practice/camera-light-practice | 96/100 | 96.00 | 0/4 | Ч (съёмка) | Heading capture missing |
-| BEG-V070 | practice/geometry-composition | — | — | 0/4 | Ч (балл) | Heading capture and score pending |
+| BEG-V070 | practice/geometry-composition | 97/100 | 97.00 | 0/4 | Ч (съёмка) | Support and height change, numeric margins; heading pending |
 | BEG-V071 | practice/reproduce | 96/100 | 96.00 | 0/4 | Ч (съёмка) | Heading capture missing |
 | BEG-V072 | final-project/brief | 95/100 | 95.00 | 0/4 | Ч (съёмка) | Small door detail; heading capture missing |
-| BEG-V073 | final-project/build | — | — | 0/4 | Ч (балл) | Heading capture and score pending |
-| BEG-V074 | final-project/review | — | — | 2/4 | Ч (балл) | Mobile heading confirmed, desktop capture and score pending |
+| BEG-V073 | final-project/build | 95/100 | 95.00 | 0/4 | Ч (съёмка) | Full station small door/occlusion; heading pending |
+| BEG-V074 | final-project/review | 70/75 | 93.33 | 2/4 | Ч (съёмка) | Correct weighted model, long mobile form; desktop heading pending |
 
 ## Повторная проверка 11 SVG
 
@@ -97,4 +97,22 @@ Actually viewed 44 initial PNGs from №282, in 3 contact sheets. Ten fixed diag
 
 ## Capture correction
 
-Previously an ID allowlist and mobile-only conditions selected viewport/section evidence. Now all 74 placements use the same capture method. For mathematical inline SVG without a node group (V041), the SVG itself is the visibility anchor; no requirement that it have an artificial h2. For all captures require actual heading/anchor hit below visible navbar, document-origin full section screenshot, and exact file references in report. Retain all existing separate canvas checks. New invariant ensures every successful row has viewport evidence and every recorded state has both section and viewport PNG paths. No change to production CSS or hidden navbar. CJS syntax checked only; new 296 placement run pending. Full-section screenshots at origin may show paused canvas, so inspect live canvas separately. Remaining 22 placements require scores and/or fresh coverage review. No F06 closure yet.
+Previously an ID allowlist and mobile-only conditions selected viewport/section evidence. Now all 74 placements use the same capture method. For mathematical inline SVG without a node group (V041), the SVG itself is the visibility anchor; no requirement that it have an artificial h2. For all captures require actual heading/anchor hit below visible navbar, document-origin full section screenshot, and exact file references in report. Retain all existing separate canvas checks. New invariant ensures every successful row has viewport evidence and every recorded state has both section and viewport PNG paths. No change to production CSS or hidden navbar. CJS syntax checked only; new 296 placement run pending. Full-section screenshots at origin may show paused canvas, so inspect live canvas separately. At that historical capture change 22 placements required scores and/or fresh coverage review. See current update below. No F06 closure yet.
+
+
+## Remaining eight individual scores
+
+Re-reviewed 96 actual PNG selections from four №282 ZIPs (48 Debugging, 48 Practice/Final Project; initial, representative changed and final states). Prior detailed F05/F07 manual reviews and numerical reports remain supporting evidence, not claiming new manual review of all state images. Debugging V061 journal CUR-054 and V062/063/066 depth wrapping CUR-055 confirmed in earlier review; actual workload rows and diagnostic state changes visible; minimal dark scene and small object intentional. V067 floating roof and repaired contact distinguishable with numeric support, V070 initial unsupported mast, solved/height change; small differences and dense grid noted. V073 full station fits and reference state returns, but door small/partly occluded; V074 critical-gap and restored draft, long mobile form and code scroll. V074 weighted numeric logic assessed, no geometric criterion. Score rows below independent of learner project score90.
+
+| ID | Math /30 | Geometry /25 | Pedagogy /20 | Readability /10 | Composition /10 | Responsive /5 | Score |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| BEG-V061 | 30 | 25 | 20 | 8 | 8 | 5 | 96/100 |
+| BEG-V062 | 30 | 25 | 20 | 8 | 9 | 5 | 97/100 |
+| BEG-V063 | 30 | 25 | 20 | 8 | 9 | 5 | 97/100 |
+| BEG-V066 | 30 | 25 | 20 | 8 | 9 | 5 | 97/100 |
+| BEG-V067 | 30 | 25 | 20 | 8 | 9 | 5 | 97/100 |
+| BEG-V070 | 30 | 25 | 20 | 8 | 9 | 5 | 97/100 |
+| BEG-V073 | 30 | 25 | 19 | 7 | 9 | 5 | 95/100 |
+| BEG-V074 | 30 | Н/П | 19 | 8 | 8 | 5 | 70/75 |
+
+All 74 now scored, 56 accepted. 18 still require unified viewport evidence (№297 pending at check), not new mathematical corrections. CI №292 all eight verification jobs success at exact earlier SHA; no new latest-sha pass implied. F05 closes independently; F07 17/25 unchanged.
