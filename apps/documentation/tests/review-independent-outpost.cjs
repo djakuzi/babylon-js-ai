@@ -5,6 +5,14 @@ const crypto=require('node:crypto');
 const criteria=[['geometry',20,true],['transforms',15,true],['camera',15,true],['light',10,false],['material',10,false],['lifecycle',20,true],['diagnostics',10,true]];
 const lifeOK=l=>l?.disposed===true&&l.sceneDisposals===1&&l.engineDisposals===1&&l.loops===0;
 const present=a=>Array.isArray(a)&&a.length>0;
+// Match evidence to exact runtime states, not one generic overview.
+const visualFrames={
+ overview:['overview'],facade:['facade'],above:['above'],
+ door:['door-closed','door-open','door-open-above'],
+ dayNight:['overview','cycle-1-night'],
+ wireframe:['cycle-7-beacon','cycle-8-wire'],
+ beacon:['cycle-2-door','cycle-3-beacon'],alpha:['facade']
+};
 function evaluateReview({report,expectedSha,manifest,hasFile}){
  if(!/^[0-9a-f]{40}$/.test(expectedSha||''))throw Error('Expected exact commit SHA');
  const identity=report?.sha===expectedSha;
@@ -39,9 +47,11 @@ function evaluateReview({report,expectedSha,manifest,hasFile}){
   return {id,points,critical,rating:valid?Math.min(item.rating,technical?2:1):0,technical,reviewed:valid};
  });
  const score=ratings.reduce((sum,r)=>sum+r.points*r.rating/2,0),numeric=score>=80&&ratings.filter(r=>r.critical).every(r=>r.rating===2);
- const visual=['overview','facade','above','door','dayNight','wireframe','beacon','alpha'].map(id=>{
+ const visual=Object.entries(visualFrames).map(([id,states])=>{
   const v=reviewIdentity?manifest.visual?.[id]:undefined;
-  return {id,confirmed:!!(v?.status==='confirmed'&&typeof v.observation==='string'&&v.observation.trim()&&present(v.files)&&v.files.every(proof))};
+  const required=states.map(state=>'independent-lunar-outpost-'+state+'.png');
+  const matched=present(v?.files)&&required.every(file=>v.files.includes(file)&&proof(file));
+  return {id,required,confirmed:!!(v?.status==='confirmed'&&typeof v.observation==='string'&&v.observation.trim()&&matched&&v.files.every(proof))};
  });
  const technical=Object.values(checks).every(v=>v===true),evidence=!!reviewIdentity&&ratings.every(r=>r.reviewed)&&visual.every(v=>v.confirmed);
  return {sha:expectedSha,artifactSha:report?.sha??null,score,numericThreshold:numeric,technicalGate:technical,evidenceGate:evidence,accepted:numeric&&technical&&evidence,ratings,gates:Object.entries(checks).map(([id,ok])=>({id,status:ok?'confirmed':'unverified'})),visual};
@@ -52,13 +62,13 @@ function reviewDirectory(directory,expectedSha,manifestPath){
  const hasFile=name=>{
   if(typeof name!=='string'||path.isAbsolute(name))return false;
   const file=path.resolve(root,name);if(!file.startsWith(root+path.sep))return false;
-  try{const real=fs.realpathSync(file);if(!real.startsWith(root+path.sep)||!fs.statSync(real).isFile())return false;
+  try{const real=fs.realpathSync(file);if(!real.startsWith(root+path.sep)||!fs.statSync(real).isFile()||fs.statSync(real).size===0)return false;
    evidence[name]=crypto.createHash('sha256').update(fs.readFileSync(real)).digest('hex');return true;
   }catch{return false;}
  };
  return {...evaluateReview({report,expectedSha,manifest,hasFile}),evidenceSha256:evidence};
 }
-module.exports={evaluateReview,reviewDirectory};
+module.exports={evaluateReview,reviewDirectory,visualFrames};
 if(require.main===module){
  const [directory,sha,manifest]=process.argv.slice(2);
  if(!directory||!sha){console.error('Usage: node review-independent-outpost.cjs QA_DIR EXPECTED_SHA [review-manifest.json]');process.exitCode=2;}

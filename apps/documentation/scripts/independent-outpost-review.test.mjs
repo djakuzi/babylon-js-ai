@@ -26,3 +26,50 @@ test('failed case cannot satisfy production',()=>{
  const r=evaluateReview({report:{sha,typechecked:[row.id],cases:[row]},expectedSha:sha,hasFile});
  assert.equal(r.gates.find(g=>g.id==='production').status,'unverified');assert.equal(r.accepted,false);
 });
+
+// Synthetic unit fixture: a passing test does NOT prove Babylon runtime or
+// existence of an actual reviewer manifest.
+function completeFixture(){
+ const id='independent-lunar-outpost',source=id+'-source',file=state=>id+'-'+state+'.png';
+ const cleanup={disposed:true,sceneDisposals:1,engineDisposals:1,loops:0};
+ const views=['overview','facade','above'].map(name=>({name,file:file(name),state:{materials:[{alpha:.5,emissive:[0,0,0]},{alpha:1,emissive:[1,0,0]}]}}));
+ const door=['closed','half','open','open-above'].map((name,i)=>({file:file('door-'+name),state:{pivot:{angle:[0,Math.PI/4,Math.PI/2,Math.PI/2][i],apertureHit:i===0?'door':'habitat-back'}}}));
+ const transitions=[
+  ['night',true,false,true,false],['door',true,true,true,false],['beacon',true,true,false,false],['wire',true,true,false,true],
+  ['night',false,true,false,true],['door',false,false,false,true],['beacon',false,false,true,true],['wire',false,false,true,false]
+ ];
+ const cycle=transitions.map(([button,night,open,lit,wire])=>({button,state:{identities:true,sceneCount:1,meshCount:23,loops:1,lights:{same:true,spot:night?2:0},ui:{night,open,lit,wire}}}));
+ const names=['overview','facade','above','overview-restored','facade-restored','above-restored','door-closed','door-half','door-open','door-open-above','resized','reopened','wrong-pivot','correct-pivot','dev','empty-bootstrap','empty-bootstrap-resized',...transitions.map(([button],i)=>'cycle-'+(i+1)+'-'+button)];
+ const row={id,errors:[],files:names.map(name=>({file:file(name)})),buildFiles:['index.js'],cleanInstall:'synthetic install log',productionBuild:'synthetic build log',sourceArtifact:source,
+  devEvidence:{success:true,errors:[],state:{meshCount:23,loops:1},cleanup,file:file('dev')},
+  bootstrapEvidence:{success:true,errors:[],meshCount:0,initial:{loops:1},resized:{meshCount:0},cleanup,after:cleanup,file:file('empty-bootstrap'),resizeFile:file('empty-bootstrap-resized')},
+  disposeEvidence:{closed:cleanup,after:cleanup},
+  outpost:{views,door,cycles:Array.from({length:5},()=>JSON.parse(JSON.stringify(cycle))),resize:[{file:file('resized'),before:{buffer:[1000,800]},after:{buffer:[820,650]}}],
+   reopen:{file:file('reopened'),pagehide:cleanup},diagnosis:{files:[file('wrong-pivot'),file('correct-pivot')],measurement:{wrong:true},recheck:{wrong:false}},metrics:[{fps:59.9},{fps:60},{fps:60.1}]}
+ };
+ const available=new Set([...row.files.map(x=>x.file),...['package.json','package-lock.json','tsconfig.json','index.html','README.md','src/plan.ts','src/main.ts','src/world.ts','src/geometry.ts','src/materials.ts','src/view.ts','bootstrap.html','src/bootstrap.ts','src/bootstrap-world.ts','outpost-build-report.json'].map(n=>source+'/'+n)]);
+ const manifest={sha,reviewer:'Synthetic unit fixture',criteria:Object.fromEntries(['geometry','transforms','camera','light','material','lifecycle','diagnostics'].map(k=>[k,{rating:2,fact:'Synthetic fact',files:[file('overview')],recheck:'Synthetic recheck'}])),
+  visual:Object.fromEntries(Object.entries(review.visualFrames).map(([k,states])=>[k,{status:'confirmed',observation:'Synthetic observation',files:states.map(file)}]))};
+ return {report:{sha,typechecked:[id],cases:[row]},expectedSha:sha,manifest,hasFile:name=>available.has(name),available,row,file};
+}
+test('synthetic full contract passes all three gates',()=>{
+ const r=evaluateReview(completeFixture());
+ assert.equal(r.score,100);assert.equal(r.numericThreshold,true);assert.equal(r.technicalGate,true);assert.equal(r.evidenceGate,true);assert.equal(r.accepted,true);
+});
+test('synthetic full score cannot compensate for missing technical gate',()=>{
+ const f=completeFixture();f.row.outpost.cycles[4].pop();const r=evaluateReview(f);
+ assert.equal(r.technicalGate,false);assert.equal(r.accepted,false);
+});
+test('generic overview cannot replace paired visual evidence',()=>{
+ const f=completeFixture();f.manifest.visual.door.files=[f.file('overview')];const r=evaluateReview(f);
+ assert.equal(r.score,100);assert.equal(r.technicalGate,true);assert.equal(r.evidenceGate,false);assert.equal(r.accepted,false);
+});
+test('missing beacon-off PNG prevents acceptance',()=>{
+ const f=completeFixture();f.available.delete(f.file('cycle-3-beacon'));const r=evaluateReview(f);
+ assert.equal(r.visual.find(v=>v.id==='beacon').confirmed,false);assert.equal(r.accepted,false);
+});
+test('dev and empty bootstrap cannot be inferred from production',()=>{
+ for(const key of ['devEvidence','bootstrapEvidence']){
+  const f=completeFixture();delete f.row[key];const r=evaluateReview(f);assert.equal(r.technicalGate,false);assert.equal(r.accepted,false);
+ }
+});
