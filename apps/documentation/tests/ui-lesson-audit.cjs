@@ -4,16 +4,25 @@ const fs=require('node:fs/promises');
 const path=require('node:path');
 const registry=require('../../../curriculum/beginner/registry.json');
 const lessons=registry.modules.flatMap(m=>m.lessons),available=lessons.filter(l=>l.status!=='planned');
+const levelTitle=require('../../../curriculum/levels.json').levels.find(l=>l.id===registry.level).title.toUpperCase();
 const byId=new Map(lessons.map(l=>[l.id,l]));
 const key='babylon-academy:progress:v1';
 const route=id=>'learn/beginner/'+id+'/';
 const first=available[0],second=available[1],last=available.at(-1);
+function lessonMarker(lesson){return levelTitle+' / '+(lessons.indexOf(lesson)+1)+' ИЗ '+lessons.length;}
+async function waitForLessonContent(page,id){
+ const lesson=byId.get(id);
+ assert.ok(lesson,'Unknown lesson '+id);
+ // The rendered ordinal identifies the lesson independently of display titles.
+ // History changes before the async MDX commit; do not inspect the old nav.
+ const nav=page.getByRole('navigation',{name:'Последовательность курса',exact:true});
+ await nav.getByText(lessonMarker(lesson),{exact:true}).waitFor({state:'visible',timeout:15000});
+ await page.getByRole('heading',{level:1}).waitFor({state:'visible',timeout:15000});
+}
 async function auditLessonLinks(page,id,address){
  const lesson=byId.get(id),i=available.findIndex(l=>l.id===id);
  assert.ok(lesson&&i>=0);
- // SPA history can update before the new MDX and its navigation commit.
- // Wait for the destination document, then assert exact canonical links.
- await page.getByRole('heading',{level:1,name:lesson.title,exact:true}).waitFor({state:'visible',timeout:15000});
+ await waitForLessonContent(page,id);
  const nav=page.getByRole('navigation',{name:'Последовательность курса',exact:true});
  const prereq=page.getByRole('region',{name:'Результаты и зависимости',exact:true});
  const hrefs=async locator=>locator.evaluateAll(nodes=>nodes.map(a=>a.href));
@@ -25,7 +34,7 @@ async function auditLessonLinks(page,id,address){
  const dependencies=lesson.prerequisites.filter(id=>byId.get(id)?.status!=='planned');
  assert.deepEqual(await hrefs(prereq.getByRole('link')),dependencies.map(id=>address+route(id)));
  assert.deepEqual(await prereq.locator('ul').first().locator('li').allTextContents(),lesson.outcomes);
- assert.ok((await nav.locator('.academy-kicker').innerText()).includes((lessons.indexOf(lesson)+1)+' ИЗ '+lessons.length));
+ assert.equal(await nav.locator('.academy-kicker').innerText(),lessonMarker(lesson));
  assert.equal(await page.getByRole('region',{name:'Прогресс урока',exact:true}).count(),lesson.status==='ready'?1:0);
  return {previous:prev,next,prerequisites:dependencies,outcomes:lesson.outcomes,nativePaginator:false};
 }
@@ -43,7 +52,7 @@ async function auditUiLessons(browser,address,output){
    assert.equal((await p.goto(address+route(id),{waitUntil:'load',timeout:45000})).status(),200);
    await p.waitForFunction(t=>document.documentElement.dataset.theme===t,theme);
    await p.evaluate(()=>document.fonts.ready);
-   await p.getByRole('heading',{level:1,name:byId.get(id).title,exact:true}).waitFor();
+   await waitForLessonContent(p,id);
   };
   const capture=async(p,label,locator)=>{
    if(locator)await locator.scrollIntoViewIfNeeded();
@@ -140,8 +149,8 @@ async function auditUiLessons(browser,address,output){
    await offline.getByText(/Хранилище недоступно; изменения остаются в памяти/).waitFor();
    await select(offline).selectOption('applied');await value(offline,'applied');
    await capture(offline,'progress-memory',select(offline));
-   await activate(nav(offline).getByRole('link',{name:/Следующий урок/}));await offline.waitForURL('**/'+second.id+'/');
-   await activate(nav(offline).getByRole('link',{name:/Предыдущий урок/}));await offline.waitForURL('**/'+first.id+'/');await value(offline,'applied');
+   await activate(nav(offline).getByRole('link',{name:/Следующий урок/}));await offline.waitForURL('**/'+second.id+'/');await auditLessonLinks(offline,second.id,address);
+   await activate(nav(offline).getByRole('link',{name:/Предыдущий урок/}));await offline.waitForURL('**/'+first.id+'/');await auditLessonLinks(offline,first.id,address);await value(offline,'applied');
    await offline.reload();await value(offline,'');
    await offline.getByText(/Хранилище недоступно; изменения остаются в памяти/).waitFor();
    await capture(offline,'progress-memory-reload',select(offline));

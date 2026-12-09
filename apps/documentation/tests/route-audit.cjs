@@ -80,12 +80,13 @@ async function auditRoutes(browser,address,output){
  }
  const failed=report.filter(r=>r.failed);
  console.log('Route audit: '+report.length+' checks, '+failed.length+' failures');
- assert.deepEqual(failed,[],'Route, theme, lazy WebGL or layout checks failed');
- // Run independent UI suites, preserving each report even on failure.
+ // Preserve independent UI evidence even when a direct route fails.
+ // The aggregate still fails CI for any direct-route or interaction failure.
  const uiFailures=[];
+ try{assert.deepEqual(failed,[],'Route, theme, lazy WebGL or layout checks failed');}catch(error){uiFailures.push(error);}
  for(const audit of [auditUiNavigation,auditUiLessons,auditUiLabs]){
   try{await audit(browser,address,output);}catch(error){uiFailures.push(error);}
  }
- if(uiFailures.length)throw new AggregateError(uiFailures,'UI interaction audits failed');
+ if(uiFailures.length)throw new AggregateError(uiFailures,'Route or UI interaction audits failed');
 }
 module.exports={auditRoutes};
