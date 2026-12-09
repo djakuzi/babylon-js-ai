@@ -62,15 +62,15 @@ slug: /project/workflow/foundation-curriculum-acceptance
 | transformations/spaces | BEG-V034 | ОК | ОК | ОК | 96 |
 | transformations/pivot | BEG-V030 | ОК | ОК | ОК | 97 |
 | transformations/composition | BEG-V028 | ОК | ОК | ОК | 98 |
-| cameras/camera | BEG-V037 | Ч | Ч | Ч | — |
-| cameras/target | BEG-V043 | Ч | Ч | Ч | — |
-| cameras/arcrotate | BEG-V035 | Ч | Ч | Ч | — |
-| cameras/universal | BEG-V044 | Ч | Ч | Ч | — |
-| cameras/perspective | BEG-V041, BEG-V042 | Ч | Ч | Ч | — |
-| cameras/orthographic | BEG-V040 | Ч | Ч | Ч | — |
-| cameras/fov | BEG-V039 | Ч | Ч | Ч | — |
-| cameras/clipping | BEG-V038 | Ч | Ч | Ч | — |
-| cameras/camera-controls | BEG-V036 | Ч | Ч | Ч | — |
+| cameras/camera | BEG-V037 | ОК | ОК | ОК | 96 |
+| cameras/target | BEG-V043 | ОК | ОК | ОК | 96 |
+| cameras/arcrotate | BEG-V035 | ОК | ОК | ОК | 96 |
+| cameras/universal | BEG-V044 | ОК | Д | Ч | — |
+| cameras/perspective | BEG-V041, BEG-V042 | ОК | ОК | ОК | 98 |
+| cameras/orthographic | BEG-V040 | ОК | ОК | ОК | 98 |
+| cameras/fov | BEG-V039 | ОК | ОК | ОК | 98 |
+| cameras/clipping | BEG-V038 | ОК | ОК | ОК | 98 |
+| cameras/camera-controls | BEG-V036 | ОК | Д | Ч | — |
 | lighting/light | BEG-V049 | Ч | Ч | Ч | — |
 | lighting/hemispheric | BEG-V046 | Ч | Ч | Ч | — |
 | lighting/directional | BEG-V045 | Ч | Ч | Ч | — |
@@ -101,7 +101,7 @@ slug: /project/workflow/foundation-curriculum-acceptance
 
 Покрытие: 72 урока, 74 визуальных мест. Без зарегистрированных визуальных мест: getting-started/first-mesh, engine-scene/scene, engine-scene/dispose. Это не заключение об отсутствии необходимости иллюстраций.
 
-Текущая окончательная приёмка: 36/72. F05 остаётся в работе. F06–F09 не закрываются этим журналом, F10 отложен.
+Текущая окончательная приёмка: 43/72. F05 остаётся в работе. F06–F09 не закрываются этим журналом, F10 отложен.
 
 
 ## Introduction — проверка примеров и самостоятельных заданий
@@ -882,3 +882,39 @@ CUR-050 (V039, FOV): на старых PNG №248 при 30° ближайший
 ### CUR-051 — регрессия порядка фокуса в независимых Camera Input
 
 CI №257 (825de61), QA ZIP 16283884789: 35 typechecked, 36 cases, 34 прошли, два failed (camera-input-free/combined). camera-fixed-views, camera-target и camera-input-orbit прошли целиком. Orbit: radius 3/12 по колесу, исходная позиция (≈0,3,−5.1961524), offsets zero, dispose 1/1 и loops0. Free успел выполнить forward (Z −8→−7.7099144), drag и reset (0,1.7,−8), затем ошибка false !== true; combined успел шесть переключений и обе серии enabled/disabled/restored, ошибка возникает на последующем Tab. Отсутствие outside/dispose evidence в обоих отчётах локализует сбой в переходе фокуса из canvas во внешний input. Вероятная причина — стандартный engine.canvasTabIndex и положительный tabindex, изменяемый при attachControl; исходный отчёт не записал фактическое activeElement, поэтому первопричина пока гипотеза. В fixture явно устанавливаются engine.canvasTabIndex=0 и canvas.tabIndex=0 после каждого syncInput. Проверка Tab не ослаблена: записывает actual activeElement, tabindex всех controls до и после, ожидает строго указанный id. В case errors дополнительно сохраняется stack. Полный tsc/browser pending. №254 завершён success, CUR-049 требуется индивидуальная проверка PNG; №257 visuals ещё проверяются. F05 36/72. Новый CI с [visual-audit] повторяет всю матрицу.
+
+## F05 — частичная окончательная приёмка Cameras (7/9)
+
+CI №254 (86f826ae402c07f766a7c23ced3a6a47039af495) полностью success без deploy. CI [№257](https://github.com/djakuzi/babylon-js-ai/actions/runs/48304389323) на 825de619c67362493019b9fdb954840fcfe549dc: verify/routes/laboratories и 4 visual jobs success, browser failure двух независимых cases (CUR-051), deploy/public-check skipped. QA ZIP 16283884789: 35 typechecked, 34/36 cases без failed, включая ожидаемую ошибку missing-canvas. Индивидуально подтверждены camera-fixed-views, camera-target, camera-input-orbit, camera-perspective, camera-orthographic, camera-clipping. Просмотрены контактные таблицы их 38 оригинальных QA PNG. Visual ZIP desktop-dark 16284104925, desktop-light 16286475715, mobile-dark 16286202010, mobile-light 16286255781: SHA совпадает, 74/74 placements каждый. Просмотрены 100 canvas PNG, 4 V041 схемы и 36 active sections в четырёх режимах. Для V039/040 — 48 viewport records; для девяти GPU-мест Cameras — 100 canvasViewportEvidence records. Не все изменённые полные секции просмотрены; на полноразмерных active PNG некоторых V035/036/037/038/042/043/044 виден sticky navbar между текстом и canvas, отдельные canvas без наложения, это не доказательство недоступности текста при обычном scroll. F06 должен завершить проверки heading hit и корректный section capture для оставшихся мест. Верхний дальний ориентир V035/036 близок к верхнему краю; горизонтальный скролл длинного кода на mobile и малый размер дальнего куба при FOV90 учтены в рубрике. Содержательная приёмка отдельного урока не равна закрытию общего F06.
+
+### cameras/camera — 96/100
+
+camera-fixed-views: шесть переключений между исходной камерой (2.1650635,2.5,−3.75) и (5,3,−5). Второй forward=(−5,−3,5)/sqrt59. Матрицы каждого ракурса воспроизводятся, PNG различимы, обе камеры зарегистрированы, 1 scene/loop, world неизменен; drag в отключённом состоянии не меняет матрицу, после restoreInput позиция изменяется. Dispose 1/1, loops0, ownEvents8 неизменно при повторных кликах. V037 исходный кадр и общая реализация CameraSimulator с проверенными изменениями Target/FOV показывают изменение наблюдения, не Mesh. Визуализация 30/25/19/7/9/5=95; урок 20/15/15/9/12/10/10/5=96.
+
+### cameras/target — 96/100
+
+camera-target: left/right/left, position (0,2,−8), forward (±2,−2,8)/sqrt72. Console direction и position совпадают с расчётом, исходная матрица возвращена, world неизменен, drag без реакции, dispose 1/1 loops0 ownEvents4 неизменно. V043 targetX −2/0/2, direction angle atan2 и distance hypot проверены DOM, при крайнем положительном target мятный куб частично выходит за боковую границу; в standalone нецелевые станции также частично обрезаны. Это следствие изменения направления наблюдения, не обещание одновременной полной видимости. Визуализация 30/25/19/7/9/5=95; урок 20/15/15/9/12/10/10/5=96.
+
+### cameras/arcrotate — 96/100
+
+camera-input-orbit: radius6, alpha −π/2, beta π/3, world position (≈0,3,−5.1961524), target O; drag меняет углы и не меняет target/mesh. Реальное колесо достигает radius3 и 12, reset возвращает исходные параметры и нулевые inertial offsets; после 12 кадров позиция/forward стабильны. Dispose 1/1, loops0, owner null, ownEvents3 неизменно. Beta проверена внутри заданных границ, не заявляется достижение обоих полюсных пределов мышью. V035 начальный орбитальный ракурс, общая NavigationLab ранее прошла запуск/переключение/reset; самостоятельная проверка не заменяет F07. Дальний ориентир близок к краю, нет отдельного индикатора текущего radius. Визуализация 30/25/18/7/9/5=94; урок 20/15/15/9/12/10/10/5=96.
+
+### cameras/perspective — 98/100
+
+camera-perspective: таблички глубины4/8, полностью видимы, высоты 147/74 px при FOV60, 270/134 при35, 163/82 при55, 101/50 при80; отношение 1.9865/2.0149/1.9878/2.02. Camera back4 при FOV55: 82/54, ratio1.5185 при expected1.5. Side и restore вернули 147/74, изменение X не меняет высоту. View direction, world dims и отключённый ввод проверены. V041 H:2H при d:2d и угол60, V042 два куба; доли относятся к плоским отрезкам, не силуэтам; общие эксперименты V039/040 подтверждают переходы проекции/масштаба. Визуализация V041 30/25/20/9/9/5=98, V042 30/25/19/7/9/5=95; урок 20/15/15/9/14/10/10/5=98.
+
+### cameras/orthographic — 98/100
+
+camera-orthographic: три платформы, canvas 800/1200 ×600, span10 — 60×60 px каждой, span5 — 120×120 px каждой, restore 60×60; проверены границы по aspect, постоянный world/ракурс, perspective comparison. V040 в четырёх режимах, независимое измерение цветовых областей по отчёту и просмотр PNG: desktop span6 обе 86×85, distance12 без изменений, span4 обе 128×129, span3 130×171 и 131×171 (границы X0 и453); mobile span6 62×62, span4 93×94, span3 95×124 (X1 и330). Reset точный. CUR-049 закрыт по №254/257. Визуализация 30/25/20/8/9/5=97; урок 20/15/15/9/14/10/10/5=98.
+
+### cameras/fov — 98/100
+
+camera-perspective: реальные отношения и измерения выше, аналитическая вертикальная/горизонтальная формула подтверждена отдельно. V039 после CUR-050: desktop near/far heights 130/79 (35°), 79/49 (55°), 41/25 (90°), 153/93 (30°), near minX=0 только при 30°; mobile 94/58,58/35,30/18,112/68, minX=1 при 30°. При 35/55/90 оба силуэта целиком видимы, DOM planar fractions соответствуют формулам; reset равен 55°. CUR-050 закрыт по №257. Отношение высот объёмных кубов не подменяет отношение плоских отрезков. Визуализация 30/25/20/8/9/5=97; урок 20/15/15/9/14/10/10/5=98.
+
+### cameras/clipping — 98/100
+
+camera-clipping: три куба глубины2/8/15, AABB Z [1.5,2.5]/[7.5,8.5]/[14.5,15.5], all → two → one → restored. Color mask counts [112781,3844,1364] → [0,3844,1364] → [0,3844,0] → initial, mesh enabled/identity по отчёту, near/far менялись без удаления. V038 Far10: дальний полностью исчезает; Far11: пересечение, частично виден; Near8.1: ближний полностью исчезает. DOM depthState подтверждает различие; лабораторный код не заявляет проверку боковых границ. Визуализация 30/25/20/8/9/5=97; урок 20/15/15/9/14/10/10/5=98.
+
+### cameras/universal и cameras/camera-controls — П ОК, С Д, В Ч
+
+CUR-051: в №257 оба независимых опыта завершились после движения/reset или input trials, но без успешного Tab/cleanup. Исправление 7d70d97 проверяется №258. Touch физического устройства не проверен, статус not-tested. Оценки не выставлены. F05 43/72, осталось 29; Cameras 7/9. Не объявлять весь CI №257 успешным; результаты приняты по индивидуальным успешно завершённым cases и четырём visual reports.
