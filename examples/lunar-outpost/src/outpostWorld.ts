@@ -1,4 +1,4 @@
-import {ArcRotateCamera,Color3,Color4,DirectionalLight,Engine,HemisphericLight,MeshBuilder,Scene,Space,SpotLight,StandardMaterial,Vector3} from '@babylonjs/core';
+import {ArcRotateCamera,Color3,Color4,DirectionalLight,Engine,HemisphericLight,Mesh,MeshBuilder,Ray,Scene,Space,SpotLight,StandardMaterial,Vector3} from '@babylonjs/core';
 import {defaults,layout,lighting,restingCenter,views,type Settings} from './outpostModel.ts';
 // Rendering inputs are attached only when a real canvas is supplied. NullEngine tests use the same factory.
 export function createOutpost(engine:Engine,canvas?:HTMLCanvasElement){
@@ -76,6 +76,23 @@ export function createOutpost(engine:Engine,canvas?:HTMLCanvasElement){
     current={...p};
   }
   setView(current.view);update(current);
-  return {scene,update,resetView(){setView(current.view);}};
+  const owned=scene.meshes.filter((m):m is Mesh=>m instanceof Mesh);
+  const geometries=owned.map(m=>m.geometry),materials=owned.map(m=>m.material),originalLights=[...scene.lights];
+  // Read-only observation for the embedded academy runtime. Standalone main
+  // does not invoke it; it does not affect the visual or interaction contract.
+  function auditSnapshot(){
+    door.computeWorldMatrix(true);
+    const rear=scene.getMeshByName('habitat-rear');
+    rear?.computeWorldMatrix(true);
+    const hit=scene.pickWithRay(new Ray(new Vector3(-3,1.3,-4),Vector3.Forward()),m=>m===door||m===rear);
+    return {identities:scene.meshes.length===owned.length&&owned.every((m,i)=>scene.meshes.includes(m)&&m.geometry===geometries[i]&&m.material===materials[i])&&scene.lights.length===originalLights.length&&originalLights.every(l=>scene.lights.includes(l)),
+      meshCount:scene.meshes.length,cameraCount:scene.cameras.length,lightCount:scene.lights.length,
+      camera:[camera.alpha,camera.beta,camera.radius],target:camera.target.asArray(),
+      light:[sun.intensity,fill.intensity,entrance.intensity],doorAngle:door.rotation.y,pivot:door.getAbsolutePivotPoint().asArray(),
+      apertureHit:hit?.pickedMesh?.name??null,beacon:beacon.isEnabled(),emissive:signal.emissiveColor.asArray(),
+      glassAlpha:glass.alpha,wire:structuralMaterials.map(m=>m.wireframe),terrainWire:rock.wireframe,
+      parts:owned.map(m=>({id:m.uniqueId,name:m.name,vertices:m.getTotalVertices(),indices:m.getTotalIndices(),position:m.position.asArray()}))};
+  }
+  return {scene,update,resetView(){setView(current.view);},auditLive:true,auditSnapshot};
  }catch(error){scene.dispose();throw error;}
 }

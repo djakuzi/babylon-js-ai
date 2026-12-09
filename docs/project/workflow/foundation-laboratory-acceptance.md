@@ -4,7 +4,7 @@ slug: /project/workflow/foundation-laboratory-acceptance
 
 # F07 — журнал индивидуальной приёмки лабораторий
 
-Текущая окончательная приёмка F07: 16/25. Не смешивать с F05 (уроки), F06 (визуальные места) или общим smoke test. Изменения статуса только после доказательств.
+Текущая окончательная приёмка F07: 17/25. Не смешивать с F05 (уроки), F06 (визуальные места) или общим smoke test. Изменения статуса только после доказательств.
 
 ## Метод и границы
 
@@ -40,9 +40,9 @@ CI [№282](https://github.com/djakuzi/babylon-js-ai/actions/runs/48344293854), 
 | alpha | Alpha Blend Lab | модель | ОК | ОК |
 | broken-scene | Broken Scene | GPU | ОК | Ч |
 | metrics | Metrics Lab | GPU | ОК | Ч |
-| relay | Relay Workshop | GPU | ОК | НП |
-| outpost | Lunar Outpost Reference | GPU | ОК | НП |
-| rubric | ProjectRubric | модель | ОК | НП |
+| relay | Relay Workshop | GPU | ОК | Ч |
+| outpost | Lunar Outpost Reference | GPU | ОК | Ч |
+| rubric | ProjectRubric | модель | ОК | ОК |
 
 ## Индивидуальный обзор — Introduction и две Engine & Scene модели
 
@@ -177,3 +177,22 @@ F07 12/25; F05 69/72 unchanged. CI №292 verify in_progress and №293 pending 
 - Space Explorer: nondefault Local yaw90 distance2 actual center(0;0;-2), retained at resized/restored buffer, reset origin. Pivot Lab: edge yaw90 center(-1;0;-1) pivot(-1;0;0), same before/after resize, reset both origin. Each 8 PNGs, gold pivot visible, edge-on silhouette intentionally narrow; prior world/local/hinge visual and numeric states retained. Both buffers454×341→340×341 and330×248→247×248, four release snapshots per lab. Accepted.
 
 Broken Scene and Metrics Lab: actual №292 rows both modes success, 8 generic releases 1/1 loops0, no errors. User-facing sources BrokenScene e2b0b570728b88a00ee6c417a81290bd440a82f2, MetricsLab 042df89b36584db93fc3738267f7cc4cd4f867cb, debugScene 20fff1417600a0ff9f0d6e4b3f620f4b37138944 before new instrumentation unchanged. Existing individually reviewed V061–V066 and independent QA №278/282 referenced in F05 ledger: all six diagnostic faults, actual depth and repair, journal/readability fixes CUR-054/055, 12 laboratory measurement series, baseline 3 Mesh/2443 vertices/13914 indices, 103 and203 with delta2400/3600 and4800/7200. F07 still requires active resize and per-load disposal evidence rather than generic cleanup alone. Added debugging-lab-audit.cjs: all six actual broken/repaired pairs, failed/accepted semantic check, independent view depth calculation from fixed camera and transformed box, resize while near-clipped and reset. Metrics adds opt-in actual extra Mesh construction/disposal observers and base references, 0→100→200→200 repeated→0, true resize, count/geometry and journal rows, repeat replaces row, reset preserves journal, explicit clear. Expected per-extra counters require builds-disposals=count; intermediate slider updates may coalesce so no fabricated exact total. Scene audit snapshot contains only numeric data, not raw objects; observer counters enabled only with audit flag. CJS syntax checked, no new TypeScript/browser confirmation. No claim measured memory or GPU timing. F07 16/25, 9 remain. F05 69/72; №293 and №294 not yet completed. 
+
+
+## F07 — concluding Relay Workshop, Lunar Outpost Reference, Project Rubric
+
+CI №282, SHA 830d6c945ff41df0bd5d6779a94d9328068e8378: read four visuals.json, no overflow/failure for V067–V074. Re-reviewed 76 actual relay canvas PNG (V067/069/070/071), 72 outpost canvas PNG (V072/073) and 20 rubric full-section PNG (V074) in contact sheets, 168 total; previous F05 mobile viewport/diagram/native detail review remains applicable. Source blob equality with fa24b632fb5d1d17a9ca7a02e38986d0b66f9387: RelayWorkshop 7ed5a44a551f2fbfe8119d153a594ca984e3840a, practiceScene 328966a61bed93c1488ee8282e860ced64e987cc, practiceModel 4b6eadfe067a1f1b11a14cd80dfcb3c3affacee8, OutpostLab 4d5acd163296f4cef481e3e4c93abd740e64ab43, ProjectRubric 194f5bba69043890f67e406ce8ff5edd325fbb78, outpostWorld 8d5fca76f553c3dc670d4698b46d79102f38f28c, outpostModel 1e160ee34ed89354d167c4f552ecee8fb6adf364. №292 labs artifact 16317277544: all six rows success; two actual releases per GPU row, 8 total, Scene/Engine 1/1, loops/scenes0, no errors; both viewports buffers454×341/330×248. Rubric has no Canvas; reset intentionally excluded.
+
+### Project Rubric — accepted within F07
+
+Actual V074 browser steps in all four visual modes: all seven ratings2 gives100, geometry0 gives80 and critical fail, critical-only with light/material0 gives80 and numeric pass, evidence string and ratings persist after reload, report contains explicit distinction from technical acceptance, storage removed by test then reload returns0. Main browser test also checks 92.5 with transforms partial fails. UI controls are disabled until hydration, decode validates known 0/1/2 ratings, useEffect catches storage read/write errors; no automatic course-level completion. Full mobile form long but prior mobile viewport evidence confirmed readable status and draft; horizontal code scroll expected. Accept core model/pedagogy, no GPU ownership applicable. Actual clipboard API success/failure, corrupted/unavailable storage, keyboard and focus polish remain F08 UI/UX gates; do not claim those tested or technically accept independent project here.
+
+### Relay Workshop — partial
+
+Four prior visual modes show architecture5/7→7/7→6/7→5/7, presentation1/4→3/4→4/4→1/4, composition1/4→4/4→3/4→1/4, reproduction2/14→8→10→14→14→2. Reference and work preserved, geometry and light changes evident; dark/large initial view intentionally broken, roof gap and narrow mobile facade require numeric labels. Previous F05 independent implementation evidence is separate. Added actual Mesh/Geometry/material identity, world AABB, camera and light state observations in shared practiceScene; 7 states on reproduction route (initial, geometry, reference, work restored, solved, active resize/restored, reset). Uses real completed frames, validates actual contact and geometry, exact state roundtrip plus disabled controls, same solved/reference state, score14/14 and no mesh replacement. Existing generic two release checks retained. Other pedagogical modes remain covered by earlier four-mode visual audit, not independent lifecycle tests for each route. No actual new execution yet.
+
+### Lunar Outpost Reference — partial
+
+V072/073 each 5 cycles in all four modes. Day/night and beacon distinguishable, full-station front/top door occupies small area, roof hides part of open panel; prior F05 review quantified this. Shared reference has hollow module and actual pivot, different geometry from independent student submission. Added canonical outpostWorld optional auditSnapshot (standalone main does not invoke it), same read-only completed-frame telemetry used only by embedded SceneCanvas opt-in. Actual identity, Mesh count (47 expected by source enumeration), camera presets, light intensities, fixed pivot, selective ray through doorway (only airlock and habitat-rear predicate, not a full collision or clearance test), beacon and glass/wire/material state. 9 representative states on Brief route, active wire/night resize and reset, generic two releases retained. No actual new execution yet; independent Outpost dev/bootstrap and review gate remain F05.
+
+F07 17/25, all 25 individual reviews initiated, remaining eight GPU labs partial pending actual new CI: camera projection/navigation, light/material, broken/metrics, relay/outpost. F05 69/72; Architecture/Build/Review still open. №292 main browser and standalone preview steps success, independent exercise step in_progress at recheck; №293/294/295 not completed. New CJS syntax checked only, TypeScript and Playwright pending. F06/F08/F09 open. No release claimed.

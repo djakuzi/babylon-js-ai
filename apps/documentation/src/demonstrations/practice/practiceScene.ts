@@ -1,4 +1,4 @@
-import {ArcRotateCamera,Camera,Color3,Color4,DirectionalLight,HemisphericLight,MeshBuilder,Scene,StandardMaterial,Vector3} from '@babylonjs/core';
+import {ArcRotateCamera,Camera,Color3,Color4,DirectionalLight,HemisphericLight,Mesh,MeshBuilder,Scene,StandardMaterial,Vector3} from '@babylonjs/core';
 import type {SceneFactory} from '../../runtime/sceneContract';
 import {geometry,relayDimensions,relayView,type Parameters} from '../../generated/labs/practice/practiceModel';
 export const createPracticeScene:SceneFactory<Parameters>=(engine)=>{
@@ -25,7 +25,17 @@ export const createPracticeScene:SceneFactory<Parameters>=(engine)=>{
   const grid:Vector3[][]=[];
   for(let i=-6;i<=6;i++)grid.push([new Vector3(i,0,-6),new Vector3(i,0,6)],[new Vector3(-6,0,i),new Vector3(6,0,i)]);
   MeshBuilder.CreateLineSystem('grid',{lines:grid},scene).color=new Color3(.24,.34,.43);
-  return {scene,update(p){
+  const owned=scene.meshes.filter((m):m is Mesh=>m instanceof Mesh);
+  const geometries=owned.map(m=>m.geometry),materials=owned.map(m=>m.material);
+  function auditSnapshot(){
+    return {identities:scene.meshes.length===owned.length&&owned.every((m,i)=>scene.meshes.includes(m)&&m.geometry===geometries[i]&&m.material===materials[i]),
+      meshCount:scene.meshes.length,lightCount:scene.lights.length,cameraCount:scene.cameras.length,
+      camera:[camera.alpha,camera.beta,camera.radius],target:camera.target.asArray(),fov:camera.fov,input:camera.inputs.attachedToElement,
+      light:[key.intensity,fill.intensity],direction:key.direction.asArray(),bodyColor:bodyMaterial.diffuseColor.asArray(),
+      parts:owned.filter(m=>m.name!=='grid').map(m=>{m.computeWorldMatrix(true);const b=m.getBoundingInfo().boundingBox;
+        return {id:m.uniqueId,name:m.name,min:b.minimumWorld.asArray(),max:b.maximumWorld.asArray(),enabled:m.isEnabled(),vertices:m.getTotalVertices(),indices:m.getTotalIndices()};})};
+  }
+  return {scene,auditLive:true,auditSnapshot,update(p){
     const g=geometry(p);base.scaling.x=p.baseWidth/d.base.width;body.position.y=g.bodyY;roof.scaling.x=roof.scaling.z=p.roofWidth/d.roof.width;roof.position.y=p.roofY;
     tower.scaling.y=p.towerHeight/d.tower.height;tower.position.set(p.towerX,g.towerY,0);beacon.position.set(p.towerX,g.beaconY,0);beacon.setEnabled(p.beacon);
     bodyMaterial.diffuseColor=Color3.FromHexString(p.bodyColor);
