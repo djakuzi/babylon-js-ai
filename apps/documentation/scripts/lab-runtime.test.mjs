@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { shouldRender } from '../src/runtime/renderGate.ts';
+import { latestIntersection, shouldRender } from '../src/runtime/renderGate.ts';
 import { defaults, changeAxis, radians, transformValues, codeFor } from '../../../labs/transform/parameters.ts';
 
 test('render gate requires active visible scene and page', () => {
@@ -46,4 +46,17 @@ test('cleanup scope is independent for a restarted scene',()=>{
  const a=createCleanupScope(),b=createCleanupScope();let disposed=0;
  a.close([()=>disposed++]);a.close([()=>disposed++]);b.close([()=>disposed++]);
  assert.equal(disposed,2);
+});
+
+
+test('visibility uses the latest queued transition of the same canvas',()=>{
+ for(const previous of [false,true]){
+  assert.equal(latestIntersection([],previous),previous);
+  for(const states of [[true],[false],[false,true],[true,false],[true,false,true],[false,true,false]]){
+   const intersecting=latestIntersection(states.map(isIntersecting=>({isIntersecting})),previous);
+   assert.equal(intersecting,states[states.length-1]);
+   assert.equal(shouldRender({active:true,intersecting,documentVisible:true}),states[states.length-1]);
+   assert.equal(shouldRender({active:true,intersecting,documentVisible:false}),false);
+  }
+ }
 });

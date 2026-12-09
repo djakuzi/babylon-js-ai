@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Engine } from '@babylonjs/core';
 import type { LabScene, SceneLoader } from '../../runtime/sceneContract';
-import { shouldRender } from '../../runtime/renderGate';
+import { latestIntersection, shouldRender } from '../../runtime/renderGate';
 import { createCleanupScope } from '../../runtime/cleanupScope';
 
 type Props<P> = {
@@ -192,8 +192,8 @@ export default function SceneCanvas<P>({ parameters, loadScene, resetVersion, la
         lab = createScene(engine, canvas);
         if(!contextLost)lab.update(latest.current);
         if (typeof IntersectionObserver !== 'undefined') {
-          observer = new IntersectionObserver(([entry]) => {
-            intersecting = Boolean(entry?.isIntersecting);
+          observer = new IntersectionObserver(entries => {
+            intersecting = latestIntersection(entries,intersecting);
             sync();
           }, { threshold: 0 });
           observer.observe(canvas);

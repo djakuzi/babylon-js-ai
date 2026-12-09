@@ -1,4 +1,6 @@
 export type FirstSceneParameters = { mesh: boolean; light: boolean; size: number; background: 'night' | 'day' };
+// Fixed camera for comparing the entire size range in Scene Builder.
+export const firstSceneTeachingView={alpha:-Math.PI/3,beta:Math.PI/3,radius:7.5,fov:.8};
 export function defaults(): FirstSceneParameters {
   return { mesh: true, light: true, size: 1.5, background: 'night' };
 }

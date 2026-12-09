@@ -1,10 +1,17 @@
-import { Color4, Vector3 } from '@babylonjs/core';
+import { Camera, Color4, Vector3 } from '@babylonjs/core';
 import type { SceneFactory } from '../../runtime/sceneContract';
 import { createWorld } from '../../generated/reference/first-scene/world';
-import { sizeScale, type FirstSceneParameters } from '../../generated/labs/first-scene/parameters';
+import { firstSceneTeachingView, sizeScale, type FirstSceneParameters } from '../../generated/labs/first-scene/parameters';
 
 export const createFirstScene: SceneFactory<FirstSceneParameters> = (engine, canvas) => {
   const { scene, camera, light, mesh } = createWorld(engine, canvas);
+  // Use one view for all sizes, including the maximum 3-unit cube.
+  const view=firstSceneTeachingView;
+  camera.fovMode=Camera.FOVMODE_VERTICAL_FIXED;
+  camera.fov=view.fov;
+  camera.alpha=view.alpha;
+  camera.beta=view.beta;
+  camera.radius=view.radius;
   return {
     scene,
     update(p) {
@@ -17,9 +24,9 @@ export const createFirstScene: SceneFactory<FirstSceneParameters> = (engine, can
     },
     resetView() {
       camera.setTarget(Vector3.Zero());
-      camera.alpha = -Math.PI / 3;
-      camera.beta = Math.PI / 3;
-      camera.radius = 5;
+      camera.alpha = view.alpha;
+      camera.beta = view.beta;
+      camera.radius = view.radius;
       camera.inertialAlphaOffset = 0;
       camera.inertialBetaOffset = 0;
       camera.inertialRadiusOffset = 0;

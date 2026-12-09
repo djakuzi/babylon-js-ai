@@ -234,3 +234,18 @@ test('introduction: a scene factory uses the supplied engine without creating a 
   assert.equal(engine.scenes.length,1);
  }finally{try{scene?.dispose();}finally{engine.dispose();}}
 });
+
+
+test('handedness lesson: selecting RH does not rewrite a Vector3 or its mesh coordinates',()=>withScene(scene=>{
+ assert.equal(scene.useRightHandedSystem,false);
+ const pLH=new Vector3(2,1,3);
+ const pRH=new Vector3(pLH.x,pLH.y,-pLH.z);
+ assert.deepEqual(pLH.asArray(),[2,1,3]);assert.deepEqual(pRH.asArray(),[2,1,-3]);
+ scene.useRightHandedSystem=true;
+ const mesh=MeshBuilder.CreateBox('point',{},scene);
+ mesh.position.copyFrom(pRH);
+ mesh.computeWorldMatrix(true);
+ assert.equal(scene.useRightHandedSystem,true);
+ assert.deepEqual(mesh.position.asArray(),[2,1,-3]);
+ assert.deepEqual(mesh.getAbsolutePosition().asArray(),[2,1,-3]);
+}));
