@@ -399,4 +399,39 @@ function cameraBoundsVariants(data){
  return [ortho,clipping];
 }
 
-module.exports={variants,substitute,engineSceneVariants,mathematicsVariants,geometryVariants,transformationVariants,cameraProjectionVariants,cameraBoundsVariants};
+
+// Independent fixed camera and target exercises; no NavigationLab dependency.
+function cameraViewVariants(data){
+ const base=data.cases.find(c=>c.id==='dev-baseline');assert.ok(base);
+ function exercise(id,body,buttons){
+  let main=substitute(base.main,"import { Engine }","import { Engine, UniversalCamera, Vector3, MeshBuilder, StandardMaterial, Color3 }");
+  main=substitute(main,'let disposed = false;','let disposed = false;\nconst viewAbort=new AbortController();\nlet ownEvents=0,sceneDisposals=0,engineDisposals=0;\nscene.onDisposeObservable.add(()=>{sceneDisposals++;});engine.onDisposeObservable.add(()=>{engineDisposals++;});\n'+body);
+  main=substitute(main,"  window.removeEventListener('resize', resize);","  viewAbort.abort();\n  window.removeEventListener('resize', resize);");
+  main=substitute(main,"  window.addEventListener('resize', resize);","  for (const [id,action] of Object.entries(viewActions)) {\n    const button=document.getElementById('qa-'+id);if(!button)throw new Error('Missing view control '+id);\n    button.addEventListener('click',()=>{ownEvents++;action();},{signal:viewAbort.signal});\n  }\n  window.addEventListener('resize', resize);");
+  main+='\nObject.assign(window,{__qaViewLifecycle:()=>({ownEvents,sceneDisposals,engineDisposals,disposed,loops:engine.activeRenderLoops.length})});\n';
+  const html=substitute(base.html,'<canvas id="renderCanvas"','<div aria-label="Fixed view exercise controls">'+buttons.map(([key,label])=>'<button id="qa-'+key+'">'+label+'</button>').join('')+'</div>\n<canvas style="height:650px" id="renderCanvas"');
+  return {...base,id,main,html};
+ }
+ const fixed=exercise('camera-fixed-views',[
+  'const original=world.camera;original.detachControl();',
+  'const second=new UniversalCamera("second-camera",new Vector3(5,3,-5),scene);second.setTarget(Vector3.Zero());second.detachControl();scene.activeCamera=original;',
+  'const marker=MeshBuilder.CreateBox("asymmetric-marker",{size:.65},scene);marker.position.set(1.3,-.25,.25);const accent=new StandardMaterial("accent",scene);accent.diffuseColor=new Color3(1,.35,.08);marker.material=accent;',
+  'const activate=(next:typeof original|typeof second)=>{original.detachControl();second.detachControl();scene.activeCamera=next;};',
+  'const viewActions:Record<string,()=>void>={first:()=>activate(original),second:()=>activate(second),restoreInput:()=>{activate(original);original.attachControl(canvas,true);},close:()=>dispose()};',
+  'Object.assign(window,{__qaCameraView:()=>{const active=scene.activeCamera!;const view=active.getViewMatrix(true);return {active:active.name,position:active.position.asArray(),view:view.asArray(),forward:active.getForwardRay().direction.asArray(),cameras:scene.cameras.length,scenes:engine.scenes.length,loops:engine.activeRenderLoops.length,originalPresent:scene.cameras.includes(original),secondPresent:scene.cameras.includes(second),originalActive:active===original,secondActive:active===second};}});'
+ ].join('\n'),[['first','Original view'],['second','Second view'],['restoreInput','Restore original input'],['close','Dispose']]);
+ const target=exercise('camera-target',[
+  'world.mesh.dispose();world.camera.dispose();',
+  'const camera=new UniversalCamera("camera",new Vector3(0,2,-8),scene);camera.detachControl();scene.activeCamera=camera;',
+  'const stations=[new Vector3(-2,0,0),new Vector3(2,0,0)];',
+  'stations.forEach((position,i)=>{const mesh=MeshBuilder.CreateBox("station-"+i,{size:1.5},scene);mesh.position.copyFrom(position);const material=new StandardMaterial("station-"+i+"-surface",scene);material.diffuseColor=i===0?new Color3(.22,.72,.63):new Color3(1,.35,.08);mesh.material=material;});',
+  'let selected=0;',
+  'const aim=(index:number)=>{selected=index;camera.setTarget(stations[index]);camera.getViewMatrix(true);console.log("QA target "+JSON.stringify({direction:stations[index].subtract(camera.position).asArray(),position:camera.position.asArray()}));};',
+  'aim(0);',
+  'const viewActions:Record<string,()=>void>={left:()=>aim(0),right:()=>aim(1),close:()=>dispose()};',
+  'Object.assign(window,{__qaCameraView:()=>({selected,position:camera.position.asArray(),target:stations[selected].asArray(),forward:camera.getForwardRay().direction.asArray(),view:camera.getViewMatrix(true).asArray(),cameras:scene.cameras.length,scenes:engine.scenes.length,loops:engine.activeRenderLoops.length,originalActive:scene.activeCamera===camera})});'
+ ].join('\n'),[['left','Left station'],['right','Right station'],['close','Dispose']]);
+ return [fixed,target];
+}
+
+module.exports={variants,substitute,engineSceneVariants,mathematicsVariants,geometryVariants,transformationVariants,cameraProjectionVariants,cameraBoundsVariants,cameraViewVariants};

@@ -11,7 +11,7 @@ const source=path.resolve(__dirname,'../../../examples/first-scene');
 const output=path.resolve(process.env.QA_DIR||'test-results/qa');
 const artifact=path.resolve(process.env.STANDALONE_DIR||'.');
 
-const {variants,substitute,engineSceneVariants,mathematicsVariants,geometryVariants,transformationVariants,cameraProjectionVariants,cameraBoundsVariants}=require('./getting-started-fixtures.cjs');
+const {variants,substitute,engineSceneVariants,mathematicsVariants,geometryVariants,transformationVariants,cameraProjectionVariants,cameraBoundsVariants,cameraViewVariants}=require('./getting-started-fixtures.cjs');
 async function prepare(root,data){
  await fs.writeFile(path.join(root,'package.json'),data.packageJson);
  await fs.symlink(path.join(source,'node_modules'),path.join(root,'node_modules'),'dir');
@@ -59,7 +59,7 @@ async function main(){
  const identity=JSON.parse(await fs.readFile(path.join(artifact,'release-info.json'),'utf8'));
  if(process.env.GITHUB_SHA)assert.equal(identity.sha,process.env.GITHUB_SHA);
  const data=await variants(),root=await fs.mkdtemp(path.join(os.tmpdir(),'academy-getting-started-'));
- data.cases.push(...engineSceneVariants(data),...mathematicsVariants(data),...geometryVariants(data),...transformationVariants(data),...cameraProjectionVariants(data),...cameraBoundsVariants(data));
+ data.cases.push(...engineSceneVariants(data),...mathematicsVariants(data),...geometryVariants(data),...transformationVariants(data),...cameraProjectionVariants(data),...cameraBoundsVariants(data),...cameraViewVariants(data));
  const report={sha:identity.sha,node:process.version,npm:execFileSync('npm',['--version'],{encoding:'utf8'}).trim(),cases:[]};
  let browser,server,previewServer;
  try{
@@ -187,6 +187,47 @@ async function main(){
         await click(button);const actual=(await math()).rotation;close(actual,expected);row.angles.push({button,actual});await capture('angle-'+row.angles.length);
        }
       }
+     }else if(c.id==='camera-fixed-views'||c.id==='camera-target'){
+      const waitFrames=async()=>{const f=(await read()).frames;await page.waitForFunction(f=>window.__qaReadScene().frames>=f+3,f);};
+      const click=async id=>{await page.locator('#qa-'+id).click();await waitFrames();};
+      const view=()=>page.evaluate(()=>window.__qaCameraView());
+      const capture=async name=>{const frame=await sample(page,canvas,c.id+'-'+name+'.png',bg);row.files.push(frame);return frame;};
+      const verifyWorld=async()=>{const s=await read();assert.deepEqual(s.meshes,state.meshes);assert.equal(s.engine.scenes,1);};
+      const unchangedByDrag=async before=>{await drag(page,canvas);await waitFrames();await page.waitForTimeout(300);const after=await view();vector(after.position,before.position);vector(after.forward,before.forward);vector(after.view,before.view);await verifyWorld();};
+      row.views=[];
+      if(c.id==='camera-fixed-views'){
+       let first,second,firstFile,secondFile;
+       for(const [i,id] of ['first','second','first','second','first','second'].entries()){
+        await click(id);const v=await view();
+        assert.equal(v.active,id==='first'?'camera':'second-camera');assert.equal(v.originalActive,id==='first');assert.equal(v.secondActive,id==='second');assert.equal(v.cameras,2);assert.equal(v.scenes,1);assert.equal(v.loops,1);assert.equal(v.originalPresent,true);assert.equal(v.secondPresent,true);
+        await verifyWorld();
+        if(id==='second'){vector(v.position,[5,3,-5]);const len=Math.sqrt(59);vector(v.forward,[-5/len,-3/len,5/len]);}
+        const frame=await capture(i+'-'+id);
+        if(id==='first'){if(first){vector(v.view,first.view);}else{first=v;firstFile=frame.file;await unchangedByDrag(v);}}
+        else{if(second){vector(v.view,second.view);}else{second=v;secondFile=frame.file;await unchangedByDrag(v);}}
+        row.views.push({id,...v});
+       }
+       assert.notDeepEqual(first.view,second.view);
+       assert.notDeepEqual(await fs.readFile(path.join(output,firstFile)),await fs.readFile(path.join(output,secondFile)),'Fixed viewpoints must have distinguishable images');
+       await click('restoreInput');const before=await view();assert.equal(before.originalActive,true);
+       await drag(page,canvas);await page.waitForFunction(p=>{const v=window.__qaCameraView().position;return Math.hypot(...v.map((x,i)=>x-p[i]))>.01;},before.position);
+       await verifyWorld();row.inputRestored={before,after:await view()};await capture('input-restored');
+      }else{
+       for(const [i,id] of ['left','right','left'].entries()){
+        await click(id);const v=await view(),x=id==='left'?-2:2;
+        assert.equal(v.selected,id==='left'?0:1);vector(v.position,[0,2,-8]);vector(v.target,[x,0,0]);vector(v.forward,[x/Math.sqrt(72),-2/Math.sqrt(72),8/Math.sqrt(72)]);
+        assert.equal(v.cameras,1);assert.equal(v.scenes,1);assert.equal(v.loops,1);assert.equal(v.originalActive,true);await verifyWorld();
+        assert.ok(row.console.includes('QA target '+JSON.stringify({direction:[x,-2,8],position:[0,2,-8]})));
+        row.views.push({id,...v});await capture(i+'-'+id);await unchangedByDrag(v);
+       }
+       assert.notDeepEqual(row.views[0].view,row.views[1].view);vector(row.views[0].view,row.views[2].view);
+      }
+      const lifecycle=()=>page.evaluate(()=>window.__qaViewLifecycle());
+      await page.locator('#qa-close').click();const closed=await lifecycle();
+      assert.equal(closed.disposed,true);assert.equal(closed.sceneDisposals,1);assert.equal(closed.engineDisposals,1);assert.equal(closed.loops,0);
+      await page.locator('#qa-close').click();await page.locator(c.id==='camera-fixed-views'?'#qa-first':'#qa-left').click();
+      await page.waitForTimeout(300);assert.deepEqual(await lifecycle(),closed);
+      row.disposeEvidence={closed,after:await lifecycle()};
      }else if(c.id==='camera-orthographic'||c.id==='camera-clipping'){
       const waitFrames=async()=>{const f=(await read()).frames;await page.waitForFunction(f=>window.__qaReadScene().frames>=f+3,f);};
       const click=async id=>{await page.locator('#qa-'+id).click();await waitFrames();};

@@ -344,7 +344,7 @@ async function auditVisuals(browser,address,output){
        (row.pivotMarkerEvidence??=[]).push({file:name,goldPixels});
        assert.ok(goldPixels>=5,'Expected visible gold pivot marker in rendered PNG');
       }
-      if(item.id==='BEG-V040'){
+      if(['BEG-V039','BEG-V040'].includes(item.id)){
        // Separate the two diffuse cube colors from the blue-gray grid.
        // Count the original PNG pixels, never the projected model or DOM rectangle.
        const measured=await page.evaluate(async data=>{
@@ -360,7 +360,8 @@ async function auditVisuals(browser,address,output){
         }
         return {width:image.width,height:image.height,objects:bounds.map(b=>({...b,width:b.count?b.maxX-b.minX+1:0,height:b.count?b.maxY-b.minY+1:0}))};
        },png.toString('base64'));
-       (row.orthographicPixels??=[]).push({file:name,...measured});
+       const evidence=item.id==='BEG-V040'?'orthographicPixels':'fovPixels';
+       (row[evidence]??=[]).push({file:name,...measured});
       }
       row.files.push(name);
      };
@@ -376,7 +377,7 @@ async function auditVisuals(browser,address,output){
       // Long static sections can contain the sticky navbar in an element screenshot.
       // Keep a genuine viewport image with the navbar, then capture the full section
       // at document scroll origin. No CSS override and no hidden navigation.
-      const staticEvidence=fixedDiagram||['BEG-V006','BEG-V009','BEG-V010','BEG-V012','BEG-V013','BEG-V014','BEG-V015','BEG-V016','BEG-V019','BEG-V020','BEG-V021','BEG-V022','BEG-V023','BEG-V024','BEG-V025','BEG-V026','BEG-V027','BEG-V028','BEG-V029','BEG-V030','BEG-V031','BEG-V032','BEG-V033','BEG-V034','BEG-V040'].includes(item.id)||(mode.name.startsWith('mobile')&&['BEG-V001','BEG-V004','BEG-V011','BEG-V016','BEG-V026','BEG-V028','BEG-V052','BEG-V074'].includes(item.id));
+      const staticEvidence=fixedDiagram||['BEG-V006','BEG-V009','BEG-V010','BEG-V012','BEG-V013','BEG-V014','BEG-V015','BEG-V016','BEG-V019','BEG-V020','BEG-V021','BEG-V022','BEG-V023','BEG-V024','BEG-V025','BEG-V026','BEG-V027','BEG-V028','BEG-V029','BEG-V030','BEG-V031','BEG-V032','BEG-V033','BEG-V034','BEG-V039','BEG-V040'].includes(item.id)||(mode.name.startsWith('mobile')&&['BEG-V001','BEG-V004','BEG-V011','BEG-V016','BEG-V026','BEG-V028','BEG-V052','BEG-V074'].includes(item.id));
       if(staticEvidence){
        await lab.evaluate(el=>{
         const nav=document.querySelector('.navbar');
@@ -731,14 +732,27 @@ async function auditVisuals(browser,address,output){
        assert.deepEqual(restored.objects,initial.objects);
       }else if(item.id==='BEG-V039'){
        const fractions=lab.locator('.academy-stat-grid > div').filter({hasText:'доля высоты плоского отрезка'});
-       for(const fov of [30,90]){
+       const heights=[];
+       for(const fov of [35,55,90,30]){
         await setSlider('FOV (°)',fov);
         for(const [index,depth] of [7,11].entries()){
          const expected=(150/(2*depth*Math.tan(fov*Math.PI/360))).toFixed(1)+'%';
          assert.equal(await fractions.nth(index).locator('strong').innerText(),expected);
         }
         await settle();await capture('fov-'+fov);
+        const shot=row.fovPixels.at(-1);assert.ok(shot.file.endsWith('-fov-'+fov+'-canvas.png'));
+        assert.ok(shot.width/shot.height>1.3&&shot.width/shot.height<1.4);
+        for(const [i,b] of shot.objects.entries()){
+         assert.ok(b.count>100);assert.ok(b.minY>0&&b.maxY<shot.height-1);
+         if(fov===30&&i===0)assert.ok(b.minX<=2,'Expected visible side clipping of near cube');
+         else assert.ok(b.minX>2&&b.maxX<shot.width-3,'Unexpected side clipping');
+        }
+        if(fov!==30)heights.push(shot.objects.map(b=>b.height));
        }
+       for(let i=0;i<2;i++)assert.ok(heights[0][i]>heights[1][i]&&heights[1][i]>heights[2][i]);
+       await lab.getByRole('button',{name:'Сброс',exact:true}).click();
+       await settle();await capture('reset');
+       assert.deepEqual(row.fovPixels.at(-1).objects,row.fovPixels.find(s=>s.file.endsWith('-fov-55-canvas.png')).objects);
       }else if(item.id==='BEG-V043'){
        const distance=lab.locator('.academy-stat-grid > div').filter({hasText:'Расстояние до target'}).locator('strong');
        const angle=lab.locator('.academy-stat-grid > div').filter({hasText:'Отклонение взгляда от +Z'}).locator('strong');
