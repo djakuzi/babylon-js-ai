@@ -9,15 +9,27 @@ const contrast=(a,b)=>{
  const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);
 };
 async function measure(locator,name){
- const c=await locator.evaluate(el=>{
+ const c=await locator.evaluate(async el=>{
+  // Sample the settled state, not the middle of a finite CSS transition.
+  await Promise.all(el.getAnimations().filter(a=>Number.isFinite(a.effect?.getComputedTiming().endTime)).map(a=>a.finished.catch(()=>{})));
   const fg=getComputedStyle(el).color;
-  let bg=null;
+  let bg=null,backgroundSource='ancestor';
   for(let n=el;n;n=n.parentElement){
    const style=getComputedStyle(n),color=style.backgroundColor;
    if(style.backgroundImage!=='none')throw Error('Gradient/image background: '+style.backgroundImage);
    if(color!=='rgba(0, 0, 0, 0)'&&color!=='transparent'){bg=color;break;}
   }
-  return {fg,bg};
+  // A fully transparent ancestry exposes the document canvas in this
+  // normal (non-transparent) browser context. Resolve the CSS system color
+  // in the actual root color scheme instead of hard-coding white or black.
+  if(bg===null){
+   const probe=document.createElement('span');
+   probe.style.cssText='position:fixed;visibility:hidden;pointer-events:none;color:Canvas';
+   document.documentElement.appendChild(probe);
+   try{bg=getComputedStyle(probe).color; backgroundSource='document-canvas';}
+   finally{probe.remove();}
+  }
+  return {fg,bg,backgroundSource};
  });
  const rgb=value=>{const match=value?.match(/^rgb\((\d+), (\d+), (\d+)\)$/);assert.ok(match,'Expected opaque RGB: '+value);return match.slice(1).map(Number);};
  const ratio=contrast(rgb(c.fg),rgb(c.bg));assert.ok(ratio>=4.5,name+' contrast '+ratio);
@@ -169,4 +181,4 @@ async function auditUiLabs(browser,address,output){
  }
  assert.equal(report.rows.filter(r=>r.success&&r.states.length===14).length,4,'Four lab UI scenarios with all 14 states required');
 }
-module.exports={auditUiLabs,contrast};
+module.exports={auditUiLabs,contrast,measure};

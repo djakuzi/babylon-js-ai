@@ -2,6 +2,7 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs/promises');
 const path=require('node:path');
+const {measure}=require('./ui-lab-audit.cjs');
 const registry=require('../../../curriculum/beginner/registry.json');
 const lessons=registry.modules.flatMap(m=>m.lessons),available=lessons.filter(l=>l.status!=='planned');
 const levelTitle=require('../../../curriculum/levels.json').levels.find(l=>l.id===registry.level).title.toUpperCase();
@@ -47,7 +48,7 @@ async function auditUiLessons(browser,address,output){
   let blocked;
   const page=await context.newPage(),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
-  const row={mode:name,states:[],errors};report.rows.push(row);
+  const row={mode:name,states:[],contrast:[],routeFocus:{},errors};report.rows.push(row);
   const go=async(p,id)=>{
    assert.equal((await p.goto(address+route(id),{waitUntil:'load',timeout:45000})).status(),200);
    await p.waitForFunction(t=>document.documentElement.dataset.theme===t,theme);
@@ -64,6 +65,19 @@ async function auditUiLessons(browser,address,output){
   };
   const focus=async locator=>{await locator.focus();assert.equal(await locator.evaluate(el=>el===document.activeElement),true);};
   const activate=async locator=>{await focus(locator);await locator.press('Enter');};
+  const checkRouteFocus=async(p,label)=>{
+   const selector='a[href="#__docusaurus_skipToContent_fallback"]';
+   const skip=p.locator(selector);
+   await p.waitForFunction(sel=>{const a=document.querySelector(sel);return !!a&&document.activeElement===a.parentElement;},selector,{timeout:10000});
+   await p.keyboard.press('Tab');
+   assert.equal(await skip.evaluate(a=>a===document.activeElement),true,label+' skip link must be next in Tab order');
+   await p.waitForFunction(sel=>{const a=document.querySelector(sel);if(!a)return false;const r=a.getBoundingClientRect();return r.width>0&&r.height>0&&r.left>=0&&r.top>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1;},selector,{timeout:5000});
+   assert.equal(await skip.evaluate(a=>a.matches(':focus-visible')),true,label+' skip link keyboard focus');
+   const file=name+'-lesson-focus-'+label+'.png';await p.screenshot({path:path.join(output,file),animations:'disabled'});
+   await p.keyboard.press('Enter');
+   await p.waitForFunction(()=>document.activeElement===document.querySelector('main:first-of-type'),null,{timeout:10000});
+   row.routeFocus[label]={region:true,skip:true,inViewport:true,main:true,file};
+  };
   const nav=p=>p.getByRole('navigation',{name:'Последовательность курса',exact:true});
   const select=p=>p.getByLabel('Ваш результат',{exact:true});
   const progress=p=>p.getByRole('progressbar',{name:'Практический прогресс Beginner'});
@@ -77,6 +91,8 @@ async function auditUiLessons(browser,address,output){
    if(report.sha)assert.equal(sha,report.sha);else report.sha=sha;
    await go(page,first.id);await auditLessonLinks(page,first.id,address);
    await capture(page,'reading');
+   await select(page).and(page.locator('select:enabled')).waitFor({state:'visible',timeout:15000});
+   row.contrast.push(await measure(nav(page).locator('.academy-kicker'),'lesson ordinal'),await measure(nav(page).locator('a strong').first(),'lesson navigation title'),await measure(nav(page).locator('a small').first(),'lesson navigation label'),await measure(select(page),'progress select'));
    const article=page.locator('.theme-doc-markdown');
    const table=article.locator('table').first();await table.waitFor();
    assert.equal(await table.locator('thead th').count(),3);assert.equal(await table.locator('tbody tr').count(),3);
@@ -94,6 +110,7 @@ async function auditUiLessons(browser,address,output){
    const choose=async(i,text)=>{const radio=groups.nth(i).getByRole('radio',{name:text,exact:true});await focus(radio);await radio.press('Space');assert.equal(await radio.isChecked(),true);};
    await choose(0,'Координаты всех вершин');assert.equal(await submit.isDisabled(),true);
    await choose(1,'Описания трёх точек');assert.equal(await submit.isEnabled(),true);
+   row.contrast.push(await measure(quiz.locator('.academy-option').first(),'quiz option'),await measure(submit,'enabled quiz submit'));
    await activate(submit);
    const result=quiz.getByRole('status').filter({hasText:'Результат:'});
    await result.filter({hasText:'Результат: 1 из 2'}).waitFor();
@@ -101,6 +118,7 @@ async function auditUiLessons(browser,address,output){
    assert.equal(await quiz.locator('input[type=radio]:disabled').count(),6);
    assert.equal(await groups.nth(0).getByRole('status').innerText().then(s=>s.startsWith('Неверно.')),true);
    assert.equal(await groups.nth(1).getByRole('status').innerText().then(s=>s.startsWith('Верно.')),true);
+   row.contrast.push(await measure(result,'quiz result'));
    await capture(page,'quiz-mixed',result);
    await activate(retry);
    await page.waitForFunction(()=>document.activeElement===document.querySelector('[aria-label="Самопроверка"] input[type=radio]'));
@@ -124,12 +142,12 @@ async function auditUiLessons(browser,address,output){
    await select(page).selectOption('');await applied(other,0);assert.deepEqual(await read(page),{});
    await other.close();
    await activate(nav(page).getByRole('link',{name:/Следующий урок/}));
-   await page.waitForURL('**/'+second.id+'/');await auditLessonLinks(page,second.id,address);
+   await page.waitForURL('**/'+second.id+'/');await auditLessonLinks(page,second.id,address);await checkRouteFocus(page,'next');
    await capture(page,'next',page.getByRole('region',{name:'Результаты и зависимости'}));
    await activate(nav(page).getByRole('link',{name:/Предыдущий урок/}));await page.waitForURL('**/'+first.id+'/');
-   await auditLessonLinks(page,first.id,address);
+   await auditLessonLinks(page,first.id,address);await checkRouteFocus(page,'previous');
    await go(page,last.id);await auditLessonLinks(page,last.id,address);await capture(page,'last-nav',nav(page));
-   await activate(nav(page).getByRole('link',{name:/Дорожная карта/}));await page.waitForURL('**/roadmap/');
+   await activate(nav(page).getByRole('link',{name:/Дорожная карта/}));await page.waitForURL('**/roadmap/');await checkRouteFocus(page,'roadmap');
    // Verify code readability/reflow at the narrowest supported width.
    await page.setViewportSize({width:320,height:844});await go(page,'beginner-transformations-pivot');
    const pre=article.locator('pre').first();await pre.waitFor();
@@ -158,6 +176,6 @@ async function auditUiLessons(browser,address,output){
   }catch(error){row.failed=true;row.error=error.stack||String(error);console.error(name+' lesson audit:',row.error);try{await page.screenshot({path:path.join(output,name+'-lesson-error.png')});}catch{}}
   finally{await blocked?.close();await context.close();await fs.writeFile(path.join(output,'ui-lessons.json'),JSON.stringify(report,null,2));}
  }
- assert.equal(report.rows.filter(r=>r.success&&r.states.length===13).length,4,'Four lesson UI scenarios with all 13 states required');
+ assert.equal(report.rows.filter(r=>r.success&&r.states.length===13&&r.contrast.length===7&&Object.keys(r.routeFocus).length===3).length,4,'Four lesson UI scenarios with 13 states, seven contrast samples and three route focus transitions required');
 }
 module.exports={auditLessonLinks,auditUiLessons};
