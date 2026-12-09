@@ -183,4 +183,66 @@ function mathematicsVariants(data){
  return [space,axes,motion];
 }
 
-module.exports={variants,substitute,engineSceneVariants,mathematicsVariants};
+
+// Independent Geometry exercises use Babylon meshes and actual framebuffer
+// captures. They do not import GeometryExplorer or IndexLab.
+function geometryVariants(data){
+ const base=data.cases.find(c=>c.id==='dev-baseline');assert.ok(base);
+ function exercise(id,imports,body,buttons){
+  let main=substitute(base.main,"import { Engine }","import { Engine, "+imports+" }");
+  main=substitute(main,'let disposed = false;','let disposed = false;\nconst geometryAbort = new AbortController();\n'+body);
+  main=substitute(main,"  window.removeEventListener('resize', resize);","  geometryAbort.abort();\n  window.removeEventListener('resize', resize);");
+  main=substitute(main,"  window.addEventListener('resize', resize);","  for (const [id, action] of Object.entries(geometryActions)) {\n    const button = document.getElementById(id);\n    if (!button) throw new Error('Missing geometry control '+id);\n    button.addEventListener('click', action, {signal:geometryAbort.signal});\n  }\n  window.addEventListener('resize', resize);");
+  const html=substitute(base.html,'<canvas id="renderCanvas"','<div aria-label="Geometry exercise controls">'+buttons.map(([key,label])=>'<button id="qa-'+key+'">'+label+'</button>').join('')+'</div>\n<canvas style="height:680px" id="renderCanvas"');
+  return {...base,id,main,html};
+ }
+ const quad=exercise('geometry-winding','Mesh, VertexData, Color3',[
+  'world.mesh.dispose();',
+  'const quad = new Mesh("quad", scene);',
+  'const positions = [-1,-1,0,1,-1,0,1,1,0,-1,1,0];',
+  'const full = [0,1,2,0,2,3], mixed = [0,2,1,0,2,3];',
+  'const material = world.material; material.disableLighting=true; material.emissiveColor=new Color3(.3,.8,.6);',
+  'quad.material=material;',
+  'function rebuild(indices:number[], culling:boolean){',
+  ' const normals:number[]=[]; VertexData.ComputeNormals(positions,indices,normals);',
+  ' const data=new VertexData(); data.positions=positions;data.indices=indices;data.normals=normals;data.applyToMesh(quad);',
+  ' material.backFaceCulling=culling;',
+  '}',
+  'world.camera.alpha=-Math.PI/2;world.camera.beta=Math.PI/2;world.camera.radius=5;',
+  'rebuild(full,false);',
+  'const geometryActions:Record<string,()=>void>={',
+  ' "qa-single":()=>rebuild([0,1,2],false), "qa-full":()=>rebuild(full,false),',
+  ' "qa-mixed":()=>rebuild(mixed,true), "qa-back":()=>{world.camera.alpha=Math.PI/2;},',
+  ' "qa-front":()=>{world.camera.alpha=-Math.PI/2;},',
+  ' "qa-restore":()=>{rebuild(full,false);world.camera.alpha=-Math.PI/2;material.disableLighting=false;material.emissiveColor=Color3.Black();}',
+  '};',
+  'Object.assign(window,{__qaGeometry:()=>({vertices:quad.getTotalVertices(),indices:Array.from(quad.getIndices()||[]),culling:material.backFaceCulling,disableLighting:material.disableLighting,emissive:material.emissiveColor.asArray(),alpha:world.camera.alpha,meshes:scene.meshes.length})});'
+ ].join('\n'),[['single','One triangle'],['full','Both triangles'],['mixed','Mixed winding'],['back','Opposite side'],['front','Initial side'],['restore','Restore']]);
+ const station=exercise('geometry-station','MeshBuilder, Vector3',[
+  'world.mesh.dispose();',
+  'const base=MeshBuilder.CreateBox("base",{width:4,height:.4,depth:4},scene);base.position.y=.2;',
+  'const mast=MeshBuilder.CreateCylinder("mast",{height:2,diameter:.4},scene);mast.position.y=1.4;',
+  'const beacon=MeshBuilder.CreateSphere("beacon",{diameter:.6},scene);beacon.position.y=2.7;',
+  'for(const object of [base,mast,beacon])object.material=world.material;',
+  'world.camera.setTarget(new Vector3(0,1.5,0));world.camera.radius=10;world.camera.alpha=-Math.PI/2;world.camera.beta=Math.PI/2;',
+  'const geometryActions:Record<string,()=>void>={"qa-above":()=>{world.camera.alpha=-Math.PI/3;world.camera.beta=Math.PI/3;}};'
+ ].join('\n'),[['above','Oblique view']]);
+ const detail=exercise('geometry-detail','MeshBuilder, Mesh',[
+  'world.mesh.dispose();',
+  'let sphere:Mesh|undefined,cylinder:Mesh|undefined;',
+  'let size=2,detail=4;',
+  'function rebuild(nextSize:number,nextDetail:number){',
+  ' sphere?.dispose();cylinder?.dispose();size=nextSize;detail=nextDetail;',
+  ' sphere=MeshBuilder.CreateSphere("sphere",{diameter:size,segments:detail},scene);',
+  ' cylinder=MeshBuilder.CreateCylinder("cylinder",{height:size,diameter:size,tessellation:detail},scene);',
+  ' sphere.position.x=-2;cylinder.position.x=2;sphere.material=world.material;cylinder.material=world.material;',
+  '}',
+  'world.camera.radius=10;world.camera.alpha=-Math.PI/2;world.camera.beta=Math.PI/3;',
+  'rebuild(2,4);',
+  'const geometryActions:Record<string,()=>void>={"qa-16":()=>rebuild(2,16),"qa-32":()=>rebuild(2,32),"qa-small":()=>rebuild(1,16),"qa-large":()=>rebuild(3,16)};',
+  'Object.assign(window,{__qaGeometry:()=>({size,detail,meshes:scene.meshes.map(m=>({name:m.name,vertices:m.getTotalVertices(),indices:m.getTotalIndices(),triangles:m.getTotalIndices()/3})),material:world.material.name})});'
+ ].join('\n'),[['16','Detail 16'],['32','Detail 32'],['small','Size 1, detail 16'],['large','Size 3, detail 16']]);
+ return [quad,station,detail];
+}
+
+module.exports={variants,substitute,engineSceneVariants,mathematicsVariants,geometryVariants};

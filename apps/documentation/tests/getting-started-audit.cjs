@@ -11,7 +11,7 @@ const source=path.resolve(__dirname,'../../../examples/first-scene');
 const output=path.resolve(process.env.QA_DIR||'test-results/qa');
 const artifact=path.resolve(process.env.STANDALONE_DIR||'.');
 
-const {variants,substitute,engineSceneVariants,mathematicsVariants}=require('./getting-started-fixtures.cjs');
+const {variants,substitute,engineSceneVariants,mathematicsVariants,geometryVariants}=require('./getting-started-fixtures.cjs');
 async function prepare(root,data){
  await fs.writeFile(path.join(root,'package.json'),data.packageJson);
  await fs.symlink(path.join(source,'node_modules'),path.join(root,'node_modules'),'dir');
@@ -59,7 +59,7 @@ async function main(){
  const identity=JSON.parse(await fs.readFile(path.join(artifact,'release-info.json'),'utf8'));
  if(process.env.GITHUB_SHA)assert.equal(identity.sha,process.env.GITHUB_SHA);
  const data=await variants(),root=await fs.mkdtemp(path.join(os.tmpdir(),'academy-getting-started-'));
- data.cases.push(...engineSceneVariants(data),...mathematicsVariants(data));
+ data.cases.push(...engineSceneVariants(data),...mathematicsVariants(data),...geometryVariants(data));
  const report={sha:identity.sha,node:process.version,npm:execFileSync('npm',['--version'],{encoding:'utf8'}).trim(),cases:[]};
  let browser,server,previewServer;
  try{
@@ -185,6 +185,54 @@ async function main(){
        row.angles=[];
        for(const [button,expected] of [['minus90',-Math.PI/2],['zero',0],['45',Math.PI/4],['45',Math.PI/4],['180',Math.PI]]){
         await click(button);const actual=(await math()).rotation;close(actual,expected);row.angles.push({button,actual});await capture('angle-'+row.angles.length);
+       }
+      }
+     }else if(c.id.startsWith('geometry-')){
+      const waitFrames=async()=>{
+       const frames=(await read()).frames;
+       await page.waitForFunction(frames=>window.__qaReadScene().frames>=frames+3,frames);
+      };
+      const click=async id=>{await page.locator('#qa-'+id).click();await waitFrames();};
+      const capture=async name=>{const frame=await sample(page,canvas,c.id+'-'+name+'.png',bg);row.files.push(frame);return frame;};
+      const geometry=()=>page.evaluate(()=>window.__qaGeometry());
+      if(c.id==='geometry-winding'){
+       const full=[0,1,2,0,2,3],mixed=[0,2,1,0,2,3];
+       const check=async(indices,culling)=>{const s=await geometry();assert.equal(s.vertices,4);assert.deepEqual(s.indices,indices);assert.equal(s.culling,culling);assert.equal(s.meshes,1);return s;};
+       await waitFrames();const initial=await capture('full');
+       assert.ok(initial.foreground>100);row.winding=[await check(full,false)];
+       const half=frame=>assert.ok(frame.foreground>initial.foreground*.35&&frame.foreground<initial.foreground*.65,'Expected about half of the full quad coverage');
+       await click('single');row.winding.push(await check([0,1,2],false));half(await capture('single'));
+       await click('full');row.winding.push(await check(full,false));
+       const restoredFull=await capture('full-restored');assert.ok(Math.abs(restoredFull.foreground-initial.foreground)<=4);
+       await click('mixed');row.winding.push(await check(mixed,true));half(await capture('mixed-front'));
+       await click('back');const back=await check(mixed,true);close(back.alpha,Math.PI/2);row.winding.push(back);half(await capture('mixed-back'));
+       await click('front');const front=await check(mixed,true);close(front.alpha,-Math.PI/2);row.winding.push(front);half(await capture('mixed-front-again'));
+       await click('restore');const restored=await check(full,false);assert.equal(restored.disableLighting,false);vector(restored.emissive,[0,0,0]);row.winding.push(restored);await capture('restored-material');
+      }else if(c.id==='geometry-station'){
+       const check=async()=>{
+        const meshes=(await read()).meshes;
+        assert.deepEqual(meshes.map(m=>m.name),['base','mast','beacon']);
+        const expected=[[0,.4],[.4,2.4],[2.4,3]];
+        meshes.forEach((m,i)=>{close(m.position[0],0);close(m.position[2],0);close(m.min[1],expected[i][0]);close(m.max[1],expected[i][1]);});
+        return meshes;
+       };
+       row.station={side:await check()};close(state.orbit[1],Math.PI/2);
+       await click('above');row.station.oblique=await check();
+       close((await read()).orbit[1],Math.PI/3);await capture('oblique');
+      }else{
+       row.detail=[];
+       for(const [size,detail,action] of [[2,4,null],[2,16,'16'],[2,32,'32'],[1,16,'small'],[3,16,'large']]){
+        if(action)await click(action);
+        const actual=await geometry();assert.equal(actual.size,size);assert.equal(actual.detail,detail);
+        assert.deepEqual(actual.meshes.map(m=>m.name),['sphere','cylinder']);
+        for(const m of actual.meshes){assert.ok(m.vertices>0&&m.indices>0);assert.equal(m.indices%3,0);assert.equal(m.triangles,m.indices/3);}
+        for(const m of (await read()).meshes){close(m.world[1],size);assert.equal(m.material,actual.material);}
+        row.detail.push(actual);await capture('size-'+size+'-detail-'+detail);
+       }
+       for(let i=0;i<2;i++){
+        const values=row.detail.map(r=>r.meshes[i]);
+        for(let j=1;j<3;j++){assert.ok(values[j].vertices>values[j-1].vertices);assert.ok(values[j].indices>values[j-1].indices);}
+        assert.deepEqual(values[1],values[3]);assert.deepEqual(values[1],values[4]);
        }
       }
      }else if(c.id==='engine-scene-exercise'){
