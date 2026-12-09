@@ -11,7 +11,7 @@ const source=path.resolve(__dirname,'../../../examples/first-scene');
 const output=path.resolve(process.env.QA_DIR||'test-results/qa');
 const artifact=path.resolve(process.env.STANDALONE_DIR||'.');
 
-const {variants,substitute,engineSceneVariants,mathematicsVariants,geometryVariants,transformationVariants,cameraProjectionVariants,cameraBoundsVariants,cameraViewVariants,cameraInputVariants,pointLightVariants,surfaceLightVariants,spotLightVariants}=require('./getting-started-fixtures.cjs');
+const {variants,substitute,engineSceneVariants,mathematicsVariants,geometryVariants,transformationVariants,cameraProjectionVariants,cameraBoundsVariants,cameraViewVariants,cameraInputVariants,pointLightVariants,surfaceLightVariants,spotLightVariants,materialOwnershipVariants}=require('./getting-started-fixtures.cjs');
 async function prepare(root,data){
  await fs.writeFile(path.join(root,'package.json'),data.packageJson);
  await fs.symlink(path.join(source,'node_modules'),path.join(root,'node_modules'),'dir');
@@ -59,7 +59,7 @@ async function main(){
  const identity=JSON.parse(await fs.readFile(path.join(artifact,'release-info.json'),'utf8'));
  if(process.env.GITHUB_SHA)assert.equal(identity.sha,process.env.GITHUB_SHA);
  const data=await variants(),root=await fs.mkdtemp(path.join(os.tmpdir(),'academy-getting-started-'));
- data.cases.push(...engineSceneVariants(data),...mathematicsVariants(data),...geometryVariants(data),...transformationVariants(data),...cameraProjectionVariants(data),...cameraBoundsVariants(data),...cameraViewVariants(data),...cameraInputVariants(data),...pointLightVariants(data),...surfaceLightVariants(data),...spotLightVariants(data));
+ data.cases.push(...engineSceneVariants(data),...mathematicsVariants(data),...geometryVariants(data),...transformationVariants(data),...cameraProjectionVariants(data),...cameraBoundsVariants(data),...cameraViewVariants(data),...cameraInputVariants(data),...pointLightVariants(data),...surfaceLightVariants(data),...spotLightVariants(data),...materialOwnershipVariants(data));
  const report={sha:identity.sha,node:process.version,npm:execFileSync('npm',['--version'],{encoding:'utf8'}).trim(),cases:[]};
  let browser,server,previewServer;
  try{
@@ -187,6 +187,72 @@ async function main(){
         await click(button);const actual=(await math()).rotation;close(actual,expected);row.angles.push({button,actual});await capture('angle-'+row.angles.length);
        }
       }
+     }else if(['materials-material','materials-standard','materials-wireframe'].includes(c.id)){
+      const readMaterial=()=>page.evaluate(()=>window.__qaMaterial());
+      const initial=await readMaterial(),standard=c.id==='materials-standard',wire=c.id==='materials-wireframe';
+      const waitFrames=async()=>{const f=(await read()).frames;await page.waitForFunction(f=>window.__qaReadScene().frames>=f+4,f);};
+      const mat=(state,name)=>{const found=state.materials.find(m=>m.name===name);assert.ok(found,'Missing '+name);return found;};
+      row.materialEvidence=[];
+      const record=async(name,action)=>{
+       if(action)await page.locator('#qa-'+action).click();await waitFrames();
+       const m=await readMaterial();vector(m.view,initial.view);
+       assert.equal(m.counts.scenes,1);assert.equal(m.counts.loops,1);assert.equal(m.counts.cameras,1);assert.equal(m.counts.lights,1);
+       for(const [i,b] of m.boxes.entries()){
+        assert.equal(b.registered,!b.disposed);
+        if(b.disposed)continue;
+        assert.equal(b.sameGeometry,true);assert.equal(b.vertices,24);assert.equal(b.indices,36);assert.deepEqual(b.arrays,initial.boxes[i].arrays);vector(b.position,initial.boxes[i].position);vector(b.rotation,initial.boxes[i].rotation);
+       }
+       const file=c.id+'-'+name+'.png',png=await canvas.screenshot({path:path.join(output,file)});
+       const pixels=await page.evaluate(async({data,centers,background})=>{
+        const img=new Image();img.src='data:image/png;base64,'+data;await img.decode();
+        const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const ctx=c.getContext('2d');ctx.drawImage(img,0,0);
+        const pixels=ctx.getImageData(0,0,img.width,img.height).data;
+        return centers.map(center=>{
+         const px=Math.round(img.width*(.5+center/8)),half=Math.floor(img.width*.11);
+         let count=0;const channels=[[],[],[]];
+         for(let y=Math.floor(img.height*.24);y<img.height*.76;y++)for(let x=px-half;x<=px+half;x++){
+          const i=4*(y*img.width+x),rgb=Array.from(pixels.slice(i,i+3));if(rgb.some((v,k)=>Math.abs(v-background[k])>8))count++;
+          if(Math.abs(x-px)<=3&&Math.abs(y-img.height/2)<=3)for(let k=0;k<3;k++)channels[k].push(rgb[k]);
+         }
+         return {count,rgb:channels.map(c=>c.sort((a,b)=>a-b)[Math.floor(c.length/2)])};
+        });
+       },{data:png.toString('base64'),centers:initial.boxes.map(b=>b.position[0]),background:bg});
+       row.files.push({file,pixels});row.materialEvidence.push({name,state:m,pixels});
+       return {m,pixels};
+      };
+      assert.equal(initial.afterFactory.materials,initial.beforeFactory.materials+2);
+      for(const field of ['meshes','cameras','lights','scenes','loops'])assert.equal(initial.afterFactory[field],initial.beforeFactory[field],'Factory modified '+field);
+      const original=await record('initial');
+      const pure=(rgb,channel)=>{assert.ok(rgb[channel]>40);assert.ok(rgb.every((value,i)=>i===channel||value<=5));};
+      if(standard){
+       for(const name of ['panel-a','panel-b']){
+        const m=mat(original.m,name);assert.equal(m.registered,true);vector(m.diffuse,[.25,.65,.6]);vector(m.specular,[.4,.4,.4]);vector(m.emissive,[0,0,0]);close(m.power,32);close(m.alpha,1);
+       }
+       assert.equal(original.m.sameFirstTwo,false);
+       const changed=await record('changed','change'),restored=await record('restored','restore');
+       vector(mat(changed.m,'panel-a').diffuse,[1,0,0]);vector(mat(changed.m,'panel-b').diffuse,[.25,.65,.6]);assert.deepEqual(changed.pixels[1],original.pixels[1]);pure(changed.pixels[0].rgb,0);
+       assert.deepEqual(restored.pixels,original.pixels);assert.ok(restored.m.boxes.every(b=>b.sameMaterial));assert.equal(restored.m.counts.materials,original.m.counts.materials);
+      }else if(wire){
+       assert.equal(original.m.sameFirstTwo,true);
+       const shared=await record('shared','shared');assert.equal(mat(shared.m,'paint').wireframe,true);assert.equal(mat(shared.m,'warning').wireframe,false);
+       for(let i=0;i<2;i++)assert.ok(shared.pixels[i].count<original.pixels[i].count*.35,'Expected sparse wireframe on shared meshes');
+       assert.deepEqual(shared.pixels[2],original.pixels[2]);
+       const separate=await record('separated','separate');assert.equal(separate.m.sameFirstTwo,false);assert.equal(separate.m.boxes[1].material,'paint-2');assert.equal(separate.m.counts.materials,original.m.counts.materials+1);assert.ok(separate.m.materials.every(m=>!m.wireframe));
+       assert.deepEqual(separate.pixels,original.pixels);
+       const single=await record('single','single');assert.equal(mat(single.m,'paint-2').wireframe,true);assert.equal(mat(single.m,'paint').wireframe,false);assert.ok(single.pixels[1].count<original.pixels[1].count*.35);assert.deepEqual(single.pixels[0],original.pixels[0]);assert.deepEqual(single.pixels[2],original.pixels[2]);
+       const restored=await record('restored','single');assert.deepEqual(restored.pixels,original.pixels);assert.equal(restored.m.counts.materials,separate.m.counts.materials);
+      }else{
+       assert.equal(original.m.sameFirstTwo,true);assert.equal(original.m.boxes[2].material,'warning');pure(original.pixels[0].rgb,2);pure(original.pixels[1].rgb,2);pure(original.pixels[2].rgb,0);
+       const green=await record('green','green');vector(mat(green.m,'paint').diffuse,[0,1,0]);assert.equal(green.m.sameFirstTwo,true);pure(green.pixels[0].rgb,1);pure(green.pixels[1].rgb,1);
+       const separated=await record('separate','separate');assert.equal(separated.m.sameFirstTwo,false);assert.equal(separated.m.boxes[1].material,'paint-2');assert.equal(separated.m.counts.materials,original.m.counts.materials+1);vector(mat(separated.m,'paint-2').diffuse,[0,1,0]);
+       const white=await record('white','white');vector(mat(white.m,'paint-2').diffuse,[1,1,1]);vector(mat(white.m,'paint').diffuse,[0,1,0]);vector(mat(white.m,'warning').diffuse,[1,0,0]);assert.ok(white.pixels[1].rgb.every(v=>v>40));assert.deepEqual(white.pixels[0],green.pixels[0]);assert.deepEqual(white.pixels[2],green.pixels[2]);
+       const removed=await record('removed','remove');assert.equal(removed.m.boxes[1].disposed,true);assert.equal(removed.m.counts.meshes,2);assert.equal(mat(removed.m,'paint-2').registered,true,'Mesh.dispose must not automatically dispose material');assert.equal(removed.pixels[1].count,0);
+       const released=await record('released','release');assert.equal(mat(released.m,'paint-2').registered,false);assert.equal(mat(released.m,'paint').registered,true);assert.equal(mat(released.m,'warning').registered,true);assert.equal(released.m.counts.materials,original.m.counts.materials);assert.deepEqual(released.pixels,removed.pixels);
+      }
+      const lifecycle=()=>page.evaluate(()=>window.__qaMaterialLifecycle());
+      await page.locator('#qa-close').click();const closed=await lifecycle();assert.equal(closed.disposed,true);assert.equal(closed.sceneDisposals,1);assert.equal(closed.engineDisposals,1);assert.equal(closed.loops,0);
+      await page.locator('#qa-close').click();await page.locator(standard?'#qa-change':wire?'#qa-shared':'#qa-green').click();await page.waitForTimeout(300);
+      assert.deepEqual(await lifecycle(),closed);row.disposeEvidence={closed,after:await lifecycle()};
      }else if(c.id==='lighting-spot'||c.id==='lighting-combination'){
       const combined=c.id==='lighting-combination',readLight=()=>page.evaluate(()=>window.__qaSpotLight());
       const initial=await readLight(),brightness=rgb=>rgb.reduce((a,b)=>a+b,0)/3;

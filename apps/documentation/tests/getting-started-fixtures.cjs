@@ -592,4 +592,55 @@ function spotLightVariants(data){
  return [exercise(false),exercise(true)];
 }
 
-module.exports={variants,substitute,engineSceneVariants,mathematicsVariants,geometryVariants,transformationVariants,cameraProjectionVariants,cameraBoundsVariants,cameraViewVariants,cameraInputVariants,pointLightVariants,surfaceLightVariants,spotLightVariants};
+
+// Independent material identity/ownership experiments. Each fixture starts from
+// the canonical standalone application, not MaterialStudio.
+function materialOwnershipVariants(data){
+ const base=data.cases.find(c=>c.id==='dev-baseline');assert.ok(base);
+ function exercise(kind){
+  const standard=kind==='standard',wire=kind==='wireframe';
+  let main=substitute(base.main,"import { Engine }","import { Engine, Camera, Scene, Color3, Vector3, Matrix, MeshBuilder, StandardMaterial, VertexBuffer }");
+  const body=[
+   'world.mesh.dispose();',
+   'const camera=world.camera;camera.detachControl();camera.setTarget(new Vector3(0,.75,0));camera.alpha=-Math.PI/2;camera.beta=Math.PI/3;camera.radius=12;camera.mode=Camera.ORTHOGRAPHIC_CAMERA;camera.minZ=.1;camera.maxZ=40;',
+   'camera.orthoLeft=-4;camera.orthoRight=4;const fit=()=>{camera.orthoTop=4*engine.getRenderHeight()/Math.max(1,engine.getRenderWidth());camera.orthoBottom=-camera.orthoTop;};fit();scene.onBeforeRenderObservable.add(fit);',
+   'world.light.direction=Vector3.Up();world.light.diffuse=Color3.White();world.light.groundColor=Color3.White();world.light.specular=Color3.Black();world.light.intensity=.9;',
+   'const centers='+(standard?'[-1.5,1.5]':'[-2,0,2]')+';const boxes=centers.map((x,i)=>{const box=MeshBuilder.CreateBox("container-"+i,{size:1.5},scene);box.position.set(x,.75,0);box.material=world.material;return box;});',
+   'const counts=()=>({materials:scene.materials.length,meshes:scene.meshes.length,cameras:scene.cameras.length,lights:scene.lights.length,scenes:engine.scenes.length,loops:engine.activeRenderLoops.length});',
+   'const beforeFactory=counts();',
+   ...(standard?[
+    'function createPanelMaterial(scene:Scene,name:string){const material=new StandardMaterial(name,scene);material.diffuseColor=new Color3(.25,.65,.6);material.specularColor=new Color3(.4,.4,.4);material.specularPower=32;material.emissiveColor=Color3.Black();material.alpha=1;return material;}',
+    'const first=createPanelMaterial(scene,"panel-a"),second=createPanelMaterial(scene,"panel-b");boxes[0].material=first;boxes[1].material=second;const materials=[first,second];',
+    'const materialActions:Record<string,()=>void>={change:()=>{first.diffuseColor=Color3.Red();},restore:()=>{first.diffuseColor=new Color3(.25,.65,.6);},close:()=>dispose()};'
+   ]:[
+    'const paint=new StandardMaterial("paint",scene);paint.diffuseColor='+(wire?'new Color3(.8,.85,.9)':'Color3.Blue()')+';paint.specularColor=Color3.Black();paint.emissiveColor=Color3.Black();',
+    'const warning=new StandardMaterial("warning",scene);warning.diffuseColor=Color3.Red();warning.specularColor=Color3.Black();warning.emissiveColor=Color3.Black();',
+    'boxes[0].material=paint;boxes[1].material=paint;boxes[2].material=warning;const materials=[paint,warning];let independent:StandardMaterial|null=null;',
+    'const separate=()=>{if(independent)return;const clone=paint.clone("paint-2");if(!clone)throw new Error("Cannot clone material");independent=clone;materials.push(clone);boxes[1].material=clone;};',
+    ...(wire?[
+     'const materialActions:Record<string,()=>void>={shared:()=>{paint.wireframe=!paint.wireframe;},separate:()=>{separate();paint.wireframe=false;independent!.wireframe=false;},single:()=>{if(!independent)throw new Error("Separate first");independent.wireframe=!independent.wireframe;},close:()=>dispose()};'
+    ]:[
+     'const remove=()=>{if(!boxes[1].isDisposed())boxes[1].dispose();};',
+     'const release=()=>{if(independent&&scene.materials.includes(independent)&&!scene.meshes.some(mesh=>mesh.material===independent))independent.dispose();};',
+     'const materialActions:Record<string,()=>void>={green:()=>{paint.diffuseColor=Color3.Green();},separate,white:()=>{if(!independent)throw new Error("Separate first");independent.diffuseColor=Color3.White();},remove,release,close:()=>dispose()};'
+    ])
+   ]),
+   'const afterFactory=counts();',
+   'const initialGeometry=boxes.map(box=>box.geometry);',
+   'const initialMaterials=boxes.map(box=>box.material);',
+   'const arrays=(box:typeof boxes[number])=>({positions:Array.from(box.getVerticesData(VertexBuffer.PositionKind)??[]),normals:Array.from(box.getVerticesData(VertexBuffer.NormalKind)??[]),indices:Array.from(box.getIndices()??[])});',
+   'const materialAbort=new AbortController();let ownEvents=0,sceneDisposals=0,engineDisposals=0;',
+   'scene.onDisposeObservable.add(()=>{sceneDisposals++;});engine.onDisposeObservable.add(()=>{engineDisposals++;});',
+   'Object.assign(window,{__qaMaterial:()=>({beforeFactory,afterFactory,counts:counts(),view:camera.getViewMatrix(true).asArray(),boxes:boxes.map((box,i)=>({name:box.name,registered:scene.meshes.includes(box),disposed:box.isDisposed(),...(box.isDisposed()?{}:{sameGeometry:box.geometry===initialGeometry[i],sameMaterial:box.material===initialMaterials[i],material:box.material?.name,position:box.position.asArray(),rotation:box.rotation.asArray(),vertices:box.getTotalVertices(),indices:box.getTotalIndices(),arrays:arrays(box)})})),sameFirstTwo:!boxes[1].isDisposed()&&boxes[0].material===boxes[1].material,materials:materials.map(mat=>({name:mat.name,registered:scene.materials.includes(mat),diffuse:mat.diffuseColor.asArray(),specular:mat.specularColor.asArray(),emissive:mat.emissiveColor.asArray(),power:mat.specularPower,alpha:mat.alpha,wireframe:mat.wireframe}))}),__qaMaterialLifecycle:()=>({ownEvents,sceneDisposals,engineDisposals,disposed,loops:engine.activeRenderLoops.length})});'
+  ].join('\n');
+  main=substitute(main,'let disposed = false;','let disposed = false;\n'+body);
+  main=substitute(main,"  window.removeEventListener('resize', resize);","  materialAbort.abort();\n  window.removeEventListener('resize', resize);");
+  main=substitute(main,"  window.addEventListener('resize', resize);","  for(const [id,action] of Object.entries(materialActions)){const button=document.getElementById('qa-'+id);if(!button)throw new Error('Missing material control '+id);button.addEventListener('click',()=>{ownEvents++;action();},{signal:materialAbort.signal});}\n  window.addEventListener('resize', resize);");
+  const buttons=standard?[['change','Change panel A'],['restore','Restore'],['close','Dispose']]:wire?[['shared','Toggle shared wireframe'],['separate','Separate materials'],['single','Toggle second wireframe'],['close','Dispose']]:[['green','Shared green'],['separate','Clone material'],['white','Clone white'],['remove','Dispose second mesh'],['release','Dispose unused clone'],['close','Dispose']];
+  const html=substitute(base.html,'<canvas id="renderCanvas"','<div aria-label="Material ownership controls">'+buttons.map(([id,label])=>'<button id="qa-'+id+'">'+label+'</button>').join('')+'</div>\n<canvas style="height:600px" id="renderCanvas"');
+  return {...base,id:'materials-'+kind,main,html};
+ }
+ return ['material','standard','wireframe'].map(exercise);
+}
+
+module.exports={variants,substitute,engineSceneVariants,mathematicsVariants,geometryVariants,transformationVariants,cameraProjectionVariants,cameraBoundsVariants,cameraViewVariants,cameraInputVariants,pointLightVariants,surfaceLightVariants,spotLightVariants,materialOwnershipVariants};
