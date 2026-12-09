@@ -412,8 +412,7 @@ async function auditVisuals(browser,address,output){
       // Long static sections can contain the sticky navbar in an element screenshot.
       // Keep a genuine viewport image with the navbar, then capture the full section
       // at document scroll origin. No CSS override and no hidden navigation.
-      const staticEvidence=fixedDiagram||['BEG-V006','BEG-V009','BEG-V010','BEG-V012','BEG-V013','BEG-V014','BEG-V015','BEG-V016','BEG-V019','BEG-V020','BEG-V021','BEG-V022','BEG-V023','BEG-V024','BEG-V025','BEG-V026','BEG-V027','BEG-V028','BEG-V029','BEG-V030','BEG-V031','BEG-V032','BEG-V033','BEG-V034','BEG-V039','BEG-V040','BEG-V045','BEG-V046','BEG-V047','BEG-V048','BEG-V049','BEG-V050','BEG-V051','BEG-V052','BEG-V053','BEG-V054','BEG-V055','BEG-V056','BEG-V057','BEG-V058','BEG-V059','BEG-V060','BEG-V061','BEG-V062','BEG-V063','BEG-V066'].includes(item.id)||(mode.name.startsWith('mobile')&&['BEG-V001','BEG-V004','BEG-V011','BEG-V016','BEG-V026','BEG-V028','BEG-V052','BEG-V074'].includes(item.id));
-      if(staticEvidence){
+      {
        await lab.evaluate(el=>{
         const nav=document.querySelector('.navbar');
         const bottom=Math.max(0,nav?.getBoundingClientRect().bottom||0);
@@ -421,7 +420,7 @@ async function auditVisuals(browser,address,output){
        });
        await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
        const geometry=await lab.evaluate(el=>{
-        const heading=el.querySelector('h2')||el.querySelector('g[data-diagram-node]'),nav=document.querySelector('.navbar');
+        const heading=el.querySelector('h2')||el.querySelector('g[data-diagram-node]')||(el.matches('svg[role="img"]')?el:null),nav=document.querySelector('.navbar');
         if(!heading)throw Error('Missing heading or first diagram node');
         const r=heading.getBoundingClientRect(),navBottom=Math.max(0,nav?.getBoundingClientRect().bottom||0);
         const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
@@ -437,9 +436,6 @@ async function auditVisuals(browser,address,output){
        const box=await lab.boundingBox();
        assert.ok(box&&box.x>=0&&box.y>=geometry.navBottom,'Expected section below navbar at document origin');
        await page.screenshot({fullPage:true,clip:box,path:path.join(output,name),animations:'disabled',timeout:30000});
-      }else{
-       await lab.scrollIntoViewIfNeeded();
-       await lab.screenshot({path:path.join(output,name),animations:'disabled',timeout:30000});
       }
       row.files.push(name);
      };
@@ -1246,6 +1242,11 @@ async function auditVisuals(browser,address,output){
      }else{
       await capture('initial');
       await captureVariants(lab,item,capture);
+     }
+     assert.ok(row.viewportEvidence?.length,'Missing viewport evidence for '+item.id);
+     for(const state of row.viewportEvidence){
+      const prefix=mode.name+'-'+item.id+'-'+state.state;
+      assert.ok(state.headingHit&&row.files.includes(prefix+'.png')&&row.files.includes(prefix+'-viewport.png'),'Incomplete viewport/section evidence: '+prefix);
      }
      row.overflow=await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth+1);
      assert.equal(row.overflow,false);
