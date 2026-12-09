@@ -123,9 +123,37 @@ async function captureVariants(lab,item,capture){
   await width.press('Home');await capture('narrow');
   await width.press('End');await dpr.press('End');await capture('wide-dpr3');
  }else if(item.id==='BEG-V028'){
-  await lab.getByRole('button',{name:'Rotate → Scale',exact:true}).click();
-  await capture('rotate-scale');
-  await lab.getByRole('slider',{name:'Масштаб X',exact:true}).press('Home');await capture('scale-half');
+  const scale=lab.getByRole('slider',{name:'Масштаб X',exact:true});
+  const angle=lab.getByRole('slider',{name:'Угол композиции',exact:true});
+  const polygon=lab.getByRole('img').locator('polygon');
+  const original=[[-1,-.5],[1,-.5],[1,.5],[-1,.5]];
+  const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,a+' != '+b);
+  const readPoints=async index=>(await polygon.nth(index).getAttribute('points')).trim().split(/\s+/).map(pair=>pair.split(',').map(Number));
+  const choose=async order=>{const b=lab.getByRole('button',{name:order,exact:true});await b.click();assert.equal(await b.getAttribute('aria-pressed'),'true');};
+  const check=async(sx,degrees,order)=>{
+   assert.equal(Number(await scale.inputValue()),sx);assert.equal(Number(await angle.inputValue()),degrees);
+   const radians=degrees*Math.PI/180,c=Math.cos(radians),s=Math.sin(radians);
+   const expected=original.map(([x,y])=>order==='Scale → Rotate'?[sx*x*c-y*s,sx*x*s+y*c]:[sx*(x*c-y*s),x*s+y*c]);
+   const actual=await readPoints(1),source=await readPoints(0);
+   assert.equal(actual.length,4);assert.equal(source.length,4);
+   for(let i=0;i<4;i++){near(actual[i][0],140+37*expected[i][0]);near(actual[i][1],105-37*expected[i][1]);near(source[i][0],140+37*original[i][0]);near(source[i][1],105-37*original[i][1]);}
+   const status=expected[2].map(n=>Math.abs(n)<1e-8?'0':n.toFixed(2)).join('; ');
+   await lab.getByRole('status').filter({hasText:'Вершина (1, 0,5) → ('+status+')'}).waitFor();
+   return actual;
+  };
+  await check(2,90,'Scale → Rotate');
+  await choose('Rotate → Scale');await check(2,90,'Rotate → Scale');await capture('rotate-scale');
+  await scale.press('Home');await check(.5,90,'Rotate → Scale');await capture('scale-half');
+  await scale.press('ArrowRight');const identity=await check(1,90,'Rotate → Scale');
+  await choose('Scale → Rotate');const identityOther=await check(1,90,'Scale → Rotate');
+  assert.deepEqual(identityOther,identity);await capture('identity-scale');
+  await scale.press('End');await angle.press('Home');
+  const zero=await check(2,0,'Scale → Rotate');await choose('Rotate → Scale');assert.deepEqual(await check(2,0,'Rotate → Scale'),zero);await capture('zero-angle');
+  for(let i=0;i<3;i++)await angle.press('ArrowRight');
+  await check(2,45,'Rotate → Scale');await capture('rotate-scale-45');
+  await choose('Scale → Rotate');await check(2,45,'Scale → Rotate');await capture('scale-rotate-45');
+  await lab.getByRole('button',{name:'Сброс',exact:true}).click();
+  await check(2,90,'Scale → Rotate');await capture('reset');
  }else if(item.id==='BEG-V052'){
   const alpha=lab.getByRole('slider',{name:'Alpha blend',exact:true});
   const status=async(text)=>lab.getByRole('status').filter({hasText:text}).waitFor();
@@ -317,7 +345,7 @@ async function auditVisuals(browser,address,output){
       // Long static sections can contain the sticky navbar in an element screenshot.
       // Keep a genuine viewport image with the navbar, then capture the full section
       // at document scroll origin. No CSS override and no hidden navigation.
-      const staticEvidence=fixedDiagram||['BEG-V006','BEG-V009','BEG-V010','BEG-V012','BEG-V013','BEG-V014','BEG-V015','BEG-V016','BEG-V019','BEG-V020','BEG-V021','BEG-V022','BEG-V023','BEG-V024','BEG-V025','BEG-V026','BEG-V027'].includes(item.id)||(mode.name.startsWith('mobile')&&['BEG-V001','BEG-V004','BEG-V011','BEG-V016','BEG-V026','BEG-V028','BEG-V052','BEG-V074'].includes(item.id));
+      const staticEvidence=fixedDiagram||['BEG-V006','BEG-V009','BEG-V010','BEG-V012','BEG-V013','BEG-V014','BEG-V015','BEG-V016','BEG-V019','BEG-V020','BEG-V021','BEG-V022','BEG-V023','BEG-V024','BEG-V025','BEG-V026','BEG-V027','BEG-V028','BEG-V029','BEG-V030','BEG-V031','BEG-V032','BEG-V033','BEG-V034'].includes(item.id)||(mode.name.startsWith('mobile')&&['BEG-V001','BEG-V004','BEG-V011','BEG-V016','BEG-V026','BEG-V028','BEG-V052','BEG-V074'].includes(item.id));
       if(staticEvidence){
        await lab.evaluate(el=>{
         const nav=document.querySelector('.navbar');
@@ -453,28 +481,94 @@ async function auditVisuals(browser,address,output){
        if(['BEG-V013','BEG-V015'].includes(item.id))assert.equal(await stats.nth(1).innerText(),'(2, 0, 1)');
        if(item.id==='BEG-V014')assert.equal(await stats.nth(1).innerText(),'(3, 2, 0)');
        await settle();await capture('reset');
-      }else if(item.id==='BEG-V030'){
-       await lab.getByRole('button',{name:'Левый край',exact:true}).click();
-       await setSlider('Вращение Y',90);
-       await lab.getByTestId('space-center').filter({hasText:'(-1; 0; -1)'}).waitFor();
-       await settle();await capture('edge-90');
-      }else if(item.id==='BEG-V034'){
-       await setSlider('Вращение Y',90);await setSlider('Смещение вдоль X',2);
-       await lab.getByTestId('space-center').filter({hasText:'(2; 0; 0)'}).waitFor();
-       await settle();await capture('world-90');
-       await lab.getByRole('button',{name:'Local',exact:true}).click();
-       await lab.getByTestId('space-center').filter({hasText:'(0; 0; -2)'}).waitFor();
-       await settle();await capture('local-90');
-      }else if(['BEG-V029','BEG-V031','BEG-V032','BEG-V033'].includes(item.id)){
-       if(item.id==='BEG-V031'){await setSlider('position X',2);await setSlider('position Y',1);await setSlider('position Z',-1);}
-       if(item.id==='BEG-V032'){await setSlider('rotation Y',90);}
-       if(item.id==='BEG-V033'){for(const axis of ['X','Y','Z'])await setSlider('scale '+axis,2);}
-       if(item.id==='BEG-V029'){
-        await setSlider('scale X',2);await setSlider('scale Y',.5);
-        await lab.getByRole('button',{name:'Rotation',exact:true}).click();await setSlider('rotation Y',90);
+      }else if(item.id==='BEG-V030'||item.id==='BEG-V034'){
+       const code=lab.locator('.lab-code pre code');
+       const choose=async name=>{const b=lab.getByRole('button',{name,exact:true});await b.click();assert.equal(await b.getAttribute('aria-pressed'),'true');};
+       row.spaceEvidence=[];
+       const check=async({name,angle,center,pivot,edge,distance,local})=>{
+        await canvas.scrollIntoViewIfNeeded();
+        await lab.getByTestId('space-center').filter({hasText:center}).waitFor();
+        if(pivot!==undefined)await lab.getByTestId('space-pivot').filter({hasText:pivot}).waitFor();
+        assert.equal(Number(await lab.getByRole('slider',{name:'Вращение Y',exact:true}).inputValue()),angle);
+        const fragment=await code.innerText();
+        assert.ok(fragment.includes('mesh.rotation.y = '+angle+' * Math.PI / 180;'));
+        if(edge!==undefined)assert.ok(fragment.includes('mesh.setPivotPoint(new Vector3('+(edge?-1:0)+', 0, 0), Space.LOCAL);'));
+        else{
+         assert.equal(Number(await lab.getByRole('slider',{name:'Смещение вдоль X',exact:true}).inputValue()),distance);
+         assert.ok(fragment.includes('mesh.position.set(0, 0, 0);'));
+         assert.ok(fragment.includes('mesh.computeWorldMatrix(true);'));
+         assert.ok(fragment.includes('mesh.translate(Axis.X, '+distance+', Space.'+(local?'LOCAL':'WORLD')+');'));
+        }
+        await settle();await capture(name);
+        assert.equal(await lab.getByTestId('space-center').innerText(),center);
+        if(pivot!==undefined)assert.equal(await lab.getByTestId('space-pivot').innerText(),pivot);
+        row.spaceEvidence.push({name,angle,center,pivot,edge,distance,local,code:fragment});
+       };
+       if(item.id==='BEG-V030'){
+        await setSlider('Вращение Y',90);await check({name:'center-90',angle:90,center:'(0; 0; 0)',pivot:'(0; 0; 0)',edge:false});
+        await choose('Левый край');await check({name:'edge-90',angle:90,center:'(-1; 0; -1)',pivot:'(-1; 0; 0)',edge:true});
+        await setSlider('Вращение Y',45);await check({name:'edge-45',angle:45,center:'(-0.293; 0; -0.707)',pivot:'(-1; 0; 0)',edge:true});
+        await setSlider('Вращение Y',0);await check({name:'edge-0',angle:0,center:'(0; 0; 0)',pivot:'(-1; 0; 0)',edge:true});
+        await lab.getByRole('button',{name:'Сброс',exact:true}).click();
+        assert.equal(await lab.getByRole('button',{name:'Центр',exact:true}).getAttribute('aria-pressed'),'true');
+        await check({name:'reset',angle:0,center:'(0; 0; 0)',pivot:'(0; 0; 0)',edge:false});
+       }else{
+        await setSlider('Вращение Y',90);await setSlider('Смещение вдоль X',2);
+        await check({name:'world-90',angle:90,distance:2,local:false,center:'(2; 0; 0)'});
+        await choose('Local');await check({name:'local-90',angle:90,distance:2,local:true,center:'(0; 0; -2)'});
+        await setSlider('Смещение вдоль X',-2);await check({name:'local-negative-distance',angle:90,distance:-2,local:true,center:'(0; 0; 2)'});
+        await setSlider('Смещение вдоль X',2);await setSlider('Вращение Y',-90);await check({name:'local-minus90',angle:-90,distance:2,local:true,center:'(0; 0; 2)'});
+        await setSlider('Вращение Y',0);await check({name:'local-zero-angle',angle:0,distance:2,local:true,center:'(2; 0; 0)'});
+        await choose('World');await check({name:'world-zero-angle',angle:0,distance:2,local:false,center:'(2; 0; 0)'});
+        await lab.getByRole('button',{name:'Сброс',exact:true}).click();
+        assert.equal(await lab.getByRole('button',{name:'World',exact:true}).getAttribute('aria-pressed'),'true');
+        await check({name:'reset',angle:0,distance:0,local:false,center:'(0; 0; 0)'});
        }
-       await lab.getByRole('status').filter({hasText:'Параметры совпали.'}).waitFor();
-       await settle();await capture('target');
+      }else if(['BEG-V029','BEG-V031','BEG-V032','BEG-V033'].includes(item.id)){
+       const code=lab.locator('.lab-code pre code'),stats=lab.locator('.academy-stat-grid strong');
+       const choose=async name=>{const b=lab.getByRole('button',{name,exact:true});await b.click();assert.equal(await b.getAttribute('aria-pressed'),'true');};
+       const set=async(field,values)=>{for(const [i,axis] of ['X','Y','Z'].entries())await setSlider(field+' '+axis,values[i]);};
+       const readTriple=(fragment,property)=>{
+        const match=fragment.match(new RegExp('mesh\\.'+property+'\\.set\\(([^)]+)\\);'));
+        assert.ok(match,property);return match[1].split(',').map(Number);
+       };
+       const compare=(actual,expected)=>{assert.equal(actual.length,expected.length);actual.forEach((v,i)=>assert.ok(Math.abs(v-expected[i])<1e-8,v+' != '+expected[i]));};
+       row.transformEvidence=[];
+       const check=async(name,position,rotation,scale,target=false)=>{
+        const fragment=await code.innerText();
+        compare(readTriple(fragment,'position'),position);
+        compare(readTriple(fragment,'rotation'),rotation.map(deg=>deg*Math.PI/180));
+        compare(readTriple(fragment,'scaling'),scale);
+        const sizes=[1.6*scale[0],1.2*scale[1],.9*scale[2]];
+        compare((await stats.allTextContents()).map(Number),sizes);
+        if(target)await lab.getByRole('status').filter({hasText:'Параметры совпали.'}).waitFor();
+        await settle();await capture(name);
+        assert.equal(await code.innerText(),fragment);
+        row.transformEvidence.push({name,position,rotation,scale,localSize:sizes,code:fragment});
+       };
+       const zero=[0,0,0],one=[1,1,1];
+       if(item.id==='BEG-V031'){
+        await set('position',[2,1,-1]);await check('target',[2,1,-1],zero,one,true);
+        await setSlider('position Y',0);await check('center-on-grid',[2,0,-1],zero,one);
+        await set('position',[-2,1,2]);await check('opposite-position',[-2,1,2],zero,one);
+       }else if(item.id==='BEG-V032'){
+        await setSlider('rotation Y',90);await check('target',zero,[0,90,0],one,true);
+        await setSlider('rotation Y',180);await check('yaw-180',zero,[0,180,0],one);
+        await set('rotation',[45,90,0]);await check('pitch45-yaw90',zero,[45,90,0],one);
+        await set('rotation',[90,45,0]);await check('pitch90-yaw45',zero,[90,45,0],one);
+       }else if(item.id==='BEG-V033'){
+        await set('scale',[2,2,2]);await check('target',zero,zero,[2,2,2],true);
+        await set('scale',[.5,.5,.5]);await check('half',zero,zero,[.5,.5,.5]);
+       }else{
+        await set('scale',[2,.5,1]);await check('long-x',zero,zero,[2,.5,1]);
+        await choose('Rotation');await setSlider('rotation Y',90);await check('target',zero,[0,90,0],[2,.5,1],true);
+        await setSlider('rotation Y',0);await choose('Scaling');await set('scale',[1,.5,2]);
+        await check('long-z',zero,zero,[1,.5,2]);
+       }
+       await lab.getByRole('button',{name:'Сброс',exact:true}).click();
+       const initialTab=item.id==='BEG-V031'?'Position':item.id==='BEG-V032'?'Rotation':'Scaling';
+       assert.equal(await lab.getByRole('button',{name:initialTab,exact:true}).getAttribute('aria-pressed'),'true');
+       await check('reset',zero,zero,one);
       }
       if(['BEG-V022','BEG-V023','BEG-V024','BEG-V025','BEG-V027'].includes(item.id)){
        const wire=lab.getByRole('checkbox',{name:'Wireframe',exact:true});
