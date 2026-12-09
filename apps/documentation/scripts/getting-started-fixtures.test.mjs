@@ -27,7 +27,11 @@ test('Getting Started fixture generator follows current MDX and canonical source
 
 test('Getting Started generated sources and read-only probe transpile without syntax diagnostics',async()=>{
  const data=await fixtures.variants();
- for(const c of [...data.cases,...fixtures.engineSceneVariants(data),...fixtures.mathematicsVariants(data)])for(const [name,source] of [['main.ts',c.main+'\n'+data.probe],['world.ts',c.world]]){
+ const cases=[...data.cases,...fixtures.engineSceneVariants(data),...fixtures.mathematicsVariants(data)];
+ assert.equal(cases.length,17);
+ assert.equal(new Set(cases.map(c=>c.id)).size,cases.length);
+ assert.deepEqual(cases.slice(-3).map(c=>c.id),['math-space','math-axes','math-motion']);
+ for(const c of cases)for(const [name,source] of [['main.ts',c.main+'\n'+data.probe],['world.ts',c.world]]){
   const result=ts.transpileModule(source,{fileName:name,reportDiagnostics:true,compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext,isolatedModules:true}});
   const errors=(result.diagnostics||[]).filter(d=>d.category===ts.DiagnosticCategory.Error);
   assert.deepEqual(errors.map(d=>ts.flattenDiagnosticMessageText(d.messageText,'\n')),[],c.id+'/'+name);

@@ -157,15 +157,15 @@ function mathematicsVariants(data){
   box('NW',-2,0,2,[1,.35,.08]),box('SW',-2,0,-2,[.45,.5,1]),box('SE',2,0,-2,[.9,.75,.2]),
   '    camera.radius = 11;'
  ].join('\n'));
- const axes={id:'math-axes',...controls(axesWorld,[
+ const axes={...controls(axesWorld,[
   'const exerciseActions: Record<string,()=>void> = { "qa-lift": () => { world.mesh.position.y = 2; } };'
- ].join('\n'),[['qa-lift','Lift NE']])};
+ ].join('\n'),[['qa-lift','Lift NE']]),id:'math-axes'};
  const motionWorld=worldWith([
   '    mesh.name = "subject"; mesh.scaling.setAll(2/3);',
   box('second',1,0,2,[1,.35,.08]),
   '    camera.radius = 11;'
  ].join('\n'));
- const motion={id:'math-motion',...controls(motionWorld,[
+ const motion={...controls(motionWorld,[
   'const second = scene.getMeshByName("second"); if (!second) throw Error("Second mesh missing");',
   'const spawn = new Vector3(1,0,2), copy = spawn.clone();',
   'const positionReference = second.position;',
@@ -179,7 +179,7 @@ function mathematicsVariants(data){
   ' "qa-minus90":()=>setAngle(-90), "qa-zero":()=>setAngle(0), "qa-45":()=>setAngle(45), "qa-180":()=>setAngle(180)',
   '};',
   'Object.assign(window, {__qaMath:()=>({spawn:spawn.asArray(),copy:copy.asArray(),identity:second.position===positionReference,original:original.asArray(),step,rotation:world.mesh.rotation.y})});'
- ].join('\n'),[['qa-copy','Copy position'],['qa-start','Start moves'],['qa-next','Next move'],['qa-minus90','−90°'],['qa-zero','0°'],['qa-45','45°'],['qa-180','180°']])};
+ ].join('\n'),[['qa-copy','Copy position'],['qa-start','Start moves'],['qa-next','Next move'],['qa-minus90','−90°'],['qa-zero','0°'],['qa-45','45°'],['qa-180','180°']]),id:'math-motion'};
  return [space,axes,motion];
 }
 
