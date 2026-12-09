@@ -344,6 +344,25 @@ async function auditVisuals(browser,address,output){
        (row.pivotMarkerEvidence??=[]).push({file:name,goldPixels});
        assert.ok(goldPixels>=5,'Expected visible gold pivot marker in rendered PNG');
       }
+      if(item.id==='BEG-V051'){
+       // Diagnostic gold guide, not illuminated floor pixels.
+       const measured=await page.evaluate(async data=>{
+        const image=new Image();image.src='data:image/png;base64,'+data;await image.decode();
+        const surface=document.createElement('canvas');surface.width=image.width;surface.height=image.height;
+        const ctx=surface.getContext('2d');ctx.drawImage(image,0,0);
+        const pixels=ctx.getImageData(0,0,image.width,image.height).data;
+        let count=0,minX=image.width,maxX=-1,minY=image.height,maxY=-1;
+        for(let y=0;y<image.height;y++)for(let x=0;x<image.width;x++){
+         const i=(y*image.width+x)*4,r=pixels[i],g=pixels[i+1],b=pixels[i+2];
+         if(r>180&&g>145&&g>r*.68&&b<g*.6){count++;minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);}
+        }
+        return {width:image.width,height:image.height,count,bounds:[minX,maxX,minY,maxY]};
+       },png.toString('base64'));
+       (row.spotGuidePixels??=[]).push({file:name,...measured});
+       assert.ok(measured.count>50,'Expected visible gold spot diagnostic guide');
+       const [minX,maxX,minY,maxY]=measured.bounds;
+       assert.ok(minX>5&&minY>5&&maxX<measured.width-6&&maxY<measured.height-6,'Spot diagnostic guide reaches a canvas edge');
+      }
       if(['BEG-V039','BEG-V040'].includes(item.id)){
        // Separate the two diffuse cube colors from the blue-gray grid.
        // Count the original PNG pixels, never the projected model or DOM rectangle.
@@ -377,7 +396,7 @@ async function auditVisuals(browser,address,output){
       // Long static sections can contain the sticky navbar in an element screenshot.
       // Keep a genuine viewport image with the navbar, then capture the full section
       // at document scroll origin. No CSS override and no hidden navigation.
-      const staticEvidence=fixedDiagram||['BEG-V006','BEG-V009','BEG-V010','BEG-V012','BEG-V013','BEG-V014','BEG-V015','BEG-V016','BEG-V019','BEG-V020','BEG-V021','BEG-V022','BEG-V023','BEG-V024','BEG-V025','BEG-V026','BEG-V027','BEG-V028','BEG-V029','BEG-V030','BEG-V031','BEG-V032','BEG-V033','BEG-V034','BEG-V039','BEG-V040'].includes(item.id)||(mode.name.startsWith('mobile')&&['BEG-V001','BEG-V004','BEG-V011','BEG-V016','BEG-V026','BEG-V028','BEG-V052','BEG-V074'].includes(item.id));
+      const staticEvidence=fixedDiagram||['BEG-V006','BEG-V009','BEG-V010','BEG-V012','BEG-V013','BEG-V014','BEG-V015','BEG-V016','BEG-V019','BEG-V020','BEG-V021','BEG-V022','BEG-V023','BEG-V024','BEG-V025','BEG-V026','BEG-V027','BEG-V028','BEG-V029','BEG-V030','BEG-V031','BEG-V032','BEG-V033','BEG-V034','BEG-V039','BEG-V040','BEG-V045','BEG-V046','BEG-V047','BEG-V048','BEG-V049','BEG-V050','BEG-V051'].includes(item.id)||(mode.name.startsWith('mobile')&&['BEG-V001','BEG-V004','BEG-V011','BEG-V016','BEG-V026','BEG-V028','BEG-V052','BEG-V074'].includes(item.id));
       if(staticEvidence){
        await lab.evaluate(el=>{
         const nav=document.querySelector('.navbar');
@@ -793,6 +812,16 @@ async function auditVisuals(browser,address,output){
         await settle();await capture('enabled-intensity-zero');
         await key.uncheck();await count(0);await assertCode('key.setEnabled(false);');
         await settle();await capture('disabled-intensity-zero');
+        await key.check();await count(1);
+        for(const intensity of [.5,1,2]){
+         await setSlider('Интенсивность',intensity);
+         await assertCode('key.intensity = '+intensity+';');
+         await settle();await capture('intensity-'+intensity);
+        }
+        await setSlider('Интенсивность',1);
+        await color.fill('#000000');await count(1);
+        await assertCode('key.diffuse = Color3.FromHexString("#000000");');
+        await settle();await capture('color-black');
        }else if(item.id==='BEG-V048'){
         for(const [a,b] of [[false,false],[true,false],[false,true],[true,true]]){
          await key.setChecked(a);await fill.setChecked(b);await count(Number(a)+Number(b));
@@ -805,12 +834,21 @@ async function auditVisuals(browser,address,output){
          await setSlider('Азимут направления',angle);await settle();await capture('surface-azimuth-'+angle);
         }
        }else if(item.id==='BEG-V051'){
+        const guideStates=[];
         for(const angle of [20,55,100]){
          await setSlider('Полный угол конуса',angle);
          const radius=(3*Math.tan(angle*Math.PI/360)).toFixed(2);
          await lab.getByRole('status').filter({hasText:'Радиус идеального конуса на расстоянии 3 вдоль оси: '+radius+' ед.'}).waitFor();
          await assertCode(angle+' * Math.PI / 180');
          await settle();await capture('cone-'+angle);
+         const shot=row.spotGuidePixels.at(-1);
+         assert.ok(shot.file.endsWith('-cone-'+angle+'-canvas.png'));
+         guideStates.push(shot);
+        }
+        for(let i=1;i<guideStates.length;i++){
+         const prior=guideStates[i-1],next=guideStates[i];
+         assert.ok(next.bounds[1]-next.bounds[0]>prior.bounds[1]-prior.bounds[0],'Larger angle should widen the fixed-view guide');
+         assert.ok(next.count>prior.count,'Larger angle should have more guide pixels');
         }
        }
        if(['BEG-V046','BEG-V047','BEG-V048','BEG-V049','BEG-V051'].includes(item.id)){
@@ -821,10 +859,20 @@ async function auditVisuals(browser,address,output){
         assert.equal(await lab.getByLabel('Цвет света',{exact:true}).inputValue(),'#ffffff');
         if(item.id==='BEG-V046')assert.equal(await lab.getByLabel('Цвет земли',{exact:true}).inputValue(),'#303a50');
         if(item.id==='BEG-V051')assert.equal(await lab.getByRole('slider',{name:'Полный угол конуса',exact:true}).inputValue(),'55');
+        await settle();await capture('reset');
+        if(item.id==='BEG-V051'){
+         const reset=row.spotGuidePixels.at(-1),initial=row.spotGuidePixels[0];
+         assert.deepEqual(reset.bounds,initial.bounds);assert.equal(reset.count,initial.count);
+        }
        }
       }
       if(item.id==='BEG-V045'){
-       await lab.getByRole('slider',{name:'Азимут направления',exact:true}).press('End');await settle();await capture('azimuth-180');
+       for(const angle of [-90,90,180]){
+        await setSlider('Азимут направления',angle);await settle();await capture('azimuth-'+angle);
+       }
+       await lab.getByRole('button',{name:'Сброс',exact:true}).click();
+       assert.equal(await lab.getByRole('slider',{name:'Азимут направления',exact:true}).inputValue(),'0');
+       await settle();await capture('reset');
       }else if(item.id==='BEG-V050'){
        await lab.getByRole('slider',{name:'Положение X',exact:true}).press('Home');await settle();await capture('position-left');
        await lab.getByRole('slider',{name:'Положение X',exact:true}).press('End');await settle();await capture('position-right');
@@ -834,6 +882,7 @@ async function auditVisuals(browser,address,output){
        await lab.getByRole('button',{name:'Сброс',exact:true}).click();
        assert.equal(await lab.getByRole('slider',{name:'Положение X',exact:true}).inputValue(),'0');
        assert.equal(await lab.getByRole('slider',{name:'Дальность range',exact:true}).inputValue(),'10');
+       await settle();await capture('reset');
       }
       if(/^BEG-V05[3-9]$/.test(item.id)||item.id==='BEG-V060'){
        const code=lab.locator('.lab-code pre code');
