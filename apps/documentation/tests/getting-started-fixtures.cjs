@@ -643,4 +643,60 @@ function materialOwnershipVariants(data){
  return ['material','standard','wireframe'].map(exercise);
 }
 
-module.exports={variants,substitute,engineSceneVariants,mathematicsVariants,geometryVariants,transformationVariants,cameraProjectionVariants,cameraBoundsVariants,cameraViewVariants,cameraInputVariants,pointLightVariants,surfaceLightVariants,spotLightVariants,materialOwnershipVariants};
+
+// Independent RGB, diffuse, and emissive exercises with real DOM input and
+// fixed-camera rendered pixel evidence. No MaterialStudio dependency.
+function materialColorVariants(data){
+ const base=data.cases.find(c=>c.id==='dev-baseline');assert.ok(base);
+ function exercise(kind){
+  const color=kind==='color',diffuse=kind==='diffuse';
+  let main=substitute(base.main,"import { Engine }","import { Engine, Camera, Color3, Color4, Vector3, Matrix, MeshBuilder, StandardMaterial, DirectionalLight, PointLight }");
+  const body=[
+   'const materialAbort=new AbortController();let ownEvents=0,sceneDisposals=0,engineDisposals=0;',
+   'scene.onDisposeObservable.add(()=>{sceneDisposals++;});engine.onDisposeObservable.add(()=>{engineDisposals++;});',
+   'const camera=world.camera;camera.detachControl();camera.setTarget(new Vector3(0,'+(kind==='emissive'?'1.1':'.5')+',0));camera.alpha=-Math.PI/2;camera.beta='+(kind==='emissive'?'Math.PI/3':'Math.PI/2')+';camera.radius=12;camera.mode=Camera.ORTHOGRAPHIC_CAMERA;camera.minZ=.1;camera.maxZ=40;',
+   'const span='+(color?'5':diffuse?'6.5':'6')+';camera.orthoLeft=-span/2;camera.orthoRight=span/2;const fit=()=>{camera.orthoTop=span/2*engine.getRenderHeight()/Math.max(1,engine.getRenderWidth());camera.orthoBottom=-camera.orthoTop;};fit();scene.onBeforeRenderObservable.add(fit);',
+   'scene.ambientColor=Color3.Black();',
+   'const neutral=(name:string,diffuse:Color3)=>{const m=new StandardMaterial(name,scene);m.diffuseColor=diffuse;m.specularColor=Color3.Black();m.emissiveColor=Color3.Black();m.ambientColor=Color3.Black();return m;};',
+   ...(color?[
+    'world.mesh.position.set(0,.5,0);const material=world.material;material.diffuseColor=Color3.FromHexString("#408080");material.specularColor=Color3.Black();material.emissiveColor=Color3.Black();material.alpha=.65;',
+    'world.light.direction=Vector3.Up();world.light.diffuse=Color3.White();world.light.groundColor=Color3.White();world.light.specular=Color3.Black();',
+    'scene.clearColor=new Color4(14/255,23/255,33/255,1);',
+    'const bindColor=(id:string,apply:(color:Color3)=>void)=>{const input=document.getElementById(id);if(!(input instanceof HTMLInputElement)||input.type!=="color")throw new Error("Missing color input "+id);input.addEventListener("input",event=>{const target=event.currentTarget;if(!(target instanceof HTMLInputElement))return;ownEvents++;apply(Color3.FromHexString(target.value));},{signal:materialAbort.signal});};',
+    'bindColor("qa-diffuse",value=>{material.diffuseColor=value;});bindColor("qa-background",value=>{scene.clearColor=new Color4(value.r,value.g,value.b,1);});',
+    'const materialActions:Record<string,()=>void>={close:()=>dispose()};',
+    'const describe=()=>({diffuse:material.diffuseColor.asArray(),alpha:material.alpha,background:scene.clearColor.asArray(),sameMaterial:world.mesh.material===material,patches:[]});'
+   ]:diffuse?[
+    'world.mesh.dispose();world.light.dispose();',
+    'const red=neutral("red",Color3.Red()),white=neutral("white",Color3.White());',
+    'const left=MeshBuilder.CreateBox("red-cube",{size:1},scene);left.position.set(-1.5,.5,0);left.material=red;const right=MeshBuilder.CreateBox("white-cube",{size:1},scene);right.position.set(1.5,.5,0);right.material=white;',
+    'const lamp=new DirectionalLight("lamp",new Vector3(0,-1,1).normalize(),scene);lamp.diffuse=Color3.Red();lamp.specular=Color3.Black();lamp.intensity=1;',
+    'const materialActions:Record<string,()=>void>={red:()=>{lamp.diffuse=Color3.Red();},green:()=>{lamp.diffuse=Color3.Green();},white:()=>{lamp.diffuse=Color3.White();},close:()=>dispose()};',
+    'const project=(v:Vector3)=>Vector3.Project(v,Matrix.Identity(),scene.getTransformMatrix(),camera.viewport.toGlobal(engine.getRenderWidth(),engine.getRenderHeight())).asArray();',
+    'const describe=()=>({direction:lamp.direction.asArray(),lightColor:lamp.diffuse.asArray(),lightSpecular:lamp.specular.asArray(),intensity:lamp.intensity,sameLight:scene.lights.length===1&&scene.lights[0]===lamp,materials:[red,white].map(m=>({diffuse:m.diffuseColor.asArray(),specular:m.specularColor.asArray(),emissive:m.emissiveColor.asArray()})),patches:[{id:"red",point:project(new Vector3(-1.5,.5,-.5))},{id:"white",point:project(new Vector3(1.5,.5,-.5))}]});'
+   ]:[
+    'world.mesh.dispose();world.light.dispose();',
+    'const bodyMaterial=neutral("body-surface",new Color3(.7,.7,.7)),beaconMaterial=neutral("beacon-surface",Color3.Black());beaconMaterial.emissiveColor=Color3.Red();',
+    'const body=MeshBuilder.CreateBox("station",{width:3,height:2,depth:2},scene);body.position.set(0,1,0);body.material=bodyMaterial;',
+    'const beacon=MeshBuilder.CreateSphere("beacon",{diameter:.4,segments:24},scene);beacon.position.set(0,2.2,0);beacon.material=beaconMaterial;',
+    'let lamp:PointLight|null=null;',
+    'const createLamp=()=>{if(lamp)return;lamp=new PointLight("alarm",new Vector3(0,2.5,0),scene);lamp.diffuse=Color3.Red();lamp.specular=Color3.Black();lamp.intensity=1;lamp.range=5;lamp.setEnabled(false);};',
+    'const apply=(emissive:boolean,enabled:boolean)=>{if(!lamp)throw new Error("Create the light first");beaconMaterial.emissiveColor=emissive?Color3.Red():Color3.Black();lamp.setEnabled(enabled);};',
+    'const materialActions:Record<string,()=>void>={create:createLamp,blackOff:()=>apply(false,false),redOff:()=>apply(true,false),blackOn:()=>apply(false,true),redOn:()=>apply(true,true),close:()=>dispose()};',
+    'const project=(v:Vector3)=>Vector3.Project(v,Matrix.Identity(),scene.getTransformMatrix(),camera.viewport.toGlobal(engine.getRenderWidth(),engine.getRenderHeight())).asArray();',
+    'const describe=()=>({emissive:beaconMaterial.emissiveColor.asArray(),bodyDiffuse:bodyMaterial.diffuseColor.asArray(),bodyEmissive:bodyMaterial.emissiveColor.asArray(),bodySpecular:bodyMaterial.specularColor.asArray(),distinct:body.material!==beacon.material,lamp:lamp?{registered:scene.lights.includes(lamp),position:lamp.position.asArray(),color:lamp.diffuse.asArray(),specular:lamp.specular.asArray(),range:lamp.range,intensity:lamp.intensity,enabled:lamp.isEnabled()}:null,patches:[{id:"body",point:project(new Vector3(.9,2,-.4))},{id:"beacon",point:project(beacon.position)}]});'
+   ]),
+   'Object.assign(window,{__qaMaterialColor:()=>({...describe(),view:camera.getViewMatrix(true).asArray(),lights:scene.lights.length,ownEvents}),__qaMaterialColorLifecycle:()=>({ownEvents,sceneDisposals,engineDisposals,disposed,loops:engine.activeRenderLoops.length})});'
+  ].join('\n');
+  main=substitute(main,'let disposed = false;','let disposed = false;\n'+body);
+  main=substitute(main,"  window.removeEventListener('resize', resize);","  materialAbort.abort();\n  window.removeEventListener('resize', resize);");
+  main=substitute(main,"  window.addEventListener('resize', resize);","  for(const [id,action] of Object.entries(materialActions)){const button=document.getElementById('qa-'+id);if(!button)throw new Error('Missing material control '+id);button.addEventListener('click',()=>{ownEvents++;action();},{signal:materialAbort.signal});}\n  window.addEventListener('resize', resize);");
+  const buttons=color?[['close','Dispose']]:diffuse?[['red','Red light'],['green','Green light'],['white','White light'],['close','Dispose']]:[['create','Create light'],['blackOff','Black / off'],['redOff','Red / off'],['blackOn','Black / on'],['redOn','Red / on'],['close','Dispose']];
+  const inputs=color?'<label>Diffuse <input type="color" id="qa-diffuse" value="#408080"></label><label>Background <input type="color" id="qa-background" value="#0e1721"></label>':'';
+  const html=substitute(base.html,'<canvas id="renderCanvas"','<div aria-label="Material color exercise controls">'+inputs+buttons.map(([id,label])=>'<button id="qa-'+id+'">'+label+'</button>').join('')+'</div>\n<canvas style="height:600px" id="renderCanvas"');
+  return {...base,id:'materials-'+kind,main,html};
+ }
+ return ['color','diffuse','emissive'].map(exercise);
+}
+
+module.exports={variants,substitute,engineSceneVariants,mathematicsVariants,geometryVariants,transformationVariants,cameraProjectionVariants,cameraBoundsVariants,cameraViewVariants,cameraInputVariants,pointLightVariants,surfaceLightVariants,spotLightVariants,materialOwnershipVariants,materialColorVariants};
