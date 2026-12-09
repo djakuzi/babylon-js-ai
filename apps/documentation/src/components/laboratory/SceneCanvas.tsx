@@ -4,6 +4,9 @@ import type { LabScene, SceneLoader } from '../../runtime/sceneContract';
 import { latestIntersection, shouldRender } from '../../runtime/renderGate';
 import { createCleanupScope } from '../../runtime/cleanupScope';
 
+// Opt-in audit IDs are per document; normal sessions never publish telemetry.
+let nextAuditId = 0;
+
 type Props<P> = {
   parameters: P;
   loadScene: SceneLoader<P>;
@@ -62,12 +65,35 @@ export default function SceneCanvas<P>({ parameters, loadScene, resetVersion, la
     let rendered = false;
     canvas.removeAttribute('data-rendered');
 
+    // Read-only observation of the owned runtime. The test receives numbers
+    // and labels, never an Engine, Scene, Mesh or a command interface.
+    const auditing = document.documentElement.dataset.labAudit === 'true';
+    const auditId = auditing ? ++nextAuditId : 0;
+    let auditFrames = 0;
+    let sceneDisposals = 0;
+    let engineDisposals = 0;
+    let releaseReported = false;
+    const disposalOrder: string[] = [];
+    function audit(phase: string, extra: Record<string, unknown> = {}, owned = engine) {
+      if (!auditing) return;
+      window.dispatchEvent(new CustomEvent('academy:lab-audit', {detail:{
+        id:auditId, label, phase, frames:auditFrames, sceneDisposals, engineDisposals,
+        disposalOrder:[...disposalOrder], loops:owned?.activeRenderLoops.length ?? 0,
+        scenes:owned?.scenes.length ?? 0, buffer:[canvas.width,canvas.height],
+        css:[canvas.clientWidth,canvas.clientHeight], connected:canvas.isConnected,
+        ...extra,
+      }}));
+    }
+
     const stop = () => {
       if (!running) return;
       running = false;
       engine?.stopRenderLoop(render);
+      audit('loop-stopped');
     };
-    const cleanup = () => ownership.close([
+    const cleanup = () => {
+      const ownedEngine=engine;
+      const errors=ownership.close([
       () => {applyParameters.current = null; resetScene.current = null; control.current = null; canvas.removeAttribute('data-rendered');},
       stop,
       () => observer?.disconnect(),
@@ -78,7 +104,13 @@ export default function SceneCanvas<P>({ parameters, loadScene, resetVersion, la
       () => lab?.scene.dispose(),
       () => engine?.dispose(),
       () => {lab = undefined; engine = undefined;},
-    ]);
+      ]);
+      if(auditing&&!releaseReported){
+        releaseReported=true;
+        audit('released',{errors:errors.map(error=>String(error))},ownedEngine);
+      }
+      return errors;
+    };
     function fail(error: unknown) {
       if (cancelled || failed) return;
       failed = true;
@@ -94,6 +126,8 @@ export default function SceneCanvas<P>({ parameters, loadScene, resetVersion, la
         // A manual step must not be consumed while materials are still compiling.
         if (retainFrame && !rendered && !lab.scene.isReady()) return;
         lab.scene.render();
+        if(auditing)auditFrames++;
+        const firstFrame=!rendered;
         if (!rendered) { rendered = true; canvas.dataset.rendered = 'true'; }
         mode.current.onFrame?.();
         if (!mode.current.continuous) {
@@ -101,6 +135,7 @@ export default function SceneCanvas<P>({ parameters, loadScene, resetVersion, la
           stop();
           setPaused(true);
         }
+        if(firstFrame||!mode.current.continuous)audit('frame',{manual:!mode.current.continuous});
       } catch (error) { fail(error); }
     }
     function sync() {
@@ -116,6 +151,7 @@ export default function SceneCanvas<P>({ parameters, loadScene, resetVersion, la
           if (failed) return;
           running = true;
           engine.runRenderLoop(render);
+          audit('loop-started');
         } else if (!active) stop();
         setPaused(!active);
       } catch(error) { fail(error); }
@@ -128,6 +164,7 @@ export default function SceneCanvas<P>({ parameters, loadScene, resetVersion, la
         if (canvas.width!==width || canvas.height!==height) {
           rendered=false;
           canvas.removeAttribute('data-rendered');
+          audit('resized',{before:[width,height]});
         }
       } catch(error) { fail(error); }
     }
@@ -139,6 +176,7 @@ export default function SceneCanvas<P>({ parameters, loadScene, resetVersion, la
       canvas.removeAttribute('data-rendered');
       setStatus('lost');
       sync();
+      audit('context-lost');
     }
     function onRestored() {
       const epoch=contextEpoch;
@@ -154,6 +192,7 @@ export default function SceneCanvas<P>({ parameters, loadScene, resetVersion, la
           resize();
           if(failed)return;
           setStatus('ready');
+          audit('context-restored');
           sync();
         } catch(error){fail(error);}
       });
@@ -183,6 +222,7 @@ export default function SceneCanvas<P>({ parameters, loadScene, resetVersion, la
         if (!Engine.isSupported()) throw new Error('WebGL недоступен в этом браузере.');
         engine = new Engine(canvas, true, { preserveDrawingBuffer: retainFrame, stencil: true }, true);
         const ownedEngine=engine;
+        if(auditing)ownedEngine.onDisposeObservable.add(()=>{engineDisposals++;disposalOrder.push('engine');});
         const lostObserver=ownedEngine.onContextLostObservable.add(onLost);
         const restoredObserver=ownedEngine.onContextRestoredObservable.add(onRestored);
         detachContext=()=>{
@@ -190,6 +230,7 @@ export default function SceneCanvas<P>({ parameters, loadScene, resetVersion, la
           ownedEngine.onContextRestoredObservable.remove(restoredObserver);
         };
         lab = createScene(engine, canvas);
+        if(auditing)lab.scene.onDisposeObservable.add(()=>{sceneDisposals++;disposalOrder.push('scene');});
         if(!contextLost)lab.update(latest.current);
         if (typeof IntersectionObserver !== 'undefined') {
           observer = new IntersectionObserver(entries => {
@@ -204,6 +245,7 @@ export default function SceneCanvas<P>({ parameters, loadScene, resetVersion, la
         } else window.addEventListener('resize', resize);
         document.addEventListener('visibilitychange', sync);
         setStatus(contextLost?'lost':'ready');
+        audit('ready');
         sync();
       } catch (error) { fail(error); }
     }

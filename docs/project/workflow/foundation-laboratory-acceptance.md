@@ -20,8 +20,8 @@ CI [№282](https://github.com/djakuzi/babylon-js-ai/actions/runs/48344293854), 
 | --- | --- | --- | --- | --- |
 | raster | RasterLab / V001 | модель | ОК | ОК |
 | frame-explorer | FrameExplorer / V004 | модель | ОК | ОК |
-| first-scene | Scene Builder / V006 | GPU | ОК | НП |
-| frame-controller | Frame Controller / V020 | GPU | ОК | НП |
+| first-scene | Scene Builder / V006 | GPU | ОК | Ч |
+| frame-controller | Frame Controller / V020 | GPU | ОК | Ч |
 | resize | ResizeLab / V021 | модель | ОК | Ч |
 | lifecycle | LifecycleLab / V019 | модель | ОК | ОК |
 | vector | Vector Laboratory | GPU | ОК | НП |
@@ -67,3 +67,10 @@ ResizeLab.tsx 9c72a96af34b0d09bc907fb39ae055cea9cd9557, resizeMath.ts 27e78460f4
 ## Остаток
 
 F05 по действующему журналу 68/72, Inspector async teardown и lifecycle checkpoints ожидают CI №284/287. F07 3/25 (22 остаются), F06/F08/F09 не закрыты. Следующие индивидуальные GPU лаборатории требуют доказательств не только mount/unmount, но и фактического владения ресурсами; не присваивать им статус на основании общего smoke. CI №282 Labs подтверждён, новые изменения требуют следующего запуска; публикация не выполнена.
+
+
+## Scene Builder и Frame Controller — индивидуальный обзор, ресурсные доказательства
+
+На 13c49d774a4caf811d30fb7285f568e9b5767c1f CI №284/287 ещё без опубликованных jobs. Проверены четыре полных lab PNG из №282 artifact 16304403606 и реальные labs.json rows обеих тем/viewport. Scene Builder: 454×341 desktop и 330×248 mobile, foreground 300/297 в начальной сцене, 0 при отключении Mesh, 0 после смены фона на [184,199,217], 300/297 после reset и возврата [14,23,33]. Реальный resize буфера 340×341/247×248, восстановление исходного размера, два mount/unmount, WEBGL_lose_context + restore success. Педагогически цель отделить Scene/Camera/Light/Mesh, код показывает enabled/scaling/clearColor, GPU only after opt-in. Frame Controller: начальный ручной кадр1, retained visible cube, count и paused в фактических изображениях, два запуска. Пояснение о frame-dependent rotation, coalescing быстрых запросов и manual resize/recovery корректно ограничивает модель. Mobile длинные панели, sticky navbar на full-section capture не доказательство реального перекрытия. Ни один старый row не доказывает actual dispose order; оба Ч.
+
+Добавлен opt-in read-only runtime audit в SceneCanvas: реальные Scene/Engine disposal observable counters, snapshots loops/scenes, unique effect ID, events resize/context/loop/frame/ready/released, errors из cleanupScope. lab-resource-audit.cjs и lab-audit.cjs проверяют два releases у 30 GPU rows (60 release snapshots), 1/1 counters, Scene→Engine, loops/scenes0, отсутствие последующих событий после resize, fresh ID; First Scene actual context event order; Frame Controller 3 manual steps, continuous/pause, no extra frame on resize, manual next frame after resize and restore, restart count1. QA-лог содержит числовые данные и не удерживает Engine/Scene. Приёмка 3/25 не изменена: новые CJS scripts синтаксически проверены, TypeScript, Playwright и реальный WebGL пока не исполнены. Возможны platform-dependent lifecycle/resize timing issues, проверять фактический отчёт, не ослаблять gates. Не утверждаем полную проверку heap/GPU memory или всех подписок; дальнейшие индивидуальные проверки сохраняются. F05 68/72, F06/F08/F09 open.

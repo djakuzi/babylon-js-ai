@@ -2,6 +2,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs/promises');
 const path=require('node:path');
 const {auditReset}=require('./lab-reset-audit.cjs');
+const resourceAudit=require('./lab-resource-audit.cjs');
 // One representative route for every demonstration component; SpacePivotLab has two modes.
 const demos=[
  ['raster','beginner-introduction-graphics','Лаборатория растеризации',false],
@@ -190,6 +191,7 @@ async function auditLabs(browser,address,output){
      }
      if(webgl){
       const manual=id==='frame-controller';
+      await resourceAudit.installLabObserver(page);
       await lab.getByRole('button',{name:manual?'Создать сцену':'Запустить 3D',exact:true}).click();
       const canvas=lab.locator('.lab-canvas');
       await canvas.waitFor({state:'visible'});
@@ -221,6 +223,8 @@ async function auditLabs(browser,address,output){
        assert.ok(!(await lab.locator('.academy-stat-grid').innerText()).includes('Infinity'));
        row.finiteFps=true;
       }
+      const initialRuntime=await resourceAudit.ready(page);
+      row.resourceEvidence={initial:initialRuntime};
       row.rendered=true;
       row.canvasSize=await canvas.evaluate(c=>[c.width,c.height]);
       assert.ok(row.canvasSize.every(n=>n>0));
@@ -229,6 +233,7 @@ async function auditLabs(browser,address,output){
       await canvas.evaluate(node=>{window.__qaPreviousLabCanvas=node;});
       row.resetChecked=await auditReset(lab,id);
       if(id==='first-scene')row.sceneBehavior=await auditFirstScene(lab,canvas);
+      if(manual)row.manualEvidence=await resourceAudit.auditManualFrames({lab,canvas,id:initialRuntime.id,output,mode:mode.name,positionCanvas});
       // Reset must not replace the live Canvas or silently stop the experiment.
       assert.equal(await canvas.evaluate(node=>node===window.__qaPreviousLabCanvas),true);
       assert.equal(await lab.locator('.lab-overlay[role=alert]').count(),0);
@@ -239,6 +244,7 @@ async function auditLabs(browser,address,output){
       }
       await lab.getByRole('button',{name:manual?'Освободить сцену':'Остановить 3D',exact:true}).click();
       assert.equal(await canvas.count(),0);
+      row.resourceEvidence.firstRelease=await resourceAudit.released(page,initialRuntime.id);
       row.unmounted=true;
       // A fresh start must create a different Canvas and render again.
       // Keep the first DOM node in the browser so identity can be checked.
@@ -250,6 +256,10 @@ async function auditLabs(browser,address,output){
       await positionCanvas(canvas);
       await lab.locator('.lab-canvas[data-rendered=true]').waitFor({state:'visible',timeout:30000});
       assert.equal(await canvas.evaluate(node=>node!==window.__qaPreviousLabCanvas),true);
+      const restartedRuntime=await resourceAudit.ready(page,initialRuntime.id);
+      assert.notEqual(restartedRuntime.id,initialRuntime.id);
+      row.resourceEvidence.restarted=restartedRuntime;
+      if(manual){const frame=(await resourceAudit.events(page)).filter(e=>e.id===restartedRuntime.id&&e.phase==='frame').at(-1);assert.equal(frame.frames,1);assert.equal(frame.loops,0);}
       row.restarted=true;
       if(id==='first-scene'){
        // Chromium's actual WebGL extension exercises loss/restoration, not a synthetic event.
@@ -266,11 +276,14 @@ async function auditLabs(browser,address,output){
        await lab.getByTestId('webgl-context-lost').waitFor({state:'hidden',timeout:60000});
        await lab.locator('.lab-canvas[data-rendered=true]').waitFor({state:'visible',timeout:30000});
        assert.equal(await lab.locator('.lab-overlay[role=alert]').count(),0);
+       row.resourceEvidence.context=await resourceAudit.verifyContextRestored(page,restartedRuntime.id);
        row.contextRestored=true;
        await page.evaluate(()=>delete window.__qaLostContext);
       }
       await lab.getByRole('button',{name:manual?'Освободить сцену':'Остановить 3D',exact:true}).click();
       assert.equal(await canvas.count(),0);
+      row.resourceEvidence.secondRelease=await resourceAudit.released(page,restartedRuntime.id);
+      row.resourceEvidence.events=await resourceAudit.events(page);
       await page.evaluate(()=>delete window.__qaPreviousLabCanvas);
      }else{
       await lab.scrollIntoViewIfNeeded();
@@ -284,7 +297,7 @@ async function auditLabs(browser,address,output){
      row.errorStacks=[...errorStacks];
      assert.equal(row.overflow,false);
      assert.deepEqual(row.errors,[]);
-    }catch(error){row.failed=true;row.error=error.stack||String(error);row.errors=[...errors];row.errorStacks=[...errorStacks];try{await page.screenshot({path:path.join(output,mode.name+'-'+id+'-error.png')});}catch{}}
+    }catch(error){row.failed=true;row.error=error.stack||String(error);row.errors=[...errors];row.errorStacks=[...errorStacks];if(webgl)row.resourceFailureEvents=await resourceAudit.events(page).catch(()=>[]);try{await page.screenshot({path:path.join(output,mode.name+'-'+id+'-error.png')});}catch{}}
     report.push(row);
     console.log(mode.name+' / '+id+': '+(row.failed?'FAIL':'OK'));
    }
@@ -298,5 +311,7 @@ async function auditLabs(browser,address,output){
  assert.equal(report.filter(r=>r.sceneBehavior).length,2,'Expected first-scene pixel and resize coverage in both modes');
  assert.equal(report.filter(r=>r.resetChecked).length,46,'Expected reset coverage: 23 scenarios × 2 modes');
  assert.equal(report.filter(r=>r.resolutionEvidence?.length===6).length,2,'Expected all six resolution model states in both modes');
+ assert.equal(report.filter(r=>r.resourceEvidence?.firstRelease&&r.resourceEvidence?.secondRelease).length,30,'Expected actual cleanup evidence for 15 GPU labs × 2 modes');
+ assert.equal(report.filter(r=>r.manualEvidence?.manualFrames===3).length,2,'Expected manual/continuous/resize frame audit in both modes');
 }
 module.exports={auditLabs};
