@@ -524,7 +524,7 @@ function surfaceLightVariants(data){
   let main=substitute(base.main,"import { Engine }","import { Engine, Camera, Vector3, Matrix, Color3, DirectionalLight, HemisphericLight, MeshBuilder, StandardMaterial }");
   const body=[
    'world.mesh.dispose();world.light.dispose();',
-   'const camera=world.camera;camera.detachControl();camera.radius=12;camera.alpha='+ (directional?'-Math.PI/2+.25':'-Math.PI/2')+';camera.beta=Math.PI/3;camera.setTarget(new Vector3(0,.75,0));camera.mode=Camera.ORTHOGRAPHIC_CAMERA;camera.minZ=.1;camera.maxZ=40;',
+   'const camera=world.camera;camera.detachControl();camera.setTarget(new Vector3(0,.75,0));camera.alpha='+ (directional?'-Math.PI/2+.25':'-Math.PI/2')+';camera.beta=Math.PI/3;camera.radius=12;camera.mode=Camera.ORTHOGRAPHIC_CAMERA;camera.minZ=.1;camera.maxZ=40;',
    'camera.orthoLeft=-4.5;camera.orthoRight=4.5;const fit=()=>{camera.orthoTop=4.5*engine.getRenderHeight()/Math.max(1,engine.getRenderWidth());camera.orthoBottom=-camera.orthoTop;};fit();scene.onBeforeRenderObservable.add(fit);',
    'scene.ambientColor=Color3.Black();',
    'const material=new StandardMaterial("neutral",scene);material.diffuseColor=new Color3(.7,.7,.7);material.specularColor=Color3.Black();material.emissiveColor=Color3.Black();material.ambientColor=Color3.Black();',
@@ -537,7 +537,7 @@ function surfaceLightVariants(data){
    'const lightAbort=new AbortController();',
    'const project=(v:Vector3)=>Vector3.Project(v,Matrix.Identity(),scene.getTransformMatrix(),camera.viewport.toGlobal(engine.getRenderWidth(),engine.getRenderHeight())).asArray();',
    'const patches=()=>centers.flatMap((x,i)=>{const faces:Record<string,Vector3>={top:new Vector3(x,1.5,0),bottom:new Vector3(x,0,0),front:new Vector3(x,.75,-.75),positiveX:new Vector3(x+.75,.75,0),negativeX:new Vector3(x-.75,.75,0)};const visible=camera.beta>Math.PI/2?"bottom":"top";const side='+ (directional?'camera.alpha>-Math.PI/2?"positiveX":"negativeX"':'"front"')+';return [visible,side].map(face=>({id:i+"-"+face,point:project(faces[face])}));});',
-   'Object.assign(window,{__qaSurfaceLight:()=>({direction:lamp.direction.asArray(),diffuse:lamp.diffuse.asArray(),specular:lamp.specular.asArray(),intensity:lamp.intensity,'+(hemi?'ground:lamp.groundColor.asArray(),':'position:lamp.position.asArray(),')+'registered:scene.lights.length===1&&scene.lights[0]===lamp,view:camera.getViewMatrix(true).asArray(),material:{diffuse:material.diffuseColor.asArray(),specular:material.specularColor.asArray(),emissive:material.emissiveColor.asArray()},patches:patches()})});'
+   'Object.assign(window,{__qaSurfaceLight:()=>({direction:lamp.direction.asArray(),diffuse:lamp.diffuse.asArray(),specular:lamp.specular.asArray(),intensity:lamp.intensity,'+(hemi?'ground:lamp.groundColor.asArray(),':'position:lamp.position.asArray(),')+'registered:scene.lights.length===1&&scene.lights[0]===lamp,view:camera.getViewMatrix(true).asArray(),orbit:[camera.alpha,camera.beta,camera.radius],target:camera.target.asArray(),material:{diffuse:material.diffuseColor.asArray(),specular:material.specularColor.asArray(),emissive:material.emissiveColor.asArray()},patches:patches()})});'
   ].join('\n');
   main=substitute(main,'let disposed = false;','let disposed = false;\n'+body);
   main=substitute(main,"  window.removeEventListener('resize', resize);","  lightAbort.abort();\n  window.removeEventListener('resize', resize);");
