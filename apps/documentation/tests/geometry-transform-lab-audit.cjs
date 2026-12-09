@@ -180,4 +180,4 @@ async function auditSpacePivotResize(args){
  if(kind==='space')assert.equal(Number(await lab.getByRole('slider',{name:'Смещение вдоль X',exact:true}).inputValue()),0);
  return {kind,before,after,reset:await read(),file,resize,resetFile:await capture(args,kind+'-runtime-reset')};
 }
-module.exports={auditGeometryRuntime,auditTransformRuntime,auditSpacePivotResize,validateGeometry,validateTransform};
+module.exports={auditGeometryRuntime,auditTransformRuntime,auditSpacePivotResize,validateGeometry,validateTransform,setSlider,capture,resizeAndRestore};

@@ -140,6 +140,7 @@ export default function SceneCanvas<P>({ parameters, loadScene, resetVersion, la
           setPaused(true);
         }
         if(firstFrame||!mode.current.continuous)audit('frame',{manual:!mode.current.continuous});
+        if(auditing&&lab.auditLive&&(firstFrame||auditFrames%8===0))auditParameters('frame-sampled');
       } catch (error) { fail(error); }
     }
     function sync() {

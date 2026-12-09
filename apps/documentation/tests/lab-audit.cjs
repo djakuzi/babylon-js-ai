@@ -5,6 +5,7 @@ const {auditReset}=require('./lab-reset-audit.cjs');
 const resourceAudit=require('./lab-resource-audit.cjs');
 const {auditVectorModes}=require('./vector-lab-audit.cjs');
 const {auditGeometryRuntime,auditTransformRuntime,auditSpacePivotResize}=require('./geometry-transform-lab-audit.cjs');
+const {auditProjection,auditNavigation}=require('./camera-lab-audit.cjs');
 // One representative route for every demonstration component; SpacePivotLab has two modes.
 const demos=[
  ['raster','beginner-introduction-graphics','Лаборатория растеризации',false],
@@ -238,6 +239,8 @@ async function auditLabs(browser,address,output){
       if(id==='geometry')row.geometryRuntime=await auditGeometryRuntime({lab,canvas,id:initialRuntime.id,output,mode:mode.name,positionCanvas});
       if(id==='transform')row.transformRuntime=await auditTransformRuntime({lab,canvas,id:initialRuntime.id,output,mode:mode.name,positionCanvas});
       if(id==='space'||id==='pivot')row.spacePivotResize=await auditSpacePivotResize({kind:id,lab,canvas,id:initialRuntime.id,output,mode:mode.name,positionCanvas});
+      if(id==='camera-projection')row.cameraProjectionRuntime=await auditProjection({lab,canvas,id:initialRuntime.id,output,mode:mode.name,positionCanvas});
+      if(id==='camera-navigation')row.cameraNavigationRuntime=await auditNavigation({lab,canvas,id:initialRuntime.id,output,mode:mode.name,positionCanvas});
       if(manual)row.manualEvidence=await resourceAudit.auditManualFrames({lab,canvas,id:initialRuntime.id,output,mode:mode.name,positionCanvas});
       // Reset must not replace the live Canvas or silently stop the experiment.
       assert.equal(await canvas.evaluate(node=>node===window.__qaPreviousLabCanvas),true);
@@ -323,5 +326,7 @@ async function auditLabs(browser,address,output){
  assert.equal(report.filter(r=>r.geometryRuntime?.states.length===13).length,2,'Expected geometry ownership and buffer evidence in both modes');
  assert.equal(report.filter(r=>r.transformRuntime?.states.length===9).length,2,'Expected world transform and ownership evidence in both modes');
  assert.equal(report.filter(r=>r.spacePivotResize?.resize?.restoredFile).length,4,'Expected active Space/Pivot resize and reset evidence in both modes');
+ assert.equal(report.filter(r=>r.cameraProjectionRuntime?.states.length===12).length,2,'Expected actual camera matrices, bounds and resize in both modes');
+ assert.equal(report.filter(r=>r.cameraNavigationRuntime?.states.length===13).length,2,'Expected real pointer/wheel/keyboard, detached controls and reset in both modes');
 }
 module.exports={auditLabs};

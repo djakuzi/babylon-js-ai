@@ -1,4 +1,4 @@
-import { Camera, Color3, Color4, HemisphericLight, MeshBuilder, Scene, StandardMaterial, UniversalCamera, Vector3 } from '@babylonjs/core';
+import { Camera, Color3, Color4, HemisphericLight, Mesh, MeshBuilder, Scene, StandardMaterial, UniversalCamera, Vector3 } from '@babylonjs/core';
 import type { SceneFactory } from '../../runtime/sceneContract';
 import { defaults,orthoBounds,radians,type ProjectionParameters } from '../../generated/labs/cameras/cameraMath';
 
@@ -30,7 +30,29 @@ export const createCameraScene:SceneFactory<ProjectionParameters>=(engine)=>{
       camera.orthoLeft=b.left;camera.orthoRight=b.right;camera.orthoBottom=b.bottom;camera.orthoTop=b.top;
     }
     scene.onBeforeRenderObservable.add(bounds);
-    return {scene,update(p){
+    const meshes=scene.meshes.filter((mesh):mesh is Mesh=>mesh instanceof Mesh);
+    const geometry=meshes.map(mesh=>mesh.geometry);
+    const materials=meshes.map(mesh=>mesh.material);
+    function auditSnapshot(){
+      const view=camera.getViewMatrix(true);
+      const objects=meshes.filter(mesh=>mesh.name==='near'||mesh.name==='far').map(mesh=>{
+        mesh.computeWorldMatrix(true);
+        const box=mesh.getBoundingInfo().boundingBox;
+        const depths=box.vectorsWorld.map(point=>Vector3.TransformCoordinates(point,view).z);
+        return {name:mesh.name,id:mesh.uniqueId,position:mesh.position.asArray(),
+          min:box.minimumWorld.asArray(),max:box.maximumWorld.asArray(),
+          vertices:mesh.getTotalVertices(),indices:mesh.getTotalIndices(),
+          depth:[Math.min(...depths),Math.max(...depths)]};
+      });
+      return {position:camera.position.asArray(),forward:camera.getForwardRay().direction.asArray(),
+        projection:camera.mode===Camera.ORTHOGRAPHIC_CAMERA?'orthographic':'perspective',
+        fov:camera.fov,verticalFov:camera.fovMode===Camera.FOVMODE_VERTICAL_FIXED,
+        near:camera.minZ,far:camera.maxZ,ortho:[camera.orthoLeft,camera.orthoRight,camera.orthoBottom,camera.orthoTop],
+        matrix:Array.from(camera.getProjectionMatrix(true).asArray()),input:camera.inputs.attachedToElement,
+        identities:scene.meshes.length===meshes.length&&meshes.every((mesh,i)=>scene.meshes.includes(mesh)&&mesh.geometry===geometry[i]&&mesh.material===materials[i]),
+        cameraCount:scene.cameras.length,meshCount:scene.meshes.length,active:scene.activeCamera?.name,objects};
+    }
+    return {scene,auditLive:true,auditSnapshot,update(p){
       params=p;camera.position.set(0,1,-p.distance);camera.setTarget(new Vector3(p.targetX,1,0));
       camera.minZ=p.near;camera.maxZ=p.far;
       camera.mode=p.projection==='perspective'?Camera.PERSPECTIVE_CAMERA:Camera.ORTHOGRAPHIC_CAMERA;
