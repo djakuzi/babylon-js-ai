@@ -11,7 +11,7 @@ const source=path.resolve(__dirname,'../../../examples/first-scene');
 const output=path.resolve(process.env.QA_DIR||'test-results/qa');
 const artifact=path.resolve(process.env.STANDALONE_DIR||'.');
 
-const {variants,substitute,engineSceneVariants,mathematicsVariants,geometryVariants,transformationVariants,cameraProjectionVariants,cameraBoundsVariants,cameraViewVariants,cameraInputVariants}=require('./getting-started-fixtures.cjs');
+const {variants,substitute,engineSceneVariants,mathematicsVariants,geometryVariants,transformationVariants,cameraProjectionVariants,cameraBoundsVariants,cameraViewVariants,cameraInputVariants,pointLightVariants}=require('./getting-started-fixtures.cjs');
 async function prepare(root,data){
  await fs.writeFile(path.join(root,'package.json'),data.packageJson);
  await fs.symlink(path.join(source,'node_modules'),path.join(root,'node_modules'),'dir');
@@ -59,7 +59,7 @@ async function main(){
  const identity=JSON.parse(await fs.readFile(path.join(artifact,'release-info.json'),'utf8'));
  if(process.env.GITHUB_SHA)assert.equal(identity.sha,process.env.GITHUB_SHA);
  const data=await variants(),root=await fs.mkdtemp(path.join(os.tmpdir(),'academy-getting-started-'));
- data.cases.push(...engineSceneVariants(data),...mathematicsVariants(data),...geometryVariants(data),...transformationVariants(data),...cameraProjectionVariants(data),...cameraBoundsVariants(data),...cameraViewVariants(data),...cameraInputVariants(data));
+ data.cases.push(...engineSceneVariants(data),...mathematicsVariants(data),...geometryVariants(data),...transformationVariants(data),...cameraProjectionVariants(data),...cameraBoundsVariants(data),...cameraViewVariants(data),...cameraInputVariants(data),...pointLightVariants(data));
  const report={sha:identity.sha,node:process.version,npm:execFileSync('npm',['--version'],{encoding:'utf8'}).trim(),cases:[]};
  let browser,server,previewServer;
  try{
@@ -186,6 +186,68 @@ async function main(){
        for(const [button,expected] of [['minus90',-Math.PI/2],['zero',0],['45',Math.PI/4],['45',Math.PI/4],['180',Math.PI]]){
         await click(button);const actual=(await math()).rotation;close(actual,expected);row.angles.push({button,actual});await capture('angle-'+row.angles.length);
        }
+      }
+     }else if(c.id==='lighting-point'||c.id==='lighting-color'){
+      const color=c.id==='lighting-color',x=color?1.5:2;
+      const waitFrames=async()=>{const f=(await read()).frames;await page.waitForFunction(f=>window.__qaReadScene().frames>=f+4,f);};
+      const lighting=()=>page.evaluate(()=>window.__qaLighting());
+      const initial=await lighting();
+      const click=async id=>{if(id)await page.locator('#qa-'+id).click();await waitFrames();};
+      const measure=async name=>{
+       const file=c.id+'-'+name+'.png',png=await canvas.screenshot({path:path.join(output,file)});
+       const measured=await page.evaluate(async({data,x})=>{
+        const img=new Image();img.src='data:image/png;base64,'+data;await img.decode();
+        const surface=document.createElement('canvas');surface.width=img.width;surface.height=img.height;
+        const ctx=surface.getContext('2d');ctx.drawImage(img,0,0);
+        const patches=[-x,x].map(center=>{
+         const px=Math.round(img.width*(.5+center/7.5)),py=Math.round(img.height/2);
+         const values=ctx.getImageData(px-4,py-4,9,9).data;
+         const channels=[[],[],[]];
+         for(let i=0;i<values.length;i+=4)for(let k=0;k<3;k++)channels[k].push(values[i+k]);
+         return {px,py,rgb:channels.map(c=>c.sort((a,b)=>a-b)[40])};
+        });
+        return {width:img.width,height:img.height,patches};
+       },{data:png.toString('base64'),x});
+       const result={file,...measured};row.files.push(result);return result;
+      };
+      const rgb=shot=>shot.patches.map(p=>p.rgb);
+      const brightness=rgb=>rgb.reduce((a,b)=>a+b,0)/3;
+      const verify=async(name,position,range,diffuse,intensity,enabled)=>{
+       const l=await lighting(),s=await read();
+       vector(l.position,position);vector(l.diffuse,diffuse);vector(l.specular,[0,0,0]);close(l.range,range);close(l.intensity,intensity);assert.equal(l.enabled,enabled);assert.equal(l.sameFalloff,true);assert.equal(l.sameLight,true);
+       assert.deepEqual(s.meshes,state.meshes);assert.equal(s.meshes.length,2);assert.equal(s.lights.length,1);vector(s.meshes[0].position,[-x,.5,0]);vector(s.meshes[1].position,[x,.5,0]);for(const mesh of s.meshes)vector(mesh.world,[1,1,1]);
+       vector(l.view,initial.view);vector(l.bounds,initial.bounds);assert.deepEqual(l.surfaces,initial.surfaces);
+       for(const surface of l.surfaces){vector(surface.specular,[0,0,0]);vector(surface.emissive,[0,0,0]);}
+       const image=await measure(name);assert.equal(image.width,1000);assert.equal(image.height,600);row.lightEvidence.push({name,parameters:l,patches:image.patches});return image;
+      };
+      row.lightEvidence=[];
+      if(!color){
+       for(const surface of initial.surfaces)vector(surface.diffuse,[.7,.7,.7]);
+       const results=[];
+       for(const [name,id,x,range] of [['initial',null,-2,10],['right','right',2,10],['short','short',2,3],['restore','restore',-2,10]]){
+        await click(id);const image=await verify(name,[x,2,0],range,[1,1,1],1,true);results.push(rgb(image).map(brightness));
+       }
+       assert.ok(results[0][0]>results[0][1]+10,'Nearer left top face should be brighter');
+       assert.ok(results[1][1]>results[1][0]+10,'Moving the light must reverse brightness ordering');
+       assert.ok(results[2][0]<=3,'All points on the distant cube are outside the range');assert.ok(results[2][1]>10);
+       assert.ok(results[1][0]>results[2][0]+3,'Distant cube was lit at range 10');
+       results[3].forEach((value,i)=>assert.ok(Math.abs(value-results[0][i])<=2));
+       row.brightness=results;
+      }else{
+       vector(initial.surfaces[0].diffuse,[1,1,1]);vector(initial.surfaces[1].diffuse,[1,0,0]);
+       const white=[1,1,1],red=[1,0,0],blue=[0,0,1],position=[0,3,-2];
+       const values={};
+       for(const [name,id,diffuse,intensity,enabled] of [['white',null,white,1,true],['red','red',red,1,true],['blue','blue',blue,1,true],['white-restored','white',white,1,true],['zero','zero',white,0,true],['half','half',white,.5,true],['one','one',white,1,true],['double','double',white,2,true],['off','off',white,2,false]]){
+        await click(id);values[name]=rgb(await verify(name,position,10,diffuse,intensity,enabled));
+       }
+       const pure=(rgb,channel)=>{assert.ok(rgb[channel]>10);for(let i=0;i<3;i++)if(i!==channel)assert.ok(rgb[i]<=3);};
+       assert.ok(values.white[0].every(v=>v>10));pure(values.white[1],0);
+       for(const value of values.red)pure(value,0);
+       pure(values.blue[0],2);assert.ok(values.blue[1].every(v=>v<=3));
+       assert.ok(values.zero.flat().every(v=>v<=3));assert.ok(values.off.flat().every(v=>v<=3));
+       for(let i=0;i<2;i++){const channel=0;assert.ok(values.half[i][channel]>3&&values.one[i][channel]>values.half[i][channel]+3&&values.double[i][channel]>values.one[i][channel]+3);}
+       assert.deepEqual(values.white,values['white-restored']);assert.deepEqual(values.white,values.one);
+       row.diffusePixels=values;
       }
      }else if(c.id.startsWith('camera-input-')){
       const readNav=()=>page.evaluate(()=>window.__qaNavigation());

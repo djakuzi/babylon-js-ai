@@ -481,4 +481,37 @@ function cameraInputVariants(data){
  return ['orbit','free','combined'].map(exercise);
 }
 
-module.exports={variants,substitute,engineSceneVariants,mathematicsVariants,geometryVariants,transformationVariants,cameraProjectionVariants,cameraBoundsVariants,cameraViewVariants,cameraInputVariants};
+
+// Independent diffuse-light experiments with a fixed, nearly vertical camera.
+// Sample the original rendered image inside the top faces, not a model of shading.
+function pointLightVariants(data){
+ const base=data.cases.find(c=>c.id==='dev-baseline');assert.ok(base);
+ function exercise(kind){
+  const color=kind==='color',x=color?1.5:2;
+  let main=substitute(base.main,"import { Engine }","import { Engine, Camera, Vector3, Color3, PointLight, MeshBuilder, StandardMaterial }");
+  const body=[
+   'world.mesh.dispose();world.light.dispose();',
+   'const camera=world.camera;camera.detachControl();camera.setTarget(new Vector3(0,.5,0));camera.alpha=-Math.PI/2;camera.beta=.01;camera.radius=10;camera.mode=Camera.ORTHOGRAPHIC_CAMERA;camera.minZ=.1;camera.maxZ=30;',
+   'camera.orthoLeft=-3.75;camera.orthoRight=3.75;const fit=()=>{const aspect=engine.getRenderWidth()/Math.max(1,engine.getRenderHeight());camera.orthoTop=3.75/aspect;camera.orthoBottom=-camera.orthoTop;};fit();scene.onBeforeRenderObservable.add(fit);',
+   'scene.ambientColor=Color3.Black();',
+   'const material=new StandardMaterial("neutral",scene);material.diffuseColor='+ (color?'Color3.White()':'new Color3(.7,.7,.7)')+';material.specularColor=Color3.Black();material.emissiveColor=Color3.Black();material.ambientColor=Color3.Black();',
+   ...(color?['const red=material.clone("red");red.diffuseColor=Color3.Red();']:[]),
+   'const left=MeshBuilder.CreateBox("left",{size:1},scene);left.position.set(-'+x+',.5,0);left.material=material;',
+   'const right=MeshBuilder.CreateBox("right",{size:1},scene);right.position.set('+x+',.5,0);right.material='+(color?'red':'material')+';',
+   'const lamp=new PointLight("lamp",new Vector3('+(color?'0,3,-2':'-2,2,0')+'),scene);lamp.diffuse=Color3.White();lamp.specular=Color3.Black();lamp.intensity=1;lamp.range=10;',
+   'const originalFalloff=lamp.falloffType;',
+   'const lightAbort=new AbortController();',
+   color?'const lightActions:Record<string,()=>void>={white:()=>{lamp.diffuse=Color3.White();lamp.intensity=1;lamp.setEnabled(true);},red:()=>{lamp.diffuse=Color3.Red();},blue:()=>{lamp.diffuse=Color3.Blue();},zero:()=>{lamp.intensity=0;},half:()=>{lamp.intensity=.5;},one:()=>{lamp.intensity=1;},double:()=>{lamp.intensity=2;},off:()=>{lamp.setEnabled(false);}};':'const lightActions:Record<string,()=>void>={left:()=>{lamp.position.set(-2,2,0);lamp.range=10;},right:()=>{lamp.position.set(2,2,0);lamp.range=10;},short:()=>{lamp.range=3;},restore:()=>{lamp.position.set(-2,2,0);lamp.range=10;}};',
+   'Object.assign(window,{__qaLighting:()=>({position:lamp.position.asArray(),diffuse:lamp.diffuse.asArray(),specular:lamp.specular.asArray(),intensity:lamp.intensity,range:lamp.range,enabled:lamp.isEnabled(),sameFalloff:lamp.falloffType===originalFalloff,sameLight:scene.lights.length===1&&scene.lights[0]===lamp,view:camera.getViewMatrix(true).asArray(),bounds:[camera.orthoLeft,camera.orthoRight,camera.orthoBottom,camera.orthoTop],surfaces:[left,right].map(mesh=>{const mat=mesh.material as StandardMaterial;return {diffuse:mat.diffuseColor.asArray(),specular:mat.specularColor.asArray(),emissive:mat.emissiveColor.asArray()};})})});'
+  ].join('\n');
+  main=substitute(main,'let disposed = false;','let disposed = false;\n'+body);
+  main=substitute(main,"  window.removeEventListener('resize', resize);","  lightAbort.abort();\n  window.removeEventListener('resize', resize);");
+  main=substitute(main,"  window.addEventListener('resize', resize);","  for(const [id,action] of Object.entries(lightActions)){const button=document.getElementById('qa-'+id);if(!button)throw new Error('Missing light control '+id);button.addEventListener('click',action,{signal:lightAbort.signal});}\n  window.addEventListener('resize', resize);");
+  const buttons=color?[['white','White'],['red','Red'],['blue','Blue'],['zero','Intensity 0'],['half','Intensity .5'],['one','Intensity 1'],['double','Intensity 2'],['off','Disable']]:[['left','Left light'],['right','Right light'],['short','Range 3'],['restore','Restore']];
+  const html=substitute(base.html,'<canvas id="renderCanvas"','<div aria-label="Point light exercise controls">'+buttons.map(([id,label])=>'<button id="qa-'+id+'">'+label+'</button>').join('')+'</div>\n<canvas style="height:600px" id="renderCanvas"');
+  return {...base,id:'lighting-'+kind,main,html};
+ }
+ return ['point','color'].map(exercise);
+}
+
+module.exports={variants,substitute,engineSceneVariants,mathematicsVariants,geometryVariants,transformationVariants,cameraProjectionVariants,cameraBoundsVariants,cameraViewVariants,cameraInputVariants,pointLightVariants};
