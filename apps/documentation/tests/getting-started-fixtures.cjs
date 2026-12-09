@@ -360,4 +360,43 @@ function cameraProjectionVariants(data){
  return [{...base,id:'camera-perspective',main,html}];
 }
 
-module.exports={variants,substitute,engineSceneVariants,mathematicsVariants,geometryVariants,transformationVariants,cameraProjectionVariants};
+
+function cameraBoundsVariants(data){
+ const base=data.cases.find(c=>c.id==='dev-baseline');assert.ok(base);
+ function exercise(id,body,buttons,height){
+  let main=substitute(base.main,"import { Engine }","import { Engine, Camera, UniversalCamera, ArcRotateCamera, MeshBuilder, Vector3, StandardMaterial, Color3 }");
+  main=substitute(main,'let disposed = false;','let disposed = false;\n'+body+'\nconst boundsAbort=new AbortController();');
+  main=substitute(main,"  window.removeEventListener('resize', resize);","  boundsAbort.abort();\n  window.removeEventListener('resize', resize);");
+  main=substitute(main,"  window.addEventListener('resize', resize);","  for (const [id,action] of Object.entries(boundsActions)) {\n    const button=document.getElementById('qa-'+id);if(!button)throw new Error('Missing bounds control '+id);\n    button.addEventListener('click',action,{signal:boundsAbort.signal});\n  }\n  window.addEventListener('resize', resize);");
+  const html=substitute(base.html,'<canvas id="renderCanvas"','<div aria-label="Camera exercise controls">'+buttons.map(([key,label])=>'<button id="qa-'+key+'">'+label+'</button>').join('')+'</div>\n<canvas style="height:'+height+'px;width:100%" id="renderCanvas"');
+  return {...base,id,main,html};
+ }
+ const palette=[
+  'const colors=[new Color3(1,.35,.08),new Color3(.08,.85,.7),new Color3(.18,.25,1)];',
+  'const materialFor=(i:number)=>{const m=new StandardMaterial("object-"+i+"-surface",scene);m.disableLighting=true;m.diffuseColor=Color3.Black();m.emissiveColor=colors[i];m.backFaceCulling=false;return m;};'
+ ];
+ const ortho=exercise('camera-orthographic',[
+  'world.mesh.dispose();world.camera.dispose();',
+  'const camera=new ArcRotateCamera("camera",-Math.PI/2,.01,12,Vector3.Zero(),scene);scene.activeCamera=camera;camera.inputs.clear();',
+  'camera.mode=Camera.ORTHOGRAPHIC_CAMERA;camera.minZ=.1;camera.maxZ=50;camera.fovMode=Camera.FOVMODE_VERTICAL_FIXED;camera.fov=Math.PI/3;',
+  ...palette,
+  '[-1.5,0,1.5].forEach((x,i)=>{const plate=MeshBuilder.CreatePlane("platform-"+i,{size:1},scene);plate.rotation.x=Math.PI/2;plate.position.x=x;plate.material=materialFor(i);});',
+  'let span=10;',
+  'const fit=()=>{const aspect=engine.getRenderWidth()/engine.getRenderHeight();camera.orthoTop=span/2;camera.orthoBottom=-span/2;camera.orthoLeft=-span*aspect/2;camera.orthoRight=span*aspect/2;};',
+  'fit();scene.onBeforeRenderObservable.add(fit);',
+  'const boundsActions:Record<string,()=>void>={span5:()=>{span=5;fit();},span10:()=>{span=10;fit();},perspective:()=>{camera.mode=Camera.PERSPECTIVE_CAMERA;},orthographic:()=>{camera.mode=Camera.ORTHOGRAPHIC_CAMERA;fit();}};',
+  'Object.assign(window,{__qaBounds:()=>({span,mode:camera.mode,ortho:camera.mode===Camera.ORTHOGRAPHIC_CAMERA,edges:[camera.orthoLeft,camera.orthoRight,camera.orthoBottom,camera.orthoTop],position:camera.position.asArray(),target:camera.target.asArray(),orbit:[camera.alpha,camera.beta,camera.radius],buffer:[engine.getRenderWidth(),engine.getRenderHeight()]})});'
+ ].join('\n'),[['span5','Height 5'],['span10','Height 10'],['perspective','Perspective'],['orthographic','Orthographic']],600);
+ const clipping=exercise('camera-clipping',[
+  'world.mesh.dispose();world.camera.dispose();',
+  'const camera=new UniversalCamera("camera",new Vector3(0,1,0),scene);scene.activeCamera=camera;camera.setTarget(new Vector3(0,1,1));camera.inputs.clear();',
+  'camera.mode=Camera.PERSPECTIVE_CAMERA;camera.fovMode=Camera.FOVMODE_VERTICAL_FIXED;camera.fov=Math.PI/3;camera.minZ=.1;camera.maxZ=30;',
+  ...palette,
+  '[[-1,1,2],[0,1,8],[6,1,15]].forEach(([x,y,z],i)=>{const box=MeshBuilder.CreateBox("cube-"+i,{size:1},scene);box.position.set(x,y,z);box.material=materialFor(i);});',
+  'const boundsActions:Record<string,()=>void>={two:()=>{camera.minZ=3;camera.maxZ=20;},one:()=>{camera.minZ=3;camera.maxZ=10;},restore:()=>{camera.minZ=.1;camera.maxZ=30;}};',
+  'Object.assign(window,{__qaBounds:()=>({near:camera.minZ,far:camera.maxZ,fov:camera.fov,position:camera.position.asArray(),target:camera.getTarget().asArray(),inputs:Object.keys(camera.inputs.attached).length})});'
+ ].join('\n'),[['two','Near 3 / far 20'],['one','Near 3 / far 10'],['restore','Restore']],540);
+ return [ortho,clipping];
+}
+
+module.exports={variants,substitute,engineSceneVariants,mathematicsVariants,geometryVariants,transformationVariants,cameraProjectionVariants,cameraBoundsVariants};

@@ -11,7 +11,7 @@ const source=path.resolve(__dirname,'../../../examples/first-scene');
 const output=path.resolve(process.env.QA_DIR||'test-results/qa');
 const artifact=path.resolve(process.env.STANDALONE_DIR||'.');
 
-const {variants,substitute,engineSceneVariants,mathematicsVariants,geometryVariants,transformationVariants,cameraProjectionVariants}=require('./getting-started-fixtures.cjs');
+const {variants,substitute,engineSceneVariants,mathematicsVariants,geometryVariants,transformationVariants,cameraProjectionVariants,cameraBoundsVariants}=require('./getting-started-fixtures.cjs');
 async function prepare(root,data){
  await fs.writeFile(path.join(root,'package.json'),data.packageJson);
  await fs.symlink(path.join(source,'node_modules'),path.join(root,'node_modules'),'dir');
@@ -59,7 +59,7 @@ async function main(){
  const identity=JSON.parse(await fs.readFile(path.join(artifact,'release-info.json'),'utf8'));
  if(process.env.GITHUB_SHA)assert.equal(identity.sha,process.env.GITHUB_SHA);
  const data=await variants(),root=await fs.mkdtemp(path.join(os.tmpdir(),'academy-getting-started-'));
- data.cases.push(...engineSceneVariants(data),...mathematicsVariants(data),...geometryVariants(data),...transformationVariants(data),...cameraProjectionVariants(data));
+ data.cases.push(...engineSceneVariants(data),...mathematicsVariants(data),...geometryVariants(data),...transformationVariants(data),...cameraProjectionVariants(data),...cameraBoundsVariants(data));
  const report={sha:identity.sha,node:process.version,npm:execFileSync('npm',['--version'],{encoding:'utf8'}).trim(),cases:[]};
  let browser,server,previewServer;
  try{
@@ -186,6 +186,60 @@ async function main(){
        for(const [button,expected] of [['minus90',-Math.PI/2],['zero',0],['45',Math.PI/4],['45',Math.PI/4],['180',Math.PI]]){
         await click(button);const actual=(await math()).rotation;close(actual,expected);row.angles.push({button,actual});await capture('angle-'+row.angles.length);
        }
+      }
+     }else if(c.id==='camera-orthographic'||c.id==='camera-clipping'){
+      const waitFrames=async()=>{const f=(await read()).frames;await page.waitForFunction(f=>window.__qaReadScene().frames>=f+3,f);};
+      const click=async id=>{await page.locator('#qa-'+id).click();await waitFrames();};
+      const measure=async name=>{
+       const file=c.id+'-'+name+'.png',png=await canvas.screenshot({path:path.join(output,file)});
+       const measured=await page.evaluate(async data=>{
+        const img=new Image();img.src='data:image/png;base64,'+data;await img.decode();
+        const surface=document.createElement('canvas');surface.width=img.width;surface.height=img.height;
+        const ctx=surface.getContext('2d');ctx.drawImage(img,0,0);const pixels=ctx.getImageData(0,0,img.width,img.height).data;
+        const bounds=Array.from({length:3},()=>({minX:img.width,minY:img.height,maxX:-1,maxY:-1,count:0}));
+        for(let y=0;y<img.height;y++)for(let x=0;x<img.width;x++){
+         const i=(y*img.width+x)*4,r=pixels[i],g=pixels[i+1],b=pixels[i+2];
+         const k=r>150&&r>g*1.6&&r>b*2?0:g>130&&b>90&&g>r*2&&b>r*1.8?1:b>150&&b>r*2&&b>g*1.8?2:-1;
+         if(k<0)continue;const box=bounds[k];box.count++;box.minX=Math.min(box.minX,x);box.minY=Math.min(box.minY,y);box.maxX=Math.max(box.maxX,x);box.maxY=Math.max(box.maxY,y);
+        }
+        return {width:img.width,height:img.height,objects:bounds.map(b=>({...b,width:b.count?b.maxX-b.minX+1:0,height:b.count?b.maxY-b.minY+1:0}))};
+       },png.toString('base64'));
+       const record={file,...measured};row.files.push(record);return record;
+      };
+      const bounds=()=>page.evaluate(()=>window.__qaBounds());
+      const fullyVisible=(b,shot)=>assert.ok(b.count>100&&b.minX>0&&b.minY>0&&b.maxX<shot.width-1&&b.maxY<shot.height-1,'Object must be fully visible');
+      if(c.id==='camera-orthographic'){
+       row.orthographic=[];
+       let initialMeshes,initialOrbit,initialPosition;
+       for(const [name,width,span,action] of [['800-span10',800,10,null],['1200-span10',1200,10,null],['1200-span5',1200,5,'span5'],['800-span5',800,5,null],['800-span10-restored',800,10,'span10']]){
+        await page.setViewportSize({width,height:800});
+        await page.waitForFunction(width=>window.__qaReadScene().css[0]===width&&window.__qaReadScene().css[1]===600,width);
+        if(action)await click(action);else await waitFrames();
+        const p=await bounds(),s=await read();assert.equal(p.ortho,true);assert.equal(p.span,span);vector(p.buffer,s.buffer);
+        const aspect=s.buffer[0]/s.buffer[1];vector(p.edges,[-span*aspect/2,span*aspect/2,-span/2,span/2]);assert.equal(s.meshes.length,3);
+        s.meshes.forEach((m,i)=>{vector(m.position,[-1.5+1.5*i,0,0]);vector(m.world,[1,0,1]);assert.equal(m.enabled,true);});
+        if(!initialMeshes){initialMeshes=s.meshes;initialOrbit=p.orbit;initialPosition=p.position;}else{assert.deepEqual(s.meshes,initialMeshes);vector(p.orbit,initialOrbit);vector(p.position,initialPosition);}
+        const shot=await measure(name),expected=shot.height/span;
+        assert.equal(shot.width,width);assert.equal(shot.height,600);
+        shot.objects.forEach(b=>{fullyVisible(b,shot);assert.ok(Math.abs(b.height-expected)<=3);assert.ok(Math.abs(b.width-expected)<=3);});
+        row.orthographic.push({name,parameters:p,measured:shot.objects.map(b=>[b.width,b.height]),expected});
+       }
+       await click('perspective');const p=await bounds();assert.equal(p.ortho,false);vector(p.position,initialPosition);assert.deepEqual((await read()).meshes,initialMeshes);
+       const shot=await measure('perspective');shot.objects.forEach(b=>fullyVisible(b,shot));row.perspectiveComparison={parameters:p,measured:shot.objects.map(b=>[b.width,b.height])};
+       await click('orthographic');const restored=await bounds();assert.equal(restored.ortho,true);vector(restored.position,initialPosition);
+       const last=await measure('orthographic-restored');last.objects.forEach(b=>{fullyVisible(b,last);assert.ok(Math.abs(b.height-last.height/10)<=3);});
+      }else{
+       row.clipping=[];
+       for(const [name,action,near,far,visibility] of [['all',null,.1,30,[true,true,true]],['two','two',3,20,[false,true,true]],['one','one',3,10,[false,true,false]],['restored','restore',.1,30,[true,true,true]]]){
+        if(action)await click(action);else await waitFrames();
+        const p=await bounds(),s=await read();close(p.near,near);close(p.far,far);close(p.fov,Math.PI/3);vector(p.position,[0,1,0]);vector(p.target,[0,1,1]);assert.equal(p.inputs,0);assert.equal(s.meshes.length,3);
+        const depths=[[1.5,2.5],[7.5,8.5],[14.5,15.5]];
+        s.meshes.forEach((m,i)=>{assert.equal(m.enabled,true);vector(m.world,[1,1,1]);vector([m.min[2],m.max[2]],depths[i]);});
+        const shot=await measure(name);assert.ok(shot.width/shot.height>=16/9);
+        shot.objects.forEach((b,i)=>{if(visibility[i])fullyVisible(b,shot);else assert.equal(b.count,0,'Clipped mesh must not contribute colored pixels');});
+        row.clipping.push({name,parameters:p,depths,visible:shot.objects.map(b=>b.count>0),pixels:shot.objects.map(b=>b.count)});
+       }
+       assert.deepEqual(row.clipping[0].pixels,row.clipping[3].pixels);
       }
      }else if(c.id==='camera-perspective'){
       const waitFrames=async()=>{const f=(await read()).frames;await page.waitForFunction(f=>window.__qaReadScene().frames>=f+3,f);};
