@@ -254,4 +254,85 @@ function geometryVariants(data){
  return [quad,station,detail,plane];
 }
 
-module.exports={variants,substitute,engineSceneVariants,mathematicsVariants,geometryVariants};
+
+// Independent Transformations solutions. Read real Mesh data after each frame;
+// do not import the academy's transform parameters or scene factories.
+function transformationVariants(data){
+ const base=data.cases.find(c=>c.id==='dev-baseline');assert.ok(base);
+ function exercise(id,body,buttons){
+  let main=substitute(base.main,"import { Engine }","import { Engine, MeshBuilder, Vector3, Axis, Space, StandardMaterial, Color3 }");
+  main=substitute(main,'let disposed = false;','let disposed = false;\nconst transformAbort = new AbortController();\n'+body);
+  main=substitute(main,"  window.removeEventListener('resize', resize);","  transformAbort.abort();\n  window.removeEventListener('resize', resize);");
+  main=substitute(main,"  window.addEventListener('resize', resize);","  for (const [id, action] of Object.entries(transformActions)) {\n    const button = document.getElementById('qa-'+id);\n    if (!button) throw new Error('Missing transform control '+id);\n    button.addEventListener('click', action, {signal:transformAbort.signal});\n  }\n  window.addEventListener('resize', resize);");
+  const html=substitute(base.html,'<canvas id="renderCanvas"','<div aria-label="Transformations exercise controls">'+buttons.map(([key,label])=>'<button id="qa-'+key+'">'+label+'</button>').join('')+'</div>\n<canvas style="height:680px" id="renderCanvas"');
+  return {...base,id,main,html};
+ }
+ const layout=exercise('transform-layout',[
+  'world.mesh.dispose();',
+  'const objects=[-2,0,2].map((x,i)=>{const box=MeshBuilder.CreateBox("container-"+i,{width:1.6,height:1.2,depth:.9},scene);box.material=world.material;box.position.set(x,.6,0);return box;});',
+  'world.camera.setTarget(new Vector3(0,.6,0));world.camera.radius=10;world.camera.alpha=-Math.PI/2;world.camera.beta=Math.PI/3;',
+  'const first=objects[0]!;',
+  'const transformActions:Record<string,()=>void>={',
+  ' absolute:()=>{first.position.set(-2,.6,0);first.position.set(-2,.6,0);},',
+  ' relative:()=>{first.position.x+=1;first.position.x+=1;},',
+  ' restore:()=>first.position.set(-2,.6,0)',
+  '};'
+ ].join('\n'),[['absolute','Set twice'],['relative','Add twice'],['restore','Restore layout']]);
+ const rotation=exercise('transform-rotation',[
+  'world.mesh.dispose();',
+  'const boxes=[-2,2].map((x,i)=>{const box=MeshBuilder.CreateBox("container-"+i,{width:2,height:1,depth:.5},scene);box.position.set(x,.5,0);box.material=world.material;return box;});',
+  'const accent=new StandardMaterial("marker-surface",scene);accent.diffuseColor=new Color3(1,.35,.08);',
+  'const markers=boxes.map((box,i)=>{const marker=MeshBuilder.CreateSphere("marker-"+i,{diameter:.2},scene);marker.parent=box;marker.position.set(1,0,0);marker.material=accent;return marker;});',
+  'const second=boxes[1]!;',
+  'world.camera.setTarget(new Vector3(0,.5,0));world.camera.radius=10;world.camera.alpha=-Math.PI/2;world.camera.beta=.12;',
+  'const transformActions:Record<string,()=>void>={yaw90:()=>{second.rotation.y=Math.PI/2;},yaw180:()=>{second.rotation.y=Math.PI;},restore:()=>{second.rotation.setAll(0);}};',
+  'Object.assign(window,{__qaTransform:()=>boxes.map((box,i)=>{box.computeWorldMatrix(true);const marker=markers[i]!;marker.computeWorldMatrix(true);return {center:box.getAbsolutePosition().asArray(),offset:marker.getAbsolutePosition().subtract(box.getAbsolutePosition()).asArray(),rotation:box.rotation.asArray()};})});'
+ ].join('\n'),[['yaw90','Yaw 90°'],['yaw180','Yaw 180°'],['restore','Restore']]);
+ const scale=exercise('transform-scale',[
+  'world.mesh.dispose();',
+  'const crate=MeshBuilder.CreateBox("crate",{size:1.5},scene);crate.material=world.material;crate.position.set(-2.2,.75,0);',
+  'const deck=MeshBuilder.CreateBox("deck",{size:1},scene);deck.material=world.material;deck.scaling.set(4,.25,2.5);deck.position.set(2,.125,0);',
+  'const geometry=crate.geometry,deckGeometry=deck.geometry;',
+  'const setSize=(n:number)=>{crate.scaling.setAll(n);crate.position.y=.75*n;};',
+  'world.camera.setTarget(new Vector3(0,1,0));world.camera.radius=12;world.camera.alpha=-Math.PI/2;world.camera.beta=Math.PI/3;',
+  'const transformActions:Record<string,()=>void>={double:()=>setSize(2),half:()=>setSize(.5),restore:()=>setSize(1),turn:()=>{deck.rotation.y=Math.PI/2;},unturn:()=>{deck.rotation.y=0;}};',
+  'Object.assign(window,{__qaTransform:()=>({sameGeometry:crate.geometry===geometry,deckSameGeometry:deck.geometry===deckGeometry,vertices:crate.getTotalVertices(),deckVertices:deck.getTotalVertices()})});'
+ ].join('\n'),[['double','Double crate'],['half','Half crate'],['restore','Restore crate'],['turn','Turn deck'],['unturn','Restore deck']]);
+ const motion=exercise('transform-motion',[
+  'world.mesh.dispose();',
+  'const transport=MeshBuilder.CreateBox("transport",{width:2,height:.6,depth:.7},scene);transport.material=world.material;',
+  'const nose=MeshBuilder.CreateSphere("nose",{diameter:.2},scene);nose.parent=transport;nose.position.set(1,0,0);',
+  'const accent=new StandardMaterial("nose-surface",scene);accent.diffuseColor=new Color3(1,.35,.08);nose.material=accent;',
+  'const translate=(angle:number,local:boolean)=>{transport.position.setAll(0);transport.rotation.set(0,angle*Math.PI/180,0);transport.computeWorldMatrix(true);transport.translate(Axis.X,2,local?Space.LOCAL:Space.WORLD);};',
+  'world.camera.radius=9;world.camera.alpha=-Math.PI/2;world.camera.beta=Math.PI/4;',
+  'const transformActions:Record<string,()=>void>={world90:()=>translate(90,false),local90:()=>translate(90,true),localMinus90:()=>translate(-90,true),world0:()=>translate(0,false),local0:()=>translate(0,true)};',
+  'Object.assign(window,{__qaTransform:()=>{transport.computeWorldMatrix(true);nose.computeWorldMatrix(true);return {position:transport.getAbsolutePosition().asArray(),offset:nose.getAbsolutePosition().subtract(transport.getAbsolutePosition()).asArray()};}});'
+ ].join('\n'),[['world90','World +90°'],['local90','Local +90°'],['localMinus90','Local −90°'],['world0','World 0°'],['local0','Local 0°']]);
+ const pivot=exercise('transform-pivot',[
+  'world.mesh.dispose();',
+  'const door=MeshBuilder.CreateBox("door",{width:2,height:2,depth:.15},scene);door.material=world.material;door.setPivotPoint(new Vector3(-1,0,0),Space.LOCAL);',
+  'const hinge=MeshBuilder.CreateSphere("hinge",{diameter:.18},scene);hinge.position.set(-1,0,0);',
+  'const accent=new StandardMaterial("hinge-surface",scene);accent.diffuseColor=new Color3(1,.35,.08);hinge.material=accent;',
+  'world.camera.radius=7;world.camera.alpha=-Math.PI/3;world.camera.beta=Math.PI/4;',
+  'const setAngle=(n:number)=>{door.rotation.y=n*Math.PI/180;};',
+  'const transformActions:Record<string,()=>void>={open45:()=>setAngle(45),open90:()=>setAngle(90),close:()=>setAngle(0)};',
+  'Object.assign(window,{__qaTransform:()=>{door.computeWorldMatrix(true);return {pivot:door.getAbsolutePivotPoint().asArray(),localPivot:door.getPivotPoint().asArray(),center:door.getBoundingInfo().boundingBox.centerWorld.asArray()};}});'
+ ].join('\n'),[['open45','Open 45°'],['open90','Open 90°'],['close','Close']]);
+ const composition=exercise('transform-composition',[
+  'world.mesh.dispose();',
+  'const crate=MeshBuilder.CreateBox("cargo",{width:2,height:1,depth:1},scene);crate.material=world.material;',
+  'const reset=()=>{crate.position.setAll(0);crate.rotation.setAll(0);crate.scaling.setAll(1);};',
+  'const assign=(reverse:boolean)=>{reset();if(reverse){crate.scaling.set(2,1,1);crate.rotation.y=Math.PI/2;crate.position.set(3,0,2);}else{crate.position.set(3,0,2);crate.rotation.y=Math.PI/2;crate.scaling.set(2,1,1);}};',
+  'const showAssembly=()=>{crate.setEnabled(false);if(scene.getMeshByName("platform"))return;',
+  ' const platform=MeshBuilder.CreateBox("platform",{size:1},scene);platform.scaling.set(4,.25,2.5);platform.position.y=.125;platform.material=world.material;',
+  ' const mast=MeshBuilder.CreateCylinder("mast",{height:2,diameter:.3},scene);mast.position.set(-1,1.25,0);mast.material=world.material;',
+  ' const door=MeshBuilder.CreateBox("airlock",{width:1.5,height:1.5,depth:.12},scene);door.position.set(.5,1,0);door.setPivotPoint(new Vector3(-.75,0,0),Space.LOCAL);door.rotation.y=Math.PI/2;door.material=world.material;',
+  ' world.camera.setTarget(new Vector3(0,1,0));world.camera.radius=8;};',
+  'world.camera.setTarget(new Vector3(2,0,1));world.camera.radius=10;world.camera.alpha=-Math.PI/3;world.camera.beta=Math.PI/3;',
+  'const transformActions:Record<string,()=>void>={forward:()=>assign(false),reverse:()=>assign(true),assembly:showAssembly};',
+  'Object.assign(window,{__qaTransform:()=>{crate.computeWorldMatrix(true);const door=scene.getMeshByName("airlock");door?.computeWorldMatrix(true);return {matrix:Array.from(crate.getWorldMatrix().clone().asArray()),assemblyPivot:door?.getAbsolutePivotPoint().asArray()??null};}});'
+ ].join('\n'),[['forward','Assign TRS'],['reverse','Assign reversed'],['assembly','Station components']]);
+ return [layout,rotation,scale,motion,pivot,composition];
+}
+
+module.exports={variants,substitute,engineSceneVariants,mathematicsVariants,geometryVariants,transformationVariants};

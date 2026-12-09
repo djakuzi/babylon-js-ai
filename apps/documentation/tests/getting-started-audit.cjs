@@ -11,7 +11,7 @@ const source=path.resolve(__dirname,'../../../examples/first-scene');
 const output=path.resolve(process.env.QA_DIR||'test-results/qa');
 const artifact=path.resolve(process.env.STANDALONE_DIR||'.');
 
-const {variants,substitute,engineSceneVariants,mathematicsVariants,geometryVariants}=require('./getting-started-fixtures.cjs');
+const {variants,substitute,engineSceneVariants,mathematicsVariants,geometryVariants,transformationVariants}=require('./getting-started-fixtures.cjs');
 async function prepare(root,data){
  await fs.writeFile(path.join(root,'package.json'),data.packageJson);
  await fs.symlink(path.join(source,'node_modules'),path.join(root,'node_modules'),'dir');
@@ -59,7 +59,7 @@ async function main(){
  const identity=JSON.parse(await fs.readFile(path.join(artifact,'release-info.json'),'utf8'));
  if(process.env.GITHUB_SHA)assert.equal(identity.sha,process.env.GITHUB_SHA);
  const data=await variants(),root=await fs.mkdtemp(path.join(os.tmpdir(),'academy-getting-started-'));
- data.cases.push(...engineSceneVariants(data),...mathematicsVariants(data),...geometryVariants(data));
+ data.cases.push(...engineSceneVariants(data),...mathematicsVariants(data),...geometryVariants(data),...transformationVariants(data));
  const report={sha:identity.sha,node:process.version,npm:execFileSync('npm',['--version'],{encoding:'utf8'}).trim(),cases:[]};
  let browser,server,previewServer;
  try{
@@ -186,6 +186,69 @@ async function main(){
        for(const [button,expected] of [['minus90',-Math.PI/2],['zero',0],['45',Math.PI/4],['45',Math.PI/4],['180',Math.PI]]){
         await click(button);const actual=(await math()).rotation;close(actual,expected);row.angles.push({button,actual});await capture('angle-'+row.angles.length);
        }
+      }
+     }else if(c.id.startsWith('transform-')){
+      const waitFrames=async()=>{
+       const frames=(await read()).frames;await page.waitForFunction(frames=>window.__qaReadScene().frames>=frames+3,frames);
+      };
+      const click=async id=>{await page.locator('#qa-'+id).click();await waitFrames();};
+      const capture=async name=>{const frame=await sample(page,canvas,c.id+'-'+name+'.png',bg);row.files.push(frame);return frame;};
+      const mesh=async name=>{const m=(await read()).meshes.find(m=>m.name===name);assert.ok(m,name);return m;};
+      const transform=()=>page.evaluate(()=>window.__qaTransform());
+      const orbit=async()=>{
+       const before=await read();await drag(page,canvas);
+       await page.waitForFunction(before=>{const v=window.__qaReadScene().orbit;return Math.abs(v[0]-before[0])+Math.abs(v[1]-before[1])>.01;},before.orbit);
+       await waitFrames();const after=await read();
+       assert.deepEqual(after.meshes,before.meshes);await capture('orbit');
+       return {before:before.orbit,after:after.orbit};
+      };
+      if(c.id==='transform-layout'){
+       const check=async()=>{
+        const a=(await read()).meshes;assert.equal(a.length,3);
+        a.forEach((m,i)=>{vector(m.position,[-2+2*i,.6,0]);vector(m.world,[1.6,1.2,.9]);close(m.min[1],0);close(m.max[1],1.2);});
+        close(a[1].min[0]-a[0].max[0],.4);close(a[2].min[0]-a[1].max[0],.4);return a;
+       };
+       row.layout={initial:await check()};
+       await click('absolute');await check();
+       await click('relative');vector((await mesh('container-0')).position,[0,.6,0]);await capture('relative-twice');
+       await click('restore');row.layout.restored=await check();await capture('restored');
+       row.layout.orbit=await orbit();
+      }else if(c.id==='transform-rotation'){
+       row.rotations=[];
+       for(const [id,angle,offset,dims] of [[null,0,[1,0,0],[2,1,.5]],['yaw90',Math.PI/2,[0,0,-1],[.5,1,2]],['yaw180',Math.PI,[-1,0,0],[2,1,.5]],['restore',0,[1,0,0],[2,1,.5]]]){
+        if(id)await click(id);
+        const t=await transform();vector(t[0].center,[-2,.5,0]);vector(t[1].center,[2,.5,0]);
+        vector(t[0].offset,[1,0,0]);vector(t[1].offset,offset);close(t[1].rotation[1],angle);
+        vector((await mesh('container-1')).world,dims);row.rotations.push(t);await capture(id||'initial');
+       }
+      }else if(c.id==='transform-scale'){
+       row.scales=[];
+       for(const [id,scale] of [[null,1],['double',2],['half',.5],['restore',1]]){
+        if(id)await click(id);const m=await mesh('crate');vector(m.world,[1.5*scale,1.5*scale,1.5*scale]);close(m.min[1],0);close(m.max[1],1.5*scale);
+        assert.deepEqual(await transform(),{sameGeometry:true,deckSameGeometry:true,vertices:24,deckVertices:24});row.scales.push({scale,mesh:m});await capture(id||'initial');
+       }
+       row.deck=[];
+       for(const [id,dims] of [[null,[4,.25,2.5]],['turn',[2.5,.25,4]],['unturn',[4,.25,2.5]]]){
+        if(id)await click(id);const m=await mesh('deck');vector(m.world,dims);close(m.min[1],0);assert.equal((await transform()).deckSameGeometry,true);row.deck.push(m);await capture(id||'deck-initial');
+       }
+      }else if(c.id==='transform-motion'){
+       row.motion=[];
+       for(const [i,[id,position,offset]] of [['world90',[2,0,0],[0,0,-1]],['local90',[0,0,-2],[0,0,-1]],['local90',[0,0,-2],[0,0,-1]],['localMinus90',[0,0,2],[0,0,1]],['world0',[2,0,0],[1,0,0]],['local0',[2,0,0],[1,0,0]]].entries()){
+        await click(id);const t=await transform();vector(t.position,position);vector(t.offset,offset);row.motion.push({id,...t});await capture(i+'-'+id);
+       }
+       row.motionOrbit=await orbit();
+      }else if(c.id==='transform-pivot'){
+       row.pivot=[];
+       for(const [id,center] of [[null,[0,0,0]],['open45',[-1+Math.SQRT1_2,0,-Math.SQRT1_2]],['open90',[-1,0,-1]],['close',[0,0,0]]]){
+        if(id)await click(id);const t=await transform();vector(t.pivot,[-1,0,0]);vector(t.localPivot,[-1,0,0]);vector(t.center,center);
+        row.pivot.push(t);await capture(id||'closed');
+       }
+      }else if(c.id==='transform-composition'){
+       const check=async()=>{const m=await mesh('cargo');vector(m.position,[3,0,2]);vector(m.world,[1,1,4]);vector(m.scale,[2,1,1]);close(m.rotation[1],Math.PI/2);return (await transform()).matrix;};
+       await click('forward');const forward=await check();await capture('forward');
+       await click('reverse');const reverse=await check();vector(forward,reverse);await capture('reverse');
+       await click('assembly');const deck=await mesh('platform'),mast=await mesh('mast'),door=await mesh('airlock');vector(deck.world,[4,.25,2.5]);close(deck.min[1],0);close(mast.min[1],deck.max[1]);close(door.min[1],deck.max[1]);vector((await transform()).assemblyPivot,[-.25,1,0]);assert.equal((await mesh('cargo')).enabled,false);
+       row.composition={forward,reverse,assembly:[deck,mast,door],pivot:(await transform()).assemblyPivot};await capture('assembly');
       }
      }else if(c.id.startsWith('geometry-')){
       const waitFrames=async()=>{
