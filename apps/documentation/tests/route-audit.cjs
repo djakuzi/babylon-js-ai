@@ -2,6 +2,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs/promises');
 const path=require('node:path');
 const {auditUiNavigation}=require('./ui-navigation-audit.cjs');
+const {auditUiLessons,auditLessonLinks}=require('./ui-lesson-audit.cjs');
 async function auditRoutes(browser,address,output){
  const {loadRouteManifest}=await import('../scripts/route-manifest.mjs');
  const routes=loadRouteManifest();
@@ -43,6 +44,7 @@ async function auditRoutes(browser,address,output){
       row.editHref=await edit.getAttribute('href',{timeout:10000});
       row.editValid=row.editHref==='https://github.com/djakuzi/babylon-js-ai/edit/main/'+(route.scope==='project'?'docs/':'curriculum/')+route.source;
      }
+     if(route.id.startsWith('beginner-')&&route.source?.endsWith('.mdx'))row.lessonNavigation=await auditLessonLinks(page,route.id,address);
      if(route.scope==='project'){
       const panel=page.getByRole('region',{name:'Исходный документ'});
       await panel.waitFor({state:'visible',timeout:10000});
@@ -74,6 +76,11 @@ async function auditRoutes(browser,address,output){
  const failed=report.filter(r=>r.failed);
  console.log('Route audit: '+report.length+' checks, '+failed.length+' failures');
  assert.deepEqual(failed,[],'Route, theme, lazy WebGL or layout checks failed');
- await auditUiNavigation(browser,address,output);
+ // Run both independent UI suites, preserving each report even on failure.
+ const uiFailures=[];
+ for(const audit of [auditUiNavigation,auditUiLessons]){
+  try{await audit(browser,address,output);}catch(error){uiFailures.push(error);}
+ }
+ if(uiFailures.length)throw new AggregateError(uiFailures,'UI interaction audits failed');
 }
 module.exports={auditRoutes};

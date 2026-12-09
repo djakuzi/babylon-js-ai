@@ -1,0 +1,146 @@
+// Real lesson content, quiz interaction and local progress persistence.
+const assert=require('node:assert/strict');
+const fs=require('node:fs/promises');
+const path=require('node:path');
+const registry=require('../../../curriculum/beginner/registry.json');
+const lessons=registry.modules.flatMap(m=>m.lessons),available=lessons.filter(l=>l.status!=='planned');
+const byId=new Map(lessons.map(l=>[l.id,l]));
+const key='babylon-academy:progress:v1';
+const route=id=>'learn/beginner/'+id+'/';
+const first=available[0],second=available[1],last=available.at(-1);
+async function auditLessonLinks(page,id,address){
+ const lesson=byId.get(id),i=available.findIndex(l=>l.id===id);
+ assert.ok(lesson&&i>=0);
+ const nav=page.getByRole('navigation',{name:'Последовательность курса',exact:true});
+ const prereq=page.getByRole('region',{name:'Результаты и зависимости',exact:true});
+ const hrefs=async locator=>locator.evaluateAll(nodes=>nodes.map(a=>a.href));
+ const prev=i?route(available[i-1].id):'beginner/';
+ const next=i+1<available.length?route(available[i+1].id):'roadmap/';
+ assert.deepEqual(await hrefs(nav.getByRole('link')),[address+prev,address+next]);
+ const dependencies=lesson.prerequisites.filter(id=>byId.get(id)?.status!=='planned');
+ assert.deepEqual(await hrefs(prereq.getByRole('link')),dependencies.map(id=>address+route(id)));
+ assert.deepEqual(await prereq.locator('ul').first().locator('li').allTextContents(),lesson.outcomes);
+ assert.ok((await nav.locator('.academy-kicker').innerText()).includes((lessons.indexOf(lesson)+1)+' ИЗ '+lessons.length));
+ assert.equal(await page.getByRole('region',{name:'Прогресс урока',exact:true}).count(),lesson.status==='ready'?1:0);
+ return {previous:prev,next,prerequisites:dependencies,outcomes:lesson.outcomes};
+}
+const modes=[['desktop-dark','dark',1440,1000],['desktop-light','light',1440,1000],['mobile-dark','dark',390,844],['mobile-light','light',390,844]];
+async function auditUiLessons(browser,address,output){
+ const report={sha:null,browser:browser.version(),rows:[]};
+ await fs.mkdir(output,{recursive:true});
+ for(const [name,theme,width,height] of modes){
+  const context=await browser.newContext({viewport:{width,height},colorScheme:theme});
+  let blocked;
+  const page=await context.newPage(),errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  const row={mode:name,states:[],errors};report.rows.push(row);
+  const go=async(p,id)=>{
+   assert.equal((await p.goto(address+route(id),{waitUntil:'load',timeout:45000})).status(),200);
+   await p.waitForFunction(t=>document.documentElement.dataset.theme===t,theme);
+   await p.evaluate(()=>document.fonts.ready);
+   await p.getByRole('heading',{level:1,name:byId.get(id).title,exact:true}).waitFor();
+  };
+  const capture=async(p,label,locator)=>{
+   if(locator)await locator.scrollIntoViewIfNeeded();
+   await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,label+' overflow');
+   assert.equal(await p.locator('.lab-canvas').count(),0);
+   const file=name+'-lesson-'+label+'.png';await p.screenshot({path:path.join(output,file),animations:'disabled'});
+   row.states.push({label,file,url:p.url(),viewport:p.viewportSize()});
+  };
+  const focus=async locator=>{await locator.focus();assert.equal(await locator.evaluate(el=>el===document.activeElement),true);};
+  const activate=async locator=>{await focus(locator);await locator.press('Enter');};
+  const nav=p=>p.getByRole('navigation',{name:'Последовательность курса',exact:true});
+  const select=p=>p.getByLabel('Ваш результат',{exact:true});
+  const progress=p=>p.getByRole('progressbar',{name:'Практический прогресс Beginner'});
+  const value=async(p,v)=>p.waitForFunction(v=>document.querySelector('.academy-progress-control select')?.value===v,v);
+  const applied=async(p,n)=>p.waitForFunction(n=>document.querySelector('progress[aria-label="Практический прогресс Beginner"]')?.value===n,n);
+  const read=p=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)||'{}'),key);
+  try{
+   await context.addInitScript(t=>localStorage.setItem('theme',t),theme);
+   const identity=await page.request.get(address+'release-info.json');assert.equal(identity.status(),200);
+   const {sha}=await identity.json();if(process.env.GITHUB_SHA)assert.equal(sha,process.env.GITHUB_SHA);
+   if(report.sha)assert.equal(sha,report.sha);else report.sha=sha;
+   await go(page,first.id);await auditLessonLinks(page,first.id,address);
+   await capture(page,'reading');
+   const article=page.locator('.theme-doc-markdown');
+   const table=article.locator('table').first();await table.waitFor();
+   assert.equal(await table.locator('thead th').count(),3);assert.equal(await table.locator('tbody tr').count(),3);
+   await capture(page,'table',table);
+   const details=article.locator('details').filter({hasText:'Подсказка и разбор'}).first();
+   const summary=details.locator('summary');await activate(summary);
+   assert.equal(await details.evaluate(el=>el.open),true);await capture(page,'hint',summary);
+   await activate(summary);assert.equal(await details.evaluate(el=>el.open),false);
+   const quiz=page.getByRole('region',{name:'Самопроверка',exact:true}),submit=quiz.getByRole('button',{name:'Проверить ответы',exact:true}),retry=quiz.getByRole('button',{name:'Заново',exact:true});
+   const groups=quiz.locator('fieldset');assert.equal(await groups.count(),2);
+   assert.equal(await submit.isDisabled(),true);
+   const choose=async(i,text)=>{const radio=groups.nth(i).getByRole('radio',{name:text,exact:true});await focus(radio);await radio.press('Space');assert.equal(await radio.isChecked(),true);};
+   await choose(0,'Координаты всех вершин');assert.equal(await submit.isDisabled(),true);
+   await choose(1,'Описания трёх точек');assert.equal(await submit.isEnabled(),true);
+   await activate(submit);
+   const result=quiz.getByRole('status').filter({hasText:'Результат:'});
+   await result.filter({hasText:'Результат: 1 из 2'}).waitFor();
+   await page.waitForFunction(()=>document.activeElement?.textContent?.includes('Результат: 1 из 2'));
+   assert.equal(await quiz.locator('input[type=radio]:disabled').count(),6);
+   assert.equal(await groups.nth(0).getByRole('status').innerText().then(s=>s.startsWith('Неверно.')),true);
+   assert.equal(await groups.nth(1).getByRole('status').innerText().then(s=>s.startsWith('Верно.')),true);
+   await capture(page,'quiz-mixed',result);
+   await activate(retry);
+   await page.waitForFunction(()=>document.activeElement===document.querySelector('[aria-label="Самопроверка"] input[type=radio]'));
+   assert.equal(await quiz.locator('input:checked').count(),0);assert.equal(await result.count(),0);assert.equal(await submit.isDisabled(),true);
+   await capture(page,'quiz-retry',groups.first());
+   await choose(0,'Количество образцов изображения');await choose(1,'Описания трёх точек');await activate(submit);
+   await result.filter({hasText:'Результат: 2 из 2'}).waitFor();await capture(page,'quiz-correct',result);
+   assert.deepEqual(await read(page),{},'Quiz must not grant progress');
+   await page.reload();await quiz.waitFor();assert.equal(await quiz.locator('input:checked').count(),0);assert.equal(await result.count(),0);
+   // Corrupt stored JSON and an invalid milestone are ignored, never awarded.
+   await page.evaluate(k=>localStorage.setItem(k,'{bad-json'),key);await page.reload();await select(page).waitFor();await value(page,'');
+   await page.evaluate(({k,id})=>localStorage.setItem(k,JSON.stringify({[id]:'unknown','unknown-lesson':'applied'})),{k:key,id:first.id});
+   await page.reload();await value(page,'');
+   await select(page).selectOption('studied');assert.deepEqual(await read(page),{[first.id]:'studied'});
+   await capture(page,'progress-studied',select(page));
+   const other=await context.newPage();other.on('pageerror',e=>errors.push(e.message));
+   await other.goto(address+'beginner/');await progress(other).waitFor();await applied(other,0);
+   await select(page).selectOption('applied');await applied(other,1);
+   await select(page).selectOption('mastered');await applied(other,1);
+   await page.reload();await value(page,'mastered');await capture(page,'progress-restored',select(page));
+   await select(page).selectOption('');await applied(other,0);assert.deepEqual(await read(page),{});
+   await other.close();
+   await activate(nav(page).getByRole('link',{name:/Следующий урок/}));
+   await page.waitForURL('**/'+second.id+'/');await auditLessonLinks(page,second.id,address);
+   await capture(page,'next',page.getByRole('region',{name:'Результаты и зависимости'}));
+   await activate(nav(page).getByRole('link',{name:/Предыдущий урок/}));await page.waitForURL('**/'+first.id+'/');
+   await auditLessonLinks(page,first.id,address);
+   await go(page,last.id);await auditLessonLinks(page,last.id,address);await capture(page,'last-nav',nav(page));
+   await activate(nav(page).getByRole('link',{name:/Дорожная карта/}));await page.waitForURL('**/roadmap/');
+   // Verify code readability/reflow at the narrowest supported width.
+   await page.setViewportSize({width:320,height:844});await go(page,'beginner-transformations-pivot');
+   const pre=article.locator('pre').first();await pre.waitFor();
+   const code=await pre.evaluate(el=>({client:el.clientWidth,scroll:el.scrollWidth,overflow:getComputedStyle(el).overflowX}));
+   assert.ok(code.client>0);if(code.scroll>code.client+1)assert.ok(['auto','scroll'].includes(code.overflow));
+   row.code=code;await capture(page,'code-320',pre);
+   await page.setViewportSize({width,height});
+   blocked=await browser.newContext({viewport:{width,height},colorScheme:theme});
+   await blocked.addInitScript(({theme,key})=>{
+    localStorage.setItem('theme',theme);
+    for(const method of ['getItem','setItem']){
+     const original=Storage.prototype[method];
+     Object.defineProperty(Storage.prototype,method,{configurable:true,value(k,...args){if(k===key)throw Error('QA blocked progress storage');return original.call(this,k,...args);}});
+    }
+   },{theme,key});
+   const offline=await blocked.newPage();offline.on('pageerror',e=>errors.push(e.message));await go(offline,first.id);
+   await offline.getByText(/Хранилище недоступно; изменения остаются в памяти/).waitFor();
+   await select(offline).selectOption('applied');await value(offline,'applied');
+   await capture(offline,'progress-memory',select(offline));
+   await activate(nav(offline).getByRole('link',{name:/Следующий урок/}));await offline.waitForURL('**/'+second.id+'/');
+   await activate(nav(offline).getByRole('link',{name:/Предыдущий урок/}));await offline.waitForURL('**/'+first.id+'/');await value(offline,'applied');
+   await offline.reload();await value(offline,'');
+   await offline.getByText(/Хранилище недоступно; изменения остаются в памяти/).waitFor();
+   await capture(offline,'progress-memory-reload',select(offline));
+   assert.deepEqual(errors,[]);row.success=true;
+  }catch(error){row.failed=true;row.error=error.stack||String(error);try{await page.screenshot({path:path.join(output,name+'-lesson-error.png')});}catch{}}
+  finally{await blocked?.close();await context.close();await fs.writeFile(path.join(output,'ui-lessons.json'),JSON.stringify(report,null,2));}
+ }
+ assert.equal(report.rows.filter(r=>r.success&&r.states.length===13).length,4,'Four lesson UI scenarios with all 13 states required');
+}
+module.exports={auditLessonLinks,auditUiLessons};
