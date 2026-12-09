@@ -58,8 +58,24 @@ export const createTransformScene: SceneFactory<TransformParameters> = (engine, 
     origin.material = originMaterial;
     origin.isPickable = false;
 
+    const ownedMeshes=[mesh,marker,grid,...axes,origin];
+    const ownedGeometry=ownedMeshes.map(m=>m.geometry);
+    const ownedMaterials=ownedMeshes.map(m=>m.material);
     return {
       scene,
+      auditSnapshot(){
+        mesh.computeWorldMatrix(true);marker.computeWorldMatrix(true);
+        const box=mesh.getBoundingInfo().boundingBox;
+        return {position:mesh.position.asArray(),rotation:mesh.rotation.asArray(),scale:mesh.scaling.asArray(),
+          center:mesh.getAbsolutePosition().asArray(),markerWorld:marker.getAbsolutePosition().asArray(),
+          markerParent:marker.parent===mesh,localMarker:marker.position.asArray(),
+          worldMin:box.minimumWorld.asArray(),worldMax:box.maximumWorld.asArray(),
+          localMin:box.minimum.asArray(),localMax:box.maximum.asArray(),
+          vertices:mesh.getTotalVertices(),indices:mesh.getTotalIndices(),
+          meshCount:scene.meshes.length,meshId:mesh.uniqueId,geometryId:mesh.geometry?.id,materialId:material.uniqueId,
+          wireframe:material.wireframe,axes:axes.map(axis=>axis.isEnabled()),
+          identities:scene.meshes.length===ownedMeshes.length&&ownedMeshes.every((m,i)=>scene.meshes.includes(m)&&m.geometry===ownedGeometry[i]&&m.material===ownedMaterials[i])};
+      },
       update(parameters) {
         const { position, rotation, scale } = transformValues(parameters);
         mesh.position.set(...position);

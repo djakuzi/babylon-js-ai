@@ -4,7 +4,7 @@ slug: /project/workflow/foundation-laboratory-acceptance
 
 # F07 — журнал индивидуальной приёмки лабораторий
 
-Текущая окончательная приёмка F07: 5/25. Не смешивать с F05 (уроки), F06 (визуальные места) или общим smoke test. Изменения статуса только после доказательств.
+Текущая окончательная приёмка F07: 6/25. Не смешивать с F05 (уроки), F06 (визуальные места) или общим smoke test. Изменения статуса только после доказательств.
 
 ## Метод и границы
 
@@ -27,9 +27,9 @@ CI [№282](https://github.com/djakuzi/babylon-js-ai/actions/runs/48344293854), 
 | vector | Vector Laboratory | GPU | ОК | Ч |
 | handedness | Handedness Explorer | модель | ОК | ОК |
 | angles | Angle Lab | модель | ОК | ОК |
-| geometry | Geometry Explorer | GPU | ОК | НП |
-| indices | Index Lab | модель | ОК | НП |
-| transform | Transform Studio | GPU | ОК | НП |
+| geometry | Geometry Explorer | GPU | ОК | Ч |
+| indices | Index Lab | модель | ОК | ОК |
+| transform | Transform Studio | GPU | ОК | Ч |
 | space | Space Explorer | GPU | ОК | НП |
 | pivot | Pivot Lab | GPU | ОК | НП |
 | composition | Composition Lab | модель | ОК | НП |
@@ -93,3 +93,24 @@ CI №282, SHA 830d6c945ff41df0bd5d6779a94d9328068e8378: реально прос
 All four modes confirmed at existing UI level: V009/V010/V012 point X/Z sign changes and component path, V013 (-2,1,3)→(1,1,-1) gives (3,0,-4), translation invariant/reversal(-3,0,4)/zero; V014 (-1,1,0)+(2,0,1)=(1,1,1), zero offset one marker; V015 length3 for (2,1,2) and (0,3,0), common translation invariant, coincident0. Actual screenshots show labeled positive axes, markers, distinct arrow/undirected distance and reset. Grid and small markers can be dense at mobile and point-label/axis overlap near origin; camera orbit/zoom and exact numeric UI available. No claim all vector states visually inspected at native full resolution (contact sheets). Existing common lifecycle only representative sum route. New optional LabScene.auditSnapshot is read-only and used only when SceneCanvas audit opt-in; VectorScene records original Mesh/Geometry/Material identity and exposes actual Babylon marker positions, enabled states and vertex buffer data of the line geometry, not derived pure-model answers. Added vector-lab-audit.cjs for point/difference/sum/distance routes in two modes: actual controls, independent arithmetic assertions, real buffer positions and arrow tips, zero states, reset, CSS resize and restored buffer, two mount/stop cycles each. Adds 8 mode rows nested within existing representative vector smoke row (16 additional release snapshots, not 8 additional laboratories). Source snapshots may run on each UI update only when auditing; no network or object references in event. Does not prove all GPU memory released. Existing shared resource audit gates retained. CJS syntax checked by Function; no TypeScript/browser verification yet. F07 remains Ч for vector until actual execution and review. 
 
 F07 5/25, 20 remaining. F05 68/72, CI №284/287 no jobs returned at check, №289 pending. No new release or F05 closure.
+
+
+## Geometry and Transformations — Index Lab, Geometry Explorer, Transform Studio
+
+Срез CI №282, SHA 830d6c945ff41df0bd5d6779a94d9328068e8378, четыре ранее скачанных visual ZIP, lab artifact 16304403606. Прочитаны все соответствующие report rows (V022–V027, V029/V031/V032/V033); overflow=false, failure absent. Реально просмотрены 152 canvas PNG Geometry Explorer (5 placements ×4 с разным числом states), 20 full-section Index Lab и 80 canvas Transform Studio: 252 PNG в уменьшенных контактных листах, не native-resolution review каждой детали. В lab report по обоим режимам geometry/indices/transform success/resetChecked, GPU render/unmount/restart; geometry buffer454×341 и330×248, transform652×489 и330×248. Проверены blob SHA до текущего изменения: GeometryExplorer c28b0e9a96fd4da8dc81bb06a37c0e9c911397d0, IndexLab d1674211bf19c5678046534d5347637214a13455, geometryScene ae7101f9b9763f8a0db648bc696183fb257c866b, geometryModel ce55424b9ea49811a5010c7f8cde6e25980b2752, TransformLab 6b18bb96503becaedac30ad1258dbab116736071, transform scene b9cad5eebaf21f68699c19d635f605de3c185fbd, parameters 88e32b5353715d3485bb286c6bb986e53f988e8b — совпадают с №282.
+
+### Index Lab — принято
+
+Исходный quad 4 positions, indices [0,1,2,0,2,3], 2 triangles; reverse [0,2,1,0,3,2], single reverse [0,2,1], single [0,1,2], reset. V026 в каждом из четырёх режимов проверяет 4 SVG circle, число заполненных polygon, число arrows равно числу indices, dot product arrow/edge positive и cross product ~0; code/status соответствуют exact indices. В фактических PNG видны обе стрелки вдоль общей диагонали, reversal меняет направления без изменения силуэта, при single vertex3 остаётся, но второй polygon исчезает. Mobile код требует горизонтальной прокрутки, диаграмма небольшая, но различима; no page overflow. Визуализация прямо обозначена XY-схемой, не утверждает универсальное правило culling вне handedness/material. Чистая модель, no Canvas, React local state; GPU resize/lifecycle Н/П. P/S/V F07 OK.
+
+### Geometry Explorer — частично
+
+Реальные V022/V027 box24/36, solid/wire unchanged, sphere detail8=231/1200→4=91/432. V024 нормали box→sphere and low detail, counts stable on toggle. V025 all four shapes, cylinder detail8=38/96, plane4/6, wireframe two triangles, reset. V023 sphere detail4/16/32=91/432,703/3888,2415/13872; cylinder4/16/32=22/48,70/192,134/384; size1→3 at detail16 unchanged counts, visible size change. Rendered contrast in solid/wireframe readable in all modes; plane solid darker, sphere at size1 small, dense wireframe and arrows overlap on small screens; stated sample limit and number counts resolve ambiguity. Source explicitly explains rebuilding on size change and unlit guide wireframe, not universal property. Existing evidence does not prove actual Mesh/Geometry replacement or release of replaced normal helper.
+
+New opt-in auditSnapshot returns actual IDs, counts, index range, local bounds, normal shaft/arrow tip data sampled from actual uploaded vertex arrays, build/dispose observable counters for Mesh and sampled LinesMesh; material shared across rebuilds. geometry-transform-lab-audit.cjs uses representative parameter focus and 13 semantic UI states: solid/wire/normal toggles retain IDs; detail/size/shape rebuild changes IDs and requires balanced disposal counters; expected counts from confirmed pinned engine, bounds, index validity, fixed visual normal length .24 and arrow tips, stats synchronization, reset and resize/restored buffer. Other four pedagogical focus routes covered by existing visual tests; no claim separate resource teardown for every focus yet. Shared generic 2 mount/release gates remain mandatory. New runtime instrumentation/Playwright not yet executed, F07 Ч.
+
+### Transform Studio — частично
+
+V029 nonuniform (2,.5,1) local3.2/.6/.9, yaw90 changes direction not local size; V031 positions (2,1,-1)/(2,0,-1)/(-2,1,2), center on grid distinct from base; V032 yaw90/180 and two pitch+yaw orders, visual marker distinguishes rotation, code uses radians; V033 scale2→.5→1, dimensions3.2/2.4/1.8→.8/.6/.45→1.6/1.2/.9. All four mode rows validate actual UI values and generated code. Screenshots show small but distinct marker and world axes/grid; half-size object especially small mobile, camera zoom available. UI explicitly distinguishes local lengths and world AABB, marker excluded from dimensions. Combined representative /labs/transform/ old smoke reset passed. Added actual world snapshot of main Mesh and child marker, source identity references, world/local bounds, rotation, scale, wireframe, axes. Nine-state combined-route audit validates independent Y rotation and marker parent transform, world AABB for nonuniform scaling followed by yaw, exact local geometry 24/36 and unchanged references, local UI dimensions, solved target, toggles, reset and resize. Pitch+yaw states previously checked visually, not newly measured by runtime assertions; clipboard/fullscreen separate F08 review. Other focus routes reuse same factory; not claiming every route lifecycle verified. Shared generic release evidence still required.
+
+Vector snapshot additionally narrows scene.meshes to Mesh via instanceof before accessing geometry and requires all scene meshes accounted for, to avoid assuming AbstractMesh API. CJS syntax checked using Function; TypeScript, actual new browser checks and disposal counters pending. CI №284/287/289 no jobs returned, №290 pending at check. F07 6/25, 19 remaining; F05 68/72 unchanged, F06/F08/F09 open. No new release.

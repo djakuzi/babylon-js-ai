@@ -4,6 +4,7 @@ const path=require('node:path');
 const {auditReset}=require('./lab-reset-audit.cjs');
 const resourceAudit=require('./lab-resource-audit.cjs');
 const {auditVectorModes}=require('./vector-lab-audit.cjs');
+const {auditGeometryRuntime,auditTransformRuntime}=require('./geometry-transform-lab-audit.cjs');
 // One representative route for every demonstration component; SpacePivotLab has two modes.
 const demos=[
  ['raster','beginner-introduction-graphics','Лаборатория растеризации',false],
@@ -234,6 +235,8 @@ async function auditLabs(browser,address,output){
       await canvas.evaluate(node=>{window.__qaPreviousLabCanvas=node;});
       row.resetChecked=await auditReset(lab,id);
       if(id==='first-scene')row.sceneBehavior=await auditFirstScene(lab,canvas);
+      if(id==='geometry')row.geometryRuntime=await auditGeometryRuntime({lab,canvas,id:initialRuntime.id,output,mode:mode.name,positionCanvas});
+      if(id==='transform')row.transformRuntime=await auditTransformRuntime({lab,canvas,id:initialRuntime.id,output,mode:mode.name,positionCanvas});
       if(manual)row.manualEvidence=await resourceAudit.auditManualFrames({lab,canvas,id:initialRuntime.id,output,mode:mode.name,positionCanvas});
       // Reset must not replace the live Canvas or silently stop the experiment.
       assert.equal(await canvas.evaluate(node=>node===window.__qaPreviousLabCanvas),true);
@@ -316,5 +319,7 @@ async function auditLabs(browser,address,output){
  assert.equal(report.filter(r=>r.resourceEvidence?.firstRelease&&r.resourceEvidence?.secondRelease).length,30,'Expected actual cleanup evidence for 15 GPU labs × 2 modes');
  assert.equal(report.filter(r=>r.manualEvidence?.manualFrames===3).length,2,'Expected manual/continuous/resize frame audit in both modes');
  assert.equal(report.filter(r=>r.vectorModes?.length===4).length,2,'Expected all four vector modes in both viewports');
+ assert.equal(report.filter(r=>r.geometryRuntime?.states.length===13).length,2,'Expected geometry ownership and buffer evidence in both modes');
+ assert.equal(report.filter(r=>r.transformRuntime?.states.length===9).length,2,'Expected world transform and ownership evidence in both modes');
 }
 module.exports={auditLabs};

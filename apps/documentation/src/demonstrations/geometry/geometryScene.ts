@@ -18,6 +18,8 @@ export const createGeometryScene:SceneFactory<SceneParameters>=(engine,canvas)=>
     let mesh:Mesh|undefined;
     let normalLines:LinesMesh|undefined;
     let key='';
+    const auditing=canvas.ownerDocument.documentElement.dataset.labAudit==='true';
+    let builds=0,meshDisposals=0,guideDisposals=0;
     function build(p:GeometryParameters) {
       normalLines?.dispose();normalLines=undefined;mesh?.dispose();mesh=undefined;
       const {shape,size,detail}=p;
@@ -28,6 +30,7 @@ export const createGeometryScene:SceneFactory<SceneParameters>=(engine,canvas)=>
         case 'plane':mesh=MeshBuilder.CreatePlane('object',{size},scene);break;
       }
       mesh.material=material;
+      if(auditing){builds++;mesh.onDisposeObservable.add(()=>{meshDisposals++;});}
       const positions=mesh.getVerticesData(VertexBuffer.PositionKind);
       const normals=mesh.getVerticesData(VertexBuffer.NormalKind);
       if(positions&&normals){
@@ -45,10 +48,36 @@ export const createGeometryScene:SceneFactory<SceneParameters>=(engine,canvas)=>
             }
           }
         }
-        if(lines.length){normalLines=MeshBuilder.CreateLineSystem('sampled-vertex-normals',{lines},scene);normalLines.color=new Color3(1,.7,.25);}
+        if(lines.length){normalLines=MeshBuilder.CreateLineSystem('sampled-vertex-normals',{lines},scene);normalLines.color=new Color3(1,.7,.25);if(auditing)normalLines.onDisposeObservable.add(()=>{guideDisposals++;});}
       }
     }
-    return {scene,update(p){
+    function auditSnapshot(){
+      if(!mesh||!normalLines)throw Error('Missing primitive or sampled normals');
+      const vertices=mesh.getTotalVertices(),indices=Array.from(mesh.getIndices()??[]);
+      const positions=Array.from(mesh.getVerticesData(VertexBuffer.PositionKind)??[]);
+      const normals=Array.from(mesh.getVerticesData(VertexBuffer.NormalKind)??[]);
+      const guide=Array.from(normalLines.getVerticesData(VertexBuffer.PositionKind)??[]);
+      const stride=Math.max(1,Math.ceil(vertices/180));
+      // Actual buffer values, not the calculated line coordinates passed to MeshBuilder.
+      // Each guide consists of 2 shaft vertices + 2 three-vertex arrowhead strokes.
+      const sourceOffsets:number[]=[];
+      for(let i=0;i<normals.length;i+=3*stride)
+        if(Math.hypot(normals[i],normals[i+1],normals[i+2])>0)sourceOffsets.push(i);
+      const samples=sourceOffsets.flatMap((offset,j)=>{
+        if(j>=12&&j!==sourceOffsets.length-1)return [];
+        return [{source:positions.slice(offset,offset+3),normal:normals.slice(offset,offset+3),
+          shaft:guide.slice(j*24,j*24+6),heads:guide.slice(j*24+6,j*24+24)}];
+      });
+      const b=mesh.getBoundingInfo().boundingBox;
+      return {key,builds,meshDisposals,guideDisposals,meshId:mesh.uniqueId,guideId:normalLines.uniqueId,
+        geometryId:mesh.geometry?.id,materialId:material.uniqueId,meshCount:scene.meshes.length,
+        materialAttached:mesh.material===material,vertices,indices:indices.length,positions:positions.length,normals:normals.length,
+        indexRange:indices.reduce<[number,number]>((range,n)=>[Math.min(range[0],n),Math.max(range[1],n)],[Infinity,-Infinity]),
+        bounds:{min:b.minimum.asArray(),max:b.maximum.asArray()},scale:mesh.scaling.asArray(),
+        wireframe:material.wireframe,disableLighting:material.disableLighting,guideEnabled:normalLines.isEnabled(),
+        guideVertices:normalLines.getTotalVertices(),sampleCount:sourceOffsets.length,samples};
+    }
+    return {scene,auditSnapshot,update(p){
       const next=geometryKey(p);
       if(next!==key){build(p);key=next;if(mesh)p.report({key:next,vertices:mesh.getTotalVertices(),indices:mesh.getTotalIndices()});}
       material.wireframe=p.wireframe;
