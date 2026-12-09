@@ -27,10 +27,10 @@ test('Getting Started fixture generator follows current MDX and canonical source
 
 test('Getting Started generated sources and read-only probe transpile without syntax diagnostics',async()=>{
  const data=await fixtures.variants();
- const cases=[...data.cases,...fixtures.engineSceneVariants(data),...fixtures.mathematicsVariants(data),...fixtures.geometryVariants(data),...fixtures.transformationVariants(data),...fixtures.cameraProjectionVariants(data),...fixtures.cameraBoundsVariants(data),...fixtures.cameraViewVariants(data)];
- assert.equal(cases.length,32);
+ const cases=[...data.cases,...fixtures.engineSceneVariants(data),...fixtures.mathematicsVariants(data),...fixtures.geometryVariants(data),...fixtures.transformationVariants(data),...fixtures.cameraProjectionVariants(data),...fixtures.cameraBoundsVariants(data),...fixtures.cameraViewVariants(data),...fixtures.cameraInputVariants(data)];
+ assert.equal(cases.length,35);
  assert.equal(new Set(cases.map(c=>c.id)).size,cases.length);
- assert.deepEqual(cases.slice(-11).map(c=>c.id),['transform-layout','transform-rotation','transform-scale','transform-motion','transform-pivot','transform-composition','camera-perspective','camera-orthographic','camera-clipping','camera-fixed-views','camera-target']);
+ assert.deepEqual(cases.slice(-14).map(c=>c.id),['transform-layout','transform-rotation','transform-scale','transform-motion','transform-pivot','transform-composition','camera-perspective','camera-orthographic','camera-clipping','camera-fixed-views','camera-target','camera-input-orbit','camera-input-free','camera-input-combined']);
  for(const c of cases)for(const [name,source] of [['main.ts',c.main+'\n'+data.probe],['world.ts',c.world]]){
   const result=ts.transpileModule(source,{fileName:name,reportDiagnostics:true,compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext,isolatedModules:true}});
   const errors=(result.diagnostics||[]).filter(d=>d.category===ts.DiagnosticCategory.Error);

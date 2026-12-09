@@ -434,4 +434,51 @@ function cameraViewVariants(data){
  return [fixed,target];
 }
 
-module.exports={variants,substitute,engineSceneVariants,mathematicsVariants,geometryVariants,transformationVariants,cameraProjectionVariants,cameraBoundsVariants,cameraViewVariants};
+
+// Independent interactive camera exercises in disposable first-scene projects.
+// The fixture owns input focus and lifecycle; the probe only reads state.
+function cameraInputVariants(data){
+ const base=data.cases.find(c=>c.id==='dev-baseline');assert.ok(base);
+ function exercise(kind){
+  const hasOrbit=kind!=='free',hasFree=kind!=='orbit';
+  let main=substitute(base.main,"import { Engine }","import { Engine, ArcRotateCamera, UniversalCamera, Vector3, MeshBuilder, StandardMaterial, Color3 }");
+  const body=[
+   'world.camera.dispose();',
+   ...(hasFree?[
+    'world.mesh.dispose();',
+    'for(const x of [-2,2])for(const z of [-2,0,2]){const mesh=MeshBuilder.CreateBox("wall-"+x+"-"+z,{width:1,height:2.5,depth:1},scene);mesh.position.set(x,1.25,z);const mat=new StandardMaterial(mesh.name+"-surface",scene);mat.diffuseColor=x<0?new Color3(.22,.72,.63):new Color3(1,.35,.08);mesh.material=mat;}',
+    ...(hasOrbit?['const cargo=MeshBuilder.CreateBox("cargo",{size:1.5},scene);cargo.material=world.material;']:[])
+   ]:[]),
+   ...(hasOrbit?[
+    'const orbit=new ArcRotateCamera("camera",-Math.PI/2,Math.PI/3,6,Vector3.Zero(),scene);',
+    'orbit.lowerRadiusLimit=3;orbit.upperRadiusLimit=12;orbit.lowerBetaLimit=.2;orbit.upperBetaLimit=Math.PI/2;orbit.panningSensibility=0;orbit.inertia=.5;',
+    'const resetOrbit=()=>{orbit.setTarget(Vector3.Zero());orbit.alpha=-Math.PI/2;orbit.beta=Math.PI/3;orbit.radius=6;orbit.inertialAlphaOffset=0;orbit.inertialBetaOffset=0;orbit.inertialRadiusOffset=0;orbit.inertialPanningX=0;orbit.inertialPanningY=0;};'
+   ]:[]),
+   ...(hasFree?[
+    'const walk=new UniversalCamera("'+(hasOrbit?'walk':'camera')+'",new Vector3(0,1.7,-8),scene);walk.setTarget(new Vector3(0,1.7,0));walk.speed=.35;walk.inertia=.5;walk.checkCollisions=false;walk.applyGravity=false;',
+    'const resetWalk=()=>{walk.position.set(0,1.7,-8);walk.setTarget(new Vector3(0,1.7,0));walk.cameraDirection.set(0,0,0);walk.cameraRotation.set(0,0);};'
+   ]:[]),
+   'const inputAbort=new AbortController();let ownEvents=0,sceneDisposals=0,engineDisposals=0,enabled=true;',
+   'scene.onDisposeObservable.add(()=>{sceneDisposals++;});engine.onDisposeObservable.add(()=>{engineDisposals++;});',
+   'let mode:"orbit"|"free"="'+(hasOrbit?'orbit':'free')+'";let owner:"orbit"|"free"|null=null;',
+   'const active=()=>'+(hasOrbit&&hasFree?'mode==="orbit"?orbit:walk':hasOrbit?'orbit':'walk')+';',
+   'const syncInput=()=>{'+(hasOrbit?'orbit.detachControl();':'')+(hasFree?'walk.detachControl();':'')+'owner=null;scene.activeCamera=active();if(enabled&&document.activeElement===canvas&&!disposed){active().attachControl(canvas,true);owner=mode;}};',
+   'scene.activeCamera=active();',
+   'const reset=()=>{'+(hasOrbit&&hasFree?'if(mode==="orbit")resetOrbit();else resetWalk();':hasOrbit?'resetOrbit();':'resetWalk();')+'};',
+   'const inputActions:Record<string,()=>void>={reset,enable:()=>{enabled=true;syncInput();},disable:()=>{enabled=false;syncInput();},'+(hasOrbit&&hasFree?'orbit:()=>{mode="orbit";syncInput();},free:()=>{mode="free";syncInput();},':'')+'close:()=>dispose()};',
+   ...(hasOrbit?['const orbitState=()=>{orbit.getViewMatrix(true);return {position:orbit.position.asArray(),forward:orbit.getForwardRay().direction.asArray(),target:orbit.target.asArray(),angles:[orbit.alpha,orbit.beta,orbit.radius],offsets:[orbit.inertialAlphaOffset,orbit.inertialBetaOffset,orbit.inertialRadiusOffset,orbit.inertialPanningX,orbit.inertialPanningY],limits:[orbit.lowerRadiusLimit,orbit.upperRadiusLimit,orbit.lowerBetaLimit,orbit.upperBetaLimit],registered:scene.cameras.includes(orbit)};};']:[]),
+   ...(hasFree?['const walkState=()=>{walk.getViewMatrix(true);return {position:walk.position.asArray(),forward:walk.getForwardRay().direction.asArray(),rotation:walk.rotation.asArray(),offsets:[...walk.cameraDirection.asArray(),...walk.cameraRotation.asArray()],collisions:walk.checkCollisions,gravity:walk.applyGravity,registered:scene.cameras.includes(walk)};};']:[]),
+   'Object.assign(window,{__qaNavigation:()=>({mode,owner,enabled,focused:document.activeElement===canvas,cameras:scene.cameras.length,scenes:engine.scenes.length,loops:engine.activeRenderLoops.length,activeIsExpected:scene.activeCamera===active(),'+(hasOrbit?'orbit:orbitState(),':'')+(hasFree?'free:walkState(),':'')+'}),__qaNavigationLifecycle:()=>({ownEvents,sceneDisposals,engineDisposals,disposed,owner,loops:engine.activeRenderLoops.length})});'
+  ].join('\n');
+  main=substitute(main,'let disposed = false;','let disposed = false;\n'+body);
+  main=substitute(main,"  window.removeEventListener('resize', resize);","  inputAbort.abort();owner=null;\n  window.removeEventListener('resize', resize);");
+  main=substitute(main,"  window.addEventListener('resize', resize);","  canvas.addEventListener('focus',syncInput,{signal:inputAbort.signal});\n  canvas.addEventListener('blur',syncInput,{signal:inputAbort.signal});\n  for(const [id,action] of Object.entries(inputActions)){\n    const button=document.getElementById('qa-'+id);if(!button)throw new Error('Missing input control '+id);\n    button.addEventListener('click',()=>{ownEvents++;action();},{signal:inputAbort.signal});\n  }\n  syncInput();\n  window.addEventListener('resize', resize);");
+  const buttons=[['reset','Reset view'],['enable','Enable input'],['disable','Disable input'],...(hasOrbit&&hasFree?[['orbit','Inspect'],['free','Walk']]:[]),['close','Dispose']];
+  let html=substitute(base.html,'<canvas id="renderCanvas"','<div aria-label="Camera exercise controls">'+buttons.map(([key,label])=>'<button id="qa-'+key+'">'+label+'</button>').join('')+(hasFree?'<span> No collisions or gravity. </span>':'')+'</div>\n<canvas style="height:650px" id="renderCanvas"');
+  html=substitute(html,'</canvas>','</canvas><input id="qa-outside" aria-label="Outside canvas" value="abcdef">');
+  return {...base,id:'camera-input-'+kind,main,html};
+ }
+ return ['orbit','free','combined'].map(exercise);
+}
+
+module.exports={variants,substitute,engineSceneVariants,mathematicsVariants,geometryVariants,transformationVariants,cameraProjectionVariants,cameraBoundsVariants,cameraViewVariants,cameraInputVariants};

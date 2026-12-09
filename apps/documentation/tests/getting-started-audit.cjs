@@ -11,7 +11,7 @@ const source=path.resolve(__dirname,'../../../examples/first-scene');
 const output=path.resolve(process.env.QA_DIR||'test-results/qa');
 const artifact=path.resolve(process.env.STANDALONE_DIR||'.');
 
-const {variants,substitute,engineSceneVariants,mathematicsVariants,geometryVariants,transformationVariants,cameraProjectionVariants,cameraBoundsVariants,cameraViewVariants}=require('./getting-started-fixtures.cjs');
+const {variants,substitute,engineSceneVariants,mathematicsVariants,geometryVariants,transformationVariants,cameraProjectionVariants,cameraBoundsVariants,cameraViewVariants,cameraInputVariants}=require('./getting-started-fixtures.cjs');
 async function prepare(root,data){
  await fs.writeFile(path.join(root,'package.json'),data.packageJson);
  await fs.symlink(path.join(source,'node_modules'),path.join(root,'node_modules'),'dir');
@@ -59,7 +59,7 @@ async function main(){
  const identity=JSON.parse(await fs.readFile(path.join(artifact,'release-info.json'),'utf8'));
  if(process.env.GITHUB_SHA)assert.equal(identity.sha,process.env.GITHUB_SHA);
  const data=await variants(),root=await fs.mkdtemp(path.join(os.tmpdir(),'academy-getting-started-'));
- data.cases.push(...engineSceneVariants(data),...mathematicsVariants(data),...geometryVariants(data),...transformationVariants(data),...cameraProjectionVariants(data),...cameraBoundsVariants(data),...cameraViewVariants(data));
+ data.cases.push(...engineSceneVariants(data),...mathematicsVariants(data),...geometryVariants(data),...transformationVariants(data),...cameraProjectionVariants(data),...cameraBoundsVariants(data),...cameraViewVariants(data),...cameraInputVariants(data));
  const report={sha:identity.sha,node:process.version,npm:execFileSync('npm',['--version'],{encoding:'utf8'}).trim(),cases:[]};
  let browser,server,previewServer;
  try{
@@ -187,6 +187,78 @@ async function main(){
         await click(button);const actual=(await math()).rotation;close(actual,expected);row.angles.push({button,actual});await capture('angle-'+row.angles.length);
        }
       }
+     }else if(c.id.startsWith('camera-input-')){
+      const readNav=()=>page.evaluate(()=>window.__qaNavigation());
+      const waitFrames=async(n=3)=>{const f=(await read()).frames;await page.waitForFunction(([f,n])=>window.__qaReadScene().frames>=f+n,[f,n]);};
+      const click=async id=>{await page.locator('#qa-'+id).click();await waitFrames();};
+      const focus=async()=>{await canvas.focus();await waitFrames();};
+      const settle=async()=>{
+       await page.waitForFunction(()=>{const n=window.__qaNavigation();return [n.orbit,n.free].filter(Boolean).every(s=>s.offsets.every(v=>Math.abs(v)<1e-6));},undefined,{timeout:15000});
+       await waitFrames(3);
+      };
+      const capture=async name=>{const frame=await sample(page,canvas,c.id+'-'+name+'.png',bg);row.files.push(frame);return frame;};
+      const verify=async(mode,owner)=>{
+       const n=await readNav();assert.equal(n.mode,mode);assert.equal(n.owner,owner);assert.equal(n.activeIsExpected,true);assert.equal(n.scenes,1);assert.equal(n.loops,1);
+       assert.equal(n.cameras,c.id.endsWith('combined')?2:1);for(const camera of [n.orbit,n.free].filter(Boolean))assert.equal(camera.registered,true);
+       assert.deepEqual((await read()).meshes,state.meshes);return n;
+      };
+      const sameCamera=(before,after)=>{vector(before.position,after.position);vector(before.forward,after.forward);if(before.angles)vector(before.angles,after.angles);if(before.target)vector(before.target,after.target);if(before.rotation)vector(before.rotation,after.rotation);};
+      const changed=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]))>.01;
+      const wheel=async delta=>{const r=await canvas.boundingBox();assert.ok(r);await page.mouse.move(r.x+r.width/2,r.y+r.height/2);await page.mouse.wheel(0,delta);await waitFrames();};
+      const walkForward=async()=>{await page.keyboard.down('ArrowUp');try{await waitFrames(8);}finally{await page.keyboard.up('ArrowUp');}await settle();};
+      const orbitReset=async()=>{
+       const n=await verify('orbit',null),o=n.orbit;
+       vector(o.angles,[-Math.PI/2,Math.PI/3,6]);vector(o.position,[0,3,-3*Math.sqrt(3)]);vector(o.target,[0,0,0]);vector(o.offsets,[0,0,0,0,0]);vector(o.limits,[3,12,.2,Math.PI/2]);await waitFrames(12);sameCamera(o,(await readNav()).orbit);return n;
+      };
+      const freeReset=async()=>{
+       const n=await verify('free',null),w=n.free;vector(w.position,[0,1.7,-8]);vector(w.forward,[0,0,1]);vector(w.offsets,[0,0,0,0,0]);assert.equal(w.collisions,false);assert.equal(w.gravity,false);await waitFrames(12);sameCamera(w,(await readNav()).free);return n;
+      };
+      row.navigation={initial:await readNav(),touch:{status:'not-tested',reason:'No physical touch device in Chromium CI'}};
+      if(c.id==='camera-input-orbit'){
+       await click('reset');const initial=await orbitReset();
+       await focus();await verify('orbit','orbit');await drag(page,canvas);await settle();
+       const rotated=await verify('orbit','orbit');assert.ok(changed(initial.orbit.position,rotated.orbit.position));vector(rotated.orbit.target,[0,0,0]);assert.ok(rotated.orbit.angles[1]>=.2-1e-5&&rotated.orbit.angles[1]<=Math.PI/2+1e-5);row.navigation.rotated=rotated;await capture('rotated');
+       row.navigation.limits=[];
+       for(const [name,delta,limit] of [['near',-1200,3],['far',1200,12]]){
+        for(let k=0;k<12;k++){await wheel(delta);await settle();if(Math.abs((await readNav()).orbit.angles[2]-limit)<1e-5)break;}
+        const n=await verify('orbit','orbit');close(n.orbit.angles[2],limit);vector(n.orbit.target,[0,0,0]);row.navigation.limits.push({name,state:n.orbit});await capture(name);
+       }
+       await wheel(-1200);await drag(page,canvas);await click('reset');row.navigation.reset=await orbitReset();await capture('reset');
+      }else if(c.id==='camera-input-free'){
+       const left=state.meshes.filter(m=>m.position[0]<0),right=state.meshes.filter(m=>m.position[0]>0);assert.equal(left.length,3);assert.equal(right.length,3);
+       for(const mesh of left)close(mesh.max[0],-1.5);for(const mesh of right)close(mesh.min[0],1.5);close(right[0].min[0]-left[0].max[0],3);
+       await click('reset');const initial=await freeReset();await page.locator('#qa-close').focus();await page.keyboard.press('Tab');assert.equal(await canvas.evaluate(el=>document.activeElement===el),true);
+       await verify('free','free');await walkForward();const moved=await verify('free','free');assert.ok(moved.free.position[2]>initial.free.position[2]+.01);row.navigation.moved=moved;await capture('forward');
+       await drag(page,canvas);await settle();const turned=await verify('free','free');assert.ok(changed(moved.free.forward,turned.free.forward));row.navigation.turned=turned;await capture('turned');
+       await click('reset');row.navigation.reset=await freeReset();await capture('reset');
+       await focus();await page.keyboard.press('Tab');assert.equal(await page.locator('#qa-outside').evaluate(el=>document.activeElement===el),true);
+       const outside=await verify('free',null);await walkForward();sameCamera(outside.free,(await readNav()).free);row.navigation.outside=await readNav();
+      }else{
+       row.navigation.switches=[];row.navigation.inputTrials=[];
+       for(const mode of ['free','orbit','free','orbit','free','orbit']){
+        await click(mode);await focus();const n=await verify(mode,mode);row.navigation.switches.push({mode,owner:n.owner,cameras:n.cameras,loops:n.loops});
+       }
+       for(const mode of ['orbit','free']){
+        const other=mode==='orbit'?'free':'orbit';
+        await click(mode);await click('reset');await click('enable');await focus();const before=await verify(mode,mode);
+        if(mode==='orbit'){await drag(page,canvas);await wheel(-120);}else{await walkForward();await drag(page,canvas);}
+        await settle();const moved=await verify(mode,mode);assert.ok(changed(before[mode].position,moved[mode].position)||changed(before[mode].forward,moved[mode].forward));sameCamera(before[other],moved[other]);await capture(mode+'-enabled');
+        await click('disable');await focus();const blocked=await verify(mode,null);assert.equal(blocked.enabled,false);
+        await drag(page,canvas);await wheel(-120);await walkForward();await settle();
+        const blockedAfter=await verify(mode,null);sameCamera(blocked[mode],blockedAfter[mode]);sameCamera(blocked[other],blockedAfter[other]);await capture(mode+'-disabled');
+        await click('enable');await focus();const restored=await verify(mode,mode);
+        if(mode==='orbit')await drag(page,canvas);else await walkForward();
+        await settle();const restoredAfter=await verify(mode,mode);assert.ok(changed(restored[mode].position,restoredAfter[mode].position)||changed(restored[mode].forward,restoredAfter[mode].forward));sameCamera(restored[other],restoredAfter[other]);await capture(mode+'-restored');
+        row.navigation.inputTrials.push({mode,before,moved,blocked,blockedAfter,restored,restoredAfter});
+       }
+       await page.keyboard.press('Tab');assert.equal(await page.locator('#qa-outside').evaluate(el=>document.activeElement===el),true);
+       const outside=await verify('free',null);await walkForward();sameCamera(outside.free,(await readNav()).free);row.navigation.outside=await readNav();
+      }
+      const lifecycle=()=>page.evaluate(()=>window.__qaNavigationLifecycle());
+      await page.locator('#qa-close').click();const closed=await lifecycle();assert.equal(closed.disposed,true);assert.equal(closed.owner,null);assert.equal(closed.loops,0);assert.equal(closed.sceneDisposals,1);assert.equal(closed.engineDisposals,1);
+      await page.locator('#qa-reset').click();await page.locator('#qa-enable').click();await page.locator('#qa-close').click();await canvas.focus();await page.keyboard.press('ArrowUp');await drag(page,canvas);await wheelAfterDispose();
+      async function wheelAfterDispose(){const r=await canvas.boundingBox();assert.ok(r);await page.mouse.move(r.x+r.width/2,r.y+r.height/2);await page.mouse.wheel(0,120);await page.waitForTimeout(300);}
+      const afterClose=await lifecycle();assert.deepEqual(afterClose,closed);row.disposeEvidence={closed,afterClose};
      }else if(c.id==='camera-fixed-views'||c.id==='camera-target'){
       const waitFrames=async()=>{const f=(await read()).frames;await page.waitForFunction(f=>window.__qaReadScene().frames>=f+3,f);};
       const click=async id=>{await page.locator('#qa-'+id).click();await waitFrames();};
