@@ -344,6 +344,24 @@ async function auditVisuals(browser,address,output){
        (row.pivotMarkerEvidence??=[]).push({file:name,goldPixels});
        assert.ok(goldPixels>=5,'Expected visible gold pivot marker in rendered PNG');
       }
+      if(item.id==='BEG-V040'){
+       // Separate the two diffuse cube colors from the blue-gray grid.
+       // Count the original PNG pixels, never the projected model or DOM rectangle.
+       const measured=await page.evaluate(async data=>{
+        const image=new Image();image.src='data:image/png;base64,'+data;await image.decode();
+        const surface=document.createElement('canvas');surface.width=image.width;surface.height=image.height;
+        const ctx=surface.getContext('2d');ctx.drawImage(image,0,0);
+        const pixels=ctx.getImageData(0,0,image.width,image.height).data;
+        const bounds=Array.from({length:2},()=>({minX:image.width,maxX:-1,minY:image.height,maxY:-1,count:0}));
+        for(let y=0;y<image.height;y++)for(let x=0;x<image.width;x++){
+         const i=(y*image.width+x)*4,r=pixels[i],g=pixels[i+1],b=pixels[i+2];
+         const k=g>1.4*r&&b>1.3*r&&g>b*1.03&&g>65?0:r>1.35*g&&r>1.5*b&&r>80?1:-1;
+         if(k<0)continue;const box=bounds[k];box.count++;box.minX=Math.min(box.minX,x);box.maxX=Math.max(box.maxX,x);box.minY=Math.min(box.minY,y);box.maxY=Math.max(box.maxY,y);
+        }
+        return {width:image.width,height:image.height,objects:bounds.map(b=>({...b,width:b.count?b.maxX-b.minX+1:0,height:b.count?b.maxY-b.minY+1:0}))};
+       },png.toString('base64'));
+       (row.orthographicPixels??=[]).push({file:name,...measured});
+      }
       row.files.push(name);
      };
      let liveCanvas;
@@ -358,7 +376,7 @@ async function auditVisuals(browser,address,output){
       // Long static sections can contain the sticky navbar in an element screenshot.
       // Keep a genuine viewport image with the navbar, then capture the full section
       // at document scroll origin. No CSS override and no hidden navigation.
-      const staticEvidence=fixedDiagram||['BEG-V006','BEG-V009','BEG-V010','BEG-V012','BEG-V013','BEG-V014','BEG-V015','BEG-V016','BEG-V019','BEG-V020','BEG-V021','BEG-V022','BEG-V023','BEG-V024','BEG-V025','BEG-V026','BEG-V027','BEG-V028','BEG-V029','BEG-V030','BEG-V031','BEG-V032','BEG-V033','BEG-V034'].includes(item.id)||(mode.name.startsWith('mobile')&&['BEG-V001','BEG-V004','BEG-V011','BEG-V016','BEG-V026','BEG-V028','BEG-V052','BEG-V074'].includes(item.id));
+      const staticEvidence=fixedDiagram||['BEG-V006','BEG-V009','BEG-V010','BEG-V012','BEG-V013','BEG-V014','BEG-V015','BEG-V016','BEG-V019','BEG-V020','BEG-V021','BEG-V022','BEG-V023','BEG-V024','BEG-V025','BEG-V026','BEG-V027','BEG-V028','BEG-V029','BEG-V030','BEG-V031','BEG-V032','BEG-V033','BEG-V034','BEG-V040'].includes(item.id)||(mode.name.startsWith('mobile')&&['BEG-V001','BEG-V004','BEG-V011','BEG-V016','BEG-V026','BEG-V028','BEG-V052','BEG-V074'].includes(item.id));
       if(staticEvidence){
        await lab.evaluate(el=>{
         const nav=document.querySelector('.navbar');
@@ -675,14 +693,42 @@ async function auditVisuals(browser,address,output){
       }else if(item.id==='BEG-V040'){
        const fractions=lab.locator('.academy-stat-grid > div').filter({hasText:'доля высоты плоского отрезка'});
        assert.equal(await fractions.count(),2);
-       for(const span of [6,3]){
-        await setSlider('Высота ортографической области',span);
+       const check=async(span,name)=>{
         for(const entry of await fractions.all())assert.equal(await entry.locator('strong').innerText(),(150/span).toFixed(1)+'%');
-        await settle();await capture('span-'+span);
-       }
+        await settle();await capture(name);
+        const shot=row.orthographicPixels.at(-1);
+        assert.ok(shot.file.endsWith('-'+name+'-canvas.png'));
+        const aspect=shot.width/shot.height,expected=1.5*shot.height/span;
+        assert.ok(aspect>=1.2&&aspect<=1.5,'Expected documented wide canvas in these four modes');
+        for(const object of shot.objects){
+         assert.ok(object.count>100);
+         assert.ok(Math.abs(object.height-expected)<=3,'Orthographic pixel height disagrees with projection');
+         assert.ok(object.minY>0&&object.maxY<shot.height-1);
+         if(span>=4){
+          assert.ok(Math.abs(object.width-expected)<=3,'Both cubes must be fully visible and square');
+          assert.ok(object.minX>2&&object.maxX<shot.width-3,'Unexpected side clipping');
+         }else{
+          assert.ok(object.width<expected-3,'Expected side clipping at span 3 in these modes');
+         }
+        }
+        if(span===3){
+         assert.ok(shot.objects[0].minX<=2&&shot.objects[1].maxX>=shot.width-3);
+        }
+        return shot;
+       };
+       await setSlider('Высота ортографической области',6);
+       const initial=await check(6,'span-6');
        await setSlider('Расстояние камеры',12);
-       for(const entry of await fractions.all())assert.equal(await entry.locator('strong').innerText(),'50.0%');
-       await settle();await capture('span-3-distance-12');
+       const distant=await check(6,'span-6-distance-12');
+       for(let i=0;i<2;i++)assert.equal(distant.objects[i].height,initial.objects[i].height);
+       await setSlider('Высота ортографической области',4);
+       const enlarged=await check(4,'span-4');
+       for(let i=0;i<2;i++)assert.ok(Math.abs(enlarged.objects[i].height-1.5*initial.objects[i].height)<=3);
+       await setSlider('Высота ортографической области',3);
+       await check(3,'span-3');
+       await lab.getByRole('button',{name:'Сброс',exact:true}).click();
+       const restored=await check(6,'reset');
+       assert.deepEqual(restored.objects,initial.objects);
       }else if(item.id==='BEG-V039'){
        const fractions=lab.locator('.academy-stat-grid > div').filter({hasText:'доля высоты плоского отрезка'});
        for(const fov of [30,90]){
