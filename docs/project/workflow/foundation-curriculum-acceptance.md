@@ -87,10 +87,10 @@ slug: /project/workflow/foundation-curriculum-acceptance
 | materials/alpha | BEG-V052, BEG-V053 | ОК | ОК | ОК | 98 |
 | materials/wireframe | BEG-V060 | ОК | ОК | ОК | 97 |
 | debugging/inspector | BEG-V064 | НП | Ч | ОК | — |
-| debugging/inspect-objects | BEG-V063 | ОК | ОК | Д | — |
-| debugging/invisible-scene | BEG-V065, BEG-V066 | ОК | ОК | Д | — |
-| debugging/debug-transforms | BEG-V062 | ОК | ОК | Д | — |
-| debugging/basic-metrics | BEG-V061 | ОК | ОК | Д | — |
+| debugging/inspect-objects | BEG-V063 | ОК | ОК | ОК | 97 |
+| debugging/invisible-scene | BEG-V065, BEG-V066 | ОК | ОК | ОК | 98 |
+| debugging/debug-transforms | BEG-V062 | ОК | ОК | ОК | 97 |
+| debugging/basic-metrics | BEG-V061 | ОК | ОК | ОК | 97 |
 | practice/geometry-composition | BEG-V070 | ОК | Ч | ОК | — |
 | practice/architecture-scene | BEG-V067, BEG-V068 | ОК | Ч | ОК | — |
 | practice/camera-light-practice | BEG-V069 | ОК | ОК | ОК | 97 |
@@ -101,7 +101,7 @@ slug: /project/workflow/foundation-curriculum-acceptance
 
 Покрытие: 72 урока, 74 визуальных мест. Без зарегистрированных визуальных мест: getting-started/first-mesh, engine-scene/scene, engine-scene/dispose. Это не заключение об отсутствии необходимости иллюстраций.
 
-Текущая окончательная приёмка: 63/72. F05 остаётся в работе. F06–F09 не закрываются этим журналом, F10 отложен.
+Текущая окончательная приёмка: 67/72. F05 остаётся в работе. F06–F09 не закрываются этим журналом, F10 отложен.
 
 
 ## Introduction — проверка примеров и самостоятельных заданий
@@ -1123,3 +1123,21 @@ Blob SHA equality at b7a4ff7a99435df57a326d003cd80a206b55e95e vs visual SHA: Bri
 Brief: [CI №282 Verify job 148446988380](https://github.com/djakuzi/babylon-js-ai/actions/runs/48344293854/job/148446988380), SHA 830d6c945ff41df0bd5d6779a94d9328068e8378, actual node:test 284/284, independent plan cases 116–121 pass. JSON 7d79cdd151c40977c61c9a9a397646d93f8eb2c3, calculation mjs 5600b222da491a06d3ee4e0429a7bd51fa6ba9a6, plan md 5d7516bb41157d890adaf9a37169b5e851d37743, test 06ed478d9eb5e4e0d2c8ad81ed4a6a099b1a3696 unchanged at main. Independent 23-part plan, XZ/XY schematic, full interval table, allowed overlaps, hinge and conservative sweep with negative controls, material and interaction contract satisfy pre-implementation assignment. P/S/V OK, visual 30/25/19/7/9/5=95/100; eight criteria 20/15/15/9/13/10/9/5=96/100 (schematic not to scale in independent plan, small door detail in reference and long mobile UI). Brief accepted as planning lesson, not approval of implementation. Build visual OK, P/S partial pending actual independent runtime. Review example and visuals OK, S partial pending real independent reviewer manifest and technical gate.
 
 Offline review strengthened: each visual criterion now lists required actual frames; door requires closed/open/above; day/night overview and cycle-1-night; wireframe cycle-7-beacon and cycle-8-wire (same other states); beacon cycle-2-door and cycle-3-beacon (same night/open state); alpha facade plus existing numerical material gate. Generic overview cannot satisfy comparisons. Empty files rejected. Added five synthetic unit tests, including all three gates passing with synthetic complete fixture, missing transition, substituted door frame, absent beacon PNG, missing dev/bootstrap. These tests are explicitly not Babylon runtime evidence. Executed ten pure logic test bodies with V8 assertion shim; actual Node test runner for new code and real review still pending. CI №282 Verify/routes/labs and four visual modes success, browser in_progress at latest check; №284 pending. F05 63/72 (87.5%), remaining 9: Debugging 5, Practice 2, Final Project 2. F06–F09 open; no release claimed.
+
+
+## F05 — Debugging: CUR-054/055 закрыты по повторным артефактам
+
+[CI №282](https://github.com/djakuzi/babylon-js-ai/actions/runs/48344293854), SHA 830d6c945ff41df0bd5d6779a94d9328068e8378. Реально скачаны четыре ZIP: desktop-dark [16306555915](https://github.com/djakuzi/babylon-js-ai/actions/runs/48344293854/artifacts/16306555915), desktop-light [16306362220](https://github.com/djakuzi/babylon-js-ai/actions/runs/48344293854/artifacts/16306362220), mobile-dark [16304763203](https://github.com/djakuzi/babylon-js-ai/actions/runs/48344293854/artifacts/16304763203), mobile-light [16305511497](https://github.com/djakuzi/babylon-js-ai/actions/runs/48344293854/artifacts/16305511497). SHA каждого visuals.json совпадает с SHA запуска. Все 74 visual placements в каждом режиме отработали успешно. Для V061/062/063/065/066 overflow=false; 4+4+4+8=20 новых полных скриншотов проверены в контактных листах (Metrics-200, radians-repaired, inspection-restored, clipped-broken/repaired), отдельно 2 оригинальных кадра горизонтальной прокрутки. Повторный аудит целенаправленный: остальные состояния и самостоятельные кадры уже просмотрены в предыдущей записи по №273/278; их числовые проверки повторно прошли в четырёх режимах №282. Не утверждаем, что каждый новый PNG просмотрен вручную.
+
+**CUR-054:** desktop region 738/738 px, mobile region 295/616 px (client/scroll width), scrollLeft=321, remaining=0 в обеих мобильных темах. Правый край последней ячейки 343.078125 < край region 344.203125. 28 ячеек в каждом режиме, 112 суммарно, whiteSpace=nowrap, wordBreak=normal, overflowWrap=normal; все значения помещаются в ячейках. Оригинальные кадры справа подтверждают доступность индексов, FPS и мс; частично обрезанный предыдущий столбец при прокрутке ожидаем. Начальное положение показывает count, Mesh, Active Mesh; видна инструкция прокрутки. Длинный мобильный журнал и необходимость горизонтальной прокрутки — остаточный компромисс, не дефект читаемости. 3 серии в каждом из 4 режимов (36 измерений), Mesh 3/103/203, vertices 2443/4843/7243, indices 13914/17514/21114. Лабораторный baseline отличается от independent 731/3930; дельты одинаковы 2400/3600 и 4800/7200. FPS не сравнивается как аппаратный benchmark. Full section capture может показывать paused, потому что canvas вне viewport при захвате страницы; реальные canvasViewportEvidence и измерения относятся к активной сцене.
+
+**CUR-055:** 9+3+9=21 layout snapshot на режим, 84 суммарно. Каждое слово имеет ровно один Range rect, scrollWidth<=clientWidth+1, overflowWrap=normal, wordBreak=normal. Desktop fontSize 21.6px, mobile 16px; статус помещается в доступной ширине 207/290 px. Фактические изображения подтверждают корректные переносы между словами. Числовые состояния clipped Near=10, repaired Near=.1; depth 6.4498…9.6747 неизменна, status outside-near→inside-depth. Схема V065 ранее проверена в четырёх режимах; текущая визуальная проверка снова успешна. JSON остаётся длинным, вертикальная прокрутка на мобильном ожидаема.
+
+Тождественность исходников проверена между 830d6c9 и 6790a8363fb7fca85a5f1db7210ea1c2ffcb57ca: BrokenScene.tsx e2b0b570728b88a00ee6c417a81290bd440a82f2, MetricsLab.tsx 042df89b36584db93fc3738267f7cc4cd4f867cb, debugScene.ts 20fff1417600a0ff9f0d6e4b3f620f4b37138944, debugModel.ts ed471089aecd71b403384de0f1661ba2f2f621ce, custom.css b5e4316216be08b8b766b27dc86ae82d59eb4dd3; MDX inspect-objects 182dcbb2c88e8c0ede52b7fb167d964f6725b88f, invisible-scene 51a229e4c86037e30feff28b48d7539090715db5, debug-transforms d78436a0ef33c4597a7ac2ec4cef48351515d107, basic-metrics cd850161d9b6c66ab9f67b46f2193d3b5023e290. Повторно прочитан независимый getting-started.json из №278, artifact 16299955444, SHA eacfa31b8ee61650b11e96403eb787d1570e9ebd: все четыре случая без failed/errors, 52 PNG, disposed=true, sceneDisposals=engineDisposals=1, loops=0. Предыдущий независимый срез принят для неизменённой логики упражнений; №282 browser ещё in_progress, не заявляем новый runtime pass.
+
+Индивидуальные итоги по восьми критериям (Т/Я/П/К/иллюстрации/С/З/В):
+- Inspect Objects: 20/15/15/9/13/10/10/5=97. Различены регистрация, enabled, visibility, материал и счётчики; самостоятельный эксперимент удаления и восстановления доказан. Читаемый JSON, но длинная панель и плоский силуэт контейнера.
+- Invisible Scene: 20/15/15/9/14/10/10/5=98. Диагностическое дерево, независимый маяк, остановка кадра/камера/alpha и числовой clipping; отрицательные и положительные проверки. Небольшой контейнер в обзорном кадре и длинная панель.
+- Debug Transforms: 20/15/15/9/13/10/10/5=97. Ошибки position/scale/radians и независимая петля при 0/45/90°, сохранение мирового pivot. Лаборатория показывает симптомы, отдельный пример показывает корректную петлю; связь объяснена в MDX. Плотная мобильная панель.
+- Basic Metrics: 20/15/15/9/13/10/10/5=97. Три независимые серии и 12 лабораторных серий, корректные дельты, явные ограничения FPS/Active Mesh и сброс. Скроллируемый журнал сохраняет числовую читаемость, но требует дополнительного движения на мобильном.
+Все четыре П/С/В ОК; CUR-054/055 закрыты. F05 67/72 (93.06%), Debugging 4/5. Остаток: Inspector, Geometry Composition, Architecture Scene, Final Project Build/Review. CI №282 семь verification jobs success, browser in_progress; новые standalone checkpoints и review tests требуют подтверждения №284/следующего SHA. F06–F09 остаются открытыми; публикация не выполнена.
