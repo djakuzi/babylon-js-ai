@@ -12,6 +12,7 @@ const output=path.resolve(process.env.QA_DIR||'test-results/qa');
 const artifact=path.resolve(process.env.STANDALONE_DIR||'.');
 
 const {variants,substitute,engineSceneVariants,mathematicsVariants,geometryVariants,transformationVariants,cameraProjectionVariants,cameraBoundsVariants,cameraViewVariants,cameraInputVariants,pointLightVariants,surfaceLightVariants,spotLightVariants,materialOwnershipVariants,materialColorVariants,materialOpticsVariants,debuggingVariants}=require('./getting-started-fixtures.cjs');
+const {relayArchitectureVariant}=require('./relay-architecture-fixture.cjs');
 async function prepare(root,data){
  await fs.writeFile(path.join(root,'package.json'),data.packageJson);
  await fs.symlink(path.join(source,'node_modules'),path.join(root,'node_modules'),'dir');
@@ -22,7 +23,9 @@ async function prepare(root,data){
    fs.writeFile(path.join(dir,'src/main.ts'),c.main+'\n'+data.probe+'\n'),
    fs.writeFile(path.join(dir,'src/world.ts'),c.world),
    fs.writeFile(path.join(dir,'src/style.css'),data.css),
-   fs.writeFile(path.join(dir,'tsconfig.json'),data.tsconfig)
+   fs.writeFile(path.join(dir,'tsconfig.json'),data.tsconfig),
+   ...Object.entries(c.extraSources||{}).map(([name,content])=>fs.writeFile(path.join(dir,'src',name),content)),
+   ...(c.production?[fs.writeFile(path.join(dir,'package.json'),data.packageJson)]:[])
   ]);
  }
 }
@@ -147,7 +150,7 @@ async function main(){
  const identity=JSON.parse(await fs.readFile(path.join(artifact,'release-info.json'),'utf8'));
  if(process.env.GITHUB_SHA)assert.equal(identity.sha,process.env.GITHUB_SHA);
  const data=await variants(),root=await fs.mkdtemp(path.join(os.tmpdir(),'academy-getting-started-'));
- data.cases.push(...engineSceneVariants(data),...mathematicsVariants(data),...geometryVariants(data),...transformationVariants(data),...cameraProjectionVariants(data),...cameraBoundsVariants(data),...cameraViewVariants(data),...cameraInputVariants(data),...pointLightVariants(data),...surfaceLightVariants(data),...spotLightVariants(data),...materialOwnershipVariants(data),...materialColorVariants(data),...materialOpticsVariants(data),...debuggingVariants(data),await metricsVariant(data),await relayGeometryVariant(data));
+ data.cases.push(...engineSceneVariants(data),...mathematicsVariants(data),...geometryVariants(data),...transformationVariants(data),...cameraProjectionVariants(data),...cameraBoundsVariants(data),...cameraViewVariants(data),...cameraInputVariants(data),...pointLightVariants(data),...surfaceLightVariants(data),...spotLightVariants(data),...materialOwnershipVariants(data),...materialColorVariants(data),...materialOpticsVariants(data),...debuggingVariants(data),await metricsVariant(data),await relayGeometryVariant(data),await relayArchitectureVariant(data));
  const report={sha:identity.sha,node:process.version,npm:execFileSync('npm',['--version'],{encoding:'utf8'}).trim(),cases:[]};
  let browser,server,previewServer;
  try{
@@ -169,8 +172,16 @@ async function main(){
    page.on('pageerror',error=>row.errors.push(error.message));
    page.on('console',message=>{if(message.type()==='error')row.errors.push(message.text());else if(message.type()==='log')row.console.push(message.text());});
    await page.route('**/favicon.ico',route=>route.fulfill({status:204,body:''}));
+   let casePreview;
    try{
-    row.address=address(server)+c.id+'/index.html';
+    if(c.production){
+     const dir=path.join(root,c.id);
+     row.productionBuild=execFileSync('npm',['run','build'],{cwd:dir,encoding:'utf8',timeout:300000,maxBuffer:16*1024*1024});
+     row.buildFiles=(await fs.readdir(path.join(dir,'dist','assets'))).filter(name=>name.endsWith('.js'));assert.ok(row.buildFiles.length>0);
+     row.sourceFiles=await fs.readdir(path.join(dir,'src'));
+     casePreview=await preview({root:dir,configFile:false,preview:{host:'127.0.0.1',port:0,strictPort:true}});
+    }
+    row.address=c.production?address(casePreview):address(server)+c.id+'/index.html';
     assert.equal((await page.goto(row.address,{waitUntil:'load'})).status(),200);
     if(c.id==='missing-canvas'){
      await page.waitForFunction(()=>!document.querySelector('#renderCanvas'));
@@ -277,6 +288,58 @@ async function main(){
       }
 
 
+
+     }else if(c.id==='practice-relay-architecture'){
+      const readArchitecture=()=>page.evaluate(()=>window.__qaArchitecture());
+      const life=()=>page.evaluate(()=>window.__qaArchitectureLifecycle());
+      const click=id=>page.locator('#qa-'+id).click();
+      const waitFrames=async()=>{const f=(await life()).completed;await page.waitForFunction(f=>window.__qaArchitectureLifecycle().completed>=f+5,f);};
+      const initial=await readArchitecture();
+      assert.equal(initial.example.length,2);for(const [i,y] of [2.55,3.05].entries()){assert.equal(initial.example[i].sameScene,true);close(initial.example[i].roofY,y);}
+      const check=async(height)=>{
+       const m=await readArchitecture(),b=Object.fromEntries(m.meshes.map(mesh=>[mesh.name,mesh]));
+       assert.deepEqual(Object.keys(b),['deck','body','roof','mast','beacon','door','panel-left','panel-right']);
+       vector(b.deck.min,[-3,0,-2]);vector(b.deck.max,[3,.4,2]);
+       vector(b.body.min,[-1.2,.4,-1.2]);vector(b.body.max,[1.2,.4+height,1.2]);
+       vector(b.roof.min,[-1.4,.4+height,-1.4]);vector(b.roof.max,[1.4,.7+height,1.4]);vector(b.roof.position,[0,.55+height,0]);
+       close(b.roof.min[1]-b.body.max[1],0);close(b.body.min[1]-b.deck.max[1],0);
+       for(const axis of [0,2]){close(b.body.min[axis]-b.roof.min[axis],.2);close(b.roof.max[axis]-b.body.max[axis],.2);}
+       vector(b.mast.min,[-2.55,.4,-.3]);vector(b.mast.max,[-1.95,2.9,.3]);vector(b.beacon.min,[-2.45,2.9,-.2]);vector(b.beacon.max,[-2.05,3.3,.2]);
+       const gap=b.roof.min[0]-b.mast.max[0];close(gap,.55);assert.ok(gap>=.05);close(b.mast.min[0]-b.deck.min[0],.45);
+       vector(b.door.position,[0,1.075,-1.23]);vector(b.door.min,[-.35,.4,-1.29]);vector(b.door.max,[.35,1.75,-1.17]);
+       for(const [name,x] of [['panel-left',-.8],['panel-right',.8]]){const p=b[name];vector(p.position,[x,1.75,-1.23]);vector(p.min,[x-.21,1.54,-1.27]);vector(p.max,[x+.21,1.96,-1.19]);}
+       for(const name of ['door','panel-left','panel-right']){assert.ok(b[name].min[2]<b.body.min[2]&&b[name].max[2]>b.body.min[2]);}
+       close(b.body.min[2]-b.door.min[2],.09);close(b.door.max[2]-b.body.min[2],.03);close(b.body.min[2]-b['panel-left'].min[2],.07);close(b['panel-left'].max[2]-b.body.min[2],.01);
+       assert.equal(m.identities,true);assert.equal(m.panelShared,true);assert.equal(m.distinctSurfaces,7);assert.equal(new Set(m.meshes.map(mesh=>mesh.material)).size,7);
+       assert.equal(m.sceneCount,1);assert.equal(m.meshCount,8);assert.equal(m.materialCount,initial.materialCount);assert.equal(m.lightCount,2);assert.equal(m.loops,1);
+       for(const mesh of m.meshes){const baseline=initial.meshes.find(x=>x.name===mesh.name);assert.equal(mesh.vertices,baseline.vertices);assert.equal(mesh.indices,baseline.indices);}
+       return {state:m,roofGap:gap};
+      };
+      row.architecture={states:[],resize:[],example:initial.example};
+      const capture=async name=>{const shot=await sample(page,canvas,c.id+'-'+name+'.png',bg);assert.ok(shot.foreground>50&&shot.colors>5);row.files.push(shot);return shot.file;};
+      for(const [height,action] of [[2,'reset'],[2.5,'tall'],[2,'reset']]){
+       await click(action);await click('overview');await waitFrames();const overview=await check(height);
+       const overviewFile=await capture('overview-'+row.architecture.states.length);
+       await click('facade');await waitFrames();const facade=await check(height);close(facade.state.orbit[0],-Math.PI/2);close(facade.state.orbit[1],Math.PI/2);
+       assert.deepEqual(facade.state.meshes,overview.state.meshes);
+       const facadeFile=await capture('facade-'+row.architecture.states.length);
+       row.architecture.states.push({height,overview,facade,overviewFile,facadeFile});
+      }
+      const first=row.architecture.states[0],last=row.architecture.states[2];
+      for(const mode of ['overview','facade']){assert.deepEqual(first[mode].state.meshes,last[mode].state.meshes);assert.deepEqual(await fs.readFile(path.join(output,first[mode+'File'])),await fs.readFile(path.join(output,last[mode+'File'])));}
+      await click('overview');await waitFrames();const before=await readArchitecture();
+      await page.setViewportSize({width:820,height:650});
+      await page.waitForFunction(old=>{const s=window.__qaArchitecture();return s.css[0]!==old.css[0]&&s.buffer[0]!==old.buffer[0]&&s.resizeCalls>old.resizeCalls;},{css:before.css,buffer:before.buffer,resizeCalls:before.resizeCalls});
+      await waitFrames();const resized=await check(2);assert.deepEqual(resized.state.meshes,before.meshes);row.architecture.resize.push({before,resized,file:await capture('resized')});
+      // A single explicit resize dispatch must reach exactly one registered handler.
+      const count=(await life()).resizeCalls;await page.evaluate(()=>window.dispatchEvent(new Event('resize')));assert.equal((await life()).resizeCalls,count+1);
+      await page.reload({waitUntil:'load'});
+      await page.waitForFunction(()=>window.__qaArchitectureLifecycle?.().completed>=5,undefined,{timeout:60000});
+      const pagehide=JSON.parse(await page.evaluate(()=>sessionStorage.getItem('qa-architecture-pagehide')));
+      assert.ok(pagehide);assert.equal(pagehide.disposed,true);assert.equal(pagehide.sceneDisposals,1);assert.equal(pagehide.engineDisposals,1);assert.equal(pagehide.loops,0);
+      const reopened=await check(2);assert.deepEqual(reopened.state.meshes,initial.meshes);assert.equal(reopened.state.sceneDisposals,0);assert.equal(reopened.state.engineDisposals,0);row.architecture.reload={pagehide,reopened,file:await capture('reopened')};
+      await click('close');const closed=await life();assert.equal(closed.disposed,true);assert.equal(closed.sceneDisposals,1);assert.equal(closed.engineDisposals,1);assert.equal(closed.loops,0);
+      await click('close');await click('tall');await page.evaluate(()=>window.dispatchEvent(new Event('resize')));await page.waitForTimeout(300);assert.deepEqual(await life(),closed);row.disposeEvidence={closed,after:await life()};
      }else if(c.id==='practice-relay-geometry'){
       const relay=()=>page.evaluate(()=>window.__qaRelay());
       const click=id=>page.locator('#qa-'+id).click();
@@ -1142,7 +1205,7 @@ async function main(){
     }
     assert.deepEqual(row.errors,[]);
    }catch(error){row.failed=true;row.error=String(error);row.stack=error.stack;}
-   finally{await page.close();}
+   finally{await page.close();if(casePreview)await new Promise(resolve=>casePreview.httpServer.close(resolve));}
   }
   // Serve the exact already built dist using Vite's production preview server.
   previewServer=await preview({root:source,configFile:false,build:{outDir:path.join(artifact,'first-scene')},preview:{host:'127.0.0.1',port:0,strictPort:true}});
