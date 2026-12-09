@@ -114,6 +114,55 @@ async function auditFirstScene(lab,canvas){
  return {initial,hidden,changedBackground,restored,bufferBefore:[before.width,before.height],bufferResized:resized};
 }
 
+// Real semantic UI and rendered SVG checks; this laboratory is a model,
+// not a measurement of a physical WebGL drawing buffer.
+async function auditResolution(lab,output,mode){
+ const width=lab.getByRole('slider',{name:'Ширина CSS',exact:true});
+ const dpr=lab.getByRole('slider',{name:'DPR',exact:true});
+ const scale=lab.getByRole('slider',{name:'Масштаб разрешения',exact:true});
+ const svg=lab.getByRole('img',{name:'Схема размера canvas и внутренней сетки',exact:true});
+ const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,a+' != '+b);
+ const evidence=[];
+ const check=async(name,css,density,multiplier)=>{
+  assert.deepEqual(await Promise.all([width,dpr,scale].map(async c=>Number(await c.inputValue()))),[css,density,multiplier]);
+  const w=Math.round(css*density*multiplier),h=Math.round(360*density*multiplier),pixels=w*h;
+  const status=lab.getByRole('status');assert.equal(await status.locator('strong').innerText(),w+' × '+h);
+  const text=(await status.innerText()).split('·').map(t=>t.trim());
+  assert.equal(text[1].replace(/\s/g,''),String(pixels)+'пикселей');
+  assert.equal(text[2],(pixels*4/1048576).toFixed(2)+' MiB (один RGBA8 буфер)');
+  const geometry=await svg.evaluate(el=>{
+   const rect=el.querySelector('rect'),circle=el.querySelector('circle');
+   const lines=[...el.querySelectorAll('path')].map(n=>n.getAttribute('d'));
+   return {width:Number(rect.getAttribute('width')),height:Number(rect.getAttribute('height')),
+    circle:[Number(circle.getAttribute('cx')),Number(circle.getAttribute('cy')),Number(circle.getAttribute('r'))],
+    vertical:lines.filter(d=>d.includes('v')).map(d=>Number(d.slice(1).split(' ')[0])-20),
+    horizontal:lines.filter(d=>d.includes('h')).map(d=>Number(d.split(' ')[1].split('h')[0])-12)};
+  });
+  const fit=Math.min(280/css,160/360),step=360*fit/Math.max(2,Math.round(8*density*multiplier));
+  near(geometry.width,css*fit);near(geometry.height,360*fit);near(geometry.width/geometry.height,css/360);
+  near(geometry.circle[0],20+geometry.width/2);near(geometry.circle[1],12+geometry.height/2);
+  near(geometry.circle[2],Math.min(geometry.width,geometry.height)*.28);
+  for(const [values,length] of [[geometry.vertical,geometry.width],[geometry.horizontal,geometry.height]]){
+   const expected=[];for(let i=1;i*step<length-1e-8;i++)expected.push(i*step);
+   assert.equal(values.length,expected.length);values.forEach((v,i)=>near(v,expected[i]));
+  }
+  assert.equal(await lab.locator('canvas').count(),0);
+  assert.equal(await lab.page().evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
+  const file=mode+'-resize-'+name+'.png';await lab.screenshot({path:path.join(output,file),animations:'disabled'});
+  evidence.push({name,css:[css,360],dpr:density,scale:multiplier,buffer:[w,h],pixels,rgbaBytes:pixels*4,geometry,file});
+ };
+ const reset=()=>lab.getByRole('button',{name:'Сброс',exact:true}).click();
+ await reset();await check('initial',640,1,1);
+ await dpr.press('ArrowRight');await dpr.press('ArrowRight');await check('dpr2',640,2,1);
+ await scale.press('Home');await check('dpr2-scale-quarter',640,2,.25);
+ await scale.press('ArrowRight');await check('dpr2-scale-half',640,2,.5);
+ await width.press('End');await dpr.press('End');await scale.press('End');await check('maximum',1280,3,1);
+ await reset();await check('reset',640,1,1);
+ assert.deepEqual(evidence[0].geometry,evidence.at(-1).geometry);
+ assert.equal(evidence[1].pixels,4*evidence[0].pixels);assert.equal(evidence[3].pixels,evidence[0].pixels);
+ return evidence;
+}
+
 async function auditLabs(browser,address,output){
  const report=[];
  await fs.mkdir(output,{recursive:true});
@@ -228,6 +277,7 @@ async function auditLabs(browser,address,output){
       assert.equal(await page.locator('.lab-canvas').count(),0);
       await lab.screenshot({path:path.join(output,mode.name+'-'+id+'-lab.png'),animations:'disabled'});
       row.resetChecked=await auditReset(lab,id);
+      if(id==='resize')row.resolutionEvidence=await auditResolution(lab,output,mode.name);
      }
      row.overflow=await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth+1);
      row.errors=[...errors];
@@ -240,10 +290,13 @@ async function auditLabs(browser,address,output){
    }
   }finally{await context.close();await fs.writeFile(path.join(output,'labs.json'),JSON.stringify(report,null,2));}
  }
+ // Keep the existing array format; a companion identity prevents ambiguity in future evidence reviews.
+ await fs.writeFile(path.join(output,'labs-identity.json'),JSON.stringify({sha:process.env.GITHUB_SHA||null,browser:browser.version(),node:process.version,modes:['desktop-dark','mobile-light'],rows:report.length},null,2));
  const failed=report.filter(r=>r.failed);
  console.log('Lab audit: '+report.length+' checks, '+failed.length+' failures');
  assert.deepEqual(failed,[],'Lab smoke checks failed');
  assert.equal(report.filter(r=>r.sceneBehavior).length,2,'Expected first-scene pixel and resize coverage in both modes');
  assert.equal(report.filter(r=>r.resetChecked).length,46,'Expected reset coverage: 23 scenarios × 2 modes');
+ assert.equal(report.filter(r=>r.resolutionEvidence?.length===6).length,2,'Expected all six resolution model states in both modes');
 }
 module.exports={auditLabs};

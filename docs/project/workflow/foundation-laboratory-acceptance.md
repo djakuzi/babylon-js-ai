@@ -1,0 +1,69 @@
+---
+slug: /project/workflow/foundation-laboratory-acceptance
+---
+
+# F07 — журнал индивидуальной приёмки лабораторий
+
+Текущая окончательная приёмка F07: 3/25. Не смешивать с F05 (уроки), F06 (визуальные места) или общим smoke test. Изменения статуса только после доказательств.
+
+## Метод и границы
+
+Проверять учебную цель, предсказание/эксперимент, соответствие модели/сцены и UI, фактическое изменение параметров и результата, reset, размеры/адаптивность, ошибки, повторный запуск и освобождение ресурсов. Для pure SVG/React моделей GPU, Engine/Scene/render loop и WebGL context recovery неприменимы: это не движок. Проверяются DOM/математика, состояния, reset и отсутствие canvas. Для GPU-лабораторий unmount DOM сам по себе не доказывает освобождение ресурсов. Для рубрики reset не должен уничтожать сохраняемый черновик. Отдельно проверять все значимые modes у переиспользуемого компонента; один representative route не заменяет review всех режимов. Доказательства должны иметь SHA и наблюдаемый результат. Статус ОК — индивидуально принято; Ч — часть доказательств открыта; НП — индивидуальный обзор не начат.
+
+## Базовые доказательства
+
+CI [№282](https://github.com/djakuzi/babylon-js-ai/actions/runs/48344293854), SHA 830d6c945ff41df0bd5d6779a94d9328068e8378: реально прочитан [documentation-lab-audit 16304403606](https://github.com/djakuzi/babylon-js-ai/actions/runs/48344293854/artifacts/16304403606), labs.json 50 rows, 0 failed/errors, overflow=false, 25 лабораторий × desktop-dark/mobile-light. 30 GPU rows rendered/unmounted/restarted, 20 pure rows без Canvas, resetChecked=true у 46; Frame Controller и Project Rubric намеренно исключены из общего reset. Первую сцену дополнительно проверили по изменению CSS, пикселям и WEBGL_lose_context. В исходном labs.json нет собственного SHA; привязка к SHA через metadata запуска/артефакта. В новом runner добавлен labs-identity.json с SHA, версиями браузера/Node и режимами; старые отчёты не переписываются. Четыре visual ZIP этого же запуска: 16306555915 desktop-dark, 16306362220 desktop-light, 16304763203 mobile-dark, 16305511497 mobile-light; все visuals.json содержат SHA. Базовые отчёты не являются окончательной приёмкой F07. Проверены только Chromium и его программный рендер, не реальные мобильные устройства/другие браузеры.
+
+## Матрица (ID из lab-audit.cjs)
+
+| ID | Компонент / визуальные места | Тип | Smoke ×2 | F07 |
+| --- | --- | --- | --- | --- |
+| raster | RasterLab / V001 | модель | ОК | ОК |
+| frame-explorer | FrameExplorer / V004 | модель | ОК | ОК |
+| first-scene | Scene Builder / V006 | GPU | ОК | НП |
+| frame-controller | Frame Controller / V020 | GPU | ОК | НП |
+| resize | ResizeLab / V021 | модель | ОК | Ч |
+| lifecycle | LifecycleLab / V019 | модель | ОК | ОК |
+| vector | Vector Laboratory | GPU | ОК | НП |
+| handedness | Handedness Explorer | модель | ОК | НП |
+| angles | Angle Lab | модель | ОК | НП |
+| geometry | Geometry Explorer | GPU | ОК | НП |
+| indices | Index Lab | модель | ОК | НП |
+| transform | Transform Studio | GPU | ОК | НП |
+| space | Space Explorer | GPU | ОК | НП |
+| pivot | Pivot Lab | GPU | ОК | НП |
+| composition | Composition Lab | модель | ОК | НП |
+| camera-projection | Camera Simulator | GPU | ОК | НП |
+| camera-navigation | Camera Navigation Lab | GPU | ОК | НП |
+| light | Light Studio | GPU | ОК | НП |
+| material | Material Studio | GPU | ОК | НП |
+| alpha | Alpha Blend Lab | модель | ОК | НП |
+| broken-scene | Broken Scene | GPU | ОК | НП |
+| metrics | Metrics Lab | GPU | ОК | НП |
+| relay | Relay Workshop | GPU | ОК | НП |
+| outpost | Lunar Outpost Reference | GPU | ОК | НП |
+| rubric | ProjectRubric | модель | ОК | НП |
+
+## Индивидуальный обзор — Introduction и две Engine & Scene модели
+
+Срез 3e27c59ee57f95992e8e8b2be8f00a68a59ada66; четыре компонента и четыре pure-модели совпадают по blob SHA с №282. Реально просмотрены 64 state full-section PNG: V001 4×4, V004 4×4, V019 5×4, V021 3×4; отдельно 8 lab baseline PNG в двух режимах. Контактные листы получены из оригинальных ZIP без генерации новых изображений; уменьшение для обзора не заменяет точные размеры из исходных отчётов. Для каждого места overflow=false. В lab smoke full section capture иногда содержит sticky navbar из-за механизма захвата, не доказательство реального перекрытия. В visual-state full sections этого обзора заголовки читаемы.
+
+### Raster Lab — принято
+
+Исходники RasterLab.tsx 079fef79e1636cd2c935dd737f6f287a3dd4dadb; rasterMath.ts 672e8873dedadc7417eb6608451ef09d70430283. Задача предсказать изменение числа центров ячеек при увеличении разрешения и смещении формы. Реальный SVG показывает исходный треугольник и дискретную сетку, одна и та же triangleAt, coverage по центрам ячеек; форма не меняется от слайдера resolution. В исходных изображениях 12²=144 и 28 покрытых, 6²=36 и 6 покрытых, 36²=1296 и 240 покрытых при offset0. На 6×6 реальные DOM индексы при offset 0/.01: 7,8,14,15,20,26; .02/.03 добавляют 21. UI изменяет контур checkbox, reset восстанавливает 12,0,true и 28/144. Это не симулятор MSAA, depth/edge sharing/shaders; ограничение видно в интерфейсе. В обеих темах бирюзовая заливка/золотая граница различимы; на mobile два SVG друг под другом удлиняют секцию, зато сохраняют детализацию сетки. Клавиатурные Home/End/ArrowRight выполнены; touch физического устройства не проверен. Не создаёт WebGL; состояние React локально, нет подписок/таймеров; GPU resize/dispose Н/П. Педагогика, результаты, reset и визуальная часть подтверждены, существенных дефектов нет.
+
+### Frame Explorer — принято
+
+FrameExplorer.tsx 1c01eeb597aa5a16794ecd95268f3ff81f4621a3, frameModel.ts cf939c9932337282f9c2c798d24d95676b417bc5; использует ту же coverage. Один набор 3D вершин, pinhole +Z, u=.5+x/z, v=.5-y/z; 23/144 в состояниях Rasterization/Image. Четыре фактических состояния: сцена с лучами камеры и ABC, нормализованная проекция, сетка с контуром и покрытыми центрами, итог без контура/границ ячеек. В режиме Image слабые швы между некоторыми соседними SVG прямоугольниками возможны из-за рендеринга SVG; не выдавать за GPU. Два этапа используют один и тот же pixels array, поэтому покрытие не меняется при переходе. Следующий/Назад, disabled на границах, reset подтверждены четырьмя visual runs и двумя smoke. Прямые stage buttons используют тот же setStep, но отдельный путь click по каждой вкладке в №282 не проверялся; основные состояния/переходы подтверждены. Явно отмечено, что depth/clipping/shaders не моделируются; рисунок мира условный, не точная 3D-проекция. На узком экране подписи ABC мелкие, но различимы; заголовки и пояснения читаемы. Нет внешних ресурсов или подписок; GPU lifecycle Н/П. Принято в пределах модели.
+
+### Lifecycle Simulator — принято
+
+LifecycleLab.tsx 2814d3cc10f7d688adbcb8974b58b0f732e6e9c4, lifecycleModel.ts d18699d662e7935112c62e7f9640af77d6361951. Цель: понять строгий контракт одного владельца; симулятор не утверждает, что Babylon требует именно такой порядок API. Фактические UI значения Engine/Scene/loop/listener: 0/0/0/0 → 1/0/0/0 → 1/1/0/1 → 1/1/1/1; попытка удалить Scene при работающем цикле отклонена, все четыре счётчика сохранены; stop → 1/1/0/1, dispose-scene → 1/0/0/0, dispose-engine → 0/0/0/0. Два цикла в каждом из четырёх визуальных режимов, 8 завершений. Generic reset возвращает исходный status после создания Engine в обоих smoke modes. Ошибочные кнопки оставлены активными намеренно: студент видит причину отказа, не просто disabled. В dark/light текст отказа и успешного завершения виден; четыре карточки на mobile идут вертикально, на desktop 3+1, длинная секция, но все данные доступны. Нет реального Engine, Scene или DOM-подписок; cleanup модели не доказывает cleanup Babylon. GPU resize/dispose Н/П. Принято как state-machine exercise.
+
+### Canvas Resolution Lab — частично
+
+ResizeLab.tsx 9c72a96af34b0d09bc907fb39ae055cea9cd9557, resizeMath.ts 27e78460f40562cddc0b9d154280888aba1f0f70. Обзор V021: initial 640×360 CSS/buffer, 230400 px, .88 MiB; narrow 320×360, 115200 px, .44 MiB; wide DPR3 1280×360 CSS→3840×1080 buffer, 4147200 px, 15.82 MiB. SVG сохраняет aspect и круг, плотность сетки меняется; на mobile крайние значения и подписи помещаются, а при wide остаётся вертикальное пустое место в фиксированном viewBox. Явно обозначена условная сетка и только один RGBA8 buffer, а не полное GPU memory. Generic reset фактически меняет первый slider, но №282 не доказывает педагогический эксперимент удвоения DPR при фиксированном CSS и последующего уменьшения scale. Добавлен отдельный auditResolution в lab-audit.cjs: шесть реальных UI состояний initial, DPR2, DPR2×.25, DPR2×.5, maximum и reset; ожидаемые значения 640×360,1280×720,320×180,640×360,3840×1080,640×360; проверка label, pixels, bytes, формы SVG, равномерного шага сетки, отсутствия canvas/page overflow и отдельные PNG. Равенство количества пикселей DPR2×.5 и baseline; DPR2 при scale1 даёт ×4. Это написанные проверки, не результаты выполнения. F07 Ч до фактического CI. CJS синтаксис нового runner проверен Function; Playwright здесь не запускался.
+
+## Остаток
+
+F05 по действующему журналу 68/72, Inspector async teardown и lifecycle checkpoints ожидают CI №284/287. F07 3/25 (22 остаются), F06/F08/F09 не закрыты. Следующие индивидуальные GPU лаборатории требуют доказательств не только mount/unmount, но и фактического владения ресурсами; не присваивать им статус на основании общего smoke. CI №282 Labs подтверждён, новые изменения требуют следующего запуска; публикация не выполнена.
