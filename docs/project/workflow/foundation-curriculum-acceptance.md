@@ -41,13 +41,13 @@ slug: /project/workflow/foundation-curriculum-acceptance
 | engine-scene/lifecycle | BEG-V018, BEG-V019 | ОК | ОК | ОК | 98 |
 | engine-scene/resize | BEG-V021 | ОК | ОК | ОК | 97 |
 | engine-scene/dispose | Ссылка на BEG-V018/019 + самостоятельный эксперимент | ОК | ОК | ОК | 97 |
-| mathematics/space | BEG-V009 | Ч | Ч | НП | — |
-| mathematics/axes | BEG-V010 | Ч | Ч | НП | — |
+| mathematics/space | BEG-V009 | Ч | Ч | Ч | — |
+| mathematics/axes | BEG-V010 | Ч | Ч | Ч | — |
 | mathematics/handedness | BEG-V011 | ОК | ОК | ОК | 99 |
-| mathematics/vector3 | BEG-V012 | Ч | Ч | НП | — |
-| mathematics/position-direction | BEG-V013 | Ч | Ч | НП | — |
-| mathematics/vector-add | BEG-V014 | Ч | Ч | НП | — |
-| mathematics/distance | BEG-V015 | Ч | ОК | НП | — |
+| mathematics/vector3 | BEG-V012 | Ч | Ч | Ч | — |
+| mathematics/position-direction | BEG-V013 | Ч | Ч | Ч | — |
+| mathematics/vector-add | BEG-V014 | Ч | Ч | Ч | — |
+| mathematics/distance | BEG-V015 | Ч | ОК | Ч | — |
 | mathematics/angles | BEG-V016 | Ч | Ч | Ч | — |
 | geometry/mesh | BEG-V022 | Ч | Ч | Ч | — |
 | geometry/vertices | BEG-V027 | Ч | Ч | Ч | — |
@@ -686,3 +686,12 @@ V018 ранее принята 43/45. V019 текущие 20 full section PNG (5
 Verify №236 тест 34 непосредственно исполнил Scene.useRightHandedSystem false→true, pLH=(2,1,3), pRH=(2,1,-3) на Babylon NullEngine, mesh.position и absolute position равны (2,1,-3), исходный Vector3 неизменен. Это проверка API и преобразования координат, не подмена учебной 2D-схемы рендером. Самостоятельная задача по трём точкам и все DOM/визуальные состояния V011 уже приняты на предыдущем шаге (97/100). Оценка 20/15/15/9/15/10/10/5 = 99; визуальный балл 15 округлён из 14.55/15. П/С/В ОК.
 
 Итог: Introduction 5/5, Getting Started 4/4, Engine & Scene 6/6, Mathematics 1/8; окончательно 16/72, осталось 56. Проверки CI №235/236 подтверждают текущий срез, а не произвольное последующее изменение. F05 остаётся открыт; следующий приоритет — оставшиеся семь Mathematics. Новых тестов или runtime-изменений в этом коммите нет: использованы уже полученные доказательства.
+
+
+### F05 — Mathematics: проверка оставшихся семи уроков
+
+На базовом SHA b3472c59dcf804feddf39ccb1ef1200b4209d6a2 остаётся 16/72. Использованы проверенные ZIP CI №236 на d26a978 (16234380196 desktop-dark, 16232976488 desktop-light, 16234420115 mobile-dark, 16233347383 mobile-light). В каждом отчёте BEG-V009/010/012/013/014/015/016 успешны. Просмотрены контактные таблицы 36 PNG: шесть начальных canvas VectorLab и три состояния AngleLab (90°, −360°, +360°) на каждый режим. Оси +X/+Y/+Z и маркеры различимы; на начальной проекции A и B разделены; в difference видна направленная стрелка, в sum C, в distance ненаправленный отрезок. Подписи мелкие, но различимы; проверки изменённых состояний и полного layout ещё нужны. В009/010/012/013/014/015 НП→Ч, окончательные баллы пока не повышены.
+
+В существующем независимом Vite audit добавлены три временных проекта на базе первого standalone: math-space (три центра, реальный orbit, независимые XY/XZ проекции), math-axes (четыре именованных куба, только NE поднимается, orbit сохраняет координаты), math-motion (реальный Mesh.position.copyFrom, clone, сохранение идентичности, три addInPlace с отдельными кадрами, абсолютные углы −90/0/45/45/180). Probe расширен чтением мировой позиции и rotation; генератор и transpile preflight теперь охватывают все варианты. Это новые сценарии, не утверждение о результате CI. Существующий тест Vector3 дополнен точными операциями add/subtract/alias/length и граничным радиусом 2 из урока.
+
+В visual audit для шести VectorLab и AngleLab предусмотрены раздельные viewport/section снимки во всех режимах, проверка фактических полей и generated code при двух знаках координат, переносе смещения, обратном направлении, нулевой длине и Reset. AngleLab проверяет −360/−180/−90/0/45/180/360, конец луча и отсутствие стрелки при нуле. Снимки не заменяют наблюдение мировых координат; ни один новый сценарий ещё не подтверждён CI. F05 остаётся открыт, 16/72.

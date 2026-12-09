@@ -64,7 +64,7 @@ async function variants(){
   ' clear: scene.clearColor.asArray(), lights: scene.lights.map(l=>({name:l.name,enabled:l.isEnabled()})),',
   ' css: [canvas.clientWidth,canvas.clientHeight], buffer: [canvas.width,canvas.height],',
   ' meshes: scene.meshes.map(m=>{m.computeWorldMatrix(true);const b=m.getBoundingInfo().boundingBox;',
-  ' return {name:m.name,enabled:m.isEnabled(),material:m.material?.name,scale:m.scaling.asArray(),local:b.maximum.subtract(b.minimum).asArray(),world:b.maximumWorld.subtract(b.minimumWorld).asArray(),min:b.minimumWorld.asArray(),max:b.maximumWorld.asArray()};}) };',
+  ' return {name:m.name,enabled:m.isEnabled(),material:m.material?.name,position:m.getAbsolutePosition().asArray(),rotation:m.rotation.asArray(),scale:m.scaling.asArray(),local:b.maximum.subtract(b.minimum).asArray(),world:b.maximumWorld.subtract(b.minimumWorld).asArray(),min:b.minimumWorld.asArray(),max:b.maximumWorld.asArray()};}) };',
   '} });'
  ].join('\n');
  return {cases,css,packageJson,tsconfig,probe};
@@ -134,4 +134,53 @@ Object.assign(window, { __qaExercise: () => ({
  return [aa,{id:'engine-scene-exercise',main,world,html}];
 }
 
-module.exports={variants,substitute,engineSceneVariants};
+// Independent Mathematics exercises use the real first-scene factory, not VectorLab.
+function mathematicsVariants(data){
+ const base=data.cases.find(c=>c.id==='dev-baseline');assert.ok(base);
+ const worldWith=extra=>substitute(base.world,'    return { scene, camera, light, mesh, material };',extra+'\n    return { scene, camera, light, mesh, material };');
+ const box=(name,x,y,z,color)=>"    const "+name+" = MeshBuilder.CreateBox('"+name+"', { size: 1 }, scene);\n    "+name+".position.set("+[x,y,z].join(', ')+");\n    const "+name+"Material = new StandardMaterial('"+name+"-surface', scene);\n    "+name+"Material.diffuseColor = new Color3("+color.join(', ')+");\n    "+name+".material = "+name+"Material;";
+ const controls=(world,body,buttons)=>{
+  let main=substitute(base.main,"import { Engine }","import { Engine, Vector3 }");
+  main=substitute(main,'let disposed = false;','let disposed = false;\nconst exerciseAbort = new AbortController();\n'+body);
+  main=substitute(main,"  window.removeEventListener('resize', resize);","  exerciseAbort.abort();\n  window.removeEventListener('resize', resize);");
+  main=substitute(main,"  window.addEventListener('resize', resize);","  for (const [id, action] of Object.entries(exerciseActions)) {\n    const button = document.getElementById(id);\n    if (!button) throw new Error('Missing mathematics control '+id);\n    button.addEventListener('click', action, {signal:exerciseAbort.signal});\n  }\n  window.addEventListener('resize', resize);");
+  const html=substitute(base.html,'<canvas id="renderCanvas"','<div aria-label="Mathematics exercise controls">'+buttons.map(([id,label])=>'<button id="'+id+'">'+label+'</button>').join('')+'</div>\n<canvas style="height:720px" id="renderCanvas"');
+  return {...base,main,world,html};
+ };
+ const space={...base,id:'math-space',world:worldWith([
+  '    mesh.name = "O"; mesh.scaling.setAll(2/3);',
+  box('depth',0,0,2,[1,.35,.08]),box('height',0,2,0,[.45,.5,1]),
+  '    camera.radius = 10; camera.setTarget(new Vector3(0,1,1));'
+ ].join('\n'))};
+ const axesWorld=worldWith([
+  '    mesh.name = "NE"; mesh.position.set(2,0,2); mesh.scaling.setAll(2/3);',
+  box('NW',-2,0,2,[1,.35,.08]),box('SW',-2,0,-2,[.45,.5,1]),box('SE',2,0,-2,[.9,.75,.2]),
+  '    camera.radius = 11;'
+ ].join('\n'));
+ const axes={id:'math-axes',...controls(axesWorld,[
+  'const exerciseActions: Record<string,()=>void> = { "qa-lift": () => { world.mesh.position.y = 2; } };'
+ ].join('\n'),[['qa-lift','Lift NE']])};
+ const motionWorld=worldWith([
+  '    mesh.name = "subject"; mesh.scaling.setAll(2/3);',
+  box('second',1,0,2,[1,.35,.08]),
+  '    camera.radius = 11;'
+ ].join('\n'));
+ const motion={id:'math-motion',...controls(motionWorld,[
+  'const second = scene.getMeshByName("second"); if (!second) throw Error("Second mesh missing");',
+  'const spawn = new Vector3(1,0,2), copy = spawn.clone();',
+  'const positionReference = second.position;',
+  'let original = world.mesh.position.clone(); let step = 0;',
+  'const offsets = [new Vector3(2,0,0),new Vector3(0,1,-1),new Vector3(-2,0,3)];',
+  'const setAngle = (value:number) => { world.mesh.rotation.y = value*Math.PI/180; };',
+  'const exerciseActions: Record<string,()=>void> = {',
+  ' "qa-copy": () => { copy.z=-3; second.position.copyFrom(copy); copy.z=0; },',
+  ' "qa-start": () => { second.setEnabled(false); world.mesh.position.setAll(0); original=world.mesh.position.clone(); step=0; },',
+  ' "qa-next": () => { const offset=offsets[step]; if(offset){world.mesh.position.addInPlace(offset); step++;} },',
+  ' "qa-minus90":()=>setAngle(-90), "qa-zero":()=>setAngle(0), "qa-45":()=>setAngle(45), "qa-180":()=>setAngle(180)',
+  '};',
+  'Object.assign(window, {__qaMath:()=>({spawn:spawn.asArray(),copy:copy.asArray(),identity:second.position===positionReference,original:original.asArray(),step,rotation:world.mesh.rotation.y})});'
+ ].join('\n'),[['qa-copy','Copy position'],['qa-start','Start moves'],['qa-next','Next move'],['qa-minus90','−90°'],['qa-zero','0°'],['qa-45','45°'],['qa-180','180°']])};
+ return [space,axes,motion];
+}
+
+module.exports={variants,substitute,engineSceneVariants,mathematicsVariants};

@@ -11,7 +11,7 @@ const source=path.resolve(__dirname,'../../../examples/first-scene');
 const output=path.resolve(process.env.QA_DIR||'test-results/qa');
 const artifact=path.resolve(process.env.STANDALONE_DIR||'.');
 
-const {variants,substitute,engineSceneVariants}=require('./getting-started-fixtures.cjs');
+const {variants,substitute,engineSceneVariants,mathematicsVariants}=require('./getting-started-fixtures.cjs');
 async function prepare(root,data){
  await fs.writeFile(path.join(root,'package.json'),data.packageJson);
  await fs.symlink(path.join(source,'node_modules'),path.join(root,'node_modules'),'dir');
@@ -59,7 +59,7 @@ async function main(){
  const identity=JSON.parse(await fs.readFile(path.join(artifact,'release-info.json'),'utf8'));
  if(process.env.GITHUB_SHA)assert.equal(identity.sha,process.env.GITHUB_SHA);
  const data=await variants(),root=await fs.mkdtemp(path.join(os.tmpdir(),'academy-getting-started-'));
- data.cases.push(...engineSceneVariants(data));
+ data.cases.push(...engineSceneVariants(data),...mathematicsVariants(data));
  const report={sha:identity.sha,node:process.version,npm:execFileSync('npm',['--version'],{encoding:'utf8'}).trim(),cases:[]};
  let browser,server,previewServer;
  try{
@@ -142,6 +142,51 @@ async function main(){
       assert.equal(state.engine.webGL,baseline.engine.webGL);assert.deepEqual(state.buffer,baseline.buffer);assert.deepEqual(state.orbit,baseline.orbit);
       assert.deepEqual(state.meshes,baseline.meshes);
       row.comparison={requested:[true,false],actual:[baseline.engine.antialias,state.engine.antialias],render:[state.engine.renderWidth,state.engine.renderHeight],pixelFiles:['dev-baseline.png',shot.file]};
+     }else if(['math-space','math-axes','math-motion'].includes(c.id)){
+      const readPositions=async()=>Object.fromEntries((await read()).meshes.map(m=>[m.name,m.position]));
+      const awaitFrame=async()=>{
+       const frames=(await read()).frames;
+       await page.waitForFunction(frames=>window.__qaReadScene().frames>frames,frames);
+      };
+      const click=async id=>{await page.locator('#qa-'+id).click();await awaitFrame();};
+      const capture=async name=>row.files.push(await sample(page,canvas,c.id+'-'+name+'.png',bg));
+      const orbit=async()=>{
+       const before=await read(),positions=await readPositions();
+       await drag(page,canvas);
+       await page.waitForFunction(initial=>{const v=window.__qaReadScene().orbit;return Math.abs(v[0]-initial[0])+Math.abs(v[1]-initial[1])>.01;},before.orbit);
+       await awaitFrame();
+       assert.deepEqual(await readPositions(),positions);
+       const after=await read();row.orbitEvidence={before:before.orbit,after:after.orbit,positions};
+       await capture('orbit');
+      };
+      if(c.id==='math-space'){
+       const positions=await readPositions();
+       assert.deepEqual(positions,{O:[0,0,0],depth:[0,0,2],height:[0,2,0]});
+       row.projections={XY:Object.values(positions).map(([x,y])=>[x,y]),XZ:Object.values(positions).map(([x,y,z])=>[x,z])};
+       assert.deepEqual(row.projections,{XY:[[0,0],[0,0],[0,2]],XZ:[[0,0],[0,2],[0,0]]});
+       await orbit();
+      }else if(c.id==='math-axes'){
+       const expected={NE:[2,0,2],NW:[-2,0,2],SW:[-2,0,-2],SE:[2,0,-2]};
+       assert.deepEqual(await readPositions(),expected);
+       row.positionsBefore=await readPositions();
+       await click('lift');assert.deepEqual(await readPositions(),{...expected,NE:[2,2,2]});
+       row.positionsAfter=await readPositions();await capture('lifted');await orbit();
+      }else{
+       const math=()=>page.evaluate(()=>window.__qaMath());
+       await click('copy');
+       const copied=await math();assert.deepEqual(copied.spawn,[1,0,2]);assert.deepEqual(copied.copy,[1,0,0]);assert.equal(copied.identity,true);
+       assert.deepEqual((await readPositions()).second,[1,0,-3]);
+       row.copyEvidence={...copied,position:(await readPositions()).second};await capture('copied');
+       await click('start');assert.deepEqual((await readPositions()).subject,[0,0,0]);
+       row.moves=[];
+       for(const [i,expected] of [[2,0,0],[2,1,-1],[0,1,2]].entries()){
+        await click('next');assert.deepEqual((await readPositions()).subject,expected);assert.deepEqual((await math()).original,[0,0,0]);row.moves.push(expected);await capture('move-'+(i+1));
+       }
+       row.angles=[];
+       for(const [button,expected] of [['minus90',-Math.PI/2],['zero',0],['45',Math.PI/4],['45',Math.PI/4],['180',Math.PI]]){
+        await click(button);const actual=(await math()).rotation;close(actual,expected);row.angles.push({button,actual});await capture('angle-'+row.angles.length);
+       }
+      }
      }else if(c.id==='engine-scene-exercise'){
       const exercise=()=>page.evaluate(()=>window.__qaExercise());
       const click=id=>page.locator('#qa-'+id).click();

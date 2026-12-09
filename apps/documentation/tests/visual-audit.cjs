@@ -85,8 +85,18 @@ async function captureVariants(lab,item,capture){
   assert.equal(await z.inputValue(),'2');assert.equal(await lab.getByRole('button',{name:'Left-handed',exact:true}).getAttribute('aria-pressed'),'true');
  }else if(item.id==='BEG-V016'){
   const angle=lab.getByRole('slider',{name:'Угол в градусах'});
-  await angle.press('Home');await capture('negative-full-turn');
-  await angle.press('End');await capture('positive-full-turn');
+  for(const [value,name,end] of [[-360,'negative-full-turn',[196,100]],[-180,'negative-half-turn',[44,100]],[-90,'negative-quarter-turn',[120,176]],[0,'zero',[196,100]],[45,'eighth-turn',[120+76/Math.sqrt(2),100-76/Math.sqrt(2)]],[180,'positive-half-turn',[44,100]],[360,'positive-full-turn',[196,100]]]){
+   if(value===45){await lab.getByRole('button',{name:'0°',exact:true}).click();for(let i=0;i<3;i++)await angle.press('ArrowRight');}
+   else await lab.getByRole('button',{name:value+'°',exact:true}).click();
+   assert.equal(Number(await angle.inputValue()),value);
+   const diagram=lab.getByRole('img'),tip=diagram.locator('circle[r="4"]');
+   const [x,y]=await tip.evaluate(n=>[Number(n.getAttribute('cx')),Number(n.getAttribute('cy'))]);
+   assert.ok(Math.abs(x-end[0])<1e-8&&Math.abs(y-end[1])<1e-8);
+   assert.equal(await diagram.locator('polygon').count(),value===0?0:1);
+   await lab.getByRole('status').filter({hasText:value+'° = '+(value*Math.PI/180).toFixed(5)+' рад'}).waitFor();
+   await capture(name);
+  }
+  await lab.getByRole('button',{name:'Сброс',exact:true}).click();assert.equal(Number(await angle.inputValue()),90);
  }else if(item.id==='BEG-V019'){
   const stats=lab.locator('.academy-stat-grid strong');
   const step=async(label,expected)=>{
@@ -284,7 +294,7 @@ async function auditVisuals(browser,address,output){
       // Long static sections can contain the sticky navbar in an element screenshot.
       // Keep a genuine viewport image with the navbar, then capture the full section
       // at document scroll origin. No CSS override and no hidden navigation.
-      const staticEvidence=fixedDiagram||['BEG-V006','BEG-V019','BEG-V020','BEG-V021'].includes(item.id)||(mode.name.startsWith('mobile')&&['BEG-V001','BEG-V004','BEG-V011','BEG-V016','BEG-V026','BEG-V028','BEG-V052','BEG-V074'].includes(item.id));
+      const staticEvidence=fixedDiagram||['BEG-V006','BEG-V009','BEG-V010','BEG-V012','BEG-V013','BEG-V014','BEG-V015','BEG-V016','BEG-V019','BEG-V020','BEG-V021'].includes(item.id)||(mode.name.startsWith('mobile')&&['BEG-V001','BEG-V004','BEG-V011','BEG-V016','BEG-V026','BEG-V028','BEG-V052','BEG-V074'].includes(item.id));
       if(staticEvidence){
        await lab.evaluate(el=>{
         const nav=document.querySelector('.navbar');
@@ -376,6 +386,49 @@ async function auditVisuals(browser,address,output){
        await lab.getByRole('button',{name:'Сброс',exact:true}).click();
        assert.equal(await mesh.isChecked(),true);assert.equal(await light.isChecked(),true);
        assert.equal(await background.inputValue(),'night');assert.equal(Number(await lab.getByRole('slider',{name:'Размер куба',exact:true}).inputValue()),1.5);
+       await settle();await capture('reset');
+      }else if(['BEG-V009','BEG-V010','BEG-V012','BEG-V013','BEG-V014','BEG-V015'].includes(item.id)){
+       const code=lab.locator('.lab-code pre code'),stats=lab.locator('.academy-stat-grid strong');
+       const format=v=>'('+v.join(', ')+')';
+       const setPoint=async(key,v)=>{for(const [i,axis] of ['X','Y','Z'].entries())await setSlider(key+' '+axis,v[i]);};
+       const check=async(a,b,extra,name)=>{
+        await setPoint('A',a);if(b)await setPoint('B',b);
+        const expected=[format(a),...(b?[format(item.id==='BEG-V014'?a.map((v,i)=>v+b[i]):b)]:[]),...(extra===undefined?[]:[extra])];
+        assert.deepEqual(await stats.allTextContents(),expected);
+        const generated=await code.innerText();assert.ok(generated.includes('new Vector3'+format(a)));
+        if(b)assert.ok(generated.includes('new Vector3'+format(b)));
+        await settle();await capture(name);
+       };
+       if(item.id==='BEG-V009'){
+        await check([2,1,-3],null,undefined,'point-negative-z');
+        await check([2,1,3],null,undefined,'point-positive-z');
+       }else if(item.id==='BEG-V010'){
+        await check([-3,0,2],null,undefined,'north-west');
+        await check([3,0,-2],null,undefined,'south-east');
+       }else if(item.id==='BEG-V012'){
+        await check([-2,3,1],null,undefined,'vector-components');
+        assert.ok((await code.innerText()).includes('mesh.position.copyFrom(a);'));
+       }else if(item.id==='BEG-V013'){
+        await check([-2,1,3],[1,1,-1],'(3, 0, -4)','displacement');
+        await check([0,1,3],[3,1,-1],'(3, 0, -4)','translated');
+        await check([3,1,-1],[0,1,3],'(-3, 0, 4)','reversed');
+        await check([1,1,1],[1,1,1],'(0, 0, 0)','coincident');
+        await lab.getByRole('status').filter({hasText:'Отображается один маркер A.'}).waitFor();
+       }else if(item.id==='BEG-V014'){
+        await check([-1,1,0],[2,0,1],undefined,'translated-sum');
+        await check([-1,1,0],[0,0,0],undefined,'zero-offset');
+        await lab.getByRole('status').filter({hasText:'Отображается один маркер A.'}).waitFor();
+       }else{
+        await check([0,0,0],[2,1,2],'3.000','length-three');
+        await check([0,0,0],[0,3,0],'3.000','one-axis');
+        await check([1,-1,1],[3,0,3],'3.000','translated-distance');
+        await check([1,-1,1],[1,-1,1],'0.000','coincident');
+        await lab.getByRole('status').filter({hasText:'Отображается один маркер A.'}).waitFor();
+       }
+       await lab.getByRole('button',{name:'Сброс',exact:true}).click();
+       assert.equal(await stats.first().innerText(),'(1, 2, -1)');
+       if(['BEG-V013','BEG-V015'].includes(item.id))assert.equal(await stats.nth(1).innerText(),'(2, 0, 1)');
+       if(item.id==='BEG-V014')assert.equal(await stats.nth(1).innerText(),'(3, 2, 0)');
        await settle();await capture('reset');
       }else if(item.id==='BEG-V030'){
        await lab.getByRole('button',{name:'Левый край',exact:true}).click();

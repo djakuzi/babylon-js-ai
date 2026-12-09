@@ -51,3 +51,17 @@ test('distance lesson: interaction boundary is inclusive',()=>{
   assert.equal(actual<=5,expected!==6);
  }
 });
+
+
+test('Mathematics examples: reference assignment, arithmetic and distance through real Vector3',()=>{
+ const a=new Vector3(1,2,3),alias=a;alias.x=9;assert.equal(a.x,9);
+ const copy=a.clone();copy.y=0;assert.equal(a.y,2);
+ const p=new Vector3(1,2,-1),q=new Vector3(2,0,1);
+ const sum=p.add(q),delta=q.subtract(p);
+ assert.deepEqual(sum.asArray(),[3,2,0]);assert.deepEqual(delta.asArray(),[1,-2,2]);
+ assert.deepEqual(p.asArray(),[1,2,-1]);assert.deepEqual(q.asArray(),[2,0,1]);
+ assert.deepEqual(sum.subtract(p).asArray(),[2,0,1]);
+ assert.equal(delta.length(),3);assert.equal(Vector3.Distance(p,q),3);assert.equal(Vector3.Distance(q,p),3);assert.equal(Vector3.Distance(p,p),0);
+ for(const [position,expected] of [[[2,0,0],true],[[2.01,0,0],false],[[0,0,0],true]])assert.equal(Vector3.Distance(new Vector3(...position),Vector3.Zero())<=2,expected);
+ p.addInPlace(q);assert.deepEqual(p.asArray(),[3,2,0]);
+});
