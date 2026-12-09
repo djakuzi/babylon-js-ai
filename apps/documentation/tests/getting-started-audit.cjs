@@ -13,6 +13,7 @@ const artifact=path.resolve(process.env.STANDALONE_DIR||'.');
 
 const {variants,substitute,engineSceneVariants,mathematicsVariants,geometryVariants,transformationVariants,cameraProjectionVariants,cameraBoundsVariants,cameraViewVariants,cameraInputVariants,pointLightVariants,surfaceLightVariants,spotLightVariants,materialOwnershipVariants,materialColorVariants,materialOpticsVariants,debuggingVariants}=require('./getting-started-fixtures.cjs');
 const {relayArchitectureVariant}=require('./relay-architecture-fixture.cjs');
+const {relayCameraLightVariant}=require('./relay-camera-light-fixture.cjs');
 async function prepare(root,data){
  await fs.writeFile(path.join(root,'package.json'),data.packageJson);
  await fs.symlink(path.join(source,'node_modules'),path.join(root,'node_modules'),'dir');
@@ -150,7 +151,7 @@ async function main(){
  const identity=JSON.parse(await fs.readFile(path.join(artifact,'release-info.json'),'utf8'));
  if(process.env.GITHUB_SHA)assert.equal(identity.sha,process.env.GITHUB_SHA);
  const data=await variants(),root=await fs.mkdtemp(path.join(os.tmpdir(),'academy-getting-started-'));
- data.cases.push(...engineSceneVariants(data),...mathematicsVariants(data),...geometryVariants(data),...transformationVariants(data),...cameraProjectionVariants(data),...cameraBoundsVariants(data),...cameraViewVariants(data),...cameraInputVariants(data),...pointLightVariants(data),...surfaceLightVariants(data),...spotLightVariants(data),...materialOwnershipVariants(data),...materialColorVariants(data),...materialOpticsVariants(data),...debuggingVariants(data),await metricsVariant(data),await relayGeometryVariant(data),await relayArchitectureVariant(data));
+ data.cases.push(...engineSceneVariants(data),...mathematicsVariants(data),...geometryVariants(data),...transformationVariants(data),...cameraProjectionVariants(data),...cameraBoundsVariants(data),...cameraViewVariants(data),...cameraInputVariants(data),...pointLightVariants(data),...surfaceLightVariants(data),...spotLightVariants(data),...materialOwnershipVariants(data),...materialColorVariants(data),...materialOpticsVariants(data),...debuggingVariants(data),await metricsVariant(data),await relayGeometryVariant(data),await relayArchitectureVariant(data),await relayCameraLightVariant(data));
  const report={sha:identity.sha,node:process.version,npm:execFileSync('npm',['--version'],{encoding:'utf8'}).trim(),cases:[]};
  let browser,server,previewServer;
  try{
@@ -289,6 +290,76 @@ async function main(){
 
 
 
+
+     }else if(c.id==='practice-relay-camera-light'){
+      const presentation=()=>page.evaluate(()=>window.__qaPresentation());
+      const life=()=>page.evaluate(()=>window.__qaArchitectureLifecycle());
+      const click=id=>page.locator('#qa-'+id).click();
+      const waitFrames=async()=>{const f=(await life()).completed;await page.waitForFunction(f=>window.__qaArchitectureLifecycle().completed>=f+5,f);};
+      const initial=await presentation();
+      const degrees=n=>n*Math.PI/180;
+      const expectedDirection=[.4,-1,.6].map(v=>v/Math.hypot(.4,1,.6));
+      const invariant=m=>{
+       assert.deepEqual(m.architecture.meshes,initial.architecture.meshes);assert.deepEqual(m.materials,initial.materials);
+       assert.equal(m.architecture.identities,true);assert.equal(m.architecture.sceneCount,1);assert.equal(m.architecture.meshCount,8);assert.equal(m.architecture.materialCount,initial.architecture.materialCount);assert.equal(m.architecture.loops,1);assert.equal(m.lights.sameReferences,true);assert.equal(m.architecture.lightCount,2);
+       assert.deepEqual(m.architecture.buffer,initial.architecture.buffer);assert.deepEqual(m.architecture.css,initial.architecture.css);
+       assert.equal(m.camera.vertical,true);assert.equal(m.camera.perspective,true);close(m.camera.fov,.8);
+       const [width,height]=m.architecture.buffer;
+       for(const mesh of m.projected){assert.equal(mesh.corners.length,8);for(const [x,y,z] of mesh.corners){assert.ok(x>=12&&x<=width-12&&y>=12&&y<=height-12&&z>=0&&z<=1,'Projected AABB outside safe frame: '+JSON.stringify({mesh:mesh.name,x,y,z,width,height}));}}
+      };
+      const checkView=(m,alpha,beta,radius,target=[0,1.4,0])=>{close(m.camera.alpha,degrees(alpha));close(m.camera.beta,degrees(beta));close(m.camera.radius,radius);vector(m.camera.target,target);};
+      const checkLight=(m,k,f,direction=expectedDirection)=>{close(m.lights.key.intensity,k);close(m.lights.fill.intensity,f);vector(m.lights.key.direction,direction);assert.ok(m.lights.key.enabled&&m.lights.fill.enabled);vector(m.lights.key.diffuse,initial.lights.key.diffuse);vector(m.lights.fill.diffuse,initial.lights.fill.diffuse);vector(m.lights.fill.ground,initial.lights.fill.ground);};
+      const capture=async(name,m,patches=false)=>{
+       const file=c.id+'-'+name+'.png',png=await canvas.screenshot({path:path.join(output,file)});row.files.push({file});
+       if(!patches)return {file};
+       const rgb=await page.evaluate(async({data,points,buffer})=>{
+        const image=new Image();image.src='data:image/png;base64,'+data;await image.decode();
+        const surface=document.createElement('canvas');surface.width=image.width;surface.height=image.height;
+        const ctx=surface.getContext('2d');ctx.drawImage(image,0,0);
+        return Object.fromEntries(Object.entries(points).map(([name,[px,py]])=>{
+         const x=Math.round(px*image.width/buffer[0]),y=Math.round(py*image.height/buffer[1]);
+         const bytes=ctx.getImageData(x-3,y-3,7,7).data;const channels=[[],[],[]];
+         for(let i=0;i<bytes.length;i+=4)for(let k=0;k<3;k++)channels[k].push(bytes[i+k]);
+         return [name,channels.map(c=>c.sort((a,b)=>a-b)[24])];
+        }));
+       },{data:png.toString('base64'),points:m.patches,buffer:m.architecture.buffer});
+       return {file,rgb};
+      };
+      row.presentation={views:[],lighting:[]};
+      for(const [name,alpha,beta,radius] of [['overview',-67,58,12.5],['facade',-90,90,12],['above',-65,32,13]]){
+       await click(name);await waitFrames();const m=await presentation();invariant(m);checkView(m,alpha,beta,radius);checkLight(m,.85,.5);
+       assert.deepEqual(m.lights,initial.lights);row.presentation.views.push({name,state:m,...await capture(name,m)});
+      }
+      assert.equal(new Set(row.presentation.views.map(v=>JSON.stringify(v.state.camera.view))).size,3);
+      const viewFiles=await Promise.all(row.presentation.views.map(v=>fs.readFile(path.join(output,v.file))));assert.ok(!viewFiles[0].equals(viewFiles[1])&&!viewFiles[0].equals(viewFiles[2])&&!viewFiles[1].equals(viewFiles[2]));
+      await click('overview');await waitFrames();const fixed=await presentation();
+      for(const [name,k,f] of [['off',0,0],['key',.85,0],['fill',0,.5],['both',.85,.5]]){
+       await click(name);await waitFrames();const m=await presentation();invariant(m);checkView(m,-67,58,12.5);checkLight(m,k,f);assert.deepEqual(m.camera,fixed.camera);assert.deepEqual(m.projected,fixed.projected);
+       row.presentation.lighting.push({name,state:m,...await capture(name,m,true)});
+      }
+      const intensity=rgb=>rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722;
+      const metrics=Object.fromEntries(row.presentation.lighting.map(s=>[s.name,{facade:intensity(s.rgb.facade),side:intensity(s.rgb.side)}]));
+      row.presentation.luminance=metrics;
+      assert.ok(metrics.key.facade>metrics.off.facade+10,'Key illuminates facade');
+      assert.ok(metrics.key.facade>metrics.key.side+10,'Directional key produces face contrast');
+      assert.ok(metrics.fill.side>metrics.off.side+5,'Fill illuminates shadow side');
+      assert.ok(metrics.both.side>metrics.key.side+5,'Adding fill improves shadow-side readability');
+      assert.ok(metrics.both.facade>metrics.key.facade+5,'Fill also contributes to lit face');
+      assert.ok(metrics.both.facade>metrics.both.side+5,'Key/fill retains face contrast');
+      assert.deepEqual(await fs.readFile(path.join(output,row.presentation.views[0].file)),await fs.readFile(path.join(output,row.presentation.lighting[3].file)));
+      // Execute the exact MDX example separately from the independent chosen setup.
+      await click('lesson');await waitFrames();const lesson=await presentation();invariant(lesson);checkView(lesson,-60,55,12,[0,1.2,0]);
+      checkLight(lesson,1,.35,[-.5,-Math.SQRT1_2,.5]);row.presentation.lesson={state:lesson,...await capture('lesson',lesson)};
+      await click('overview');await click('both');await waitFrames();
+      const before=await presentation();await drag(page,canvas);
+      await page.waitForFunction(v=>{const c=window.__qaPresentation().camera;return Math.abs(c.alpha-v[0])+Math.abs(c.beta-v[1])>.01;},[before.camera.alpha,before.camera.beta]);
+      await waitFrames();const moved=await presentation();
+      assert.notDeepEqual(moved.camera.view,before.camera.view);assert.deepEqual(moved.architecture.meshes,before.architecture.meshes);assert.deepEqual(moved.materials,before.materials);assert.deepEqual(moved.lights,before.lights);
+      row.presentation.input={before,moved,...await capture('dragged',moved)};
+      await click('overview');await click('both');await waitFrames();const restored=await presentation();invariant(restored);checkView(restored,-67,58,12.5);checkLight(restored,.85,.5);
+      const restore=await capture('restored',restored);assert.deepEqual(await fs.readFile(path.join(output,restore.file)),viewFiles[0]);row.presentation.restored={state:restored,...restore};
+      await click('close');const closed=await life();assert.equal(closed.disposed,true);assert.equal(closed.sceneDisposals,1);assert.equal(closed.engineDisposals,1);assert.equal(closed.loops,0);
+      await click('close');await click('overview');await click('key');await page.waitForTimeout(300);assert.deepEqual(await life(),closed);row.disposeEvidence={closed,after:await life()};
      }else if(c.id==='practice-relay-architecture'){
       const readArchitecture=()=>page.evaluate(()=>window.__qaArchitecture());
       const life=()=>page.evaluate(()=>window.__qaArchitectureLifecycle());
