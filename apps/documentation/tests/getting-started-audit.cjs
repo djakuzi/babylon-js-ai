@@ -206,6 +206,12 @@ async function main(){
       const changed=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]))>.01;
       const wheel=async delta=>{const r=await canvas.boundingBox();assert.ok(r);await page.mouse.move(r.x+r.width/2,r.y+r.height/2);await page.mouse.wheel(0,delta);await waitFrames();};
       const walkForward=async()=>{await page.keyboard.down('ArrowUp');try{await waitFrames(8);}finally{await page.keyboard.up('ArrowUp');}await settle();};
+      const focusState=()=>page.evaluate(()=>({active:document.activeElement?.id||document.activeElement?.tagName,order:Array.from(document.querySelectorAll('button,canvas,input')).map(el=>({id:el.id,tabIndex:el.tabIndex}))}));
+      const tabTo=async id=>{
+       const before=await focusState();await page.keyboard.press('Tab');const after=await focusState();
+       (row.focusEvidence??=[]).push({expected:id,before,after});
+       assert.equal(after.active,id,'Tab focus transition '+JSON.stringify({before,after}));
+      };
       const orbitReset=async()=>{
        const n=await verify('orbit',null),o=n.orbit;
        vector(o.angles,[-Math.PI/2,Math.PI/3,6]);vector(o.position,[0,3,-3*Math.sqrt(3)]);vector(o.target,[0,0,0]);vector(o.offsets,[0,0,0,0,0]);vector(o.limits,[3,12,.2,Math.PI/2]);await waitFrames(12);sameCamera(o,(await readNav()).orbit);return n;
@@ -227,11 +233,11 @@ async function main(){
       }else if(c.id==='camera-input-free'){
        const left=state.meshes.filter(m=>m.position[0]<0),right=state.meshes.filter(m=>m.position[0]>0);assert.equal(left.length,3);assert.equal(right.length,3);
        for(const mesh of left)close(mesh.max[0],-1.5);for(const mesh of right)close(mesh.min[0],1.5);close(right[0].min[0]-left[0].max[0],3);
-       await click('reset');const initial=await freeReset();await page.locator('#qa-close').focus();await page.keyboard.press('Tab');assert.equal(await canvas.evaluate(el=>document.activeElement===el),true);
+       await click('reset');const initial=await freeReset();await page.locator('#qa-close').focus();await tabTo('renderCanvas');
        await verify('free','free');await walkForward();const moved=await verify('free','free');assert.ok(moved.free.position[2]>initial.free.position[2]+.01);row.navigation.moved=moved;await capture('forward');
        await drag(page,canvas);await settle();const turned=await verify('free','free');assert.ok(changed(moved.free.forward,turned.free.forward));row.navigation.turned=turned;await capture('turned');
        await click('reset');row.navigation.reset=await freeReset();await capture('reset');
-       await focus();await page.keyboard.press('Tab');assert.equal(await page.locator('#qa-outside').evaluate(el=>document.activeElement===el),true);
+       await focus();await tabTo('qa-outside');
        const outside=await verify('free',null);await walkForward();sameCamera(outside.free,(await readNav()).free);row.navigation.outside=await readNav();
       }else{
        row.navigation.switches=[];row.navigation.inputTrials=[];
@@ -251,7 +257,7 @@ async function main(){
         await settle();const restoredAfter=await verify(mode,mode);assert.ok(changed(restored[mode].position,restoredAfter[mode].position)||changed(restored[mode].forward,restoredAfter[mode].forward));sameCamera(restored[other],restoredAfter[other]);await capture(mode+'-restored');
         row.navigation.inputTrials.push({mode,before,moved,blocked,blockedAfter,restored,restoredAfter});
        }
-       await page.keyboard.press('Tab');assert.equal(await page.locator('#qa-outside').evaluate(el=>document.activeElement===el),true);
+       await tabTo('qa-outside');
        const outside=await verify('free',null);await walkForward();sameCamera(outside.free,(await readNav()).free);row.navigation.outside=await readNav();
       }
       const lifecycle=()=>page.evaluate(()=>window.__qaNavigationLifecycle());
@@ -567,7 +573,7 @@ async function main(){
      }
     }
     assert.deepEqual(row.errors,[]);
-   }catch(error){row.failed=true;row.error=String(error);}
+   }catch(error){row.failed=true;row.error=String(error);row.stack=error.stack;}
    finally{await page.close();}
   }
   // Serve the exact already built dist using Vite's production preview server.
