@@ -8,8 +8,8 @@ slug: /project/workflow/foundation-quality-acceptance
 
 | Область | Статус |
 | --- | --- |
-| Зависимости и lockfile | Частично: инвентарь и gate |
-| Уязвимости и исправления | Открыто |
+| Зависимости и lockfile | Vite 7.3.8 integrated; final security CI pending |
+| Уязвимости и исправления | Known Vite advisory remediated; all-scope gate pending |
 | Архитектурные границы | Проверен текущий срез; новый AST regression gate ожидает CI |
 | AGENTS / 12 Skills / канонические стандарты | Reviewed; маршрутизация к единому протоколу доказательств обновлена |
 | Критерии выпуска и доказательства | Частично: security gate |
@@ -44,7 +44,7 @@ slug: /project/workflow/foundation-quality-acceptance
 | F07 Laboratories | 25/25, №299 50/50 | ОК |
 | F08 UI/UX | 3/10; seven areas remain | Ч |
 | F09 Architecture and Skills | Source review complete; AST test and client activation not verified | Ч |
-| F09 Dependencies | Vite 7.2.2 affected; candidate must be generated and independently audited | Блокер |
+| F09 Dependencies | Vite 7.3.8 integrated in c5ab97f; both isolated builds/audits passed | Ч: final regression |
 | F09 Security | Raw audit of canonical and actual Inspector trees required; previous security run cancelled | Блокер |
 | Regression | All required jobs for one exact release SHA, including four visual modes and security | Блокер |
 | F10 | Explicitly deferred; full release gate still requires separate decision | Отложен |
@@ -56,3 +56,8 @@ slug: /project/workflow/foundation-quality-acceptance
 Local Node22.16.0/npm10.9.2 command `npm view vite@7.3.8 version --fetch-retries=0 --fetch-timeout=5000` failed with EAI_AGAIN registry.npmjs.org. No manual lockfile editing. Upstream [GHSA-p4f5-76q4-ffq7](https://github.com/vitejs/vite/security/advisories/GHSA-p4f5-76q4-ffq7) confirms fixed 7.3.8 for branch7; [advisory database issue #12192](https://github.com/github/advisory-database/issues/12192) reports the advisory may not be represented in the registry-backed advisory feed. Security gate now checks known affected locked Vite versions separately from npm audit. This does not replace future review.
 
 Added read-only Dependency Candidate workflow independent of documentation CI queue. On push changing its own workflow or manual dispatch, matrix for two standalone examples creates runner-temp copies, generates Vite7.3.8 candidate with npm, verifies no other direct dependency changed, records original/candidate hashes and exact commit, npm ci, build, both full/production npm audit JSON. Artifact retains candidate files and evidence even on failure. No auto-commit, deployment or write permission. Integrate candidate only after actual artifact review and provenance check, then rerun current main full CI. Canonical package/lock files unchanged, security gate remains blocked. Candidate workflow not yet executed.
+
+
+## Интеграция проверенных Vite candidates — 9 декабря 2026
+
+[Dependency candidate №2](https://github.com/djakuzi/babylon-js-ai/actions/runs/48386286157), source SHA 71b9cc3a6f3d597520837cc421d1eb3b0e99f63b, Node v22.23.5: 2/2 jobs success, npm ci and npm run build successful for both. [first-scene artifact](https://github.com/djakuzi/babylon-js-ai/actions/runs/48386286157/artifacts/16326302935) and [lunar-outpost artifact](https://github.com/djakuzi/babylon-js-ai/actions/runs/48386286157/artifacts/16326887547): downloaded ZIPs, identity, build status, all four raw audit metadata counts zero, both exit codes zero per project; candidate SHA-256 verified for four files. Source manifest/lock Git blob SHA unchanged between candidate source and integration base. Transport reconstruction from existing JSON and artifact values verified by exact Git blob identity before integration (not a manually invented lockfile). Atomic commit [c5ab97f](https://github.com/djakuzi/babylon-js-ai/commit/c5ab97f27c3f877b7b62ba4461f7e5ab4db28133): exactly four changed paths, Vite 7.3.8, esbuild and 25 platform packages 0.28.2, Babylon 9.38.1/TS 5.9.3 unchanged. No publication. Known Vite blocker addressed; canonical documentation/Inspector security scope and exact final SHA full regression still required. CI №308 pending at check. F09/F11 remain open.
