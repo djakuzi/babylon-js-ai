@@ -88,12 +88,66 @@ async function metricsVariant(data){
  return {...base,id:'metrics-independent',main,html};
 }
 
+
+ // Practice: independent geometry factory plus the exact one-element MDX example.
+async function relayGeometryVariant(data){
+ const base=data.cases.find(c=>c.id==='dev-baseline');assert.ok(base);
+ const lesson=await fs.readFile(path.resolve(__dirname,'../../../curriculum/beginner/practice/beginner-practice-geometry-composition.mdx'),'utf8');
+ const example=lesson.match(/\x60\x60\x60ts\n([\s\S]*?)\n\x60\x60\x60/);assert.ok(example);
+ const factory=[
+  'const dimensions={deckWidth:6,deckHeight:.4,deckDepth:4,bodyWidth:2.4,bodyHeight:2,bodyDepth:2.4,mastHeight:2.5,mastDiameter:.6,beaconDiameter:.4,mastX:-2.25};',
+  'export function createRelayGeometry(scene:Scene){',
+  ' const d=dimensions;',
+  ' const deck=MeshBuilder.CreateBox("deck",{width:d.deckWidth,height:d.deckHeight,depth:d.deckDepth},scene);deck.position.y=d.deckHeight/2;',
+  ' const body=MeshBuilder.CreateBox("body",{width:d.bodyWidth,height:d.bodyHeight,depth:d.bodyDepth},scene);body.position.y=d.deckHeight+d.bodyHeight/2;',
+  ' const mast=MeshBuilder.CreateCylinder("mast",{height:d.mastHeight,diameter:d.mastDiameter,tessellation:16},scene);',
+  ' const beacon=MeshBuilder.CreateSphere("beacon",{diameter:d.beaconDiameter,segments:16},scene);',
+  ' const update=(height:number,x:number)=>{mast.scaling.y=height/d.mastHeight;mast.position.set(x,d.deckHeight+height/2,0);beacon.position.set(x,d.deckHeight+height+d.beaconDiameter/2,0);};',
+  ' update(d.mastHeight,d.mastX);return {deck,body,mast,beacon,update};',
+  '}'
+ ].join('\n');
+ let world=substitute(base.world,"import { ArcRotateCamera,","import { Camera, ArcRotateCamera,");
+ const originalMesh='    const mesh = MeshBuilder.CreateBox(\'box\', { size: 1.5 }, scene);\n    const material = new StandardMaterial(\'surface\', scene);\n    material.diffuseColor = new Color3(0.22, 0.72, 0.63);\n    mesh.material = material;\n    return { scene, camera, light, mesh, material };';
+ world=substitute(world,originalMesh,[
+  '    const exampleEvidence=(()=>{',example[1],
+  '      try{mast.computeWorldMatrix(true);const b=mast.getBoundingInfo().boundingBox;return {position:mast.position.asArray(),min:b.minimumWorld.asArray(),max:b.maximumWorld.asArray()};}finally{mast.dispose();}',
+  '    })();',
+  '    const relay=createRelayGeometry(scene);',
+  '    const palette=[["deck","#546475"],["body","#4796a1"],["mast","#d6a34b"],["beacon","#eb6250"]] as const;',
+  '    for(const [part,hex] of palette){const m=new StandardMaterial(part+"-surface",scene);m.diffuseColor=Color3.FromHexString(hex);m.specularColor=Color3.Black();relay[part].material=m;}',
+  '    camera.detachControl();camera.lowerBetaLimit=.0001;camera.setTarget(new Vector3(0,1.8,0));camera.alpha=-Math.PI/2;camera.beta=Math.PI/2;camera.radius=10;camera.mode=Camera.ORTHOGRAPHIC_CAMERA;camera.minZ=.1;camera.maxZ=40;',
+  '    const fit=()=>{camera.orthoTop=2.4;camera.orthoBottom=-2.4;const half=2.4*engine.getRenderWidth()/Math.max(1,engine.getRenderHeight());camera.orthoLeft=-half;camera.orthoRight=half;};fit();scene.onBeforeRenderObservable.add(fit);',
+  '    return {scene,camera,light,relay,exampleEvidence};'
+ ].join('\n'))+'\n'+factory+'\n';
+ let main=substitute(base.main,'let disposed = false;',[
+  'let disposed = false;',
+  'const relayAbort=new AbortController();let ownEvents=0,sceneDisposals=0,engineDisposals=0,completed=0;',
+  'scene.onDisposeObservable.add(()=>{sceneDisposals++;});engine.onDisposeObservable.add(()=>{engineDisposals++;});',
+  'const {relay,camera}=world;let height=2.5,x=-2.25;',
+  'const objects=[relay.deck,relay.body,relay.mast,relay.beacon];const geometry=objects.map(mesh=>mesh.geometry);const materials=objects.map(mesh=>mesh.material);',
+  'const setHeight=(h:number)=>{height=h;relay.update(height,x);};const setX=(v:number)=>{x=v;relay.update(height,x);};',
+  'const side=()=>{camera.setTarget(new Vector3(0,1.8,0));camera.alpha=-Math.PI/2;camera.beta=Math.PI/2;};',
+  'const top=()=>{camera.setTarget(Vector3.Zero());camera.alpha=-Math.PI/2;camera.beta=.0001;};',
+  'const actions:Record<string,()=>void>={short:()=>setHeight(2.5),tall:()=>setHeight(3),side,top,leftNear:()=>setX(-1.7),leftFar:()=>setX(-2.7),leftOverlap:()=>setX(-1.65),leftOutside:()=>setX(-2.75),rightNear:()=>setX(1.7),rightFar:()=>setX(2.7),resetX:()=>setX(-2.25),close:()=>dispose()};',
+  'const bounds=(mesh:typeof relay.deck)=>{mesh.computeWorldMatrix(true);const b=mesh.getBoundingInfo().boundingBox;return {name:mesh.name,min:b.minimumWorld.asArray(),max:b.maximumWorld.asArray(),position:mesh.getAbsolutePosition().asArray(),vertices:mesh.getTotalVertices(),indices:mesh.getTotalIndices()};};',
+  'const describe=()=>{const [deck,body,mast,beacon]=objects.map(bounds);const positive=mast.position[0]>=0;return {height,x,deck,body,mast,beacon,gap:positive?mast.min[0]-body.max[0]:body.min[0]-mast.max[0],edge:Math.min(mast.min[0]-deck.min[0],deck.max[0]-mast.max[0]),depthMargin:Math.min(mast.min[2]-deck.min[2],deck.max[2]-mast.max[2]),identities:objects.every((m,i)=>scene.meshes.includes(m)&&m.geometry===geometry[i]&&m.material===materials[i]),meshCount:scene.meshes.length,materialCount:scene.materials.length,sceneCount:engine.scenes.length,loops:engine.activeRenderLoops.length,example:world.exampleEvidence,orbit:[camera.alpha,camera.beta,camera.radius],target:camera.target.asArray(),view:camera.getViewMatrix(true).asArray(),projection:camera.getProjectionMatrix(true).asArray()};};',
+  'Object.assign(window,{__qaRelay:describe,__qaRelayLifecycle:()=>({ownEvents,sceneDisposals,engineDisposals,completed,disposed,loops:engine.activeRenderLoops.length})});'
+ ].join('\n'));
+ main=substitute(main,"import { Engine }","import { Engine, Vector3 }");
+ main=substitute(main,'const render = () => { if (!disposed) scene.render(); };','const render = () => { if (!disposed) {scene.render();completed++;} };');
+ main=substitute(main,"  window.removeEventListener('resize', resize);","  relayAbort.abort();\n  window.removeEventListener('resize', resize);");
+ main=substitute(main,"  window.addEventListener('resize', resize);","  for(const [id,action] of Object.entries(actions)){const button=document.getElementById('qa-'+id);if(!button)throw new Error('Missing relay button '+id);button.addEventListener('click',()=>{ownEvents++;action();},{signal:relayAbort.signal});}\n  window.addEventListener('resize', resize);");
+ const buttons=[['short','Height 2.5'],['tall','Height 3'],['side','Side'],['top','Top'],['leftNear','Left min'],['leftFar','Left max'],['leftOverlap','Left insufficient gap'],['leftOutside','Left outside'],['rightNear','Right min'],['rightFar','Right max'],['resetX','Restore X'],['close','Dispose']];
+ const html=substitute(base.html,'<canvas id="renderCanvas"','<div aria-label="Independent relay geometry controls">'+buttons.map(([id,label])=>'<button id="qa-'+id+'">'+label+'</button>').join('')+'</div>\n<canvas style="height:550px" id="renderCanvas"');
+ return {...base,id:'practice-relay-geometry',main,world,html};
+}
+
 async function main(){
  await fs.mkdir(output,{recursive:true});
  const identity=JSON.parse(await fs.readFile(path.join(artifact,'release-info.json'),'utf8'));
  if(process.env.GITHUB_SHA)assert.equal(identity.sha,process.env.GITHUB_SHA);
  const data=await variants(),root=await fs.mkdtemp(path.join(os.tmpdir(),'academy-getting-started-'));
- data.cases.push(...engineSceneVariants(data),...mathematicsVariants(data),...geometryVariants(data),...transformationVariants(data),...cameraProjectionVariants(data),...cameraBoundsVariants(data),...cameraViewVariants(data),...cameraInputVariants(data),...pointLightVariants(data),...surfaceLightVariants(data),...spotLightVariants(data),...materialOwnershipVariants(data),...materialColorVariants(data),...materialOpticsVariants(data),...debuggingVariants(data),await metricsVariant(data));
+ data.cases.push(...engineSceneVariants(data),...mathematicsVariants(data),...geometryVariants(data),...transformationVariants(data),...cameraProjectionVariants(data),...cameraBoundsVariants(data),...cameraViewVariants(data),...cameraInputVariants(data),...pointLightVariants(data),...surfaceLightVariants(data),...spotLightVariants(data),...materialOwnershipVariants(data),...materialColorVariants(data),...materialOpticsVariants(data),...debuggingVariants(data),await metricsVariant(data),await relayGeometryVariant(data));
  const report={sha:identity.sha,node:process.version,npm:execFileSync('npm',['--version'],{encoding:'utf8'}).trim(),cases:[]};
  let browser,server,previewServer;
  try{
@@ -222,6 +276,48 @@ async function main(){
        }
       }
 
+
+     }else if(c.id==='practice-relay-geometry'){
+      const relay=()=>page.evaluate(()=>window.__qaRelay());
+      const click=id=>page.locator('#qa-'+id).click();
+      const waitFrames=async()=>{const f=(await read()).frames;await page.waitForFunction(f=>window.__qaReadScene().frames>=f+5,f);};
+      const initial=await relay();
+      vector(initial.example.position,[1.75,1.65,0]);vector(initial.example.min,[1.45,.4,-.3]);vector(initial.example.max,[2.05,2.9,.3]);
+      const check=async(height,x)=>{
+       const m=await relay();close(m.height,height);close(m.x,x);
+       vector(m.deck.min,[-3,0,-2]);vector(m.deck.max,[3,.4,2]);
+       vector(m.body.min,[-1.2,.4,-1.2]);vector(m.body.max,[1.2,2.4,1.2]);
+       vector(m.mast.min,[x-.3,.4,-.3]);vector(m.mast.max,[x+.3,.4+height,.3]);vector(m.mast.position,[x,.4+height/2,0]);
+       vector(m.beacon.min,[x-.2,.4+height,-.2]);vector(m.beacon.max,[x+.2,.8+height,.2]);vector(m.beacon.position,[x,.6+height,0]);
+       close(m.body.min[1]-m.deck.max[1],0);close(m.mast.min[1]-m.deck.max[1],0);close(m.beacon.min[1]-m.mast.max[1],0);
+       close(m.gap,Math.abs(x)-1.5);close(m.edge,2.7-Math.abs(x));close(m.depthMargin,1.7);
+       assert.equal(m.identities,true);assert.equal(m.meshCount,4);assert.equal(m.materialCount,initial.materialCount);assert.equal(m.sceneCount,1);assert.equal(m.loops,1);
+       for(const part of ['deck','body','mast','beacon']){assert.equal(m[part].vertices,initial[part].vertices);assert.equal(m[part].indices,initial[part].indices);assert.ok(m[part].vertices>0&&m[part].indices>0);}
+       return m;
+      };
+      row.relayGeometry={example:initial.example,interval:{min:1.7,max:2.7,minimumGap:.2},heights:[],limits:[]};
+      const capture=async(name)=>{const image=await sample(page,canvas,c.id+'-'+name+'.png',bg);assert.ok(image.foreground>50);row.files.push(image);return image.file;};
+      for(const [height,button] of [[2.5,'short'],[3,'tall'],[2.5,'short']]){
+       await click(button);await click('side');await waitFrames();
+       const side=await check(height,-2.25);close(side.orbit[1],Math.PI/2);close(side.gap,.75);close(side.edge,.45);
+       const sideFile=await capture('side-'+row.relayGeometry.heights.length);
+       await click('top');await waitFrames();
+       const top=await check(height,-2.25);close(top.orbit[1],.0001);assert.notDeepEqual(top.view,side.view);
+       for(const part of ['deck','body','mast','beacon'])assert.deepEqual(top[part],side[part]);
+       const topFile=await capture('top-'+row.relayGeometry.heights.length);
+       row.relayGeometry.heights.push({height,side,top,sideFile,topFile});
+      }
+      const first=row.relayGeometry.heights[0],last=row.relayGeometry.heights[2];
+      for(const view of ['side','top']){assert.deepEqual(last[view],first[view]);assert.deepEqual(await fs.readFile(path.join(output,last[view+'File'])),await fs.readFile(path.join(output,first[view+'File'])));}
+      // Both signs of X; distinguish insufficient separation from actual overlap.
+      for(const [button,x,valid] of [['leftNear',-1.7,true],['leftFar',-2.7,true],['leftOverlap',-1.65,false],['leftOutside',-2.75,false],['rightNear',1.7,true],['rightFar',2.7,true],['resetX',-2.25,true]]){
+       await click(button);await waitFrames();const m=await check(2.5,x);
+       const actualValid=m.gap>=.2-1e-5&&m.edge>=-1e-5&&m.depthMargin>=-1e-5;
+       assert.equal(actualValid,valid);row.relayGeometry.limits.push({button,x,valid:actualValid,gap:m.gap,edge:m.edge,file:await capture(button)});
+      }
+      const life=()=>page.evaluate(()=>window.__qaRelayLifecycle());await click('close');const closed=await life();
+      assert.equal(closed.disposed,true);assert.equal(closed.sceneDisposals,1);assert.equal(closed.engineDisposals,1);assert.equal(closed.loops,0);
+      await click('close');await click('tall');await click('resetX');await page.waitForTimeout(300);assert.deepEqual(await life(),closed);row.disposeEvidence={closed,after:await life()};
      }else if(c.id==='metrics-independent'){
       const readMetrics=()=>page.evaluate(()=>window.__qaMetrics());
       const click=id=>page.locator('#qa-'+id).click();
