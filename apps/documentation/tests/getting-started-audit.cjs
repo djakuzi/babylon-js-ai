@@ -11,7 +11,7 @@ const source=path.resolve(__dirname,'../../../examples/first-scene');
 const output=path.resolve(process.env.QA_DIR||'test-results/qa');
 const artifact=path.resolve(process.env.STANDALONE_DIR||'.');
 
-const {variants,substitute,engineSceneVariants,mathematicsVariants,geometryVariants,transformationVariants}=require('./getting-started-fixtures.cjs');
+const {variants,substitute,engineSceneVariants,mathematicsVariants,geometryVariants,transformationVariants,cameraProjectionVariants}=require('./getting-started-fixtures.cjs');
 async function prepare(root,data){
  await fs.writeFile(path.join(root,'package.json'),data.packageJson);
  await fs.symlink(path.join(source,'node_modules'),path.join(root,'node_modules'),'dir');
@@ -59,7 +59,7 @@ async function main(){
  const identity=JSON.parse(await fs.readFile(path.join(artifact,'release-info.json'),'utf8'));
  if(process.env.GITHUB_SHA)assert.equal(identity.sha,process.env.GITHUB_SHA);
  const data=await variants(),root=await fs.mkdtemp(path.join(os.tmpdir(),'academy-getting-started-'));
- data.cases.push(...engineSceneVariants(data),...mathematicsVariants(data),...geometryVariants(data),...transformationVariants(data));
+ data.cases.push(...engineSceneVariants(data),...mathematicsVariants(data),...geometryVariants(data),...transformationVariants(data),...cameraProjectionVariants(data));
  const report={sha:identity.sha,node:process.version,npm:execFileSync('npm',['--version'],{encoding:'utf8'}).trim(),cases:[]};
  let browser,server,previewServer;
  try{
@@ -187,6 +187,46 @@ async function main(){
         await click(button);const actual=(await math()).rotation;close(actual,expected);row.angles.push({button,actual});await capture('angle-'+row.angles.length);
        }
       }
+     }else if(c.id==='camera-perspective'){
+      const waitFrames=async()=>{const f=(await read()).frames;await page.waitForFunction(f=>window.__qaReadScene().frames>=f+3,f);};
+      const click=async id=>{await page.locator('#qa-'+id).click();await waitFrames();};
+      const capture=async name=>{
+       const file=c.id+'-'+name+'.png',png=await canvas.screenshot({path:path.join(output,file)});
+       const measured=await page.evaluate(async data=>{
+        const image=new Image();image.src='data:image/png;base64,'+data;await image.decode();
+        const surface=document.createElement('canvas');surface.width=image.width;surface.height=image.height;
+        const ctx=surface.getContext('2d');ctx.drawImage(image,0,0);
+        const pixels=ctx.getImageData(0,0,image.width,image.height).data;
+        const bounds=[{minX:image.width,minY:image.height,maxX:-1,maxY:-1,count:0},{minX:image.width,minY:image.height,maxX:-1,maxY:-1,count:0}];
+        for(let y=0;y<image.height;y++)for(let x=0;x<image.width;x++){
+         const i=(y*image.width+x)*4,r=pixels[i],g=pixels[i+1],b=pixels[i+2];
+         // Exclude the dark background and mixed antialiased edge pixels.
+         const k=r>150&&r>g*1.6&&r>b*2?0:g>130&&b>90&&g>r*2&&b>r*1.8?1:-1;
+         if(k<0)continue;const box=bounds[k];box.count++;box.minX=Math.min(box.minX,x);box.minY=Math.min(box.minY,y);box.maxX=Math.max(box.maxX,x);box.maxY=Math.max(box.maxY,y);
+        }
+        return {width:image.width,height:image.height,plates:bounds.map(b=>({...b,width:b.maxX-b.minX+1,height:b.maxY-b.minY+1}))};
+       },png.toString('base64'));
+       const record={file,...measured};row.files.push(record);return record;
+      };
+      row.projection=[];
+      for(const [name,action,angle,z,farX] of [['initial',null,60,0,2],['fov35','fov35',35,0,2],['fov55','fov55',55,0,2],['fov80','fov80',80,0,2],['back','back',55,-4,2],['side','side',60,0,1.5],['restore','restore',60,0,2]]){
+       if(action)await click(action);else await waitFrames();
+       const p=await page.evaluate(()=>window.__qaProjection());vector(p.position,[0,1,z]);vector(p.target,[0,1,z+1]);close(p.fov,angle*Math.PI/180);close(p.near,.1);close(p.far,30);assert.equal(p.vertical,true);assert.equal(p.perspective,true);assert.equal(p.attachedInputs,0);
+       vector(p.depths,[4-z,8-z]);
+       const s=await read();assert.equal(s.meshes.length,2);vector(s.meshes[0].position,[-1,1,4]);vector(s.meshes[1].position,[farX,1,8]);for(const m of s.meshes){vector(m.world,[1,1,0]);assert.equal(m.enabled,true);}
+       const shot=await capture(name);assert.ok(shot.width/shot.height>=4/3);
+       const expected=p.depths.map(d=>shot.height/(2*d*Math.tan(p.fov/2)));
+       shot.plates.forEach((b,i)=>{assert.ok(b.count>100);assert.ok(b.minX>0&&b.minY>0&&b.maxX<shot.width-1&&b.maxY<shot.height-1,'Plate must be fully visible');assert.ok(Math.abs(b.height-expected[i])<=3,'Projected height '+b.height+' expected '+expected[i]);assert.ok(Math.abs(b.width-b.height)<=3,'Square plate must preserve aspect');});
+       const ratio=shot.plates[0].height/shot.plates[1].height;
+       const expectedRatio=p.depths[1]/p.depths[0];
+       const ratioTolerance=3*(1+expectedRatio)/Math.max(1,expected[1]-3);
+       assert.ok(Math.abs(ratio-expectedRatio)<=ratioTolerance);
+       row.projection.push({name,parameters:p,expectedPixels:expected,measuredPixels:shot.plates.map(b=>b.height),ratio,expectedRatio,ratioTolerance});
+      }
+      assert.ok(row.projection[1].measuredPixels.every((h,i)=>h>row.projection[2].measuredPixels[i]&&row.projection[2].measuredPixels[i]>row.projection[3].measuredPixels[i]));
+      for(const i of [5,6])row.projection[i].measuredPixels.forEach((h,j)=>assert.ok(Math.abs(h-row.projection[0].measuredPixels[j])<=2));
+      await drag(page,canvas);await waitFrames();
+      const p=await page.evaluate(()=>window.__qaProjection());vector(p.position,[0,1,0]);vector(p.target,[0,1,1]);
      }else if(c.id.startsWith('transform-')){
       const waitFrames=async()=>{
        const frames=(await read()).frames;await page.waitForFunction(frames=>window.__qaReadScene().frames>=frames+3,frames);

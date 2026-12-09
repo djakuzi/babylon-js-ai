@@ -27,10 +27,10 @@ test('Getting Started fixture generator follows current MDX and canonical source
 
 test('Getting Started generated sources and read-only probe transpile without syntax diagnostics',async()=>{
  const data=await fixtures.variants();
- const cases=[...data.cases,...fixtures.engineSceneVariants(data),...fixtures.mathematicsVariants(data),...fixtures.geometryVariants(data),...fixtures.transformationVariants(data)];
- assert.equal(cases.length,27);
+ const cases=[...data.cases,...fixtures.engineSceneVariants(data),...fixtures.mathematicsVariants(data),...fixtures.geometryVariants(data),...fixtures.transformationVariants(data),...fixtures.cameraProjectionVariants(data)];
+ assert.equal(cases.length,28);
  assert.equal(new Set(cases.map(c=>c.id)).size,cases.length);
- assert.deepEqual(cases.slice(-6).map(c=>c.id),['transform-layout','transform-rotation','transform-scale','transform-motion','transform-pivot','transform-composition']);
+ assert.deepEqual(cases.slice(-7).map(c=>c.id),['transform-layout','transform-rotation','transform-scale','transform-motion','transform-pivot','transform-composition','camera-perspective']);
  for(const c of cases)for(const [name,source] of [['main.ts',c.main+'\n'+data.probe],['world.ts',c.world]]){
   const result=ts.transpileModule(source,{fileName:name,reportDiagnostics:true,compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext,isolatedModules:true}});
   const errors=(result.diagnostics||[]).filter(d=>d.category===ts.DiagnosticCategory.Error);

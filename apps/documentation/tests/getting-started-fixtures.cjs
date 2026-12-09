@@ -335,4 +335,29 @@ function transformationVariants(data){
  return [layout,rotation,scale,motion,pivot,composition];
 }
 
-module.exports={variants,substitute,engineSceneVariants,mathematicsVariants,geometryVariants,transformationVariants};
+
+// Independent perspective and FOV exercises from the Cameras lessons.
+function cameraProjectionVariants(data){
+ const base=data.cases.find(c=>c.id==='dev-baseline');assert.ok(base);
+ let main=substitute(base.main,"import { Engine }","import { Engine, Camera, UniversalCamera, MeshBuilder, Vector3, StandardMaterial, Color3 }");
+ const body=[
+  'world.mesh.dispose();world.camera.dispose();',
+  'const camera=new UniversalCamera("camera",new Vector3(0,1,0),scene);scene.activeCamera=camera;',
+  'camera.mode=Camera.PERSPECTIVE_CAMERA;camera.fovMode=Camera.FOVMODE_VERTICAL_FIXED;camera.minZ=.1;camera.maxZ=30;camera.inputs.clear();',
+  'const aim=(z:number)=>{camera.position.set(0,1,z);camera.setTarget(new Vector3(0,1,z+1));};',
+  'const setFov=(degrees:number)=>{camera.fov=degrees*Math.PI/180;};',
+  'const plate=(name:string,x:number,z:number,color:Color3)=>{const mesh=MeshBuilder.CreatePlane(name,{size:1},scene);mesh.position.set(x,1,z);const material=new StandardMaterial(name+"-surface",scene);material.disableLighting=true;material.emissiveColor=color;material.backFaceCulling=false;mesh.material=material;return mesh;};',
+  'const near=plate("near",-1,4,new Color3(1,.35,.08));const far=plate("far",2,8,new Color3(.08,.85,.7));',
+  'aim(0);setFov(60);',
+  'const projectionAbort=new AbortController();',
+  'const projectionActions:Record<string,()=>void>={fov35:()=>setFov(35),fov55:()=>setFov(55),fov80:()=>setFov(80),back:()=>{aim(-4);setFov(55);},side:()=>{aim(0);setFov(60);far.position.x=1.5;},restore:()=>{aim(0);setFov(60);far.position.x=2;}};',
+  'Object.assign(window,{__qaProjection:()=>({position:camera.position.asArray(),target:camera.getTarget().asArray(),fov:camera.fov,near:camera.minZ,far:camera.maxZ,vertical:camera.fovMode===Camera.FOVMODE_VERTICAL_FIXED,perspective:camera.mode===Camera.PERSPECTIVE_CAMERA,depths:[near.position.z-camera.position.z,far.position.z-camera.position.z],attachedInputs:Object.keys(camera.inputs.attached).length})});'
+ ].join('\n');
+ main=substitute(main,'let disposed = false;','let disposed = false;\n'+body);
+ main=substitute(main,"  window.removeEventListener('resize', resize);","  projectionAbort.abort();\n  window.removeEventListener('resize', resize);");
+ main=substitute(main,"  window.addEventListener('resize', resize);","  for (const [id,action] of Object.entries(projectionActions)) {\n    const button=document.getElementById('qa-'+id);if(!button)throw new Error('Missing projection control '+id);\n    button.addEventListener('click',action,{signal:projectionAbort.signal});\n  }\n  window.addEventListener('resize', resize);");
+ const html=substitute(base.html,'<canvas id="renderCanvas"','<div aria-label="Perspective exercise controls">'+[['fov35','FOV 35°'],['fov55','FOV 55°'],['fov80','FOV 80°'],['back','Move camera back 4'],['side','Move far plate sideways'],['restore','Restore']].map(([key,label])=>'<button id="qa-'+key+'">'+label+'</button>').join('')+'</div>\n<canvas style="height:680px" id="renderCanvas"');
+ return [{...base,id:'camera-perspective',main,html}];
+}
+
+module.exports={variants,substitute,engineSceneVariants,mathematicsVariants,geometryVariants,transformationVariants,cameraProjectionVariants};
