@@ -486,10 +486,13 @@ async function auditVisuals(browser,address,output){
        const readStats=async()=>{const v=(await stats.allTextContents()).map(Number);assert.equal(v.length,3);assert.ok(v.every(n=>Number.isInteger(n)&&n>0));assert.equal(v[1],v[2]*3);return v;};
        const waitStats=async({expected=null,changed=null}={})=>{
         await canvas.scrollIntoViewIfNeeded();
-        await page.waitForFunction(({expected,changed})=>{
-         const values=Array.from(document.querySelectorAll('.academy-lab[aria-label="Geometry Explorer"] .academy-stat-grid strong'),el=>Number(el.textContent));
-         return values.length===3&&values.every(n=>Number.isInteger(n)&&n>0)&&(!expected||values.every((n,i)=>n===expected[i]))&&(!changed||values.some((n,i)=>n!==changed[i]));
-        },{expected,changed});
+        const shape=(await lab.getByRole('group',{name:'Примитив',exact:true}).locator('button[aria-pressed="true"]').innerText()).toLowerCase();
+        const key=[shape,Number(await size.inputValue()),shape==='sphere'||shape==='cylinder'?Number(await detail.inputValue()):0].join(':');
+        await page.waitForFunction(({expected,changed,key})=>{
+         const grid=document.querySelector('.academy-lab[aria-label="Geometry Explorer"] .academy-stat-grid');
+         const values=Array.from(grid?.querySelectorAll('strong')||[],el=>Number(el.textContent));
+         return grid?.getAttribute('data-geometry-key')===key&&values.length===3&&values.every(n=>Number.isInteger(n)&&n>0)&&(!expected||values.every((n,i)=>n===expected[i]))&&(!changed||values.some((n,i)=>n!==changed[i]));
+        },{expected,changed,key});
         return readStats();
        };
        row.geometryEvidence=[];

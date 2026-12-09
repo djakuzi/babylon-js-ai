@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { defaults,creationCode,positions,quadIndices,triangleCount } from '../../../labs/geometry/geometryModel.ts';
+import { defaults,creationCode,geometryKey,positions,quadIndices,triangleCount } from '../../../labs/geometry/geometryModel.ts';
 test('quad has four position records',()=>assert.equal(positions.length/3,4));
 test('quad indices reuse vertices',()=>assert.deepEqual(quadIndices(true,false),[0,1,2,0,2,3]));
 test('reverse winding swaps two indices per face',()=>assert.deepEqual(quadIndices(true,true),[0,2,1,0,3,2]));
@@ -35,4 +35,16 @@ test('lesson focus chooses useful initial geometry without changing controls',()
  assert.equal(defaults('vertices').wireframe,true);
  assert.equal(defaults('normals').normals,true);
  assert.equal(defaults('parameters').shape,'sphere');
+});
+
+
+test('geometry identity tracks construction parameters, not display toggles',()=>{
+ for(const shape of ['box','sphere','cylinder','plane']){
+  const p={...defaults(),shape};const key=geometryKey(p);
+  assert.equal(geometryKey({...p,wireframe:!p.wireframe,normals:!p.normals}),key);
+  assert.notEqual(geometryKey({...p,size:3}),key);
+  if(shape==='box'||shape==='plane')assert.equal(geometryKey({...p,detail:32}),key);
+  else assert.notEqual(geometryKey({...p,detail:32}),key);
+ }
+ assert.equal(new Set(['box','sphere','cylinder','plane'].map(shape=>geometryKey({...defaults(),shape}))).size,4);
 });

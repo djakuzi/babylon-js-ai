@@ -4,6 +4,10 @@ export type GeometryFocus = 'mesh' | 'vertices' | 'normals' | 'primitives' | 'pa
 export function defaults(focus:GeometryFocus='parameters'):GeometryParameters {
   return {shape:focus==='vertices'||focus==='normals'||focus==='mesh'?'box':'sphere',size:2,detail:8,wireframe:focus==='vertices',normals:focus==='normals'};
 }
+// Only properties that actually rebuild the primitive belong to its identity.
+export function geometryKey(p: GeometryParameters): string {
+  return [p.shape,p.size,p.shape==='sphere'||p.shape==='cylinder'?p.detail:0].join(':');
+}
 export function creationCode(p: GeometryParameters) {
   const size=p.size, detail=p.detail;
   const calls:Record<Shape,string> = {

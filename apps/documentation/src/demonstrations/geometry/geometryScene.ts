@@ -1,8 +1,8 @@
 import { ArcRotateCamera, Color3, Color4, HemisphericLight, MeshBuilder, Scene, StandardMaterial, Vector3, VertexBuffer, type Mesh, type LinesMesh } from '@babylonjs/core';
 import type { SceneFactory } from '../../runtime/sceneContract';
-import type { GeometryParameters } from '../../generated/labs/geometry/geometryModel';
+import { geometryKey, type GeometryParameters } from '../../generated/labs/geometry/geometryModel';
 import {vectorArrowhead} from '../../generated/labs/mathematics/vectorMath';
-export type GeometryStats = {vertices:number;indices:number};
+export type GeometryStats = {key:string;vertices:number;indices:number};
 export type SceneParameters = GeometryParameters & {report:(stats:GeometryStats)=>void};
 export const createGeometryScene:SceneFactory<SceneParameters>=(engine,canvas)=>{
   const scene=new Scene(engine);
@@ -49,8 +49,8 @@ export const createGeometryScene:SceneFactory<SceneParameters>=(engine,canvas)=>
       }
     }
     return {scene,update(p){
-      const next=[p.shape,p.size,p.shape==='sphere'||p.shape==='cylinder'?p.detail:0].join(':');
-      if(next!==key){build(p);key=next;if(mesh)p.report({vertices:mesh.getTotalVertices(),indices:mesh.getTotalIndices()});}
+      const next=geometryKey(p);
+      if(next!==key){build(p);key=next;if(mesh)p.report({key:next,vertices:mesh.getTotalVertices(),indices:mesh.getTotalIndices()});}
       material.wireframe=p.wireframe;
       material.disableLighting=p.wireframe;
       material.emissiveColor=p.wireframe?wireColor:Color3.Black();

@@ -242,7 +242,16 @@ function geometryVariants(data){
   'const geometryActions:Record<string,()=>void>={"qa-16":()=>rebuild(2,16),"qa-32":()=>rebuild(2,32),"qa-small":()=>rebuild(1,16),"qa-large":()=>rebuild(3,16)};',
   'Object.assign(window,{__qaGeometry:()=>({size,detail,meshes:scene.meshes.map(m=>({name:m.name,vertices:m.getTotalVertices(),indices:m.getTotalIndices(),triangles:m.getTotalIndices()/3})),material:world.material.name})});'
  ].join('\n'),[['16','Detail 16'],['32','Detail 32'],['small','Size 1, detail 16'],['large','Size 3, detail 16']]);
- return [quad,station,detail];
+ const plane=exercise('geometry-plane','MeshBuilder, Color3',[
+  'world.mesh.dispose();',
+  'const plane=MeshBuilder.CreatePlane("plane",{size:2},scene);plane.material=world.material;',
+  'const material=world.material;material.backFaceCulling=false;material.disableLighting=true;material.emissiveColor=new Color3(.3,.8,.6);',
+  'function view(alpha:number){world.camera.inertialAlphaOffset=0;world.camera.inertialBetaOffset=0;world.camera.inertialRadiusOffset=0;world.camera.alpha=alpha;world.camera.beta=Math.PI/2;world.camera.radius=5;}',
+  'view(-Math.PI/2);',
+  'const geometryActions:Record<string,()=>void>={"qa-front":()=>view(-Math.PI/2),"qa-edge":()=>view(0),"qa-back":()=>view(Math.PI/2)};',
+  'Object.assign(window,{__qaGeometry:()=>({vertices:plane.getTotalVertices(),indices:plane.getTotalIndices(),culling:material.backFaceCulling})});'
+ ].join('\n'),[['front','Initial face'],['edge','Edge view'],['back','Opposite face']]);
+ return [quad,station,detail,plane];
 }
 
 module.exports={variants,substitute,engineSceneVariants,mathematicsVariants,geometryVariants};

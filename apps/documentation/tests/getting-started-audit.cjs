@@ -219,6 +219,24 @@ async function main(){
        row.station={side:await check()};close(state.orbit[1],Math.PI/2);
        await click('above');row.station.oblique=await check();
        close((await read()).orbit[1],Math.PI/3);await capture('oblique');
+      }else if(c.id==='geometry-plane'){
+       const check=async()=>{
+        const s=await read();assert.equal(s.meshes.length,1);const plane=s.meshes[0];
+        assert.equal(plane.name,'plane');vector(plane.local,[2,2,0]);vector(plane.world,[2,2,0]);vector(plane.position,[0,0,0]);
+        assert.deepEqual(await geometry(),{vertices:4,indices:6,culling:false});return s.orbit;
+       };
+       await waitFrames();const initial=await capture('front');
+       assert.ok(initial.foreground>100);const front=await check();close(front[0],-Math.PI/2);
+       await drag(page,canvas);
+       await page.waitForFunction(before=>{const current=window.__qaReadScene().orbit;return Math.abs(current[0]-before[0])+Math.abs(current[1]-before[1])>.01;},front);
+       await waitFrames();const orbit=await check();await capture('dragged');
+       await click('edge');const edge=await check();close(edge[0],0);
+       const edgeFrame=await capture('edge');assert.ok(edgeFrame.foreground<initial.foreground*.1,'Plane must be nearly invisible edge-on');
+       await click('back');const back=await check();close(back[0],Math.PI/2);
+       const backFrame=await capture('back');assert.ok(Math.abs(backFrame.foreground-initial.foreground)<initial.foreground*.1,'Both sides should render with culling disabled');
+       await click('front');const restored=await check();vector(restored,front);const restoredFrame=await capture('restored');
+       assert.ok(Math.abs(restoredFrame.foreground-initial.foreground)<initial.foreground*.1);
+       row.plane={front,orbit,edge,back,restored,coverage:[initial.foreground,edgeFrame.foreground,backFrame.foreground,restoredFrame.foreground]};
       }else{
        row.detail=[];
        for(const [size,detail,action] of [[2,4,null],[2,16,'16'],[2,32,'32'],[1,16,'small'],[3,16,'large']]){
