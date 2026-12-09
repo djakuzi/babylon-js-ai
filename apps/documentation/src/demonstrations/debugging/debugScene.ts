@@ -4,7 +4,7 @@ import {depthRange,type Values,type DepthState} from '../../generated/labs/debug
 export type Snapshot=Values&{meshes:number;vertices:number;indices:number;visible:boolean;visibility:number;worldPosition:number[];worldPivot:number[];camera:string;material:string;far:number;depthMin:number;depthMax:number;depthState:DepthState};
 export type Stats={count:number;fps:number;meshes:number;vertices:number;indices:number;active:number};
 export type Parameters={values:Values;count:number;report:(s:Snapshot)=>void;metrics:(s:Stats)=>void};
-export const createDebugScene:SceneFactory<Parameters>=(engine)=>{
+export const createDebugScene:SceneFactory<Parameters>=(engine,canvas)=>{
  const scene=new Scene(engine);
  try{
   scene.clearColor=new Color4(.055,.09,.13,1);
@@ -18,13 +18,23 @@ export const createDebugScene:SceneFactory<Parameters>=(engine)=>{
   const ground=MeshBuilder.CreateGround('floor',{width:18,height:20},scene);
   const floor=new StandardMaterial('floor-material',scene);floor.diffuseColor=new Color3(.19,.27,.34);ground.material=floor;
   const extras:ReturnType<typeof MeshBuilder.CreateBox>[]=[];
+  const auditing=canvas.ownerDocument.documentElement.dataset.labAudit==='true';
+  let extraBuilds=0,extraDisposals=0;
+  const base=[box,beacon,ground],baseGeometry=base.map(m=>m.geometry),baseMaterials=base.map(m=>m.material);
   let lastCount=-1,lastReport=0;
   let callback:Parameters['metrics']|undefined;
   scene.onAfterRenderObservable.add(()=>{
     const now=performance.now();if(now-lastReport<500)return;lastReport=now;
     callback?.({count:lastCount,fps:engine.getFps(),meshes:scene.meshes.length,vertices:scene.meshes.reduce((n,m)=>n+m.getTotalVertices(),0),indices:scene.meshes.reduce((n,m)=>n+m.getTotalIndices(),0),active:scene.getActiveMeshes().length});
   });
-  return {scene,update(p){
+  function auditSnapshot(){
+    return {count:lastCount,meshes:scene.meshes.length,vertices:scene.meshes.reduce((n,m)=>n+m.getTotalVertices(),0),indices:scene.meshes.reduce((n,m)=>n+m.getTotalIndices(),0),
+      base:base.map(m=>({id:m.uniqueId,name:m.name,vertices:m.getTotalVertices(),indices:m.getTotalIndices()})),
+      baseIdentities:base.every((m,i)=>scene.meshes.includes(m)&&m.geometry===baseGeometry[i]&&m.material===baseMaterials[i]),
+      extraIds:extras.map(m=>m.uniqueId),extraBuilds,extraDisposals,
+      extrasValid:extras.every(m=>scene.meshes.includes(m)&&m.material===mat&&m.getTotalVertices()===24&&m.getTotalIndices()===36)};
+  }
+  return {scene,auditSnapshot,update(p){
     callback=p.metrics;
     const v=p.values;
     box.setEnabled(v.enabled);mat.alpha=v.alpha;camera.minZ=v.near;box.position.set(0,v.y,0);box.scaling.setAll(v.scale);box.rotation.y=v.angle;
@@ -33,6 +43,7 @@ export const createDebugScene:SceneFactory<Parameters>=(engine)=>{
       for(let i=0;i<p.count;i++){
         const m=MeshBuilder.CreateBox('sample-'+i,{size:.25},scene);
         m.position.set((i%20-9.5)*.4,.125,1+Math.floor(i/20)*.4);m.material=mat;extras.push(m);
+        if(auditing){extraBuilds++;m.onDisposeObservable.add(()=>{extraDisposals++;});}
       }
       lastCount=p.count;
     }

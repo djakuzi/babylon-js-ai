@@ -4,7 +4,7 @@ slug: /project/workflow/foundation-laboratory-acceptance
 
 # F07 — журнал индивидуальной приёмки лабораторий
 
-Текущая окончательная приёмка F07: 12/25. Не смешивать с F05 (уроки), F06 (визуальные места) или общим smoke test. Изменения статуса только после доказательств.
+Текущая окончательная приёмка F07: 16/25. Не смешивать с F05 (уроки), F06 (визуальные места) или общим smoke test. Изменения статуса только после доказательств.
 
 ## Метод и границы
 
@@ -27,19 +27,19 @@ CI [№282](https://github.com/djakuzi/babylon-js-ai/actions/runs/48344293854), 
 | vector | Vector Laboratory | GPU | ОК | ОК |
 | handedness | Handedness Explorer | модель | ОК | ОК |
 | angles | Angle Lab | модель | ОК | ОК |
-| geometry | Geometry Explorer | GPU | ОК | Ч |
+| geometry | Geometry Explorer | GPU | ОК | ОК |
 | indices | Index Lab | модель | ОК | ОК |
-| transform | Transform Studio | GPU | ОК | Ч |
-| space | Space Explorer | GPU | ОК | Ч |
-| pivot | Pivot Lab | GPU | ОК | Ч |
+| transform | Transform Studio | GPU | ОК | ОК |
+| space | Space Explorer | GPU | ОК | ОК |
+| pivot | Pivot Lab | GPU | ОК | ОК |
 | composition | Composition Lab | модель | ОК | ОК |
 | camera-projection | Camera Simulator | GPU | ОК | Ч |
 | camera-navigation | Camera Navigation Lab | GPU | ОК | Ч |
 | light | Light Studio | GPU | ОК | Ч |
 | material | Material Studio | GPU | ОК | Ч |
 | alpha | Alpha Blend Lab | модель | ОК | ОК |
-| broken-scene | Broken Scene | GPU | ОК | НП |
-| metrics | Metrics Lab | GPU | ОК | НП |
+| broken-scene | Broken Scene | GPU | ОК | Ч |
+| metrics | Metrics Lab | GPU | ОК | Ч |
 | relay | Relay Workshop | GPU | ОК | НП |
 | outpost | Lunar Outpost Reference | GPU | ОК | НП |
 | rubric | ProjectRubric | модель | ОК | НП |
@@ -166,3 +166,14 @@ V045 directional azimuth±90/180, V046 matching sky/ground removes directional c
 V053 alpha0/.5/1 and opaque light-off distinct (stripes visible through alpha, not through black opaque mesh), V054 HEX/RGB and background, V055 colored light channel multiplication, V056 independent red emissive with black box/no key vs shared emissive, V057 material sharing and restoring independent reference, V058/V059 power4/32/128 and no specular, V060 solid/wireframe with persistent emissive contrast and sharing. At mobile cube edges small, wireframe thin but visibly distinct; long controls, no new major visual defect. Explicit local shader analogies, not exact final GPU RGB or physical glass. Need actual refs and properties beyond generated text. New completed-frame snapshot observes Mesh/Geometry identity, registered materials, sphere/box material IDs, reference settings, actual surface diffuse/specular/emissive/alpha/power/wireframe, key and background, immutable world. 14 representative alpha-route states prove alpha0 mesh remains registered/enabled, shared material reassigns without geometry rebuild, independent reference remains unchanged, specular/emissive and shared wireframe, active resize and reset. Other focus initial presets remain covered by earlier four-mode visuals. Keep partial pending execution.
 
 F07 12/25; F05 69/72 unchanged. CI №292 verify in_progress and №293 pending at initial check. Added CJS runtime checks (13+14 states ×2 modes), syntax checked only; TypeScript/browser results not yet available. New light/material snapshots only emitted when existing audit opt-in is active and after completed frames; no raw objects or network telemetry. No actual new render test result claimed. F06/F08/F09 open.
+
+
+## F07 — actual №292 acceptance and Debugging resource gates
+
+[CI №292](https://github.com/djakuzi/babylon-js-ai/actions/runs/48370258148), SHA 413c79ef235c14ad20ee0457b2357761133a152b; verify/routes/laboratories and all four visuals completed successfully, browser still in_progress when checked. Downloaded actual [lab artifact 16317277544](https://github.com/djakuzi/babylon-js-ai/actions/runs/48370258148/artifacts/16317277544), labs-identity.json same SHA, Chromium145.0.7632.6 Node22.23.5, 50 rows, zero failed/errors. Reviewed 68 new PNGs from this artifact: geometry30, transform22, space8, pivot8, contact sheets. Scene factories unchanged at 7fac0e896ca586d367775156a7aa20f460c27056: geometry a02f4b50bf34612f5579e8a481ddacd3f09ac2a2, transform 2b79e8a4d7178ca0623ea4bdb63bd19b96e3c6a1, space c31c67799a39c9bb459a9f3422412ee6d1df3416. SceneCanvas changed by opt-in frame sampling for cameras, not normal runtime. Newest full CI not claimed passed.
+
+- Geometry Explorer: 13 states each viewport. Actual sphere4 91/432, sphere16 703/3888, sphere32 2415/13872, sphere size1 same counts; cylinder4 22/48, cylinder16 70/192 at sizes1 and3, box24/36, plane4/6; default231/1200. Wire/normals retain IDs, rebuild/guide counts19/18/18 at reset (includes intermediate UI updates). Actual guide shafts and tips, local bounds, material and geometry identities, resize454×341→340×341 and330×248→247×248 restored, two releases per mode 1/1 loops0. Reviewed 30 PNGs, box size3 with normals partly cropped at bottom in both modes, cylinder1 and sphere1 small, dense wireframe expected. Camera controls allow adjustment; normal initial/repaired frame readable, extreme state crop not a mathematical defect. Accepted with noted polish limitation.
+- Transform Studio: 9 states ×2. Position2,1,-1 gives marker(2.58,1.72,-.76), yaw90 gives(2.24,1.72,-1.58); nonuniform scale2,.5,1 then yaw90 marker(.24,.36,-1.16), actual world min(-.45,-.3,-1.6) max(.45,.3,1.6), same local box24/36; refs unchanged, axes/wire toggles, reset. Buffer652×489→489×489 and330×248→247×248 restored. 22 PNGs, small half-size and dim wire visible with orange marker, two actual releases each mode. Accepted.
+- Space Explorer: nondefault Local yaw90 distance2 actual center(0;0;-2), retained at resized/restored buffer, reset origin. Pivot Lab: edge yaw90 center(-1;0;-1) pivot(-1;0;0), same before/after resize, reset both origin. Each 8 PNGs, gold pivot visible, edge-on silhouette intentionally narrow; prior world/local/hinge visual and numeric states retained. Both buffers454×341→340×341 and330×248→247×248, four release snapshots per lab. Accepted.
+
+Broken Scene and Metrics Lab: actual №292 rows both modes success, 8 generic releases 1/1 loops0, no errors. User-facing sources BrokenScene e2b0b570728b88a00ee6c417a81290bd440a82f2, MetricsLab 042df89b36584db93fc3738267f7cc4cd4f867cb, debugScene 20fff1417600a0ff9f0d6e4b3f620f4b37138944 before new instrumentation unchanged. Existing individually reviewed V061–V066 and independent QA №278/282 referenced in F05 ledger: all six diagnostic faults, actual depth and repair, journal/readability fixes CUR-054/055, 12 laboratory measurement series, baseline 3 Mesh/2443 vertices/13914 indices, 103 and203 with delta2400/3600 and4800/7200. F07 still requires active resize and per-load disposal evidence rather than generic cleanup alone. Added debugging-lab-audit.cjs: all six actual broken/repaired pairs, failed/accepted semantic check, independent view depth calculation from fixed camera and transformed box, resize while near-clipped and reset. Metrics adds opt-in actual extra Mesh construction/disposal observers and base references, 0→100→200→200 repeated→0, true resize, count/geometry and journal rows, repeat replaces row, reset preserves journal, explicit clear. Expected per-extra counters require builds-disposals=count; intermediate slider updates may coalesce so no fabricated exact total. Scene audit snapshot contains only numeric data, not raw objects; observer counters enabled only with audit flag. CJS syntax checked, no new TypeScript/browser confirmation. No claim measured memory or GPU timing. F07 16/25, 9 remain. F05 69/72; №293 and №294 not yet completed. 

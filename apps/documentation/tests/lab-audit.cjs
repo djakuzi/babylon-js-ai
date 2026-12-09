@@ -7,6 +7,7 @@ const {auditVectorModes}=require('./vector-lab-audit.cjs');
 const {auditGeometryRuntime,auditTransformRuntime,auditSpacePivotResize}=require('./geometry-transform-lab-audit.cjs');
 const {auditProjection,auditNavigation}=require('./camera-lab-audit.cjs');
 const {auditLightRuntime,auditMaterialRuntime}=require('./light-material-lab-audit.cjs');
+const {auditBrokenScene,auditMetrics}=require('./debugging-lab-audit.cjs');
 // One representative route for every demonstration component; SpacePivotLab has two modes.
 const demos=[
  ['raster','beginner-introduction-graphics','Лаборатория растеризации',false],
@@ -244,6 +245,8 @@ async function auditLabs(browser,address,output){
       if(id==='camera-navigation')row.cameraNavigationRuntime=await auditNavigation({lab,canvas,id:initialRuntime.id,output,mode:mode.name,positionCanvas});
       if(id==='light')row.lightRuntime=await auditLightRuntime({lab,canvas,id:initialRuntime.id,output,mode:mode.name,positionCanvas});
       if(id==='material')row.materialRuntime=await auditMaterialRuntime({lab,canvas,id:initialRuntime.id,output,mode:mode.name,positionCanvas});
+      if(id==='broken-scene')row.brokenRuntime=await auditBrokenScene({lab,canvas,id:initialRuntime.id,output,mode:mode.name,positionCanvas});
+      if(id==='metrics')row.metricsRuntime=await auditMetrics({lab,canvas,id:initialRuntime.id,output,mode:mode.name,positionCanvas});
       if(manual)row.manualEvidence=await resourceAudit.auditManualFrames({lab,canvas,id:initialRuntime.id,output,mode:mode.name,positionCanvas});
       // Reset must not replace the live Canvas or silently stop the experiment.
       assert.equal(await canvas.evaluate(node=>node===window.__qaPreviousLabCanvas),true);
@@ -333,5 +336,7 @@ async function auditLabs(browser,address,output){
  assert.equal(report.filter(r=>r.cameraNavigationRuntime?.states.length===13).length,2,'Expected real pointer/wheel/keyboard, detached controls and reset in both modes');
  assert.equal(report.filter(r=>r.lightRuntime?.states.length===13).length,2,'Expected actual four light types, guide geometry, resize and reset');
  assert.equal(report.filter(r=>r.materialRuntime?.states.length===14).length,2,'Expected actual material references/properties and resize/reset');
+ assert.equal(report.filter(r=>r.brokenRuntime?.states.length===6).length,2,'Expected all six fault/repair pairs, actual depth and resize');
+ assert.equal(report.filter(r=>r.metricsRuntime?.states.length===5).length,2,'Expected actual load ownership, journal, resize and reset');
 }
 module.exports={auditLabs};
