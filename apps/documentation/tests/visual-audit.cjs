@@ -167,9 +167,32 @@ async function captureVariants(lab,item,capture){
   await page.reload({waitUntil:'load'});
   await status.filter({hasText:'0/100. Требуется доработка.'}).waitFor();
  }else if(item.id==='BEG-V026'){
-  const checks=lab.getByRole('checkbox');assert.equal(await checks.count(),2);
-  await checks.nth(1).check();await capture('reverse-winding');
-  await checks.nth(0).uncheck();await capture('single-triangle');
+  const second=lab.getByRole('checkbox',{name:'Добавить второй треугольник',exact:true});
+  const reverse=lab.getByRole('checkbox',{name:'Обратить порядок индексов',exact:true});
+  const diagram=lab.getByRole('img'),code=lab.locator('pre code');
+  const points=[[80,145],[200,145],[200,25],[80,25]];
+  async function check(indices,reversed){
+   const count=indices.length/3;
+   assert.equal(await diagram.locator('circle').count(),4);
+   assert.equal(await diagram.locator('polygon[stroke]').count(),count);
+   const lines=await diagram.locator('line').evaluateAll(nodes=>nodes.map(n=>['x1','y1','x2','y2'].map(key=>Number(n.getAttribute(key)))));
+   assert.equal(lines.length,indices.length);
+   for(let i=0;i<lines.length;i++){
+    const start=points[indices[i]],end=points[indices[i-i%3+(i+1)%3]];
+    const [x,y,tx,ty]=lines[i],dx=end[0]-start[0],dy=end[1]-start[1],ax=tx-x,ay=ty-y;
+    assert.ok(ax*dx+ay*dy>0,'Arrow points against index order');
+    assert.ok(Math.abs(ax*dy-ay*dx)<1e-6,'Arrow must be parallel to its indexed edge');
+   }
+   assert.ok((await code.innerText()).includes('const indices = ['+indices.join(', ')+'];'));
+   await lab.getByRole('status').filter({hasText:'4 позиции · '+indices.length+' индексов · '+count+' треугольника. Порядок обхода: '+(reversed?'обратный':'исходный')+'.'}).waitFor();
+  }
+  await check([0,1,2,0,2,3],false);
+  await reverse.check();await check([0,2,1,0,3,2],true);await capture('reverse-winding');
+  await second.uncheck();await check([0,2,1],true);await capture('single-reverse');
+  await reverse.uncheck();await check([0,1,2],false);await capture('single-triangle');
+  await lab.getByRole('button',{name:'Сброс',exact:true}).click();
+  assert.equal(await second.isChecked(),true);assert.equal(await reverse.isChecked(),false);
+  await check([0,1,2,0,2,3],false);await capture('reset');
  }
 }
 async function auditVisuals(browser,address,output){
@@ -294,7 +317,7 @@ async function auditVisuals(browser,address,output){
       // Long static sections can contain the sticky navbar in an element screenshot.
       // Keep a genuine viewport image with the navbar, then capture the full section
       // at document scroll origin. No CSS override and no hidden navigation.
-      const staticEvidence=fixedDiagram||['BEG-V006','BEG-V009','BEG-V010','BEG-V012','BEG-V013','BEG-V014','BEG-V015','BEG-V016','BEG-V019','BEG-V020','BEG-V021'].includes(item.id)||(mode.name.startsWith('mobile')&&['BEG-V001','BEG-V004','BEG-V011','BEG-V016','BEG-V026','BEG-V028','BEG-V052','BEG-V074'].includes(item.id));
+      const staticEvidence=fixedDiagram||['BEG-V006','BEG-V009','BEG-V010','BEG-V012','BEG-V013','BEG-V014','BEG-V015','BEG-V016','BEG-V019','BEG-V020','BEG-V021','BEG-V022','BEG-V023','BEG-V024','BEG-V025','BEG-V026','BEG-V027'].includes(item.id)||(mode.name.startsWith('mobile')&&['BEG-V001','BEG-V004','BEG-V011','BEG-V016','BEG-V026','BEG-V028','BEG-V052','BEG-V074'].includes(item.id));
       if(staticEvidence){
        await lab.evaluate(el=>{
         const nav=document.querySelector('.navbar');
@@ -453,13 +476,83 @@ async function auditVisuals(browser,address,output){
        await lab.getByRole('status').filter({hasText:'Параметры совпали.'}).waitFor();
        await settle();await capture('target');
       }
-      if(item.id==='BEG-V027'){
+      if(['BEG-V022','BEG-V023','BEG-V024','BEG-V025','BEG-V027'].includes(item.id)){
        const wire=lab.getByRole('checkbox',{name:'Wireframe',exact:true});
-       await wire.uncheck();await capture('solid-box');
-       await wire.check();await capture('wireframe-box');
-      }else if(item.id==='BEG-V024'){
-       await lab.getByRole('button',{name:'Sphere',exact:true}).click();
-       await capture('sphere-normals');
+       const normals=lab.getByRole('checkbox',{name:'Вершинные нормали',exact:true});
+       const detail=lab.getByRole('slider',{name:'Детализация',exact:true});
+       const size=lab.getByRole('slider',{name:'Размер примитива',exact:true});
+       const stats=lab.locator('.academy-stat-grid strong'),code=lab.locator('.lab-code pre code');
+       const select=async name=>{const button=lab.getByRole('button',{name,exact:true});await button.click();assert.equal(await button.getAttribute('aria-pressed'),'true');};
+       const readStats=async()=>{const v=(await stats.allTextContents()).map(Number);assert.equal(v.length,3);assert.ok(v.every(n=>Number.isInteger(n)&&n>0));assert.equal(v[1],v[2]*3);return v;};
+       const waitStats=async({expected=null,changed=null}={})=>{
+        await canvas.scrollIntoViewIfNeeded();
+        await page.waitForFunction(({expected,changed})=>{
+         const values=Array.from(document.querySelectorAll('.academy-lab[aria-label="Geometry Explorer"] .academy-stat-grid strong'),el=>Number(el.textContent));
+         return values.length===3&&values.every(n=>Number.isInteger(n)&&n>0)&&(!expected||values.every((n,i)=>n===expected[i]))&&(!changed||values.some((n,i)=>n!==changed[i]));
+        },{expected,changed});
+        return readStats();
+       };
+       row.geometryEvidence=[];
+       const record=async(name,options={})=>{
+        const values=await waitStats(options);
+        const shape=await lab.getByRole('group',{name:'Примитив',exact:true}).locator('button[aria-pressed="true"]').innerText();
+        const d=Number(await detail.inputValue()),s=Number(await size.inputValue()),w=await wire.isChecked(),n=await normals.isChecked();
+        const calls={Box:'CreateBox("object", { size: '+s+' }, scene)',Sphere:'CreateSphere("object", { diameter: '+s+', segments: '+d+' }, scene)',Cylinder:'CreateCylinder("object", { height: '+s+', diameter: '+s+', tessellation: '+d+' }, scene)',Plane:'CreatePlane("object", { size: '+s+' }, scene)'};
+        const fragment=await code.innerText();
+        assert.ok(fragment.includes(calls[shape]));assert.ok(fragment.includes('material.wireframe = '+w+';'));
+        assert.equal(await detail.isDisabled(),shape==='Box'||shape==='Plane');
+        await settle();await capture(name);
+        assert.deepEqual(await readStats(),values);
+        row.geometryEvidence.push({name,shape,size:s,detail:d,wireframe:w,normals:n,vertices:values[0],indices:values[1],triangles:values[2],code:fragment});
+        return values;
+       };
+       const initial=await waitStats();
+       if(item.id==='BEG-V022'||item.id==='BEG-V027'){
+        assert.deepEqual(initial,[24,36,12]);
+        await wire.uncheck();await record('solid-box',{expected:initial});
+        await wire.check();await record('wireframe-box',{expected:initial});
+        await select('Sphere');const sphere=await record('wireframe-sphere',{changed:initial});
+        await setSlider('Детализация',4);const low=await record('low-detail-sphere',{changed:sphere});
+        assert.ok(low[0]<sphere[0]&&low[1]<sphere[1]);
+       }else if(item.id==='BEG-V024'){
+        assert.deepEqual(initial,[24,36,12]);assert.equal(await normals.isChecked(),true);
+        await normals.uncheck();await record('box-normals-off',{expected:initial});
+        await normals.check();await record('box-normals-on',{expected:initial});
+        await select('Sphere');const sphere=await record('sphere-normals',{changed:initial});
+        await setSlider('Детализация',4);const low=await record('sphere-low-normals',{changed:sphere});
+        assert.ok(low[0]<sphere[0]&&low[1]<sphere[1]);
+        await wire.check();await record('sphere-low-wireframe',{expected:low});
+       }else if(item.id==='BEG-V025'){
+        await select('Box');const box=await record('box',{expected:[24,36,12]});
+        await select('Sphere');const sphere=await record('sphere',{changed:box});
+        await select('Cylinder');await record('cylinder',{changed:sphere});
+        await select('Plane');const plane=await record('plane',{expected:[4,6,2]});
+        await wire.check();await record('plane-wireframe',{expected:plane});
+       }else{
+        let previous=initial;
+        for(const shape of ['Sphere','Cylinder']){
+         await select(shape);
+         await setSlider('Размер примитива',2);
+         let low,mid,high;
+         for(const d of [4,16,32]){
+          await setSlider('Детализация',d);
+          const values=await record(shape.toLowerCase()+'-detail-'+d,{changed:previous});previous=values;
+          if(d===4)low=values;if(d===16)mid=values;if(d===32)high=values;
+         }
+         assert.ok(mid[0]>low[0]&&mid[1]>low[1]&&high[0]>mid[0]&&high[1]>mid[1]);
+         await setSlider('Детализация',16);await waitStats({expected:mid});
+         for(const s of [1,3]){
+          await setSlider('Размер примитива',s);await record(shape.toLowerCase()+'-size-'+s,{expected:mid});
+         }
+         previous=mid;
+        }
+       }
+       await lab.getByRole('button',{name:'Сброс',exact:true}).click();
+       assert.equal(Number(await size.inputValue()),2);assert.equal(Number(await detail.inputValue()),8);
+       assert.equal(await wire.isChecked(),item.id==='BEG-V027');assert.equal(await normals.isChecked(),item.id==='BEG-V024');
+       const defaultShape=['BEG-V022','BEG-V024','BEG-V027'].includes(item.id)?'Box':'Sphere';
+       assert.equal(await lab.getByRole('button',{name:defaultShape,exact:true}).getAttribute('aria-pressed'),'true');
+       await record('reset',{expected:initial});
       }
       if(item.id==='BEG-V038'){
        const orange=lab.locator('.academy-stat-grid > div').filter({hasText:'Оранжевый куб:'});
