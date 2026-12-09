@@ -11,7 +11,7 @@ const source=path.resolve(__dirname,'../../../examples/first-scene');
 const output=path.resolve(process.env.QA_DIR||'test-results/qa');
 const artifact=path.resolve(process.env.STANDALONE_DIR||'.');
 
-const {variants,substitute,engineSceneVariants,mathematicsVariants,geometryVariants,transformationVariants,cameraProjectionVariants,cameraBoundsVariants,cameraViewVariants,cameraInputVariants,pointLightVariants,surfaceLightVariants,spotLightVariants,materialOwnershipVariants,materialColorVariants}=require('./getting-started-fixtures.cjs');
+const {variants,substitute,engineSceneVariants,mathematicsVariants,geometryVariants,transformationVariants,cameraProjectionVariants,cameraBoundsVariants,cameraViewVariants,cameraInputVariants,pointLightVariants,surfaceLightVariants,spotLightVariants,materialOwnershipVariants,materialColorVariants,materialOpticsVariants}=require('./getting-started-fixtures.cjs');
 async function prepare(root,data){
  await fs.writeFile(path.join(root,'package.json'),data.packageJson);
  await fs.symlink(path.join(source,'node_modules'),path.join(root,'node_modules'),'dir');
@@ -59,7 +59,7 @@ async function main(){
  const identity=JSON.parse(await fs.readFile(path.join(artifact,'release-info.json'),'utf8'));
  if(process.env.GITHUB_SHA)assert.equal(identity.sha,process.env.GITHUB_SHA);
  const data=await variants(),root=await fs.mkdtemp(path.join(os.tmpdir(),'academy-getting-started-'));
- data.cases.push(...engineSceneVariants(data),...mathematicsVariants(data),...geometryVariants(data),...transformationVariants(data),...cameraProjectionVariants(data),...cameraBoundsVariants(data),...cameraViewVariants(data),...cameraInputVariants(data),...pointLightVariants(data),...surfaceLightVariants(data),...spotLightVariants(data),...materialOwnershipVariants(data),...materialColorVariants(data));
+ data.cases.push(...engineSceneVariants(data),...mathematicsVariants(data),...geometryVariants(data),...transformationVariants(data),...cameraProjectionVariants(data),...cameraBoundsVariants(data),...cameraViewVariants(data),...cameraInputVariants(data),...pointLightVariants(data),...surfaceLightVariants(data),...spotLightVariants(data),...materialOwnershipVariants(data),...materialColorVariants(data),...materialOpticsVariants(data));
  const report={sha:identity.sha,node:process.version,npm:execFileSync('npm',['--version'],{encoding:'utf8'}).trim(),cases:[]};
  let browser,server,previewServer;
  try{
@@ -187,6 +187,75 @@ async function main(){
         await click(button);const actual=(await math()).rotation;close(actual,expected);row.angles.push({button,actual});await capture('angle-'+row.angles.length);
        }
       }
+     }else if(c.id==='materials-specular'||c.id==='materials-alpha'){
+      const alpha=c.id==='materials-alpha',readOptics=()=>page.evaluate(()=>window.__qaOptics()),initial=await readOptics();
+      const waitFrames=async()=>{const f=(await read()).frames;await page.waitForFunction(f=>window.__qaReadScene().frames>=f+5,f);};
+      row.opticsEvidence=[];
+      const record=async(name,action)=>{
+       if(action)await page.locator('#qa-'+action).click();await waitFrames();
+       const m=await readOptics(),s=await read();assert.equal(m.meshes,2);assert.equal(m.lights,alpha?0:1);
+       assert.equal(s.meshes.length,2);assert.ok(s.meshes.every(mesh=>mesh.enabled));
+       if(alpha){for(let i=0;i<2;i++){const mesh=s.meshes[i],original=state.meshes[i];vector(mesh.local,original.local);vector(mesh.world,original.world);vector(mesh.position.slice(0,2),original.position.slice(0,2));vector(mesh.rotation,original.rotation);assert.equal(mesh.material,original.material);}}
+       else assert.deepEqual(s.meshes,state.meshes);
+       const file=c.id+'-'+name+'.png',png=await canvas.screenshot({path:path.join(output,file)});
+       const result={name,state:m,file};
+       row.files.push({file});row.opticsEvidence.push(result);
+       return {m,png,result};
+      };
+      if(alpha){
+       const samplePatches=async image=>page.evaluate(async data=>{
+        const img=new Image();img.src='data:image/png;base64,'+data;await img.decode();
+        const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const ctx=c.getContext('2d');ctx.drawImage(img,0,0);
+        const median=(x,y)=>{const bytes=ctx.getImageData(x-3,y-3,7,7).data;const channels=[[],[],[]];for(let i=0;i<bytes.length;i+=4)for(let k=0;k<3;k++)channels[k].push(bytes[i+k]);return channels.map(c=>c.sort((a,b)=>a-b)[24]);};
+        return {overlap:median(Math.round(img.width/2),Math.round(img.height/2)),orange:median(Math.round(img.width/2-img.height/4),Math.round(img.height/2)),blue:median(Math.round(img.width/2+img.height/4),Math.round(img.height/2)),background:median(10,10)};
+       },image.toString('base64'));
+       const states=[];
+       for(const [name,action,orangeZ,blueZ,orangeAlpha,blueAlpha] of [['orange-front',null,4,6,.5,.5],['blue-front','swap',6,4,.5,.5],['opaque-behind','opaque',6,4,1,.5],['opaque-front','swap',4,6,1,.5],['zero','zero',4,6,0,0],['restored','half',4,6,.5,.5]]){
+        const shot=await record(name,action),m=shot.m;
+        vector(m.position,[0,0,0]);vector(m.forward,[0,0,1]);vector(m.view,initial.view);vector(m.background,[30/255,30/255,30/255,1]);close(m.ortho[2],-2);close(m.ortho[3],2);assert.ok(m.ortho[1]-m.ortho[0]>=4);
+        vector(m.planes[0].position,[-.5,0,orangeZ]);vector(m.planes[1].position,[.5,0,blueZ]);
+        assert.ok(m.planes.every(plane=>plane.registered&&plane.enabled&&plane.group===0));
+        vector(m.materials[0].color,[240/255,110/255,60/255]);vector(m.materials[1].color,[40/255,110/255,210/255]);
+        close(m.materials[0].alpha,orangeAlpha);close(m.materials[1].alpha,blueAlpha);
+        for(const [i,mat] of m.materials.entries()){assert.equal(mat.unlit,true);assert.equal(mat.specularOverAlpha,false);assert.equal(mat.backFaceCulling,false);vector(mat.specular,[0,0,0]);assert.equal(mat.alphaMode,initial.materials[i].alphaMode);}
+        const pixels=await samplePatches(shot.png);shot.result.pixels=pixels;states.push(pixels);
+       }
+       const [front,back,opaqueBehind,opaqueFront,zero,restored]=states;
+       assert.ok(front.overlap[0]>back.overlap[0]+15&&back.overlap[2]>front.overlap[2]+15,'Transparent order changes overlap');
+       assert.deepEqual(front.orange,back.orange);assert.deepEqual(front.blue,back.blue);
+       assert.ok(opaqueBehind.overlap[2]>opaqueFront.overlap[2]+20,'Transparent front layer still contributes over opaque rear');
+       assert.deepEqual(opaqueFront.overlap,opaqueFront.orange);assert.ok(opaqueFront.orange[0]>opaqueFront.orange[2]);
+       for(const value of Object.values(zero))assert.deepEqual(value,zero.background);
+       assert.deepEqual(front,restored);
+       row.modelOverlap={orangeFront:[137.5,90,90],blueFront:[87.5,90,127.5]};
+      }else{
+       const shots={};
+       for(const [name,action,power,specular,angle] of [['narrow',null,64,1,-Math.PI/2],['wide','wide',8,1,-Math.PI/2],['narrow-restored','narrow',64,1,-Math.PI/2],['off','off',64,0,-Math.PI/2],['on','on',64,1,-Math.PI/2],['rotated','rotate',64,1,-Math.PI/2-.45],['view-restored','restore',64,1,-Math.PI/2]]){
+        const shot=await record(name,action),m=shot.m;vector(m.orbit,[angle,Math.PI/3,12]);vector(m.target,[0,1,0]);
+        if(name!=='rotated')vector(m.view,initial.view);else assert.notDeepEqual(m.view,initial.view);
+        vector(m.light.position,[0,4,-4]);vector(m.light.diffuse,[1,1,1]);vector(m.light.specular,[specular,specular,specular]);close(m.light.range,15);close(m.light.intensity,1);assert.equal(m.light.enabled,true);
+        for(const [i,mat] of m.materials.entries()){vector(mat.diffuse,[.25,.6,.55]);vector(mat.specular,i?[1,1,1]:[0,0,0]);vector(mat.emissive,[0,0,0]);close(mat.power,i?power:64);}
+        shots[name]=shot;
+       }
+       const difference=async shot=>page.evaluate(async({data,reference})=>{
+        const pixels=async encoded=>{const img=new Image();img.src='data:image/png;base64,'+encoded;await img.decode();const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const ctx=c.getContext('2d');ctx.drawImage(img,0,0);return {w:img.width,h:img.height,bytes:ctx.getImageData(0,0,img.width,img.height).data};};
+        const [a,b]=await Promise.all([pixels(data),pixels(reference)]);
+        if(a.w!==b.w||a.h!==b.h)throw Error('Mismatched screenshot dimensions');
+        const sides=[{count:0,sum:0,minX:a.w,maxX:-1,minY:a.h,maxY:-1},{count:0,sum:0,minX:a.w,maxX:-1,minY:a.h,maxY:-1}];
+        for(let y=0;y<a.h;y++)for(let x=0;x<a.w;x++){const i=4*(y*a.w+x),delta=Math.max(...[0,1,2].map(k=>Math.abs(a.bytes[i+k]-b.bytes[i+k])));if(delta<=12)continue;const s=sides[Number(x>=a.w/2)];s.count++;s.sum+=delta;s.minX=Math.min(s.minX,x);s.maxX=Math.max(s.maxX,x);s.minY=Math.min(s.minY,y);s.maxY=Math.max(s.maxY,y);}
+        return sides;
+       },{data:shot.png.toString('base64'),reference:shots.off.png.toString('base64')});
+       for(const name of ['narrow','wide','narrow-restored','off','on','view-restored'])shots[name].result.difference=await difference(shots[name]);
+       const narrow=shots.narrow.result.difference,wide=shots.wide.result.difference;
+       assert.equal(narrow[0].count,0);assert.equal(wide[0].count,0);
+       assert.ok(narrow[1].count>20&&wide[1].count>narrow[1].count*1.5,'Power 8 produces broader visible specular contribution than power 64');
+       assert.deepEqual(shots['narrow-restored'].result.difference,narrow);assert.deepEqual(shots.on.result.difference,narrow);assert.deepEqual(shots['view-restored'].result.difference,narrow);
+       assert.equal(shots.off.result.difference[1].count,0);
+      }
+      const lifecycle=()=>page.evaluate(()=>window.__qaOpticsLifecycle());
+      await page.locator('#qa-close').click();const closed=await lifecycle();assert.equal(closed.disposed,true);assert.equal(closed.sceneDisposals,1);assert.equal(closed.engineDisposals,1);assert.equal(closed.loops,0);
+      await page.locator(alpha?'#qa-swap':'#qa-wide').click();await page.locator('#qa-close').click();await page.waitForTimeout(300);
+      assert.deepEqual(await lifecycle(),closed);row.disposeEvidence={closed,after:await lifecycle()};
      }else if(['materials-color','materials-diffuse','materials-emissive'].includes(c.id)){
       const readColor=()=>page.evaluate(()=>window.__qaMaterialColor()),initial=await readColor();
       const waitFrames=async()=>{const f=(await read()).frames;await page.waitForFunction(f=>window.__qaReadScene().frames>=f+5,f);};
