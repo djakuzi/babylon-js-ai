@@ -50,7 +50,9 @@ async function auditReset(lab,id){
  }
  const checkbox=lab.locator('input[type=checkbox]:enabled').first();
  if(await checkbox.count())await checkbox.setChecked(!(await checkbox.isChecked()));
- const alternate=lab.locator('button[aria-pressed=false]:enabled').first();
+ // Fullscreen is a viewport preference, not a transformation parameter.
+ const toggleScope=id==='transform'?lab.getByRole('group',{name:'Тип трансформации',exact:true}):lab;
+ const alternate=toggleScope.locator('button[aria-pressed=false]:enabled').first();
  if(await alternate.count())await alternate.click();
  const changed=await controls(lab);
  assert.notDeepEqual(changed,before,'Experiment did not change: '+id);
@@ -63,8 +65,8 @@ async function auditReset(lab,id){
    await lab.evaluate(()=>new Promise(resolve=>requestAnimationFrame(resolve)));
   }
  }
- assert.ok(restored,'Reset did not restore original control state: '+id);
- assert.deepEqual(await controls(lab),before);
+ assert.deepEqual(await controls(lab),before,'Reset did not restore original control state: '+id);
+ assert.ok(restored,'Reset did not stabilize within the frame budget: '+id);
  return true;
 }
 module.exports={auditReset};
