@@ -37,7 +37,14 @@ function lockedManifest(lock,expected){
   if(!name)continue;
   if(pkg.link||typeof pkg.integrity!=='string'||!pkg.integrity.trim())throw Error('Missing registry integrity: '+name);
  }
- return {name:root.name||lock.name,version:root.version||lock.version,private:true,dependencies:root.dependencies||{},devDependencies:root.devDependencies||{}};
+ const manifest={name:root.name||lock.name,version:root.version||lock.version,private:true,dependencies:root.dependencies||{},devDependencies:root.devDependencies||{}};
+ // npm lock v3 does not retain the root overrides object. Preserve the exact
+ // canonical override policy when auditing a copied lock; do not re-resolve it.
+ if(expected?.overrides!==undefined){
+  if(!expected.overrides||typeof expected.overrides!=='object'||Array.isArray(expected.overrides))throw Error('Invalid manifest overrides');
+  manifest.overrides=expected.overrides;
+ }
+ return manifest;
 }
 // Maintainer advisory GHSA-p4f5-76q4-ffq7: registry feeds may lag.
 function knownViteFindings(lock){

@@ -25,3 +25,13 @@ test('known Vite advisory is independent of registry audit',()=>{
  assert.equal(knownViteFindings({packages:{'node_modules/other/node_modules/vite':{version:'7.2.2'}}}).length,1);
  assert.throws(()=>knownViteFindings({packages:{'node_modules/vite':{version:'7.3.8-beta.1'}}}));
 });
+
+
+test('canonical override policy survives isolated locked audit manifest',()=>{
+ const overrides={parent:{child:'2.1.2'},other:'0.8.3'};
+ const expected={dependencies:{lib:'1.2.3'},overrides};
+ assert.deepEqual(lockedManifest(lock(),expected).overrides,overrides);
+ assert.equal(lockedManifest(lock()).overrides,undefined);
+ for(const invalid of [null,[],true,'2.1.2'])assert.throws(()=>lockedManifest(lock(),{...expected,overrides:invalid}));
+ assert.throws(()=>lockedManifest(lock(),{...expected,dependencies:{lib:'2.0.0'}}));
+});

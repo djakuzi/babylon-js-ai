@@ -77,7 +77,7 @@ function closeEvidenceCollector(){
    req.on('end',()=>{try{const value=JSON.parse(body);if(received.has(token))throw Error('Duplicate pagehide evidence');received.set(token,value);res.statusCode=204;}catch{res.statusCode=400;}res.end();});
   });
  }};
- return {plugin,issue(){const token=randomUUID();tokens.add(token);return token;},async wait(token){
+ return {plugin,issue(){const token=randomUUID();tokens.add(token);return token;},read(token){return received.get(token);},async wait(token){
   for(let i=0;i<100;i++){if(received.has(token))return received.get(token);await new Promise(resolve=>setTimeout(resolve,100));}
   throw Error('No real tab-close pagehide evidence received');
  }};
@@ -99,13 +99,28 @@ async function auditArchitectureTabClose({browser,row,c,bg,output,sample,collect
   const before=await initial();assert.equal(before.disposed,false);assert.equal(before.sceneDisposals,0);assert.equal(before.engineDisposals,0);assert.equal(before.loops,1);
   await tab.locator('#qa-tall').click();await tab.waitForFunction(()=>Math.abs(window.__qaArchitecture().meshes.find(m=>m.name==='roof').position[1]-3.05)<1e-5);
   const tall=await initial();assert.equal(tall.disposed,false);assert.equal(tall.loops,1);
+  const storageKey='qa-architecture-close:'+token;
+  assert.equal(await tab.evaluate(key=>localStorage.getItem(key),storageKey),null,'No evidence may exist before actual close');
+  assert.equal(collector.read(token),undefined);
+  Object.assign(row.architecture.tabClose,{before,tall});
   // Close the live tab, without clicking the fixture's Dispose button.
   const closed=tab.waitForEvent('close',{timeout:15000});
   await tab.close({runBeforeUnload:true});await closed;
-  const evidence=await collector.wait(token);assert.ok(lifeOK(evidence));assert.equal(evidence.ownEvents,tall.ownEvents);assert.ok(evidence.completed>=tall.completed);
-  assert.deepEqual(errors,[]);Object.assign(row.architecture.tabClose,{before,tall,pagehide:evidence,closed:tab.isClosed()});
+  assert.equal(tab.isClosed(),true);row.architecture.tabClose.closed=true;
+  // A beacon is best-effort at tab destruction. Recover the same token-scoped
+  // post-disposal snapshot from same-origin storage, using the reopened tab.
+  // Neither path is written by the test or a synthetic pagehide dispatch.
   reopened=await cleanPage(context,viewport);const reopenErrors=observe(reopened);
   assert.equal((await reopened.goto(row.address,{waitUntil:'load'})).status(),200);
+  const storedRaw=await reopened.evaluate(key=>localStorage.getItem(key),storageKey);
+  const stored=storedRaw===null?null:JSON.parse(storedRaw);
+  const beacon=collector.read(token)??(stored===null?await collector.wait(token):null);
+  if(stored!==null&&beacon!==null)assert.deepEqual(stored,beacon,'Independent pagehide evidence transports disagree');
+  const evidence=stored??beacon;
+  assert.ok(lifeOK(evidence));assert.equal(evidence.ownEvents,tall.ownEvents);assert.ok(evidence.completed>=tall.completed);
+  assert.deepEqual(errors,[]);
+  Object.assign(row.architecture.tabClose,{pagehide:evidence,transport:{storage:stored!==null,beacon:beacon!==null}});
+  await reopened.evaluate(key=>localStorage.removeItem(key),storageKey);
   await reopened.waitForFunction(()=>window.__qaArchitectureLifecycle?.().completed>=5,undefined,{timeout:60000});
   const state=await reopened.evaluate(()=>window.__qaArchitecture());assert.equal(state.disposed,false);assert.equal(state.sceneDisposals,0);assert.equal(state.engineDisposals,0);assert.equal(state.loops,1);assert.deepEqual(state.meshes,before.meshes);
   const shot=await sample(reopened,reopened.locator('#renderCanvas'),c.id+'-actual-tab-reopened.png',bg);assert.ok(shot.foreground>50);row.files.push(shot);
