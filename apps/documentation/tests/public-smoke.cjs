@@ -1,0 +1,122 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs/promises');
+const path = require('node:path');
+const {chromium} = require('playwright');
+
+async function auditPublicSmoke(browser,address,output,expectedSha) {
+  const base=new URL(address);
+  assert.ok(base.pathname.endsWith('/'),'Expected trailing slash in site base');
+  const report={schemaVersion:1,base:base.href,expectedSha:expectedSha||null,actualSha:null,checks:[],errors:[],success:false};
+  await fs.mkdir(output,{recursive:true});
+  const context=await browser.newContext({viewport:{width:1440,height:1000}});
+  const page=await context.newPage();
+  const localUrl=url=>url.origin===base.origin&&url.pathname.startsWith(base.pathname);
+  page.on('pageerror',error=>report.errors.push(error.message));
+  page.on('response',response=>{
+    if(localUrl(new URL(response.url()))&&response.status()>=400)report.errors.push('HTTP '+response.status()+' '+response.url());
+  });
+  const check=async(id,fn)=>{
+    const row={id,success:false};report.checks.push(row);
+    try{await fn();row.success=true;}catch(error){row.error=String(error);throw error;}
+  };
+  const goto=async route=>{
+    const url=new URL(route,base);
+    const response=await page.goto(url.href,{waitUntil:'load',timeout:60000});
+    assert.equal(response?.status(),200);
+    assert.ok(localUrl(new URL(page.url())));
+    await page.locator('h1').first().waitFor({state:'visible'});
+  };
+  const marker=async()=>{
+    if(!expectedSha)return;
+    const url=new URL('release-info.json',base);url.searchParams.set('sha',expectedSha);
+    const response=await context.request.get(url.href,{headers:{'Cache-Control':'no-cache'},timeout:20000});
+    assert.equal(response.status(),200);
+    report.actualSha=(await response.json()).sha;
+    assert.equal(report.actualSha,expectedSha,'Published SHA changed or differs');
+  };
+  try{
+    await check('identity-before',marker);
+    await check('home-to-catalog',async()=>{
+      await goto('');
+      await page.getByRole('link',{name:'Программа Beginner',exact:true}).click();
+      await page.waitForURL(new URL('beginner/',base).href);
+      await page.getByRole('heading',{name:'Beginner',exact:true}).waitFor();
+    });
+    await check('learner-full-text-search',async()=>{
+      await page.getByRole('checkbox',{name:'Искать в содержимом уроков и примерах кода'}).check();
+      await page.getByText('Поиск по тексту активен.',{exact:true}).waitFor();
+      await page.getByRole('searchbox').fill('getAbsolutePivotPoint');
+      const link=page.locator('a[href$="/beginner-transformations-pivot/"]').first();
+      await link.waitFor({state:'visible'});
+      await link.click();
+      await page.waitForURL(new URL('learn/beginner/beginner-transformations-pivot/',base).href);
+      await page.locator('h1').first().waitFor();
+    });
+    await check('lesson-progress-reload-reset',async()=>{
+      const select=page.getByLabel('Ваш результат',{exact:true});
+      await select.selectOption('applied');
+      assert.equal(await select.inputValue(),'applied');
+      await page.reload({waitUntil:'load'});
+      await page.waitForFunction(()=>document.querySelector('#progress-beginner-transformations-pivot')?.value==='applied');
+      await select.selectOption('');
+      await page.reload({waitUntil:'load'});
+      await page.waitForFunction(()=>{const el=document.querySelector('#progress-beginner-transformations-pivot');return el&&!el.disabled&&el.value==='';});
+    });
+    await check('project-search',async()=>{
+      await goto('docs/search/');
+      await page.getByRole('searchbox',{name:'Поиск по проектной документации'}).fill('генерируемых исходников');
+      const result=page.getByRole('region',{name:'Результаты поиска'});
+      await result.locator('a[href*="/docs/apps/documentation/rules/generated-sources/"]').first().waitFor();
+      assert.equal(await result.locator('a[href*="/learn/"]').count(),0);
+    });
+    await check('first-scene-webgl',async()=>{
+      await goto('learn/beginner/beginner-getting-started-first-scene/');
+      await page.getByRole('heading',{name:'Разберите сцену на компоненты'}).waitFor();
+      assert.equal(await page.locator('.lab-canvas').count(),0);
+      await page.getByRole('button',{name:'Запустить 3D'}).click();
+      await page.locator('.lab-canvas').waitFor({state:'visible'});
+      await page.getByText('Инициализация WebGL…').waitFor({state:'hidden',timeout:60000});
+      assert.equal(await page.locator('.lab-overlay[role=alert]').count(),0);
+      await page.getByRole('checkbox',{name:'Mesh включён'}).uncheck();
+      await page.getByText('mesh.setEnabled(false);',{exact:false}).waitFor();
+      await page.screenshot({path:path.join(output,'first-scene.png')});
+      await page.getByRole('button',{name:'Остановить 3D'}).click();
+      await page.locator('.lab-canvas').waitFor({state:'detached'});
+    });
+    await check('mobile-catalog-and-transform-route',async()=>{
+      await page.setViewportSize({width:390,height:844});
+      await goto('beginner/');
+      await page.evaluate(()=>document.fonts.ready);
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth+1),false);
+      await page.screenshot({path:path.join(output,'mobile-catalog.png')});
+      await goto('labs/transform/');
+      await page.getByRole('button',{name:'Запустить 3D'}).waitFor();
+      assert.equal(await page.locator('.lab-canvas').count(),0);
+    });
+    await check('identity-after',marker);
+    await check('runtime-and-http-errors',async()=>assert.deepEqual(report.errors,[]));
+    report.success=true;
+    console.log('Release browser smoke: '+report.checks.length+' checks passed; SHA '+(report.actualSha||'local unmarked preview'));
+  }catch(error){
+    report.error=String(error.stack||error);
+    try{await page.screenshot({path:path.join(output,'failure.png')});}catch{}
+    throw error;
+  }finally{
+    await context.close();
+    await fs.writeFile(path.join(output,'public-smoke.json'),JSON.stringify(report,null,2)+'\n');
+  }
+}
+module.exports={auditPublicSmoke};
+
+if(require.main===module){
+  (async()=>{
+    const sha=process.env.EXPECTED_SHA;
+    assert.match(sha||'',/^[a-f0-9]{40}$/);
+    const url=process.env.PUBLIC_URL||'https://djakuzi.github.io/babylon-js-ai/';
+    assert.equal(new URL(url).href,'https://djakuzi.github.io/babylon-js-ai/','Public smoke must target the canonical Pages site');
+    assert.ok(process.env.QA_DIR,'QA_DIR required');
+    const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+    try{await auditPublicSmoke(browser,url,process.env.QA_DIR,sha);}
+    finally{await browser.close();}
+  })().catch(error=>{console.error(error);process.exitCode=1;});
+}

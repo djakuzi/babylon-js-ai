@@ -301,3 +301,21 @@ jobs:
           EXPECTED_SHA: ${{ github.sha }}
           PUBLIC_URL: https://djakuzi.github.io/babylon-js-ai/
         run: node apps/documentation/scripts/verify-public.mjs
+
+      - name: Install public browser test tools
+        run: |
+          npm install --prefix "$RUNNER_TEMP/academy-public-browser" --no-save --package-lock=false playwright@1.58.2
+          "$RUNNER_TEMP/academy-public-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Verify published interactive experience
+        env:
+          EXPECTED_SHA: ${{ github.sha }}
+          PUBLIC_URL: https://djakuzi.github.io/babylon-js-ai/
+          QA_DIR: ${{ runner.temp }}/academy-public-qa
+        run: NODE_PATH="$RUNNER_TEMP/academy-public-browser/node_modules" node apps/documentation/tests/public-smoke.cjs
+      - name: Save public browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: documentation-public-smoke
+          path: ${{ runner.temp }}/academy-public-qa
+          if-no-files-found: warn

@@ -7,6 +7,7 @@ const {auditRoutes}=require('./route-audit.cjs');
 const {auditLabs}=require('./lab-audit.cjs');
 const {auditVisuals}=require('./visual-audit.cjs');
 const {auditProgress}=require('./progress-audit.cjs');
+const {auditPublicSmoke}=require('./public-smoke.cjs');
 const qaDir=process.env.QA_DIR||path.join(__dirname,'../test-results/qa');
 
 const root = path.resolve(process.env.PREVIEW_DIR || path.join(__dirname, '../build'));
@@ -33,6 +34,7 @@ async function main() {
     if(process.argv.includes('--routes-only')){await auditRoutes(browser,address,qaDir);return;}
     if(process.argv.includes('--visuals-only')){await auditVisuals(browser,address,qaDir);return;}
     if(process.argv.includes('--labs-only')){await auditLabs(browser,address,qaDir);return;}
+    await auditPublicSmoke(browser,address,path.join(qaDir,'release-smoke'),process.env.GITHUB_SHA);
     await auditProgress(browser,address);
     const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
     await fs.mkdir(qaDir,{recursive:true});
