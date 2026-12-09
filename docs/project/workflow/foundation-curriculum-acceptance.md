@@ -85,7 +85,7 @@ slug: /project/workflow/foundation-curriculum-acceptance
 | materials/specular | BEG-V058 | ОК | ОК | ОК | 98 |
 | materials/emissive | BEG-V056 | ОК | ОК | ОК | 97 |
 | materials/alpha | BEG-V052, BEG-V053 | ОК | ОК | ОК | 98 |
-| materials/wireframe | BEG-V060 | ОК | ОК | Д | — |
+| materials/wireframe | BEG-V060 | ОК | ОК | ОК | 97 |
 | debugging/inspector | BEG-V064 | НП | Ч | ОК | — |
 | debugging/inspect-objects | BEG-V063 | Ч | Ч | Ч | — |
 | debugging/invisible-scene | BEG-V065, BEG-V066 | Ч | Ч | Ч | — |
@@ -101,7 +101,7 @@ slug: /project/workflow/foundation-curriculum-acceptance
 
 Покрытие: 72 урока, 74 визуальных мест. Без зарегистрированных визуальных мест: getting-started/first-mesh, engine-scene/scene, engine-scene/dispose. Это не заключение об отсутствии необходимости иллюстраций.
 
-Текущая окончательная приёмка: 59/72. F05 остаётся в работе. F06–F09 не закрываются этим журналом, F10 отложен.
+Текущая окончательная приёмка: 60/72. F05 остаётся в работе. F06–F09 не закрываются этим журналом, F10 отложен.
 
 
 ## Introduction — проверка примеров и самостоятельных заданий
@@ -1065,3 +1065,12 @@ CI [№268](https://github.com/djakuzi/babylon-js-ai/actions/runs/48314658596), 
 ### Final Project — Review: evidence-gated acceptance and Inspector triage
 
 На f5001da85024f7c7a7df773666e4bb4c919efa30, F05 59/72. Реально скачан QA ZIP №273 (artifact 16297610413, SHA 7c5fc66a76caa12d15f3178fce51268210fa297e), разобраны inspector.json, inspector-failure.png и getting-started.json: 55 cases, 0 failed, включая materials-wireframe, 3 debugging cases, metrics-independent. Это подтверждение браузерного исполнения для того SHA, не итоговая визуальная оценка. Inspector screenshot показывает Scene Explorer → Nodes → camera/light/box, DOM содержит role=treeitem box; timeout first tree. В inspector-audit.cjs изменён выбор actual treeitem по точному тексту без привязки к first tree, раскрытие Nodes/Materials, dismiss Extensions popover, property expansion по aria-label (title отсутствует в фактическом DOM). Требуется rerun, редактирование свойств/cleanup ещё не доказаны. Добавлен offline review-independent-outpost.cjs: SHA, независимый case, наличие и SHA256 исходников/PNG, gates production/dev/empty bootstrap/geometry/pivot/camera/light/material/cycles/lifecycle/diagnostics; числовая рубрика 100 и отдельный reviewer manifest с фактами, ссылками, recheck, 8 визуальными наблюдениями. Пока dev и empty bootstrap отсутствуют, итог false. Пять отрицательных node:test, smoke evaluateReview с отсутствующим case проверен в V8; node:test и positive end-to-end ещё открыты. CJS syntax проверен Function. №278 verify in_progress, №279 pending. Матрица не изменена.
+
+
+## F05 — повторная приёмка Materials / Wireframe: CUR-053 закрыт
+
+Фактический срез CI [№273](https://github.com/djakuzi/babylon-js-ai/actions/runs/48324029815), SHA 7c5fc66a76caa12d15f3178fce51268210fa297e. QA artifact [16297610413](https://github.com/djakuzi/babylon-js-ai/actions/runs/48324029815/artifacts/16297610413), visual artifacts desktop-dark 16295777931, desktop-light 16297238761, mobile-dark 16296778724, mobile-light 16295892854. Все пять JSON имеют этот SHA. Сверены blob SHA MDX b960f94f0404e2a3ddc0c4260266b0129acc7bb8, MaterialStudio.tsx ccc28f047ac5fe1f4dee82060a334a0dc1655507, materialModel.ts a1f7eb3cc02cfbf9fa65147724435ed15ece45b7: совпадают с b4c83cf1f0a140ac5c2a2c429aa9bcc50eb92c2d. Принято для неизменённого урока/компонента, не для всего main.
+
+BEG-V060: просмотрены 20 canvas PNG (solid/shared-wireframe/independent-wireframe/restored-reference/reset ×4) и четыре полноразмерных shared-wireframe sections (уменьшены для обзора), 6 PNG самостоятельного решения. В JSON overflow=false во всех режимах; shared-wireframe bright 578 (455×342 desktop), 435 (332×249 mobile), peak 226; ранее peak 110 и bright 0. Каркас куба и диагонали видны на фоне сетки; сплошной куб после возврата отдельного материала, сферический каркас сохраняется; reset восстанавливает начальный wireframe preset, а не solid. UI поясняет неизменный emissive, не связывает изменение geometry со свойством; код отражает значения. На mobile мелкие линии и длинная вертикальная секция, desktop статистика RGB переносится на несколько строк, но функциональная читаемость сохраняется. Порог ярких пикселей не WCAG и не заменяет визуальную оценку.
+
+Независимый materials-wireframe: case errors=[], typechecked; исходные три куба, shared первые два, отдельный warning третий, затем clone paint-2 и переключение только второго, восстановление solid. 24 vertices/36 indices, сохраняются Mesh/Geometry и индексные данные; evidence materialEvidence и disposeEvidence: cleanup 1/1, loops0, after=closed. Снимки фронтальной проекции выглядят плоскими, но различают неизменность остальных объектов и линии триангуляции. Прежняя индивидуальная проверка П/С ОК подтверждена повторным фактическим исполнением; CUR-053 закрыт. Визуальная оценка 30/25/19/8/9/5=96/100, иллюстрации урока 13/15 (тонкий каркас и плотная секция). Итог восьми критериев 20/15/15/9/13/10/10/5=97/100. Materials 8/8, F05 60/72 (83,33%), осталось 12. Следующий индивидуальный review Debugging, Inspector V2 остаётся отдельным блокером (исправление локатора не подтверждено). №278 verify success, browser/visuals in_progress; №280 pending. F06–F09 остаются открытыми.
