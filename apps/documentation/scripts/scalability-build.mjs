@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
-import {existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync, realpathSync} from 'node:fs';
+import {existsSync, cpSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync, realpathSync} from 'node:fs';
 import {join, relative, resolve, isAbsolute, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {gzipSync} from 'node:zlib';
@@ -65,6 +65,16 @@ function buildAndMeasure(expectedLessons,expectedLevels) {
   assert.deepEqual(Object.keys(index.lessons).sort(),availableSearchIds(routes));
   assert.equal(Object.keys(index.lessons).length,expectedLessons);
   assert.ok(Object.values(index.lessons).every(s=>typeof s==='string'&&s.length>0));
+  const browserReport=join(reportDir,expectedLessons===72?'browser-baseline.json':'browser-synthetic.json');
+  const browserResult=spawnSync(process.execPath,['tests/scalability-browser.cjs'],{
+    cwd:app,stdio:'inherit',timeout:10*60*1000,
+    env:{...process.env,F10_BUILD_DIR:build,F10_BROWSER_REPORT:browserReport,F10_EXPECTED_LESSONS:String(expectedLessons)}
+  });
+  if(browserResult.error)throw browserResult.error;
+  assert.equal(browserResult.status,0,'Scalability browser audit failed');
+  const browserEvidence=JSON.parse(readFileSync(browserReport,'utf8'));
+  assert.equal(browserEvidence.success,true);
+  assert.equal(browserEvidence.lessons,expectedLessons);
   const files=walk(build);
   const scripts=files.filter(p=>p.endsWith('.js'));
   return {levels:expectedLevels,lessons:expectedLessons,routeCount:routes.length,validationMs,buildMs,
@@ -83,7 +93,7 @@ try {
   fixture=createScalabilityFixture();
   const backup=join(repo,'curriculum-baseline-f10');
   renameSync(join(repo,'curriculum'),backup);
-  renameSync(fixture.root,join(repo,'curriculum'));
+  cpSync(fixture.root,join(repo,'curriculum'),{recursive:true,errorOnExist:true,force:false});
   // Ensure the same real release policy rejects the synthetic six-level curriculum.
   const scaled=loadCurriculum();
   const blocked=publicationErrors(scaled.manifest,scaled.registries);
