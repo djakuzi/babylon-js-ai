@@ -15,6 +15,8 @@ const {variants,substitute,engineSceneVariants,mathematicsVariants,geometryVaria
 const {relayArchitectureVariant}=require('./relay-architecture-fixture.cjs');
 const {relayCameraLightVariant}=require('./relay-camera-light-fixture.cjs');
 const {relayReproduceVariant}=require('./relay-reproduce-fixture.cjs');
+const {independentOutpostVariant}=require('./independent-outpost-fixture.cjs');
+const {auditIndependentOutpost}=require('./independent-outpost-audit.cjs');
 async function prepare(root,data){
  await fs.writeFile(path.join(root,'package.json'),data.packageJson);
  await fs.symlink(path.join(source,'node_modules'),path.join(root,'node_modules'),'dir');
@@ -152,7 +154,7 @@ async function main(){
  const identity=JSON.parse(await fs.readFile(path.join(artifact,'release-info.json'),'utf8'));
  if(process.env.GITHUB_SHA)assert.equal(identity.sha,process.env.GITHUB_SHA);
  const data=await variants(),root=await fs.mkdtemp(path.join(os.tmpdir(),'academy-getting-started-'));
- data.cases.push(...engineSceneVariants(data),...mathematicsVariants(data),...geometryVariants(data),...transformationVariants(data),...cameraProjectionVariants(data),...cameraBoundsVariants(data),...cameraViewVariants(data),...cameraInputVariants(data),...pointLightVariants(data),...surfaceLightVariants(data),...spotLightVariants(data),...materialOwnershipVariants(data),...materialColorVariants(data),...materialOpticsVariants(data),...debuggingVariants(data),await metricsVariant(data),await relayGeometryVariant(data),await relayArchitectureVariant(data),await relayCameraLightVariant(data),relayReproduceVariant(data));
+ data.cases.push(...engineSceneVariants(data),...mathematicsVariants(data),...geometryVariants(data),...transformationVariants(data),...cameraProjectionVariants(data),...cameraBoundsVariants(data),...cameraViewVariants(data),...cameraInputVariants(data),...pointLightVariants(data),...surfaceLightVariants(data),...spotLightVariants(data),...materialOwnershipVariants(data),...materialColorVariants(data),...materialOpticsVariants(data),...debuggingVariants(data),await metricsVariant(data),await relayGeometryVariant(data),await relayArchitectureVariant(data),await relayCameraLightVariant(data),relayReproduceVariant(data),await independentOutpostVariant(data));
  const report={sha:identity.sha,node:process.version,npm:execFileSync('npm',['--version'],{encoding:'utf8'}).trim(),cases:[]};
  let browser,server,previewServer;
  try{
@@ -183,7 +185,7 @@ async function main(){
       row.cleanInstall=execFileSync('npm',['ci'],{cwd:dir,encoding:'utf8',timeout:300000,maxBuffer:16*1024*1024});
       const evidence=path.join(output,c.id+'-source');await fs.mkdir(evidence,{recursive:true});
       for(const name of ['package.json','package-lock.json','tsconfig.json','index.html','src'])await fs.cp(path.join(dir,name),path.join(evidence,name),{recursive:true});
-      await fs.writeFile(path.join(evidence,'README.md'),'# Independent relay reconstruction\n\nNode.js 22.12+ (22.x). Run npm ci, npm run dev, npm run build, npm run preview. Use Geometry, Camera, Appearance in order to correct the initial hypothesis; alternate/overview compare views. Dispose releases the scene. Configuration lives in src/config.ts. QA probes expose read-only snapshots. This is a reconstruction hypothesis, not a unique inversion of an image.\n');
+      await fs.writeFile(path.join(evidence,'README.md'),c.readme||'# Independent relay reconstruction\n\nNode.js 22.12+ (22.x). Run npm ci, npm run dev, npm run build, npm run preview. Use Geometry, Camera, Appearance in order to correct the initial hypothesis; alternate/overview compare views. Dispose releases the scene. Configuration lives in src/config.ts. QA probes expose read-only snapshots. This is a reconstruction hypothesis, not a unique inversion of an image.\n');
       row.sourceArtifact=c.id+'-source';
      }
      row.productionBuild=execFileSync('npm',['run','build'],{cwd:dir,encoding:'utf8',timeout:300000,maxBuffer:16*1024*1024});
@@ -301,6 +303,8 @@ async function main(){
 
 
 
+     }else if(c.id==='independent-lunar-outpost'){
+      await auditIndependentOutpost({page,canvas,row,c,bg,output,identity,sample,drag,close,vector});
      }else if(c.id==='practice-relay-reproduce'){
       const reproduce=()=>page.evaluate(()=>window.__qaReproduce());
       const life=()=>page.evaluate(()=>window.__qaReproduceLife());
