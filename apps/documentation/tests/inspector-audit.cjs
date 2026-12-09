@@ -71,21 +71,27 @@ async function main(){
   const initialCheck=async()=>{const s=await read();assert.equal(s.version,version);vector(s.position,[0,0,0]);vector(s.scaling,[1,1,1]);vector(s.diffuse,[.22,.72,.63]);assert.equal(s.mesh,'box');assert.equal(s.material,'surface');assert.equal(s.camera,'camera');assert.ok(s.near>0&&s.far>s.near);assert.equal(s.loops,1);return s;};
   assert.equal((await page.goto(url,{waitUntil:'load'})).status(),200);await ready();const baseline=await initialCheck();
   await capture('baseline');
-  const tree=page.getByRole('tree').first();
-  const open=async()=>{await page.locator('#qa-show').click();await wait('inspectorDisposed',false);await tree.waitFor({state:'visible',timeout:60000});};
-  // Expand actual collapsed Explorer tree items, using Fluent's keyboard interaction.
+  // Run 273 shows actual treeitem box in Explorer, outside the first tree locator.
+  const item=name=>page.getByRole('treeitem').filter({hasText:new RegExp('^\\s*'+name+'\\s*$')});
+  const open=async()=>{
+   await page.locator('#qa-show').click();await wait('inspectorDisposed',false);
+   await item('Scene').waitFor({state:'visible',timeout:60000});
+   const dismiss=page.getByRole('button',{name:'dismiss',exact:true});
+   if(await dismiss.count()===1&&await dismiss.isVisible())await dismiss.click();
+  };
   const select=async name=>{
-   const target=tree.getByText(name,{exact:true});
-   for(let i=0;i<30&&!(await target.isVisible());i++){
-    const collapsed=tree.locator('[role="treeitem"][aria-expanded="false"]').first();
-    if(!(await collapsed.count()))break;
-    await collapsed.focus();await collapsed.press('ArrowRight');await page.waitForTimeout(150);
+   const target=item(name);
+   if(!(await target.isVisible())){
+    const group=item(name==='surface'?'Materials':'Nodes');
+    await group.waitFor({state:'visible'});
+    if(await group.getAttribute('aria-expanded')!=='true'){await group.focus();await group.press('ArrowRight');}
    }
-   await target.waitFor({state:'visible',timeout:15000});await target.click();
+   await target.waitFor({state:'visible',timeout:20000});assert.equal(await target.count(),1);
+   await target.click();report.selections??=[];report.selections.push({name,selected:await target.getAttribute('aria-selected')});
   };
   // PropertyLine in pinned Inspector v2 renders its expand button in the base
   // row; the parent contains the expanded NumberInputPropertyLine controls.
-  const property=label=>page.getByText(label,{exact:true}).locator('xpath=ancestor::div[.//button[@title="Expand/Collapse property"]][1]/..');
+  const property=label=>page.getByText(label,{exact:true}).locator('xpath=ancestor::div[.//button[@aria-label="Expand/Collapse property" or @title="Expand/Collapse property"]][1]/..');
   const expand=async label=>{
    const text=page.getByText(label,{exact:true});
    // Accordion sections can initially be collapsed.
@@ -96,7 +102,7 @@ async function main(){
     }
    }
    const row=property(label);await row.waitFor({state:'visible',timeout:15000});
-   if(!(await row.locator('input:visible').count()))await row.getByTitle('Expand/Collapse property').click();
+   if(!(await row.locator('input:visible').count()))await row.getByRole('button',{name:'Expand/Collapse property',exact:true}).click();
    await row.locator('input:visible').first().waitFor({state:'visible'});
    return row;
   };
@@ -113,7 +119,7 @@ async function main(){
   for(const [i,n] of baseline.diffuse.map(v=>v*255).entries())await setComponent(diffuse,i,n);
   await wait('diffuse',baseline.diffuse,.005);await capture('diffuse-restored');
   await select('camera');const camera=await capture('camera-properties');assert.equal(camera.camera,'camera');assert.equal(camera.near,baseline.near);assert.equal(camera.far,baseline.far);
-  await page.locator('#qa-hide').click();await wait('inspectorDisposed',true);await tree.waitFor({state:'hidden',timeout:20000});
+  await page.locator('#qa-hide').click();await wait('inspectorDisposed',true);await item('Scene').waitFor({state:'hidden',timeout:20000});
   const closed=await capture('closed');assert.equal(closed.inspectorDisposals,1);assert.equal(closed.sceneDisposals,0);assert.equal(closed.engineDisposals,0);assert.equal(closed.loops,1);
   await page.waitForFunction(n=>window.__qaInspector().completed>n,closed.completed);
   const canvas=page.locator('#renderCanvas');const b=await canvas.boundingBox();assert.ok(b);
@@ -122,7 +128,7 @@ async function main(){
   // Leave a transient edit, reload without changing source, then verify baseline.
   await open();await select('box');await setComponent(await expand('Position'),0,2);await wait('position',[2,0,0]);await capture('before-reload');
   await page.reload({waitUntil:'load'});await ready();await initialCheck();await capture('after-reload');
-  await open();await page.locator('#qa-dispose').click();await wait('disposed',true);await tree.waitFor({state:'hidden',timeout:20000});
+  await open();await page.locator('#qa-dispose').click();await wait('disposed',true);await item('Scene').waitFor({state:'hidden',timeout:20000});
   const disposed=await capture('app-disposed');assert.equal(disposed.inspectorDisposals,1);assert.equal(disposed.sceneDisposals,1);assert.equal(disposed.engineDisposals,1);assert.equal(disposed.loops,0);
   await page.locator('#qa-show').click();await page.locator('#qa-dispose').click();await page.waitForTimeout(300);assert.deepEqual(await read(),disposed);
   assert.deepEqual(report.errors,[]);report.success=true;
