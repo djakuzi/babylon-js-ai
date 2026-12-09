@@ -4,7 +4,7 @@ slug: /project/workflow/foundation-laboratory-acceptance
 
 # F07 — журнал индивидуальной приёмки лабораторий
 
-Текущая окончательная приёмка F07: 3/25. Не смешивать с F05 (уроки), F06 (визуальные места) или общим smoke test. Изменения статуса только после доказательств.
+Текущая окончательная приёмка F07: 5/25. Не смешивать с F05 (уроки), F06 (визуальные места) или общим smoke test. Изменения статуса только после доказательств.
 
 ## Метод и границы
 
@@ -24,9 +24,9 @@ CI [№282](https://github.com/djakuzi/babylon-js-ai/actions/runs/48344293854), 
 | frame-controller | Frame Controller / V020 | GPU | ОК | Ч |
 | resize | ResizeLab / V021 | модель | ОК | Ч |
 | lifecycle | LifecycleLab / V019 | модель | ОК | ОК |
-| vector | Vector Laboratory | GPU | ОК | НП |
-| handedness | Handedness Explorer | модель | ОК | НП |
-| angles | Angle Lab | модель | ОК | НП |
+| vector | Vector Laboratory | GPU | ОК | Ч |
+| handedness | Handedness Explorer | модель | ОК | ОК |
+| angles | Angle Lab | модель | ОК | ОК |
 | geometry | Geometry Explorer | GPU | ОК | НП |
 | indices | Index Lab | модель | ОК | НП |
 | transform | Transform Studio | GPU | ОК | НП |
@@ -74,3 +74,22 @@ F05 по действующему журналу 68/72, Inspector async teardown
 На 13c49d774a4caf811d30fb7285f568e9b5767c1f CI №284/287 ещё без опубликованных jobs. Проверены четыре полных lab PNG из №282 artifact 16304403606 и реальные labs.json rows обеих тем/viewport. Scene Builder: 454×341 desktop и 330×248 mobile, foreground 300/297 в начальной сцене, 0 при отключении Mesh, 0 после смены фона на [184,199,217], 300/297 после reset и возврата [14,23,33]. Реальный resize буфера 340×341/247×248, восстановление исходного размера, два mount/unmount, WEBGL_lose_context + restore success. Педагогически цель отделить Scene/Camera/Light/Mesh, код показывает enabled/scaling/clearColor, GPU only after opt-in. Frame Controller: начальный ручной кадр1, retained visible cube, count и paused в фактических изображениях, два запуска. Пояснение о frame-dependent rotation, coalescing быстрых запросов и manual resize/recovery корректно ограничивает модель. Mobile длинные панели, sticky navbar на full-section capture не доказательство реального перекрытия. Ни один старый row не доказывает actual dispose order; оба Ч.
 
 Добавлен opt-in read-only runtime audit в SceneCanvas: реальные Scene/Engine disposal observable counters, snapshots loops/scenes, unique effect ID, events resize/context/loop/frame/ready/released, errors из cleanupScope. lab-resource-audit.cjs и lab-audit.cjs проверяют два releases у 30 GPU rows (60 release snapshots), 1/1 counters, Scene→Engine, loops/scenes0, отсутствие последующих событий после resize, fresh ID; First Scene actual context event order; Frame Controller 3 manual steps, continuous/pause, no extra frame on resize, manual next frame after resize and restore, restart count1. QA-лог содержит числовые данные и не удерживает Engine/Scene. Приёмка 3/25 не изменена: новые CJS scripts синтаксически проверены, TypeScript, Playwright и реальный WebGL пока не исполнены. Возможны platform-dependent lifecycle/resize timing issues, проверять фактический отчёт, не ослаблять gates. Не утверждаем полную проверку heap/GPU memory или всех подписок; дальнейшие индивидуальные проверки сохраняются. F05 68/72, F06/F08/F09 open.
+
+
+## 3D Mathematics — Handedness, Angle, Vector
+
+CI №282, SHA 830d6c945ff41df0bd5d6779a94d9328068e8378: реально просмотрены 20 full-section V011 PNG, 32 V016 PNG, 76 canvas V012–V015 PNG и дополнительные 32 canvas V009/V010 PNG (160 суммарно), из четырёх прежних ZIP. Все соответствующие placements overflow=false, без failures. lab-282.json (labs.json в ZIP 16304403606) содержит шесть успешных rows для vector/handedness/angles, два viewport/theme, resetChecked=true; vector rendered/unmounted/restarted, buffer454×341 и330×248. Исходники до текущего изменения совпадают с №282: HandednessLab.tsx 7e0c770707bc316e1626ab6a3d311e9d606f55fa, AngleLab.tsx b2e76cc925e081bc6e82fd366fda7cf295484432, VectorLab.tsx ffa3e1f7c3f0aaea682a5f50ebe87945fa4123b5, vectorScene.ts e86bbcc4a137bbd70b82c82f2c3fd99a26bdadce, vectorMath.ts 9dd5fc9c28cc0f28eace691008ba2349100b2a74.
+
+### Handedness Explorer — принято
+
+Предсказание: при смене описания LH/RH физическая точка остаётся, меняются координата Z и стрелка +Z. Фактический DOM marker invariant при Z=-2,0,2 во всех четырёх режимах, opposite coordinate и изменение положения подписи оси, reset LH/Z2. Скриншоты Z3→RH -3 сохраняют P в одной позиции, при физическом перемещении Z=-3 точка уходит к началу; RH zero на плоскости XY. Красная X, зелёная Y, синяя Z и жёлтая P различимы, хотя при Z=-3 маркер близок к оси и подпись +Z на mobile мелкая. Схема прямо обозначена условной, не изменяет Scene.useRightHandedSystem; нет ложного заявления о повороте реального мира. Pure model React, GPU resize/disposal Н/П; клавиатурное управление и responsive проверены, физический touch не проверен. P/S/V F07 OK.
+
+### Angle Lab — принято
+
+0, ±90/180/360, +45; 90° initial, 0° no arrow, -90° endpoint (120,176), 45° endpoint (120+76/√2,100-76/√2), ±360° same endpoint (196,100), but direction/arc sign differs; actual DOM endpoint, arrow presence and radian text tested in all four modes. 7 states plus initial, reset90. Arc length uses absolute radians, positive mathematical 2D counterclockwise, explicit caveat about 3D axis/engine convention. At full-turn start/end overlap and small arrow is subtle on mobile, text sign and direction distinguish, endpoint is intentionally invariant. No false GPU claim. Pure model local state, no canvas or resources, keyboard and reset confirmed, GPU lifecycle Н/П. P/S/V F07 OK.
+
+### Vector Laboratory — частично
+
+All four modes confirmed at existing UI level: V009/V010/V012 point X/Z sign changes and component path, V013 (-2,1,3)→(1,1,-1) gives (3,0,-4), translation invariant/reversal(-3,0,4)/zero; V014 (-1,1,0)+(2,0,1)=(1,1,1), zero offset one marker; V015 length3 for (2,1,2) and (0,3,0), common translation invariant, coincident0. Actual screenshots show labeled positive axes, markers, distinct arrow/undirected distance and reset. Grid and small markers can be dense at mobile and point-label/axis overlap near origin; camera orbit/zoom and exact numeric UI available. No claim all vector states visually inspected at native full resolution (contact sheets). Existing common lifecycle only representative sum route. New optional LabScene.auditSnapshot is read-only and used only when SceneCanvas audit opt-in; VectorScene records original Mesh/Geometry/Material identity and exposes actual Babylon marker positions, enabled states and vertex buffer data of the line geometry, not derived pure-model answers. Added vector-lab-audit.cjs for point/difference/sum/distance routes in two modes: actual controls, independent arithmetic assertions, real buffer positions and arrow tips, zero states, reset, CSS resize and restored buffer, two mount/stop cycles each. Adds 8 mode rows nested within existing representative vector smoke row (16 additional release snapshots, not 8 additional laboratories). Source snapshots may run on each UI update only when auditing; no network or object references in event. Does not prove all GPU memory released. Existing shared resource audit gates retained. CJS syntax checked by Function; no TypeScript/browser verification yet. F07 remains Ч for vector until actual execution and review. 
+
+F07 5/25, 20 remaining. F05 68/72, CI №284/287 no jobs returned at check, №289 pending. No new release or F05 closure.

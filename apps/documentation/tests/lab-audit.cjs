@@ -3,6 +3,7 @@ const fs=require('node:fs/promises');
 const path=require('node:path');
 const {auditReset}=require('./lab-reset-audit.cjs');
 const resourceAudit=require('./lab-resource-audit.cjs');
+const {auditVectorModes}=require('./vector-lab-audit.cjs');
 // One representative route for every demonstration component; SpacePivotLab has two modes.
 const demos=[
  ['raster','beginner-introduction-graphics','Лаборатория растеризации',false],
@@ -285,6 +286,7 @@ async function auditLabs(browser,address,output){
       row.resourceEvidence.secondRelease=await resourceAudit.released(page,restartedRuntime.id);
       row.resourceEvidence.events=await resourceAudit.events(page);
       await page.evaluate(()=>delete window.__qaPreviousLabCanvas);
+      if(id==='vector')row.vectorModes=await auditVectorModes({page,address,output,mode:mode.name,positionCanvas});
      }else{
       await lab.scrollIntoViewIfNeeded();
       assert.equal(await page.locator('.lab-canvas').count(),0);
@@ -313,5 +315,6 @@ async function auditLabs(browser,address,output){
  assert.equal(report.filter(r=>r.resolutionEvidence?.length===6).length,2,'Expected all six resolution model states in both modes');
  assert.equal(report.filter(r=>r.resourceEvidence?.firstRelease&&r.resourceEvidence?.secondRelease).length,30,'Expected actual cleanup evidence for 15 GPU labs × 2 modes');
  assert.equal(report.filter(r=>r.manualEvidence?.manualFrames===3).length,2,'Expected manual/continuous/resize frame audit in both modes');
+ assert.equal(report.filter(r=>r.vectorModes?.length===4).length,2,'Expected all four vector modes in both viewports');
 }
 module.exports={auditLabs};

@@ -66,9 +66,20 @@ export const createVectorScene: SceneFactory<VectorParameters> = (engine,canvas)
     deltaArrow.color=delta.color;
     const projection=MeshBuilder.CreateLines('components',{points:[Vector3.Zero(),new Vector3(1,0,0),new Vector3(1,0,-1),new Vector3(1,2,-1)],updatable:true},scene);
     projection.color=new Color3(.7,.75,.8);
+    const ownedMeshes=[...scene.meshes];
+    const ownedGeometry=ownedMeshes.map(mesh=>mesh.geometry);
+    const ownedMaterials=ownedMeshes.map(mesh=>mesh.material);
+    const inspect=(mesh:Mesh)=>({position:mesh.position.asArray(),enabled:mesh.isEnabled(),vertices:mesh.getTotalVertices(),points:Array.from(mesh.getVerticesData('position')??[])});
+    let lastMode:VectorParameters['mode']='point';
     return {
       scene,
+      auditSnapshot(){return {
+        mode:lastMode,meshCount:scene.meshes.length,
+        identities:ownedMeshes.every((mesh,i)=>scene.meshes.includes(mesh)&&mesh.geometry===ownedGeometry[i]&&mesh.material===ownedMaterials[i]),
+        objects:Object.fromEntries([a,end,base,delta,baseArrow,deltaArrow,projection,aLabel,bLabel,cLabel].map(mesh=>[mesh.name,inspect(mesh)]))
+      };},
       update(p) {
+        lastMode=p.mode;
         const g=geometry(p);
         a.position.set(...g.a);end.position.set(...g.end);
         MeshBuilder.CreateLines('O-A',{points:[Vector3.Zero(),a.position],instance:base},scene);

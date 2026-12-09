@@ -85,6 +85,10 @@ export default function SceneCanvas<P>({ parameters, loadScene, resetVersion, la
       }}));
     }
 
+    function auditParameters(phase: string) {
+      if (auditing && lab?.auditSnapshot) audit(phase, {snapshot:lab.auditSnapshot()});
+    }
+
     const stop = () => {
       if (!running) return;
       running = false;
@@ -200,7 +204,7 @@ export default function SceneCanvas<P>({ parameters, loadScene, resetVersion, la
 
     applyParameters.current = () => {
       if(cancelled || failed || contextLost) return;
-      try {lab?.update(latest.current);} catch(error){fail(error);}
+      try {lab?.update(latest.current);auditParameters('parameters-applied');} catch(error){fail(error);}
     };
     resetScene.current = () => {
       if(cancelled || failed) return;
@@ -246,6 +250,7 @@ export default function SceneCanvas<P>({ parameters, loadScene, resetVersion, la
         document.addEventListener('visibilitychange', sync);
         setStatus(contextLost?'lost':'ready');
         audit('ready');
+        auditParameters('parameters-applied');
         sync();
       } catch (error) { fail(error); }
     }
