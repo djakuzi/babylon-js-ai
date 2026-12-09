@@ -11,7 +11,7 @@ const source=path.resolve(__dirname,'../../../examples/first-scene');
 const output=path.resolve(process.env.QA_DIR||'test-results/qa');
 const artifact=path.resolve(process.env.STANDALONE_DIR||'.');
 
-const {variants,substitute,engineSceneVariants,mathematicsVariants,geometryVariants,transformationVariants,cameraProjectionVariants,cameraBoundsVariants,cameraViewVariants,cameraInputVariants,pointLightVariants,surfaceLightVariants}=require('./getting-started-fixtures.cjs');
+const {variants,substitute,engineSceneVariants,mathematicsVariants,geometryVariants,transformationVariants,cameraProjectionVariants,cameraBoundsVariants,cameraViewVariants,cameraInputVariants,pointLightVariants,surfaceLightVariants,spotLightVariants}=require('./getting-started-fixtures.cjs');
 async function prepare(root,data){
  await fs.writeFile(path.join(root,'package.json'),data.packageJson);
  await fs.symlink(path.join(source,'node_modules'),path.join(root,'node_modules'),'dir');
@@ -59,7 +59,7 @@ async function main(){
  const identity=JSON.parse(await fs.readFile(path.join(artifact,'release-info.json'),'utf8'));
  if(process.env.GITHUB_SHA)assert.equal(identity.sha,process.env.GITHUB_SHA);
  const data=await variants(),root=await fs.mkdtemp(path.join(os.tmpdir(),'academy-getting-started-'));
- data.cases.push(...engineSceneVariants(data),...mathematicsVariants(data),...geometryVariants(data),...transformationVariants(data),...cameraProjectionVariants(data),...cameraBoundsVariants(data),...cameraViewVariants(data),...cameraInputVariants(data),...pointLightVariants(data),...surfaceLightVariants(data));
+ data.cases.push(...engineSceneVariants(data),...mathematicsVariants(data),...geometryVariants(data),...transformationVariants(data),...cameraProjectionVariants(data),...cameraBoundsVariants(data),...cameraViewVariants(data),...cameraInputVariants(data),...pointLightVariants(data),...surfaceLightVariants(data),...spotLightVariants(data));
  const report={sha:identity.sha,node:process.version,npm:execFileSync('npm',['--version'],{encoding:'utf8'}).trim(),cases:[]};
  let browser,server,previewServer;
  try{
@@ -186,6 +186,61 @@ async function main(){
        for(const [button,expected] of [['minus90',-Math.PI/2],['zero',0],['45',Math.PI/4],['45',Math.PI/4],['180',Math.PI]]){
         await click(button);const actual=(await math()).rotation;close(actual,expected);row.angles.push({button,actual});await capture('angle-'+row.angles.length);
        }
+      }
+     }else if(c.id==='lighting-spot'||c.id==='lighting-combination'){
+      const combined=c.id==='lighting-combination',readLight=()=>page.evaluate(()=>window.__qaSpotLight());
+      const initial=await readLight(),brightness=rgb=>rgb.reduce((a,b)=>a+b,0)/3;
+      const waitFrames=async()=>{const f=(await read()).frames;await page.waitForFunction(f=>window.__qaReadScene().frames>=f+5,f);};
+      row.spotEvidence=[];
+      const record=async(name,action,count)=>{
+       if(action)await page.locator('#qa-'+action).click();await waitFrames();
+       const l=await readLight(),s=await read();
+       assert.equal(l.sameLights,true);assert.equal(l.lights.filter(light=>light.enabled).length,count);assert.equal(s.lights.length,combined?3:2);assert.deepEqual(s.meshes,state.meshes);vector(l.view,initial.view);assert.deepEqual(l.material,initial.material);assert.equal(l.material.maxLights,4);
+       for(const source of l.lights)vector(source.specular,[0,0,0]);
+       const file=c.id+'-'+name+'.png',png=await canvas.screenshot({path:path.join(output,file)});
+       const stats=await page.evaluate(async({data,patches,combined})=>{
+        const img=new Image();img.src='data:image/png;base64,'+data;await img.decode();
+        const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const ctx=c.getContext('2d');ctx.drawImage(img,0,0);
+        const samples=patches.map(({id,point})=>{const [x,y]=point.map(Math.round);if(x<4||y<4||x>=img.width-4||y>=img.height-4)throw Error('Patch outside canvas '+id);const data=ctx.getImageData(x-3,y-3,7,7).data;const channels=[[],[],[]];for(let i=0;i<data.length;i+=4)for(let k=0;k<3;k++)channels[k].push(data[i+k]);return {id,x,y,rgb:channels.map(c=>c.sort((a,b)=>a-b)[24])};});
+        // Only the interior of the floor, excluding the blue-gray background.
+        // Gray neutral material and white light permit a conservative gray mask.
+        let count=0,xsum=0,ysum=0,minX=img.width,maxX=-1,minY=img.height,maxY=-1,peak=0;
+        if(!combined){
+         const pixels=ctx.getImageData(0,0,img.width,img.height).data;
+         for(let y=Math.ceil(img.height*.08);y<img.height*.92;y++)for(let x=Math.ceil(img.width*.055);x<img.width*.945;x++){
+          const i=4*(y*img.width+x),r=pixels[i],g=pixels[i+1],b=pixels[i+2];
+          if(Math.max(r,g,b)-Math.min(r,g,b)>3||r<8)continue;
+          count++;xsum+=x;ysum+=y;minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);peak=Math.max(peak,r);
+         }
+        }
+        return {width:img.width,height:img.height,samples,spot:combined?null:{count,centroid:count?[xsum/count,ysum/count]:null,bounds:[minX,maxX,minY,maxY],peak}};
+       },{data:png.toString('base64'),patches:l.patches,combined});
+       row.files.push({file,...stats});row.spotEvidence.push({name,parameters:l,...stats});return {l,...stats};
+      };
+      if(!combined){
+       const narrow=await record('narrow',null,1),wide=await record('wide','wide',1),tilt=await record('tilt','tilt',1),restored=await record('restore','restore',1);
+       for(const s of [narrow,wide,tilt,restored])for(const [i,light] of s.l.lights.entries()){
+        vector(light.position,[i===0?-4:4,4,0]);vector(light.diffuse,[1,1,1]);close(light.angle,(i===0?30:75)*Math.PI/180);close(light.exponent,2);close(light.range,10);close(light.intensity,1);
+       }
+       vector(narrow.l.lights[0].direction,[0,-1,0]);vector(wide.l.lights[1].direction,[0,-1,0]);vector(tilt.l.lights[0].direction,[1/Math.sqrt(5),-2/Math.sqrt(5),0]);vector(restored.l.lights[0].direction,[0,-1,0]);
+       assert.ok(narrow.spot.count>100&&wide.spot.count>narrow.spot.count*2,'Wider cone should illuminate more of the floor');
+       assert.ok(narrow.spot.centroid[0]<narrow.width/2&&wide.spot.centroid[0]>wide.width/2);
+       assert.ok(tilt.spot.count>100&&tilt.spot.centroid[0]>narrow.spot.centroid[0]+narrow.width/22*.5,'Tilt should move the illuminated area to the right');
+       assert.deepEqual(restored.spot,narrow.spot);
+       row.geometricRadii=[30,75].map(deg=>({degrees:deg,d3:3*Math.tan(deg*Math.PI/360),d4:4*Math.tan(deg*Math.PI/360)}));
+      }else{
+       const none=await record('none','none',0),key=await record('key','key',1),fill=await record('fill','fill',2),all=await record('all','all',3),restored=await record('key-restored','key',1);
+       for(const s of [none,key,fill,all,restored]){
+        const [k,f,spot]=s.l.lights;assert.deepEqual(s.l.lights.map(light=>light.name),['key','fill','entrance']);
+        vector(k.diffuse,[1,.85,.65]);close(k.intensity,.9);vector(f.diffuse,[.55,.7,1]);close(f.intensity,.25);
+        vector(spot.position,[0,4,-3]);vector(spot.direction,[0,-.8,.6]);close(spot.angle,Math.PI/4);close(spot.range,10);close(spot.exponent,2);close(spot.intensity,.8);
+       }
+       const patch=(s,id)=>brightness(s.samples.find(p=>p.id===id).rgb);
+       assert.ok(none.samples.every(p=>p.rgb.every(v=>v<=3)),'All sources disabled');
+       assert.ok(patch(key,'entrance')>10);assert.ok(patch(fill,'shadow-side')>patch(key,'shadow-side')+5,'Fill reveals the side');
+       assert.ok(patch(all,'entrance')>patch(fill,'entrance')+5,'Entrance spot adds local light');
+       assert.ok(all.samples.every(p=>p.rgb.some(v=>v<250)),'Avoid full saturation at measured points');
+       assert.deepEqual(restored.samples,key.samples);
       }
      }else if(['lighting-light','lighting-hemispheric','lighting-directional'].includes(c.id)){
       const readLight=()=>page.evaluate(()=>window.__qaSurfaceLight());

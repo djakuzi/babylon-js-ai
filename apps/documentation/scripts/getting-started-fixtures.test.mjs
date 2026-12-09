@@ -27,10 +27,10 @@ test('Getting Started fixture generator follows current MDX and canonical source
 
 test('Getting Started generated sources and read-only probe transpile without syntax diagnostics',async()=>{
  const data=await fixtures.variants();
- const cases=[...data.cases,...fixtures.engineSceneVariants(data),...fixtures.mathematicsVariants(data),...fixtures.geometryVariants(data),...fixtures.transformationVariants(data),...fixtures.cameraProjectionVariants(data),...fixtures.cameraBoundsVariants(data),...fixtures.cameraViewVariants(data),...fixtures.cameraInputVariants(data),...fixtures.pointLightVariants(data),...fixtures.surfaceLightVariants(data)];
- assert.equal(cases.length,40);
+ const cases=[...data.cases,...fixtures.engineSceneVariants(data),...fixtures.mathematicsVariants(data),...fixtures.geometryVariants(data),...fixtures.transformationVariants(data),...fixtures.cameraProjectionVariants(data),...fixtures.cameraBoundsVariants(data),...fixtures.cameraViewVariants(data),...fixtures.cameraInputVariants(data),...fixtures.pointLightVariants(data),...fixtures.surfaceLightVariants(data),...fixtures.spotLightVariants(data)];
+ assert.equal(cases.length,42);
  assert.equal(new Set(cases.map(c=>c.id)).size,cases.length);
- assert.deepEqual(cases.slice(-19).map(c=>c.id),['transform-layout','transform-rotation','transform-scale','transform-motion','transform-pivot','transform-composition','camera-perspective','camera-orthographic','camera-clipping','camera-fixed-views','camera-target','camera-input-orbit','camera-input-free','camera-input-combined','lighting-point','lighting-color','lighting-light','lighting-hemispheric','lighting-directional']);
+ assert.deepEqual(cases.slice(-21).map(c=>c.id),['transform-layout','transform-rotation','transform-scale','transform-motion','transform-pivot','transform-composition','camera-perspective','camera-orthographic','camera-clipping','camera-fixed-views','camera-target','camera-input-orbit','camera-input-free','camera-input-combined','lighting-point','lighting-color','lighting-light','lighting-hemispheric','lighting-directional','lighting-spot','lighting-combination']);
  for(const c of cases)for(const [name,source] of [['main.ts',c.main+'\n'+data.probe],['world.ts',c.world]]){
   const result=ts.transpileModule(source,{fileName:name,reportDiagnostics:true,compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext,isolatedModules:true}});
   const errors=(result.diagnostics||[]).filter(d=>d.category===ts.DiagnosticCategory.Error);

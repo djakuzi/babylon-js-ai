@@ -549,4 +549,47 @@ function surfaceLightVariants(data){
  return ['light','hemispheric','directional'].map(exercise);
 }
 
-module.exports={variants,substitute,engineSceneVariants,mathematicsVariants,geometryVariants,transformationVariants,cameraProjectionVariants,cameraBoundsVariants,cameraViewVariants,cameraInputVariants,pointLightVariants,surfaceLightVariants};
+
+// Independent spot and combined-light exercises. Geometry is static;
+// each button mutates only the existing lights.
+function spotLightVariants(data){
+ const base=data.cases.find(c=>c.id==='dev-baseline');assert.ok(base);
+ function exercise(combined){
+  let main=substitute(base.main,"import { Engine }","import { Engine, Camera, Vector3, Matrix, Color3, SpotLight, DirectionalLight, HemisphericLight, MeshBuilder, StandardMaterial }");
+  const body=[
+   'world.mesh.dispose();world.light.dispose();',
+   'const camera=world.camera;camera.detachControl();camera.setTarget(new Vector3(0,'+(combined?'.7':'0')+',0));camera.alpha='+(combined?'-Math.PI/2+.5':'-Math.PI/2')+';camera.beta='+(combined?'Math.PI/3':'.01')+';camera.radius=20;camera.mode=Camera.ORTHOGRAPHIC_CAMERA;camera.minZ=.1;camera.maxZ=50;',
+   'const span='+(combined?'10':'22')+';camera.orthoLeft=-span/2;camera.orthoRight=span/2;const fit=()=>{camera.orthoTop=span/2*engine.getRenderHeight()/Math.max(1,engine.getRenderWidth());camera.orthoBottom=-camera.orthoTop;};fit();scene.onBeforeRenderObservable.add(fit);',
+   'scene.ambientColor=Color3.Black();',
+   'const material=new StandardMaterial("neutral",scene);material.diffuseColor=new Color3(.7,.7,.7);material.specularColor=Color3.Black();material.emissiveColor=Color3.Black();material.ambientColor=Color3.Black();material.maxSimultaneousLights=4;',
+   'const createSpot=(name:string,position:Vector3,target:Vector3,degrees:number,intensity:number)=>{const spot=new SpotLight(name,position,target.subtract(position).normalize(),degrees*Math.PI/180,2,scene);spot.diffuse=Color3.White();spot.specular=Color3.Black();spot.range=10;spot.intensity=intensity;return spot;};',
+   ...(combined?[
+    'const box=(name:string,width:number,height:number,depth:number,x:number,y:number,z:number)=>{const m=MeshBuilder.CreateBox(name,{width,height,depth},scene);m.position.set(x,y,z);m.material=material;return m;};',
+    'box("platform",7,.25,4,0,.125,0);box("left-container",1.5,1.5,1.8,-2,1,0);box("right-container",1.5,1.5,1.8,2,1,0);box("mast",.25,2.5,.25,2.8,1.5,1.3);',
+    'const configureLights=()=>{const key=new DirectionalLight("key",new Vector3(0,-1,1),scene);key.diffuse=new Color3(1,.85,.65);key.intensity=.9;key.specular=Color3.Black();const fill=new HemisphericLight("fill",Vector3.Up(),scene);fill.diffuse=new Color3(.55,.7,1);fill.groundColor=new Color3(.15,.19,.3);fill.intensity=.25;fill.specular=Color3.Black();const spot=createSpot("entrance",new Vector3(0,4,-3),Vector3.Zero(),45,.8);return {key,fill,spot};};',
+    'const {key,fill,spot}=configureLights();const sources=[key,fill,spot];const apply=(count:number)=>sources.forEach((light,i)=>light.setEnabled(i<count));apply(1);',
+    'const lightActions:Record<string,()=>void>={none:()=>apply(0),key:()=>apply(1),fill:()=>apply(2),all:()=>apply(3)};',
+    'const project=(v:Vector3)=>Vector3.Project(v,Matrix.Identity(),scene.getTransformMatrix(),camera.viewport.toGlobal(engine.getRenderWidth(),engine.getRenderHeight())).asArray();',
+    'const patches=()=>[{id:"entrance",point:project(new Vector3(0,.25,0))},{id:"shadow-side",point:project(new Vector3(2.75,1,0))}];'
+   ]:[
+    'const floor=MeshBuilder.CreateGround("floor",{width:20,height:12},scene);floor.material=material;',
+    'const narrow=createSpot("narrow",new Vector3(-4,4,0),new Vector3(-4,0,0),30,1);const wide=createSpot("wide",new Vector3(4,4,0),new Vector3(4,0,0),75,1);const sources=[narrow,wide];',
+    'const aim=(target:Vector3)=>{narrow.direction=target.subtract(narrow.position).normalize();};',
+    'const select=(index:number)=>sources.forEach((light,i)=>light.setEnabled(i===index));select(0);',
+    'const lightActions:Record<string,()=>void>={narrow:()=>{aim(new Vector3(-4,0,0));select(0);},wide:()=>select(1),tilt:()=>{aim(new Vector3(-2,0,0));select(0);},restore:()=>{aim(new Vector3(-4,0,0));select(0);}};',
+    'const patches=()=>[];'
+   ]),
+   'const lightAbort=new AbortController();',
+   'Object.assign(window,{__qaSpotLight:()=>({sameLights:scene.lights.length===sources.length&&sources.every(light=>scene.lights.includes(light)),lights:sources.map(light=>({name:light.name,enabled:light.isEnabled(),intensity:light.intensity,diffuse:light.diffuse.asArray(),specular:light.specular.asArray(),...(light instanceof SpotLight?{position:light.position.asArray(),direction:light.direction.asArray(),angle:light.angle,exponent:light.exponent,range:light.range}: {})})),view:camera.getViewMatrix(true).asArray(),span,material:{diffuse:material.diffuseColor.asArray(),specular:material.specularColor.asArray(),emissive:material.emissiveColor.asArray(),maxLights:material.maxSimultaneousLights},patches:patches()})});'
+  ].join('\n');
+  main=substitute(main,'let disposed = false;','let disposed = false;\n'+body);
+  main=substitute(main,"  window.removeEventListener('resize', resize);","  lightAbort.abort();\n  window.removeEventListener('resize', resize);");
+  main=substitute(main,"  window.addEventListener('resize', resize);","  for(const [id,action] of Object.entries(lightActions)){const button=document.getElementById('qa-'+id);if(!button)throw new Error('Missing light control '+id);button.addEventListener('click',action,{signal:lightAbort.signal});}\n  window.addEventListener('resize', resize);");
+  const buttons=combined?[['none','All off'],['key','Key'],['fill','Key and fill'],['all','All three']]:[['narrow','Narrow 30°'],['wide','Wide 75°'],['tilt','Tilt narrow'],['restore','Restore']];
+  const html=substitute(base.html,'<canvas id="renderCanvas"','<div aria-label="Spot light exercise controls">'+buttons.map(([id,label])=>'<button id="qa-'+id+'">'+label+'</button>').join('')+'</div>\n<canvas style="height:600px" id="renderCanvas"');
+  return {...base,id:combined?'lighting-combination':'lighting-spot',main,html};
+ }
+ return [exercise(false),exercise(true)];
+}
+
+module.exports={variants,substitute,engineSceneVariants,mathematicsVariants,geometryVariants,transformationVariants,cameraProjectionVariants,cameraBoundsVariants,cameraViewVariants,cameraInputVariants,pointLightVariants,surfaceLightVariants,spotLightVariants};
