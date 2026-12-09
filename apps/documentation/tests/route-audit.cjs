@@ -57,6 +57,10 @@ async function auditRoutes(browser,address,output){
       const expected=await fs.readFile(path.join(__dirname,'../../../docs',route.source));
       assert.deepEqual(await response.body(),expected);
       row.sourceValid=true;
+      if(route.id==='project-doc:project/architecture/index.md'){
+       assert.ok(await page.locator('.pagination-nav a').count()>0,'Project documentation retains native pagination');
+       row.nativePaginator=true;
+      }
       const anchors=projectIndex.entries.filter(e=>e.url===route.url&&e.anchor).map(e=>e.anchor);
       const actual=await page.locator('.theme-doc-markdown :is(h2,h3,h4,h5,h6)[id]').evaluateAll(nodes=>nodes.map(node=>node.id));
       assert.deepEqual([...new Set(anchors)].sort(),[...new Set(actual)].sort());

@@ -17,12 +17,14 @@ async function auditLessonLinks(page,id,address){
  const prev=i?route(available[i-1].id):'beginner/';
  const next=i+1<available.length?route(available[i+1].id):'roadmap/';
  assert.deepEqual(await hrefs(nav.getByRole('link')),[address+prev,address+next]);
+ assert.equal(await nav.count(),1,'One canonical lesson navigation');
+ assert.equal(await page.locator('.pagination-nav').count(),0,'Sidebar-ordered paginator must not compete with lesson navigation');
  const dependencies=lesson.prerequisites.filter(id=>byId.get(id)?.status!=='planned');
  assert.deepEqual(await hrefs(prereq.getByRole('link')),dependencies.map(id=>address+route(id)));
  assert.deepEqual(await prereq.locator('ul').first().locator('li').allTextContents(),lesson.outcomes);
  assert.ok((await nav.locator('.academy-kicker').innerText()).includes((lessons.indexOf(lesson)+1)+' ИЗ '+lessons.length));
  assert.equal(await page.getByRole('region',{name:'Прогресс урока',exact:true}).count(),lesson.status==='ready'?1:0);
- return {previous:prev,next,prerequisites:dependencies,outcomes:lesson.outcomes};
+ return {previous:prev,next,prerequisites:dependencies,outcomes:lesson.outcomes,nativePaginator:false};
 }
 const modes=[['desktop-dark','dark',1440,1000],['desktop-light','light',1440,1000],['mobile-dark','dark',390,844],['mobile-light','light',390,844]];
 async function auditUiLessons(browser,address,output){
