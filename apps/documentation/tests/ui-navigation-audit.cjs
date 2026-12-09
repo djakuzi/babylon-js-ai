@@ -94,9 +94,32 @@ async function auditUiNavigation(browser,address,output){
    assert.equal(await search.isDisabled(),true);await capture('search-failed');
    await page.unroute('**/project-search.json',failIndex);
    const retry=page.getByRole('button',{name:'Повторить',exact:true});
-   await retry.focus();await retry.press('Enter');
+   // Hold a second failing response so loading and focus can be observed
+   // independently of network timing. The retry button must stay mounted.
+   let releaseRetry;
+   const pendingRetry=new Promise(resolve=>{releaseRetry=resolve;});
+   let retryRequests=0;
+   const failRetry=async route=>{retryRequests++;await pendingRetry;await failIndex(route);};
+   await page.route('**/project-search.json',failRetry);
+   try{
+    await retry.focus();await retry.press('Enter');
+    await page.waitForFunction(()=>document.activeElement?.getAttribute('aria-disabled')==='true'&&document.activeElement?.textContent==='Повторить');
+    await page.getByRole('status').filter({hasText:'Загрузка индекса…'}).waitFor();
+    assert.equal(await search.isDisabled(),true);
+    await retry.press('Enter');
+    assert.equal(await retry.evaluate(el=>el===document.activeElement),true);
+   }finally{releaseRetry();}
+   await page.getByRole('alert').filter({hasText:'Не удалось загрузить индекс.'}).waitFor();
+   assert.equal(await retry.getAttribute('aria-disabled'),'false');
+   assert.equal(await retry.evaluate(el=>el===document.activeElement),true);
+   assert.equal(retryRequests,1,'Retry while loading must not start another request');
+   await page.unroute('**/project-search.json',failRetry);
+   await retry.press('Enter');
    const results=page.getByRole('region',{name:'Результаты поиска'});
    await results.waitFor();assert.equal(await search.isEnabled(),true);
+   await page.waitForFunction(()=>document.activeElement?.id==='project-query');
+   assert.equal(await retry.count(),0);
+   row.searchRetryFocus={loading:true,repeatedFailure:true,recovery:true,requests:retryRequests};
    await capture('search-recovered');
    await search.fill('LocalStorage');await results.locator('a[href*="/docs/"]').first().waitFor();
    assert.equal(await results.locator('a[href*="/learn/"]').count(),0);assert.ok(await results.locator('mark').count()>0);
@@ -114,7 +137,7 @@ async function auditUiNavigation(browser,address,output){
    await capture('search-section');
    assert.deepEqual(errors,[]);row.success=true;
   }catch(error){
-   row.failed=true;row.error=error.stack||String(error);
+   row.failed=true;row.error=error.stack||String(error);console.error(mode.name+' navigation audit:',row.error);
    try{await page.screenshot({path:path.join(output,mode.name+'-ui-error.png')});}catch{}
   }finally{
    await context.close();

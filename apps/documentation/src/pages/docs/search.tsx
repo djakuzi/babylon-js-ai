@@ -1,4 +1,4 @@
-import {useEffect,useMemo,useState} from 'react';
+import {useEffect,useMemo,useRef,useState} from 'react';
 import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
 import useBaseUrl from '@docusaurus/useBaseUrl';
@@ -14,14 +14,29 @@ export default function ProjectSearchPage(){
  const [query,setQuery]=useState('');
  const [error,setError]=useState(false);
  const [attempt,setAttempt]=useState(0);
+ const searchInput=useRef<HTMLInputElement>(null);
+ const retryButton=useRef<HTMLButtonElement>(null);
+ const restoreSearchFocus=useRef(false);
  useEffect(()=>{
   const controller=new AbortController();
   fetch(indexUrl,{signal:controller.signal}).then(response=>{
    if(!response.ok)throw Error('Search index unavailable');return response.json();
-  }).then(value=>{if(!controller.signal.aborted)setIndex(parseProjectIndex(value));})
+  }).then(value=>{
+   if(controller.signal.aborted)return;
+   const parsed=parseProjectIndex(value);
+   restoreSearchFocus.current=retryButton.current!==null&&document.activeElement===retryButton.current;
+   setIndex(parsed);
+  })
     .catch(()=>{if(!controller.signal.aborted)setError(true);});
   return ()=>controller.abort();
  },[indexUrl,attempt]);
+ useEffect(()=>{
+  if(!index||!restoreSearchFocus.current)return;
+  restoreSearchFocus.current=false;
+  // Only restore focus if the retry control was still focused when loading
+  // finished. Do not steal focus from a user who moved to another control.
+  if(document.activeElement===document.body)searchInput.current?.focus();
+ },[index]);
  const terms=useMemo(()=>queryTerms(query),[query]);
  const hits=useMemo(()=>index?searchProject(index.entries,query):[],[index,query]);
  return <Layout title="Поиск по проектной документации">
@@ -30,10 +45,13 @@ export default function ProjectSearchPage(){
    <h1>Поиск по проектной документации</h1>
    <p>Архитектура, правила, процессы, технические описания и история. Учебные уроки не входят в этот индекс.</p>
    <label htmlFor="project-query">Поиск по проектной документации</label>
-   <input id="project-query" type="search" disabled={!index} value={query} maxLength={160} onChange={event=>setQuery(event.target.value)} placeholder="Например: LocalStorage, правила кода" className={styles.input}/>
+   <input ref={searchInput} id="project-query" type="search" disabled={!index} value={query} maxLength={160} onChange={event=>setQuery(event.target.value)} placeholder="Например: LocalStorage, правила кода" className={styles.input}/>
    {index?.mode==='dev'&&<p className={styles.note}>Режим разработки: переходы к документам. Ссылки на разделы формируются при production build.</p>}
-   {!index&&!error&&<p role="status">Загрузка индекса…</p>}
-   {error&&<div role="alert">Не удалось загрузить индекс. <button className="button button--secondary button--sm" type="button" onClick={()=>{setError(false);setAttempt(n=>n+1);}}>Повторить</button></div>}
+   {!index&&<div>
+    {!error&&<p role="status">Загрузка индекса…</p>}
+    {error&&<p role="alert">Не удалось загрузить индекс.</p>}
+    {(error||attempt>0)&&<button ref={retryButton} className="button button--secondary button--sm" type="button" aria-disabled={!error} onClick={()=>{if(!error)return;setError(false);setAttempt(n=>n+1);}}>Повторить</button>}
+   </div>}
    {index&&<section aria-label="Результаты поиска">
     <p role="status">{!terms.length?'Введите запрос.':!hits.length?'Ничего не найдено.':hits.length===50?'Показаны первые 50 совпадений.':'Найдено: '+hits.length}</p>
     <ul className={styles.results}>
