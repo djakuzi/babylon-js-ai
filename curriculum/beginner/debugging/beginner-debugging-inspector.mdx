@@ -67,11 +67,36 @@ import { ShowInspector } from '@babylonjs/inspector';
 const inspector = ShowInspector(scene, { layoutMode: 'overlay' });
 ```
 
-В существующей идемпотентной функции dispose после проверки, что приложение ещё не освобождено, но до scene.dispose(), добавьте очистку:
+В версии 9.38.1 `InspectorToken.dispose()` возвращает Promise. Недостаточно просто вызвать его перед `scene.dispose()`: освобождение React-интерфейса и контейнеров сервисов продолжается асинхронно. При явном завершении приложения дождитесь освобождения Inspector.
+
+Ниже замена функции `dispose` из first-scene. Существующие переменные canvas, engine, scene, disposed, render, resize и onPageHide сохраняются. Остановка render loop и снятие подписок происходят сразу; повторные вызовы возвращают один Promise.
 
 ```ts
-if (!inspector.isDisposed) inspector.dispose();
+let shutdown: Promise<void> | undefined;
+
+function dispose(): Promise<void> {
+  if (shutdown) return shutdown;
+  disposed = true;
+  window.removeEventListener('pagehide', onPageHide);
+  window.removeEventListener('resize', resize);
+  engine.stopRenderLoop(render);
+  shutdown = (async () => {
+    try {
+      if (!inspector.isDisposed) await inspector.dispose();
+    } finally {
+      try { scene.dispose(); }
+      finally { engine.dispose(); }
+    }
+  })();
+  return shutdown;
+}
 ```
+
+Для кнопки закрытия только Inspector вызовите `await inspector.dispose()`, не освобождая Scene. При явном завершении приложения вызовите `await dispose()` и обработайте отклонение Promise. Если добавили собственные обработчики интерфейса, снимите их до ожидания.
+
+Обновите места вызова в main.ts: в pagehide и HMR запускайте dispose с обработкой ошибок; обработчик pagehide не может гарантировать, что браузер дождётся завершения асинхронной очистки. В синхронном catch запуска приложения сохраните исходное исключение, а ошибку асинхронной очистки залогируйте отдельно. Для гарантированного завершения Inspector используйте явное действие до ухода со страницы. Не считайте `isDisposed` true сразу после вызова без await.
+
+Контролируемый негативный пример: отсутствие await в 9.38.1 привело в браузерном CI к ошибке `ModularBridgeContainer` и незавершённому освобождению Scene. Не подавляйте это исключение и не заменяйте проверку таймером.
 
 Не вызывайте ShowInspector в render callback. Для нового кода V2 предоставляет токен владения; прежние Inspector.Show и debugLayer.show поддерживаются совместимым слоем, но в этом курсе используем новый API. В рабочем приложении подключайте диагностический инструмент по необходимости, а не в каждый пользовательский просмотрщик.
 
@@ -83,14 +108,15 @@ if (!inspector.isDisposed) inspector.dispose();
 
 В Playground или локальном first-scene откройте Inspector. Найдите куб (в исходном standalone его имя box). Запишите исходные position, scaling и имя материала; в отдельных опытах измените position.x на 2, scaling по трём осям на 1,5 и diffuseColor. После каждого опыта верните исходное значение. В локальном варианте исходный position.x = 0, scaling = (1; 1; 1). Найдите активную камеру и прочитайте minZ/maxZ. Закройте Inspector и убедитесь, что сцена продолжает рендериться.
 
-<details><summary>Критерии</summary>Учащийся умеет найти Mesh по имени, отличить свойства Mesh от свойств материала и камеры, изменить одно значение, вернуть его и перенести исправление в код. Inspector закрывается независимо от сцены. Проверьте два наблюдения: после закрытия камера продолжает реагировать на ввод, а после перезагрузки временные изменения свойств исчезли, если не переносились в код. Сохраните версию Inspector и результат npm run build для локального варианта. В локальном варианте токен освобождается до scene.dispose(). Если используется Playground, отметьте, что локальная установка отдельно не проверена.</details>
+<details><summary>Критерии</summary>Учащийся умеет найти Mesh по имени, отличить свойства Mesh от свойств материала и камеры, изменить одно значение, вернуть его и перенести исправление в код. Inspector закрывается независимо от сцены. Проверьте два наблюдения: после закрытия камера продолжает реагировать на ввод, а после перезагрузки временные изменения свойств исчезли, если не переносились в код. Сохраните версию Inspector и результат npm run build для локального варианта. В локальном варианте Promise освобождения токена завершается до scene.dispose(); проверьте фактическую последовательность Inspector → Scene → Engine и отсутствие ошибок Console. Если используется Playground, отметьте, что локальная установка отдельно не проверена.</details>
 
-<KnowledgeCheck questions={[{prompt:"Что следует проверить первым при исчезновении одного Mesh?",options:["Наличие и состояние объекта в Scene Explorer","Переустановить все зависимости"],answer:0,explanation:"Сначала локализуйте проблему."},{prompt:"Как закрыть Inspector V2, созданный через ShowInspector?",options:["inspector.dispose()","engine.dispose() обязательно"],answer:0,explanation:"Токен Inspector управляет собственным жизненным циклом."}]} />
+<KnowledgeCheck questions={[{prompt:"Что следует проверить первым при исчезновении одного Mesh?",options:["Наличие и состояние объекта в Scene Explorer","Переустановить все зависимости"],answer:0,explanation:"Сначала локализуйте проблему."},{prompt:"Как закрыть Inspector V2, созданный через ShowInspector?",options:["await inspector.dispose()","engine.dispose() обязательно"],answer:0,explanation:"Токен Inspector управляет собственным жизненным циклом."}]} />
 
 ## Источники
 
 - [Inspector V2](https://doc.babylonjs.com/toolsAndResources/inspectorv2/)
 - [Inspector V2: ShowInspector и InspectorToken](https://doc.babylonjs.com/toolsAndResources/inspectorv2/extensibilityAPI)
+- [Контракт InspectorToken в исходниках 9.38.1](https://github.com/BabylonJS/Babylon.js/blob/9.38.1/packages/dev/inspector-v2/src/inspector.common.ts)
 
 
 <LessonProgress id="beginner-debugging-inspector" />

@@ -86,22 +86,22 @@ slug: /project/workflow/foundation-curriculum-acceptance
 | materials/emissive | BEG-V056 | ОК | ОК | ОК | 97 |
 | materials/alpha | BEG-V052, BEG-V053 | ОК | ОК | ОК | 98 |
 | materials/wireframe | BEG-V060 | ОК | ОК | ОК | 97 |
-| debugging/inspector | BEG-V064 | НП | Ч | ОК | — |
+| debugging/inspector | BEG-V064 | Ч | Ч | ОК | — |
 | debugging/inspect-objects | BEG-V063 | ОК | ОК | ОК | 97 |
 | debugging/invisible-scene | BEG-V065, BEG-V066 | ОК | ОК | ОК | 98 |
 | debugging/debug-transforms | BEG-V062 | ОК | ОК | ОК | 97 |
 | debugging/basic-metrics | BEG-V061 | ОК | ОК | ОК | 97 |
-| practice/geometry-composition | BEG-V070 | ОК | Ч | ОК | — |
+| practice/geometry-composition | BEG-V070 | ОК | ОК | ОК | 97 |
 | practice/architecture-scene | BEG-V067, BEG-V068 | ОК | Ч | ОК | — |
 | practice/camera-light-practice | BEG-V069 | ОК | ОК | ОК | 97 |
 | practice/reproduce | BEG-V071 | ОК | ОК | ОК | 96 |
 | final-project/brief | BEG-V072 | ОК | ОК | ОК | 96 |
-| final-project/build | BEG-V073 | Ч | Ч | ОК | — |
+| final-project/build | BEG-V073 | ОК | Ч | ОК | — |
 | final-project/review | BEG-V074 | ОК | Ч | ОК | — |
 
 Покрытие: 72 урока, 74 визуальных мест. Без зарегистрированных визуальных мест: getting-started/first-mesh, engine-scene/scene, engine-scene/dispose. Это не заключение об отсутствии необходимости иллюстраций.
 
-Текущая окончательная приёмка: 67/72. F05 остаётся в работе. F06–F09 не закрываются этим журналом, F10 отложен.
+Текущая окончательная приёмка: 68/72. F05 остаётся в работе. F06–F09 не закрываются этим журналом, F10 отложен.
 
 
 ## Introduction — проверка примеров и самостоятельных заданий
@@ -1141,3 +1141,16 @@ Offline review strengthened: each visual criterion now lists required actual fra
 - Debug Transforms: 20/15/15/9/13/10/10/5=97. Ошибки position/scale/radians и независимая петля при 0/45/90°, сохранение мирового pivot. Лаборатория показывает симптомы, отдельный пример показывает корректную петлю; связь объяснена в MDX. Плотная мобильная панель.
 - Basic Metrics: 20/15/15/9/13/10/10/5=97. Три независимые серии и 12 лабораторных серий, корректные дельты, явные ограничения FPS/Active Mesh и сброс. Скроллируемый журнал сохраняет числовую читаемость, но требует дополнительного движения на мобильном.
 Все четыре П/С/В ОК; CUR-054/055 закрыты. F05 67/72 (93.06%), Debugging 4/5. Остаток: Inspector, Geometry Composition, Architecture Scene, Final Project Build/Review. CI №282 семь verification jobs success, browser in_progress; новые standalone checkpoints и review tests требуют подтверждения №284/следующего SHA. F06–F09 остаются открытыми; публикация не выполнена.
+
+
+## F05 — CI №282 final browser evidence, Geometry Composition accepted, Inspector async teardown
+
+[CI №282](https://github.com/djakuzi/babylon-js-ai/actions/runs/48344293854), SHA 830d6c945ff41df0bd5d6779a94d9328068e8378. Browser job 148450920326: main browser verification, standalone production verification and Getting Started independent verification success; Inspector step failure. Downloaded actual [QA artifact 16306462340](https://github.com/djakuzi/babylon-js-ai/actions/runs/48344293854/artifacts/16306462340), digest SHA256 74ae0afcbfd480c045ed87b437fba00f0b13b9c8ebe5562701c2642c8fbfb937. getting-started.json SHA matches, 59 typechecked, 60 cases, zero failed, including expected missing-canvas negative control. All seven other verification jobs success; deploy/public-check skipped. Reviewed 14 actual geometry PNG, 23 independent Outpost PNG and 12 Inspector PNG.
+
+Geometry Composition: full independent execution confirms initial/change/reset 2.5→3→2.5, mast center1.65→1.9, upper2.9→3.4, beacon center3.1→3.6, gap .75, edge .45, depth margin1.7. Negative cases x=-1.65 gap .15 and x=-2.75 outside platform, both sides x±1.7/±2.7 valid, restored radius10 in both orthographic views, exact restored state and PNG equality. 4 Mesh, same references; cleanup 1/1, loops0, repeated disposal unchanged. MDX cylinder example executed. V070 visual review already confirmed four modes; new actual independent side/top show contacts and violations; front surfaces dim and mostly flat, small boundary differences require numeric evidence. Eight criteria 20/15/15/9/13/10/10/5=97/100. P/S/V OK, CUR geometry blocker closed.
+
+Outpost Build: production clean npm ci/build/preview success; 23 Mesh, 3 lights, 5×8 transitions, preserved identities, three presets and restoration, door pivot actual local -.45 and world (-3.45,1.3,-1.56) at 0/45/90°, ray hits door closed and habitat-back open, resize 1000×752→820×602, reload and explicit cleanup1/1 loops0. Three actual FPS samples ~56.24/56.26/56.23, vertices3493, active23, SwiftShader, not GPU benchmark. Reviewed overview, front, top, lit entrance/night beacon, wireframe, wrong/repair pivot. Facade is small in full view, night fill very dark and roof/solar occlude small door in some angles; this limits polish and must be considered in independent visual review. New dev/bootstrap from later SHA still pending, actual physical Architecture tab close still pending. No final Build/Review acceptance.
+
+Inspector V2: actual pinned 9.38.1 install/ci/build, edits x2, scale1.5, red diffuse, restores, camera near1/far10000, token-only close 1 disposal and scene/engine0, real mouse drag changes orbit, transient x2 reset after reload. Final app-disposed state inspector1/scene0/engine1/loops0 and Console error "'ModularBridgeContainer' container cannot be disposed because it has 1 active child container(s)." Root cause confirmed by pinned upstream inspector.common.ts (dispose(): Promise<void>), inspectorHost.tsx (await disposeActions/React and service container teardown), inspector.tsx (parent inspectable service container and target disposal observer). Links: https://github.com/BabylonJS/Babylon.js/blob/9.38.1/packages/dev/inspector-v2/src/inspector.common.ts and inspectorHost.tsx. Not a locator defect. CUR-056 (P1): previous MDX and fixture discarded Promise. Updated lesson and real audit: await token teardown before Scene, immediate stop/removal of listeners, shared shutdown Promise, try/finally Scene/Engine, explicit order observable Inspector→Scene→Engine, no errors allowed. App disposal exercise invokes dispose twice and verifies same Promise. Before reload close Inspector asynchronously while preserving transient edit, then verify fresh baseline; pagehide cannot guarantee async completion and lesson explicitly states that. Need rerun; no fake token or suppressed error. New CJS syntax checked, TypeScript/browser pending. Inspector install log also reports one high-severity npm advisory; advisory identity not established, do not claim clean security audit or blindly npm audit fix --force. Package is isolated in temporary diagnostic project. F05 68/72, remaining Inspector, Architecture, Build, Review. F06–F09 open.
+
+F07 parallel evidence inventory: downloaded [Laboratories artifact 16304403606](https://github.com/djakuzi/babylon-js-ai/actions/runs/48344293854/artifacts/16304403606) from same №282. labs.json has 50 successful rows (25×2: desktop-dark/mobile-light), 30 GPU rows render/unmount/restart, 20 model rows no GPU, 46 reset checks; Frame Controller and rubric intentionally excluded from generic reset. First Scene actual resize 454×341→340×341 and 330×248→247×248, real context restoration both modes, pixel foreground300/297→0→300/297. This is representative smoke/reset coverage, not 25 individual F07 acceptance conclusions. Report lacks embedded SHA; run/artifact metadata grounds provenance. Other GPU labs only assert positive buffer size and new canvas, not every resize or actual resource disposal counter; individual resource and pedagogy review remains required.

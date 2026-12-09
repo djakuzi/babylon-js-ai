@@ -35,19 +35,24 @@ async function main(){
   main=substitute(main,'let disposed = false;',[
    'let disposed = false;',
    'let completed=0,sceneDisposals=0,engineDisposals=0,inspectorDisposals=0;',
+   'let shutdown:Promise<void>|undefined;const disposalOrder:string[]=[];',
    'let inspector:InspectorToken|undefined;',
    'const abort=new AbortController();',
-   'scene.onDisposeObservable.add(()=>{sceneDisposals++;});',
-   'engine.onDisposeObservable.add(()=>{engineDisposals++;});',
-   'const show=()=>{if(inspector&&!inspector.isDisposed)return;inspector=ShowInspector(scene,{layoutMode:"overlay"});inspector.onDisposed.add(()=>{inspectorDisposals++;});};',
-   'const hide=()=>{if(inspector&&!inspector.isDisposed)inspector.dispose();};',
-   'Object.assign(window,{__qaInspector:()=>({version:Engine.Version,completed,position:world.mesh.position.asArray(),scaling:world.mesh.scaling.asArray(),diffuse:world.material.diffuseColor.asArray(),material:world.mesh.material?.name,mesh:world.mesh.name,camera:scene.activeCamera?.name,near:world.camera.minZ,far:world.camera.maxZ,orbit:[world.camera.alpha,world.camera.beta,world.camera.radius],inspectorDisposed:inspector?.isDisposed??true,inspectorDisposals,sceneDisposals,engineDisposals,disposed,loops:engine.activeRenderLoops.length})});'
+   'scene.onDisposeObservable.add(()=>{sceneDisposals++;disposalOrder.push("scene");});',
+   'engine.onDisposeObservable.add(()=>{engineDisposals++;disposalOrder.push("engine");});',
+   'const show=()=>{if(disposed||inspector&&!inspector.isDisposed)return;inspector=ShowInspector(scene,{layoutMode:"overlay"});inspector.onDisposed.add(()=>{inspectorDisposals++;disposalOrder.push("inspector");});};',
+   'const hide=async()=>{if(inspector&&!inspector.isDisposed)await inspector.dispose();};',
+   'Object.assign(window,{__qaInspector:()=>({version:Engine.Version,completed,position:world.mesh.position.asArray(),scaling:world.mesh.scaling.asArray(),diffuse:world.material.diffuseColor.asArray(),material:world.mesh.material?.name,mesh:world.mesh.name,camera:scene.activeCamera?.name,near:world.camera.minZ,far:world.camera.maxZ,orbit:[world.camera.alpha,world.camera.beta,world.camera.radius],inspectorDisposed:inspector?.isDisposed??true,inspectorDisposals,sceneDisposals,engineDisposals,disposed,disposalOrder:[...disposalOrder],loops:engine.activeRenderLoops.length})});'
   ].join('\n'));
   main=substitute(main,'const render = () => { if (!disposed) scene.render(); };','const render = () => { if (!disposed) {scene.render();completed++;} };');
-  main=substitute(main,'  disposed = true;','  disposed = true;\n  abort.abort();\n  hide();');
+  // Inspector 9.38.1 dispose() is asynchronous; await its full teardown before Scene.
+  main=substitute(main,"function dispose() {\n  if (disposed) return;\n  disposed = true;\n  window.removeEventListener('pagehide', onPageHide);\n  window.removeEventListener('resize', resize);\n  try {\n    engine.stopRenderLoop(render);\n  } finally {\n    try { scene.dispose(); } finally { engine.dispose(); }\n  }\n}","function dispose(): Promise<void> {\n  if (shutdown) return shutdown;\n  disposed = true;\n  abort.abort();\n  window.removeEventListener('pagehide', onPageHide);\n  window.removeEventListener('resize', resize);\n  engine.stopRenderLoop(render);\n  shutdown = (async () => {\n    try {\n      await hide();\n    } finally {\n      try { scene.dispose(); }\n      finally { engine.dispose(); }\n    }\n  })();\n  return shutdown;\n}\nconst reportCleanupError = (error: unknown) => console.error('Application cleanup failed', error);\nconst disposeTwice = () => {\n  const first = dispose();\n  if (dispose() !== first) throw new Error('Cleanup must share one Promise');\n  return first;\n};");
+  main=substitute(main,'  if (!event.persisted) dispose();','  if (!event.persisted) void dispose().catch(reportCleanupError);');
+  main=substitute(main,'if (import.meta.hot) import.meta.hot.dispose(dispose);','if (import.meta.hot) import.meta.hot.dispose(()=>dispose());');
+  main=substitute(main,"  try { dispose(); }\n  catch (cleanupError) { throw new AggregateError([error, cleanupError], 'Startup and cleanup failed'); }\n  throw error;","  void dispose().catch(reportCleanupError);\n  throw error;");
   main=substitute(main,"  window.addEventListener('resize', resize);",[
-   '  for(const [id,action] of [["qa-show",show],["qa-hide",hide],["qa-dispose",dispose]] as const){',
-   '    const button=document.getElementById(id);if(!button)throw new Error("Missing "+id);button.addEventListener("click",action,{signal:abort.signal});',
+   '  for(const [id,action] of [["qa-show",show],["qa-hide",hide],["qa-dispose",disposeTwice]] as const){',
+   '    const button=document.getElementById(id);if(!button)throw new Error("Missing "+id);button.addEventListener("click",()=>{void Promise.resolve().then(action).catch(reportCleanupError);},{signal:abort.signal});',
    '  }',
    "  window.addEventListener('resize', resize);"
   ].join('\n'));
@@ -125,16 +130,19 @@ async function main(){
   await wait('diffuse',baseline.diffuse,.005);await capture('diffuse-restored');
   await select('camera');const camera=await capture('camera-properties');assert.equal(camera.camera,'camera');assert.equal(camera.near,baseline.near);assert.equal(camera.far,baseline.far);
   await page.locator('#qa-hide').click();await wait('inspectorDisposed',true);await item('Scene').waitFor({state:'hidden',timeout:20000});
-  const closed=await capture('closed');assert.equal(closed.inspectorDisposals,1);assert.equal(closed.sceneDisposals,0);assert.equal(closed.engineDisposals,0);assert.equal(closed.loops,1);
+  const closed=await capture('closed');assert.equal(closed.inspectorDisposals,1);assert.equal(closed.sceneDisposals,0);assert.equal(closed.engineDisposals,0);assert.equal(closed.loops,1);assert.deepEqual(closed.disposalOrder,['inspector']);
   await page.waitForFunction(n=>window.__qaInspector().completed>n,closed.completed);
   const canvas=page.locator('#renderCanvas');const b=await canvas.boundingBox();assert.ok(b);
   await page.mouse.move(b.x+b.width*.5,b.y+b.height*.5);await page.mouse.down();await page.mouse.move(b.x+b.width*.65,b.y+b.height*.58,{steps:10});await page.mouse.up();
   await page.waitForFunction(orbit=>window.__qaInspector().orbit.some((n,i)=>Math.abs(n-orbit[i])>.001),closed.orbit);await capture('camera-input-after-close');
-  // Leave a transient edit, reload without changing source, then verify baseline.
+  // Leave a transient edit, await Inspector-only close, reload unchanged source.
+  // pagehide cannot guarantee completion of asynchronous Inspector cleanup.
   await open();await select('box');await setComponent(await expand('Position'),0,2);await wait('position',[2,0,0]);await capture('before-reload');
+  await page.locator('#qa-hide').click();await wait('inspectorDisposed',true);await item('Scene').waitFor({state:'hidden',timeout:20000});
+  const beforeReload=await read();assert.equal(beforeReload.inspectorDisposals,2);assert.equal(beforeReload.sceneDisposals,0);assert.equal(beforeReload.loops,1);vector(beforeReload.position,[2,0,0]);report.beforeReload=beforeReload;
   await page.reload({waitUntil:'load'});await ready();await initialCheck();await capture('after-reload');
-  await open();await page.locator('#qa-dispose').click();await wait('disposed',true);await item('Scene').waitFor({state:'hidden',timeout:20000});
-  const disposed=await capture('app-disposed');assert.equal(disposed.inspectorDisposals,1);assert.equal(disposed.sceneDisposals,1);assert.equal(disposed.engineDisposals,1);assert.equal(disposed.loops,0);
+  await open();await page.locator('#qa-dispose').click();await wait('disposed',true);await wait('sceneDisposals',1);await wait('engineDisposals',1);await item('Scene').waitFor({state:'hidden',timeout:20000});
+  const disposed=await capture('app-disposed');assert.equal(disposed.inspectorDisposals,1);assert.equal(disposed.sceneDisposals,1);assert.equal(disposed.engineDisposals,1);assert.equal(disposed.loops,0);assert.deepEqual(disposed.disposalOrder,['inspector','scene','engine']);
   await page.locator('#qa-show').click();await page.locator('#qa-dispose').click();await page.waitForTimeout(300);assert.deepEqual(await read(),disposed);
   assert.deepEqual(report.errors,[]);report.success=true;
  }catch(error){report.success=false;report.failure=String(error);report.stack=error.stack;
