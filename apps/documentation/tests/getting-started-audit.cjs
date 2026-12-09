@@ -14,6 +14,7 @@ const artifact=path.resolve(process.env.STANDALONE_DIR||'.');
 const {variants,substitute,engineSceneVariants,mathematicsVariants,geometryVariants,transformationVariants,cameraProjectionVariants,cameraBoundsVariants,cameraViewVariants,cameraInputVariants,pointLightVariants,surfaceLightVariants,spotLightVariants,materialOwnershipVariants,materialColorVariants,materialOpticsVariants,debuggingVariants}=require('./getting-started-fixtures.cjs');
 const {relayArchitectureVariant}=require('./relay-architecture-fixture.cjs');
 const {relayCameraLightVariant}=require('./relay-camera-light-fixture.cjs');
+const {relayReproduceVariant}=require('./relay-reproduce-fixture.cjs');
 async function prepare(root,data){
  await fs.writeFile(path.join(root,'package.json'),data.packageJson);
  await fs.symlink(path.join(source,'node_modules'),path.join(root,'node_modules'),'dir');
@@ -151,7 +152,7 @@ async function main(){
  const identity=JSON.parse(await fs.readFile(path.join(artifact,'release-info.json'),'utf8'));
  if(process.env.GITHUB_SHA)assert.equal(identity.sha,process.env.GITHUB_SHA);
  const data=await variants(),root=await fs.mkdtemp(path.join(os.tmpdir(),'academy-getting-started-'));
- data.cases.push(...engineSceneVariants(data),...mathematicsVariants(data),...geometryVariants(data),...transformationVariants(data),...cameraProjectionVariants(data),...cameraBoundsVariants(data),...cameraViewVariants(data),...cameraInputVariants(data),...pointLightVariants(data),...surfaceLightVariants(data),...spotLightVariants(data),...materialOwnershipVariants(data),...materialColorVariants(data),...materialOpticsVariants(data),...debuggingVariants(data),await metricsVariant(data),await relayGeometryVariant(data),await relayArchitectureVariant(data),await relayCameraLightVariant(data));
+ data.cases.push(...engineSceneVariants(data),...mathematicsVariants(data),...geometryVariants(data),...transformationVariants(data),...cameraProjectionVariants(data),...cameraBoundsVariants(data),...cameraViewVariants(data),...cameraInputVariants(data),...pointLightVariants(data),...surfaceLightVariants(data),...spotLightVariants(data),...materialOwnershipVariants(data),...materialColorVariants(data),...materialOpticsVariants(data),...debuggingVariants(data),await metricsVariant(data),await relayGeometryVariant(data),await relayArchitectureVariant(data),await relayCameraLightVariant(data),relayReproduceVariant(data));
  const report={sha:identity.sha,node:process.version,npm:execFileSync('npm',['--version'],{encoding:'utf8'}).trim(),cases:[]};
  let browser,server,previewServer;
  try{
@@ -177,6 +178,14 @@ async function main(){
    try{
     if(c.production){
      const dir=path.join(root,c.id);
+     if(c.cleanInstall){
+      await fs.copyFile(path.join(source,'package-lock.json'),path.join(dir,'package-lock.json'));
+      row.cleanInstall=execFileSync('npm',['ci'],{cwd:dir,encoding:'utf8',timeout:300000,maxBuffer:16*1024*1024});
+      const evidence=path.join(output,c.id+'-source');await fs.mkdir(evidence,{recursive:true});
+      for(const name of ['package.json','package-lock.json','tsconfig.json','index.html','src'])await fs.cp(path.join(dir,name),path.join(evidence,name),{recursive:true});
+      await fs.writeFile(path.join(evidence,'README.md'),'# Independent relay reconstruction\n\nNode.js 22.12+ (22.x). Run npm ci, npm run dev, npm run build, npm run preview. Use Geometry, Camera, Appearance in order to correct the initial hypothesis; alternate/overview compare views. Dispose releases the scene. Configuration lives in src/config.ts. QA probes expose read-only snapshots. This is a reconstruction hypothesis, not a unique inversion of an image.\n');
+      row.sourceArtifact=c.id+'-source';
+     }
      row.productionBuild=execFileSync('npm',['run','build'],{cwd:dir,encoding:'utf8',timeout:300000,maxBuffer:16*1024*1024});
      row.buildFiles=(await fs.readdir(path.join(dir,'dist','assets'))).filter(name=>name.endsWith('.js'));assert.ok(row.buildFiles.length>0);
      row.sourceFiles=await fs.readdir(path.join(dir,'src'));
@@ -291,6 +300,51 @@ async function main(){
 
 
 
+
+     }else if(c.id==='practice-relay-reproduce'){
+      const reproduce=()=>page.evaluate(()=>window.__qaReproduce());
+      const life=()=>page.evaluate(()=>window.__qaReproduceLife());
+      const click=id=>page.locator('#qa-'+id).click();
+      const waitFrames=async()=>{const f=(await life()).completed;await page.waitForFunction(f=>window.__qaReproduceLife().completed>=f+5,f);};
+      const initial=await reproduce();
+      const byName=m=>Object.fromEntries(m.meshes.map(mesh=>[mesh.name,mesh]));
+      const margins=m=>{const b=byName(m);return {edge:b.deck.max[0]-b.mast.max[0],body:b.mast.min[0]-b.body.max[0],roof:b.mast.min[0]-b.roof.max[0],roofY:b.roof.min[1]-b.body.max[1],mastSupport:b.mast.min[1]-b.deck.max[1],beaconContact:b.beacon.min[1]-b.mast.max[1]};};
+      const invariant=m=>{
+       assert.equal(m.identities,true);assert.equal(m.panelShared,true);assert.equal(m.sceneCount,1);assert.equal(m.meshCount,8);assert.equal(m.materialCount,initial.materialCount);assert.equal(m.loops,1);assert.equal(m.lights.same,true);
+       for(const mesh of m.meshes){const orig=byName(initial)[mesh.name];assert.equal(mesh.vertices,orig.vertices);assert.equal(mesh.indices,orig.indices);assert.equal(mesh.material,orig.material);}
+      };
+      const geometry=m=>{
+       const b=byName(m),g=margins(m);vector(b.deck.min,[-3,0,-2]);vector(b.deck.max,[3,.4,2]);vector(b.body.min,[-1.2,.4,-1.2]);vector(b.body.max,[1.2,2.4,1.2]);vector(b.roof.min,[-1.4,2.4,-1.4]);vector(b.roof.max,[1.4,2.7,1.4]);vector(b.mast.min,[1.7,.4,-.3]);vector(b.mast.max,[2.3,2.9,.3]);vector(b.beacon.min,[1.8,2.9,-.2]);vector(b.beacon.max,[2.2,3.3,.2]);vector(b.door.position,[0,1.075,-1.23]);vector(b['panel-left'].position,[-.8,1.75,-1.23]);vector(b['panel-right'].position,[.8,1.75,-1.23]);
+       close(g.edge,.7);close(g.body,.5);close(g.roof,.3);close(g.roofY,0);close(g.mastSupport,0);close(g.beaconContact,0);
+      };
+      const capture=async(name,m)=>{const shot=await sample(page,canvas,c.id+'-'+name+'.png',bg);assert.ok(shot.foreground>50&&shot.colors>5);row.files.push(shot);return {name,state:m,margins:margins(m),file:shot.file};};
+      row.reproduction={reference:{kind:'educational reference, separate visual-audit BEG-V071',review:'Pending side-by-side human inspection; no pixel similarity criterion'},hypotheses:['Rectangular platform with centered cuboid and overhanging roof','Mast to the right in world X, beacon tangent to mast','Door and symmetric panels on negative Z facade','Perspective view of front and side with visible roof','Directional key plus cool fill and lit beacon'],assumptions:['Known dimensions from prior lessons; not inferred exact dimensions from one projection','Initial width and roof offset are deliberate diagnostic hypotheses','Final X=2 instead of 1.75 provides additional roof clearance','Camera and illumination are independently selected approximations'],iterations:[]};
+      invariant(initial);const start=margins(initial);close(start.edge,-.2);close(start.roofY,.15);
+      row.reproduction.initial=await capture('initial',initial);
+      await click('geometry');await waitFrames();const fixed=await reproduce();invariant(fixed);geometry(fixed);
+      assert.deepEqual(fixed.camera,initial.camera);assert.deepEqual(fixed.lights,initial.lights);assert.deepEqual(fixed.materials,initial.materials);
+      assert.deepEqual(fixed.config.camera,initial.config.camera);assert.deepEqual(fixed.config.appearance,initial.config.appearance);
+      row.reproduction.iterations.push({...await capture('geometry',fixed),changed:['deckWidth','roofOffset','mastHeight'],reason:'Correct deck overhang, roof contact and beacon height'});
+      row.reproduction.diagnosis={symptom:'Mast protrudes beyond the narrow deck; roof floats',hypothesis:'Incorrect deck width and roof offset',measurement:start,correction:{deckWidth:6,roofOffset:0},recheck:margins(fixed)};
+      await click('camera');await waitFrames();const viewed=await reproduce();invariant(viewed);geometry(viewed);
+      assert.deepEqual(viewed.meshes,fixed.meshes);assert.deepEqual(viewed.lights,fixed.lights);assert.deepEqual(viewed.materials,fixed.materials);
+      assert.deepEqual(viewed.config.geometry,fixed.config.geometry);assert.deepEqual(viewed.config.appearance,fixed.config.appearance);
+      vector(viewed.camera.orbit,[-65*Math.PI/180,56*Math.PI/180,12.5]);vector(viewed.camera.target,[0,1.4,0]);close(viewed.camera.fov,.8);
+      assert.notDeepEqual(viewed.camera.view,fixed.camera.view);
+      row.reproduction.iterations.push({...await capture('camera',viewed),changed:['alpha','beta','radius'],reason:'See front, right side, roof and mast from an oblique view'});
+      await click('appearance');await waitFrames();const final=await reproduce();invariant(final);geometry(final);
+      assert.deepEqual(final.meshes,viewed.meshes);assert.deepEqual(final.camera,viewed.camera);assert.deepEqual(final.config.geometry,viewed.config.geometry);assert.deepEqual(final.config.camera,viewed.config.camera);
+      close(final.lights.key,.9);close(final.lights.fill,.4);const az=-40*Math.PI/180;vector(final.lights.direction,[Math.sin(az)/Math.SQRT2,-1/Math.SQRT2,Math.cos(az)/Math.SQRT2]);
+      vector(final.materials.find(m=>m.name==='body-surface').diffuse,[82/255,127/255,150/255]);vector(final.materials.find(m=>m.name==='beacon-surface').emissive,[228/255,96/255,66/255]);
+      assert.notDeepEqual(final.materials,viewed.materials);
+      row.reproduction.iterations.push({...await capture('appearance',final),changed:['key','fill','azimuth','body','beacon'],reason:'Restore cool body, directional contrast and emissive beacon'});
+      row.reproduction.overview=await capture('overview',final);
+      await click('alternate');await waitFrames();const alternate=await reproduce();invariant(alternate);geometry(alternate);assert.deepEqual(alternate.meshes,final.meshes);assert.deepEqual(alternate.materials,final.materials);assert.deepEqual(alternate.lights,final.lights);assert.notDeepEqual(alternate.camera.view,final.camera.view);row.reproduction.alternate=await capture('alternate',alternate);
+      await click('overview');await waitFrames();const restored=await reproduce();assert.deepEqual(restored.camera,final.camera);const restoredShot=await capture('restored',restored);assert.deepEqual(await fs.readFile(path.join(output,restoredShot.file)),await fs.readFile(path.join(output,row.reproduction.overview.file)));
+      await drag(page,canvas);await page.waitForFunction(v=>{const c=window.__qaReproduce().camera.orbit;return Math.abs(c[0]-v[0])+Math.abs(c[1]-v[1])>.01;},final.camera.orbit);await waitFrames();const dragged=await reproduce();invariant(dragged);geometry(dragged);assert.deepEqual(dragged.materials,final.materials);assert.deepEqual(dragged.lights,final.lights);row.reproduction.drag=await capture('dragged',dragged);
+      await click('overview');await waitFrames();const before=await reproduce();await page.setViewportSize({width:820,height:650});await page.waitForFunction(old=>{const m=window.__qaReproduce();return m.buffer[0]!==old.buffer[0]&&m.resizeCalls>old.resizeCalls;},{buffer:before.buffer,resizeCalls:before.resizeCalls});await waitFrames();const resized=await reproduce();invariant(resized);geometry(resized);assert.deepEqual(resized.meshes,before.meshes);row.reproduction.resize=await capture('resized',resized);
+      await click('close');const closed=await life();assert.equal(closed.disposed,true);assert.equal(closed.sceneDisposals,1);assert.equal(closed.engineDisposals,1);assert.equal(closed.loops,0);await click('close');await click('geometry');await page.evaluate(()=>window.dispatchEvent(new Event('resize')));await page.waitForTimeout(300);assert.deepEqual(await life(),closed);row.disposeEvidence={closed,after:await life()};
+      await fs.writeFile(path.join(output,row.sourceArtifact,'reconstruction-report.json'),JSON.stringify({sha:identity.sha,...row.reproduction,disposeEvidence:row.disposeEvidence},null,2));
      }else if(c.id==='practice-relay-camera-light'){
       const presentation=()=>page.evaluate(()=>window.__qaPresentation());
       const life=()=>page.evaluate(()=>window.__qaArchitectureLifecycle());
