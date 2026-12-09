@@ -87,15 +87,38 @@ async function auditProjection(args){
 }
 async function auditNavigation(args){
  const {lab,canvas,positionCanvas}=args,page=canvas.page(),states=[];
- const settled=frame=>{const s=frame.snapshot;return [...(s.active==='orbit'?s.orbit.offsets:s.free.offsets)].every(v=>Math.abs(v)<.001);};
- const initial=await waitFrame(args,settled);
+ // A small residual input offset is not a stationary camera: №296 still
+ // moved ~.023 world units after the previous single-frame settled check.
+ // Require three distinct completed samples with the actual pose unchanged.
+ // Include both cameras and attachment state, not just public inertial offsets.
+ const pose=f=>{const s=f.snapshot;return [...s.orbit.angles,...s.orbit.target,...s.orbit.position,...s.free.position,...s.free.rotation];};
+ const quiet=f=>[...f.snapshot.orbit.offsets,...f.snapshot.free.offsets].every(v=>Number.isFinite(v)&&Math.abs(v)<1e-8);
+ async function stationary(){
+  await positionCanvas(canvas);
+  const start=(await latest(page,args.id))?.frames??0,deadline=Date.now()+30000;
+  let previous=null,stable=0,seen=start;
+  while(Date.now()<deadline){
+   const frames=(await resource.events(page)).filter(e=>e.id===args.id&&e.phase==='frame-sampled'&&e.frames>seen);
+   for(const f of frames){
+    seen=f.frames;
+    if(!quiet(f)){previous=null;stable=0;continue;}
+    const same=previous&&f.snapshot.active===previous.snapshot.active&&JSON.stringify(f.snapshot.attached)===JSON.stringify(previous.snapshot.attached)&&!changed(pose(f),pose(previous),1e-8);
+    stable=same?stable+1:1;
+    previous=f;
+    if(stable>=3&&f===frames.at(-1))return f;
+   }
+   await page.waitForTimeout(100);
+  }
+  assert.fail('Camera did not reach three stationary sampled poses: '+JSON.stringify(previous));
+ }
+ const initial=await stationary();
  function invariant(frame,active,attached){
   const s=frame.snapshot;assert.equal(frame.loops,1);assert.equal(s.identities,true);assert.equal(s.cameraCount,2);assert.equal(s.meshCount,6);
   assert.equal(s.active,active);assert.deepEqual(s.attached,attached);assert.deepEqual(s.world,initial.snapshot.world);
   assert.ok(s.orbit.angles[2]>=3-1e-5&&s.orbit.angles[2]<=15+1e-5);
  }
  const record=async(name,active,attached)=>{
-  const frame=await waitFrame(args,settled);invariant(frame,active,attached);
+  const frame=await stationary();invariant(frame,active,attached);
   states.push({name,frame,file:await capture(args,'camera-navigation-'+name)});return frame.snapshot;
  };
  const drag=async()=>{

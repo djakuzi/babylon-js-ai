@@ -4,7 +4,7 @@ slug: /project/workflow/foundation-laboratory-acceptance
 
 # F07 — журнал индивидуальной приёмки лабораторий
 
-Текущая окончательная приёмка F07: 17/25. Не смешивать с F05 (уроки), F06 (визуальные места) или общим smoke test. Изменения статуса только после доказательств.
+Текущая окончательная приёмка F07: 24/25. Не смешивать с F05 (уроки), F06 (визуальные места) или общим smoke test. Изменения статуса только после доказательств.
 
 ## Метод и границы
 
@@ -33,15 +33,15 @@ CI [№282](https://github.com/djakuzi/babylon-js-ai/actions/runs/48344293854), 
 | space | Space Explorer | GPU | ОК | ОК |
 | pivot | Pivot Lab | GPU | ОК | ОК |
 | composition | Composition Lab | модель | ОК | ОК |
-| camera-projection | Camera Simulator | GPU | ОК | Ч |
+| camera-projection | Camera Simulator | GPU | ОК | ОК |
 | camera-navigation | Camera Navigation Lab | GPU | ОК | Ч |
-| light | Light Studio | GPU | ОК | Ч |
-| material | Material Studio | GPU | ОК | Ч |
+| light | Light Studio | GPU | ОК | ОК |
+| material | Material Studio | GPU | ОК | ОК |
 | alpha | Alpha Blend Lab | модель | ОК | ОК |
-| broken-scene | Broken Scene | GPU | ОК | Ч |
-| metrics | Metrics Lab | GPU | ОК | Ч |
-| relay | Relay Workshop | GPU | ОК | Ч |
-| outpost | Lunar Outpost Reference | GPU | ОК | Ч |
+| broken-scene | Broken Scene | GPU | ОК | ОК |
+| metrics | Metrics Lab | GPU | ОК | ОК |
+| relay | Relay Workshop | GPU | ОК | ОК |
+| outpost | Lunar Outpost Reference | GPU | ОК | ОК |
 | rubric | ProjectRubric | модель | ОК | ОК |
 
 ## Индивидуальный обзор — Introduction и две Engine & Scene модели
@@ -196,3 +196,18 @@ Four prior visual modes show architecture5/7→7/7→6/7→5/7, presentation1/4�
 V072/073 each 5 cycles in all four modes. Day/night and beacon distinguishable, full-station front/top door occupies small area, roof hides part of open panel; prior F05 review quantified this. Shared reference has hollow module and actual pivot, different geometry from independent student submission. Added canonical outpostWorld optional auditSnapshot (standalone main does not invoke it), same read-only completed-frame telemetry used only by embedded SceneCanvas opt-in. Actual identity, Mesh count (47 expected by source enumeration), camera presets, light intensities, fixed pivot, selective ray through doorway (only airlock and habitat-rear predicate, not a full collision or clearance test), beacon and glass/wire/material state. 9 representative states on Brief route, active wire/night resize and reset, generic two releases retained. No actual new execution yet; independent Outpost dev/bootstrap and review gate remain F05.
 
 F07 17/25, all 25 individual reviews initiated, remaining eight GPU labs partial pending actual new CI: camera projection/navigation, light/material, broken/metrics, relay/outpost. F05 69/72; Architecture/Build/Review still open. №292 main browser and standalone preview steps success, independent exercise step in_progress at recheck; №293/294/295 not completed. New CJS syntax checked only, TypeScript and Playwright pending. F06/F08/F09 open. No release claimed.
+
+
+## F07 — actual №296: seven more accepted, Camera Navigation remaining
+
+[CI №296](https://github.com/djakuzi/babylon-js-ai/actions/runs/48374646480), SHA ceb0e7035e4907bfbf69c5cd8d9e895d2feb1c03. Verify/routes success, laboratories job 148562825373 failed, browser still running at check, visuals skipped (not requested). Actually downloaded and read [lab artifact 16323152309](https://github.com/djakuzi/babylon-js-ai/actions/runs/48374646480/artifacts/16323152309), labs-identity.json matches SHA, Chromium145.0.7632.6 Node22.23.5. 50 rows, 48 success, only Camera Navigation fails in both modes. Actual 174 PNGs reviewed in seven reduced contact sheets (28 projection,30 light,32 material,28 broken,16 metrics,18 relay,22 outpost). Four actual releases per lab, 28 total, Scene/Engine 1/1 loops0, no errors. Source changes since №296 to 13df48f94cb5e89bf192df7fd395658c9e1437d3 are docs and visual audit capture, not these scene factories; do not claim new whole-main CI pass.
+
+- Camera Simulator: 12 states per mode, actual projection matrix, world AABB and view depths, target/FOV/Near/Far, orthographic distance invariant, active resize. Ortho span4 desktop right extent2.6627566→1.9941349→2.6627566, mobile2.6612903→1.9919355→2.6612903. At narrower aspect cubes clipped at sides as expected, not a projection error. Reset and cleanup verified. Accepted.
+- Light Studio: 13 states per mode, actual source references, intensities and colors, cone line geometry, same scene, active resize and reset. Zero-light black silhouette and dim fill-only intentional; gold cone at100° touches/crops at top/right in narrow representative combination view; Spot-specific V051 has its separate verified framing. Accepted with these limitations.
+- Material Studio: 14 states per mode, alpha0 leaves registered Mesh and only stripes visible, shared blue/green and independently restored grey cube, power4 vs128 highlight, emissive with light off, wireframe and alpha/background, same Geometry references, active resize/reset. Faint shared wireframe on alpha=.5 view noted; earlier wire-specific contrast gate remains. Accepted.
+- Broken Scene: six actual before/after fault pairs in each mode, independent view-depth arithmetic and failed/accepted states, near-clipped resize, reset. Disabled/transparent/position/scale can look identical intentionally, numeric inspection distinguishes causes. Accepted.
+- Metrics: five measurements per mode. Actual meshes3/103/203/203/3, vertices2443/4843/7243/7243/2443, indices13914/17514/21114/21114/13914. Extra builds/disposals200/200 at initial measurement (generic reset exercised before dedicated audit),500/400 at100,700/500 at200 and repeated200,700/700 reset. Journal has three rows, reset retains them, explicit clear removes them. Dense grid visually makes100/200 hard to distinguish; numeric counts are authoritative. Resize454×341→340×341 and330×248→247×248. Accepted; no hardware GPU/heap claim.
+- Relay: 7 states per mode, actual contact/AABB and camera/light, same nine Mesh, exact reference/working roundtrip and disabled reference controls, solved14/14, resize/restored, reset; dark initial scene intended; solved geometry clear. Accepted.
+- Lunar Outpost Reference: 9 states per mode, actual47 Mesh, three lights, fixed pivot and selected ray hit, material identities preserved, day/night, beacon, wire, resize and reset. Full-station door small and partly occluded, dark night wireframe; numeric and prior detailed reference visual evidence complement it. Not full collision test; independent project evaluated separately F05. Accepted.
+
+Camera Navigation failures: actual assertion at camera-lab-audit.cjs:129 comparing pose after resize to previously sampled free-look pose; Z desktop -3.8674702787 vs -3.8909594596, mobile -3.8626034105 vs -3.8860862980. resourceFailureEvents show actual positions and rotations continued moving across multiple completed frames after offsets were small; one sample below .001 was not sufficient to establish stationary state. New gate observes three distinct completed frame samples with both camera poses/attachment unchanged (1e-8), actual offsets <1e-8; 30s bounded wait; retains all original movement/reset/resize tolerance assertions. No production camera changes or arbitrary larger tolerance. CJS syntax checked, actual rerun pending. F07 24/25, only navigation remains. F05 72/72, F06 56/74. №297 cancelled, latest visual capture changes require new visual CI. 

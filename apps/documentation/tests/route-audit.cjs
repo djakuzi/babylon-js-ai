@@ -1,6 +1,7 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs/promises');
 const path=require('node:path');
+const {auditUiNavigation}=require('./ui-navigation-audit.cjs');
 async function auditRoutes(browser,address,output){
  const {loadRouteManifest}=await import('../scripts/route-manifest.mjs');
  const routes=loadRouteManifest();
@@ -73,5 +74,6 @@ async function auditRoutes(browser,address,output){
  const failed=report.filter(r=>r.failed);
  console.log('Route audit: '+report.length+' checks, '+failed.length+' failures');
  assert.deepEqual(failed,[],'Route, theme, lazy WebGL or layout checks failed');
+ await auditUiNavigation(browser,address,output);
 }
 module.exports={auditRoutes};
