@@ -17,6 +17,7 @@ const {relayCameraLightVariant}=require('./relay-camera-light-fixture.cjs');
 const {relayReproduceVariant}=require('./relay-reproduce-fixture.cjs');
 const {independentOutpostVariant}=require('./independent-outpost-fixture.cjs');
 const {auditIndependentOutpost}=require('./independent-outpost-audit.cjs');
+const {auditDevCheckpoints,closeEvidenceCollector,auditArchitectureTabClose}=require('./standalone-checkpoints.cjs');
 async function prepare(root,data){
  await fs.writeFile(path.join(root,'package.json'),data.packageJson);
  await fs.symlink(path.join(source,'node_modules'),path.join(root,'node_modules'),'dir');
@@ -29,6 +30,7 @@ async function prepare(root,data){
    fs.writeFile(path.join(dir,'src/style.css'),data.css),
    fs.writeFile(path.join(dir,'tsconfig.json'),data.tsconfig),
    ...Object.entries(c.extraSources||{}).map(([name,content])=>fs.writeFile(path.join(dir,'src',name),content)),
+   ...Object.entries(c.extraRootFiles||{}).map(([name,content])=>fs.writeFile(path.join(dir,name),content)),
    ...(c.production?[fs.writeFile(path.join(dir,'package.json'),data.packageJson)]:[])
   ]);
  }
@@ -176,7 +178,7 @@ async function main(){
    page.on('pageerror',error=>row.errors.push(error.message));
    page.on('console',message=>{if(message.type()==='error')row.errors.push(message.text());else if(message.type()==='log')row.console.push(message.text());});
    await page.route('**/favicon.ico',route=>route.fulfill({status:204,body:''}));
-   let casePreview;
+   let casePreview,closeCollector;
    try{
     if(c.production){
      const dir=path.join(root,c.id);
@@ -184,14 +186,16 @@ async function main(){
       await fs.copyFile(path.join(source,'package-lock.json'),path.join(dir,'package-lock.json'));
       row.cleanInstall=execFileSync('npm',['ci'],{cwd:dir,encoding:'utf8',timeout:300000,maxBuffer:16*1024*1024});
       const evidence=path.join(output,c.id+'-source');await fs.mkdir(evidence,{recursive:true});
-      for(const name of ['package.json','package-lock.json','tsconfig.json','index.html','src'])await fs.cp(path.join(dir,name),path.join(evidence,name),{recursive:true});
+      for(const name of ['package.json','package-lock.json','tsconfig.json','index.html','src',...Object.keys(c.extraRootFiles||{})])await fs.cp(path.join(dir,name),path.join(evidence,name),{recursive:true});
       await fs.writeFile(path.join(evidence,'README.md'),c.readme||'# Independent relay reconstruction\n\nNode.js 22.12+ (22.x). Run npm ci, npm run dev, npm run build, npm run preview. Use Geometry, Camera, Appearance in order to correct the initial hypothesis; alternate/overview compare views. Dispose releases the scene. Configuration lives in src/config.ts. QA probes expose read-only snapshots. This is a reconstruction hypothesis, not a unique inversion of an image.\n');
       row.sourceArtifact=c.id+'-source';
      }
+     if(c.id==='independent-lunar-outpost')await auditDevCheckpoints({dir,browser,row,c,output,sample});
      row.productionBuild=execFileSync('npm',['run','build'],{cwd:dir,encoding:'utf8',timeout:300000,maxBuffer:16*1024*1024});
      row.buildFiles=(await fs.readdir(path.join(dir,'dist','assets'))).filter(name=>name.endsWith('.js'));assert.ok(row.buildFiles.length>0);
      row.sourceFiles=await fs.readdir(path.join(dir,'src'));
-     casePreview=await preview({root:dir,configFile:false,preview:{host:'127.0.0.1',port:0,strictPort:true}});
+     if(c.id==='practice-relay-architecture')closeCollector=closeEvidenceCollector();
+     casePreview=await preview({root:dir,configFile:false,plugins:closeCollector?[closeCollector.plugin]:[],preview:{host:'127.0.0.1',port:0,strictPort:true}});
     }
     row.address=c.production?address(casePreview):address(server)+c.id+'/index.html';
     assert.equal((await page.goto(row.address,{waitUntil:'load'})).status(),200);
@@ -469,6 +473,7 @@ async function main(){
       const reopened=await check(2);assert.deepEqual(reopened.state.meshes,initial.meshes);assert.equal(reopened.state.sceneDisposals,0);assert.equal(reopened.state.engineDisposals,0);row.architecture.reload={pagehide,reopened,file:await capture('reopened')};
       await click('close');const closed=await life();assert.equal(closed.disposed,true);assert.equal(closed.sceneDisposals,1);assert.equal(closed.engineDisposals,1);assert.equal(closed.loops,0);
       await click('close');await click('tall');await page.evaluate(()=>window.dispatchEvent(new Event('resize')));await page.waitForTimeout(300);assert.deepEqual(await life(),closed);row.disposeEvidence={closed,after:await life()};
+      await auditArchitectureTabClose({page,row,c,bg,output,sample,collector:closeCollector});
      }else if(c.id==='practice-relay-geometry'){
       const relay=()=>page.evaluate(()=>window.__qaRelay());
       const click=id=>page.locator('#qa-'+id).click();

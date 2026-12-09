@@ -95,8 +95,27 @@ async function independentOutpostVariant(data){
  main=substitute(main,"  window.removeEventListener('resize', resize);","  controls.abort();\n  window.removeEventListener('resize', resize);");
  main=substitute(main,'  if (!event.persisted) dispose();','  if (!event.persisted) { dispose();sessionStorage.setItem("qa-outpost-pagehide",JSON.stringify(lifecycle())); }');
  main=substitute(main,"  window.addEventListener('resize', resize);","  for(const [id,action] of Object.entries(actions)){const button=document.getElementById('qa-'+id);if(!button)throw new Error('Missing outpost control '+id);button.addEventListener('click',()=>{ownEvents++;action();},{signal:controls.signal});}\n  window.addEventListener('resize', resize);");
+ const emptyWorld=[
+  "import { Scene, Color4, ArcRotateCamera, Vector3, type Engine } from '@babylonjs/core';",
+  'export function createWorld(engine:Engine,canvas:HTMLCanvasElement){',
+  ' const scene=new Scene(engine);try{scene.clearColor=new Color4(.055,.09,.13,1);const camera=new ArcRotateCamera("camera",-Math.PI/2,Math.PI/3,10,Vector3.Zero(),scene);camera.attachControl(canvas,true);return {scene,camera};}catch(error){scene.dispose();throw error;}',
+  '}'
+ ].join('\n');
+ let bootstrap=substitute(base.main,"import { createWorld } from './world';","import { createWorld } from './bootstrap-world';");
+ bootstrap=substitute(bootstrap,startup,examples[0]);
+ bootstrap=substitute(bootstrap,'let disposed = false;',[
+  'let disposed = false;',
+  'const controls=new AbortController();let completed=0,resizeCalls=0,sceneDisposals=0,engineDisposals=0;',
+  'scene.onDisposeObservable.add(()=>{sceneDisposals++;});engine.onDisposeObservable.add(()=>{engineDisposals++;});',
+  'Object.assign(window,{__qaBootstrap:()=>({completed,resizeCalls,sceneDisposals,engineDisposals,disposed,loops:engine.activeRenderLoops.length,meshCount:scene.meshes.length,sceneCount:engine.scenes.length,cameraCount:scene.cameras.length,activeCamera:scene.activeCamera?.name,css:[canvas.clientWidth,canvas.clientHeight],buffer:[engine.getRenderWidth(),engine.getRenderHeight]})});'
+ ].join('\n').replace('engine.getRenderHeight]','engine.getRenderHeight()]'));
+ bootstrap=substitute(bootstrap,'const render = () => { if (!disposed) scene.render(); };','const render = () => { if (!disposed) {scene.render();completed++;} };');
+ bootstrap=substitute(bootstrap,'const resize = () => { if (!disposed) engine.resize(); };','const resize = () => { if (!disposed) {engine.resize();resizeCalls++;} };');
+ bootstrap=substitute(bootstrap,"  window.removeEventListener('resize', resize);","  controls.abort();\n  window.removeEventListener('resize', resize);");
+ bootstrap=substitute(bootstrap,"  window.addEventListener('resize', resize);","  const button=document.getElementById('qa-bootstrap-dispose');if(!button)throw new Error('Missing bootstrap control');button.addEventListener('click',dispose,{signal:controls.signal});\n  window.addEventListener('resize', resize);");
+ const bootstrapHtml=substitute(substitute(base.html,'<canvas id="renderCanvas"','<button id="qa-bootstrap-dispose">Dispose empty scene</button>\n<canvas style="height:calc(100vh - 32px)" id="renderCanvas"'),'src="/src/main.ts"','src="./src/bootstrap.ts"');
  const buttons=[['overview','Overview'],['facade','Facade'],['above','Above'],['night','Day / Night'],['door','Door'],['half','Door 45°'],['beacon','Beacon'],['wire','Wireframe'],['wrongPivot','Wrong pivot'],['restorePivot','Restore pivot'],['close','Dispose']];
  const html=substitute(base.html,'<canvas id="renderCanvas"','<div aria-label="Independent Lunar Outpost controls">'+buttons.map(([id,label])=>'<button id="qa-'+id+'">'+label+'</button>').join('')+'</div>\n<canvas style="height:calc(100vh - 48px)" id="renderCanvas"');
- return {...base,id:'independent-lunar-outpost',main,world,html,production:true,cleanInstall:true,plan,readme:'# Independent Lunar Outpost\n\nNode.js 22.12+ (22.x). npm ci / npm run dev / npm run build / npm run preview. Geometry derives from src/plan.ts, not the canonical reference. Overview, Facade and Above choose camera presets; Day/Night, Door, Beacon and Wireframe are independent. Door 45 degrees and Wrong/Restore pivot are diagnostic controls. Dispose stops the app. Reload starts a fresh scene. See the audit JSON for measurements and screenshot references. The plan is a design; visual review is separate.\n',extraSources:{'plan.ts':config,'geometry.ts':geometry,'materials.ts':materials,'view.ts':view}};
+ return {...base,id:'independent-lunar-outpost',main,world,html,production:true,cleanInstall:true,plan,readme:'# Independent Lunar Outpost\n\nNode.js 22.12+ (22.x). npm ci / npm run dev / npm run build / npm run preview. Open /bootstrap.html in the dev server to inspect the separate empty-scene checkpoint. Geometry derives from src/plan.ts, not the canonical reference. Overview, Facade and Above choose camera presets; Day/Night, Door, Beacon and Wireframe are independent. Door 45 degrees and Wrong/Restore pivot are diagnostic controls. Dispose stops the app. Reload starts a fresh scene. See the audit JSON for measurements and screenshot references. The plan is a design; visual review is separate.\n',extraRootFiles:{'bootstrap.html':bootstrapHtml},extraSources:{'plan.ts':config,'geometry.ts':geometry,'materials.ts':materials,'view.ts':view,'bootstrap.ts':bootstrap,'bootstrap-world.ts':emptyWorld}};
 }
 module.exports={independentOutpostVariant};

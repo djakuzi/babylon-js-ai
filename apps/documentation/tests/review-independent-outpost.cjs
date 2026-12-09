@@ -15,12 +15,12 @@ function evaluateReview({report,expectedSha,manifest,hasFile}){
  const allStates=steps.length===40&&cycles.length===5&&cycles.every(c=>c.length===8)&&steps.every(x=>x.state?.identities===true&&x.state?.sceneCount===1&&x.state?.meshCount===23&&x.state?.loops===1&&x.state?.lights?.same===true);
  const runtime=!!row&&row.failed!==true&&Array.isArray(row.errors)&&row.errors.length===0&&report.typechecked?.includes(row.id)===true&&present(row.buildFiles);
  const source=row?.sourceArtifact;
- const sourceOK=typeof source==='string'&&['package.json','package-lock.json','tsconfig.json','index.html','README.md','src/plan.ts','src/main.ts','src/world.ts','src/geometry.ts','src/materials.ts','src/view.ts','outpost-build-report.json'].every(f=>hasFile(source+'/'+f));
+ const sourceOK=typeof source==='string'&&['package.json','package-lock.json','tsconfig.json','index.html','README.md','src/plan.ts','src/main.ts','src/world.ts','src/geometry.ts','src/materials.ts','src/view.ts','bootstrap.html','src/bootstrap.ts','src/bootstrap-world.ts','outpost-build-report.json'].every(f=>hasFile(source+'/'+f));
  const checks={
   identity,
   production:runtime&&typeof row.cleanInstall==='string'&&typeof row.productionBuild==='string'&&sourceOK,
-  dev:runtime&&row.devEvidence?.success===true&&row.devEvidence?.errors?.length===0&&proof(row.devEvidence?.file),
-  emptyBootstrap:runtime&&row.bootstrapEvidence?.success===true&&row.bootstrapEvidence?.meshCount===0&&lifeOK(row.bootstrapEvidence?.cleanup),
+  dev:runtime&&row.devEvidence?.success===true&&row.devEvidence?.errors?.length===0&&row.devEvidence?.state?.meshCount===23&&row.devEvidence?.state?.loops===1&&lifeOK(row.devEvidence?.cleanup)&&proof(row.devEvidence?.file),
+  emptyBootstrap:runtime&&row.bootstrapEvidence?.success===true&&row.bootstrapEvidence?.errors?.length===0&&row.bootstrapEvidence?.meshCount===0&&row.bootstrapEvidence?.initial?.loops===1&&row.bootstrapEvidence?.resized?.meshCount===0&&proof(row.bootstrapEvidence?.file)&&proof(row.bootstrapEvidence?.resizeFile)&&lifeOK(row.bootstrapEvidence?.cleanup)&&JSON.stringify(row.bootstrapEvidence.cleanup)===JSON.stringify(row.bootstrapEvidence.after),
   geometry:runtime&&allStates&&views.length===3&&views.every(frame),
   pivot:runtime&&door.length===4&&door.every(frame)&&door[0].state?.pivot?.apertureHit==='door'&&door[2].state?.pivot?.apertureHit==='habitat-back'&&door.slice(0,3).every((v,i)=>Math.abs(v.state?.pivot?.angle-[0,Math.PI/4,Math.PI/2][i])<1e-5),
   camera:runtime&&views.map(v=>v.name).sort().join(',')==='above,facade,overview'&&['above','facade','overview'].every(n=>proof(row.id+'-'+n+'-restored.png')),
