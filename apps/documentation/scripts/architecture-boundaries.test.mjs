@@ -1,0 +1,96 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync,readdirSync,existsSync,statSync,realpathSync} from 'node:fs';
+import {execFileSync} from 'node:child_process';
+import {resolve,dirname,relative,isAbsolute,sep} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import ts from 'typescript';
+
+const root=fileURLToPath(new URL('../../../',import.meta.url));
+const inside=(base,file)=>{const r=relative(base,file);return r!==''&&!isAbsolute(r)&&r!=='..'&&!r.startsWith('..'+sep);};
+const sources=dir=>readdirSync(dir,{withFileTypes:true}).flatMap(e=>{
+ const file=resolve(dir,e.name);
+ if(e.isDirectory())return ['node_modules','dist','build','.git'].includes(e.name)?[]:sources(file);
+ return e.isFile()&&/\.(?:[cm]?[jt]s|[jt]sx)$/.test(file)?[file]:[];
+});
+const hostNames=new Set(['window','document','navigator','localStorage','sessionStorage','requestAnimationFrame','cancelAnimationFrame','HTMLCanvasElement','WebGLRenderingContext','WebGL2RenderingContext','globalThis','fetch','XMLHttpRequest','process','Buffer','setTimeout','setInterval']);
+function inspect(source,filename,pure=false){
+ const ast=ts.createSourceFile(filename,source,ts.ScriptTarget.Latest,true);
+ assert.equal(ast.parseDiagnostics.length,0,filename+' parse error');
+ const edges=[],host=[];
+ const add=node=>{
+  assert.ok(node&&ts.isStringLiteralLike(node),filename+' nonliteral module specifier');
+  edges.push(node.text);
+ };
+ function visit(n){
+  if(ts.isImportDeclaration(n)||ts.isExportDeclaration(n)){if(n.moduleSpecifier)add(n.moduleSpecifier);}
+  else if(ts.isImportEqualsDeclaration(n)&&ts.isExternalModuleReference(n.moduleReference))add(n.moduleReference.expression);
+  else if(ts.isImportTypeNode(n)){assert.ok(ts.isLiteralTypeNode(n.argument),filename+' nonliteral import type');add(n.argument.literal);}
+  else if(ts.isCallExpression(n)&&(n.expression.kind===ts.SyntaxKind.ImportKeyword||(ts.isIdentifier(n.expression)&&n.expression.text==='require')))add(n.arguments[0]);
+  if(pure&&ts.isIdentifier(n)&&hostNames.has(n.text))host.push(n.text);
+  ts.forEachChild(n,visit);
+ }
+ visit(ast);
+ return {edges,host};
+}
+function localTarget(file,specifier,boundary){
+ assert.ok(specifier.startsWith('./')||specifier.startsWith('../'),file+' nonlocal dependency '+specifier);
+ const start=resolve(dirname(file),specifier);
+ const target=[start,...['.ts','.tsx','.mts','.js','.mjs','.css','/index.ts','/index.mjs'].map(ext=>start+ext)]
+  .find(p=>existsSync(p)&&statSync(p).isFile());
+ assert.ok(target,file+' unresolved local import '+specifier);
+ const real=realpathSync(target);
+ assert.ok(inside(realpathSync(boundary),real),file+' dependency escapes boundary: '+specifier);
+ return real;
+}
+function graphCheck(files,boundary,{pure=false,external=[]}={}){
+ const edges=new Map();
+ for(const file of files){
+  const {edges:imports,host}=inspect(readFileSync(file,'utf8'),file,pure);
+  assert.deepEqual(host,[],file+' host identifier in pure model');
+  const links=[];
+  for(const name of imports){
+   if(external.some(pkg=>name===pkg||name.startsWith(pkg+'/')))continue;
+   const target=localTarget(file,name,boundary);
+   if(/\.(?:[cm]?[jt]s|[jt]sx)$/.test(target)){
+    assert.ok(files.includes(target),file+' module outside audited source set '+target);
+    links.push(target);
+   }
+  }
+  edges.set(file,links);
+ }
+ const active=new Set(),done=new Set();
+ function visit(file){
+  assert.ok(!active.has(file),'Cyclic dependency: '+file);
+  if(done.has(file))return;
+  active.add(file);for(const next of edges.get(file)||[])visit(next);
+  active.delete(file);done.add(file);
+ }
+ for(const file of files)visit(file);
+}
+test('canonical lab model dependencies remain pure and acyclic',()=>{
+ const dir=resolve(root,'labs'),files=sources(dir);
+ assert.ok(files.length>0);
+ graphCheck(files,dir,{pure:true});
+});
+test('curriculum pure core and node loader remain separate',()=>{
+ const dir=resolve(root,'curriculum'),core=['core.mjs','core.d.mts'].map(n=>resolve(dir,n));
+ graphCheck(core,dir,{pure:true});
+ graphCheck([...core,resolve(dir,'load.mjs')],dir,{external:['node:fs']});
+});
+test('standalone examples do not depend on documentation or each other',()=>{
+ for(const example of ['first-scene','lunar-outpost']){
+  const dir=resolve(root,'examples',example,'src');
+  graphCheck(sources(dir),dir,{external:['@babylonjs/core']});
+ }
+});
+test('known generated outputs are never tracked',()=>{
+ const paths=['apps/documentation/src/generated/','apps/documentation/src/curriculum/generated/','apps/documentation/static/project-sources/','apps/documentation/static/search-index.json','apps/documentation/static/project-search.json'];
+ assert.equal(execFileSync('git',['ls-files','-z','--',...paths],{cwd:root,encoding:'utf8'}),'');
+});
+test('module scanner detects multiline, type-only, re-export, dynamic and require edges',()=>{
+ const r=inspect("import type {\n X } from 'bad'; export {x} from './b'; const d=import('./c'); const q=require('./d'); type Z=import('./e').Z; window.location;","fixture.ts",true);
+ assert.deepEqual(r.edges,['bad','./b','./c','./d','./e']);
+ assert.deepEqual(r.host,['window']);
+ assert.throws(()=>inspect('import(variable)','fixture.ts'));
+});

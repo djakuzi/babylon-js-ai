@@ -4,7 +4,7 @@ slug: /project/workflow/foundation-laboratory-acceptance
 
 # F07 — журнал индивидуальной приёмки лабораторий
 
-Текущая окончательная приёмка F07: 24/25. Не смешивать с F05 (уроки), F06 (визуальные места) или общим smoke test. Изменения статуса только после доказательств.
+Текущая окончательная приёмка F07: 25/25. Не смешивать с F05 (уроки), F06 (визуальные места) или общим smoke test. Изменения статуса только после доказательств.
 
 ## Метод и границы
 
@@ -34,7 +34,7 @@ CI [№282](https://github.com/djakuzi/babylon-js-ai/actions/runs/48344293854), 
 | pivot | Pivot Lab | GPU | ОК | ОК |
 | composition | Composition Lab | модель | ОК | ОК |
 | camera-projection | Camera Simulator | GPU | ОК | ОК |
-| camera-navigation | Camera Navigation Lab | GPU | ОК | Ч |
+| camera-navigation | Camera Navigation Lab | GPU | ОК | ОК |
 | light | Light Studio | GPU | ОК | ОК |
 | material | Material Studio | GPU | ОК | ОК |
 | alpha | Alpha Blend Lab | модель | ОК | ОК |
@@ -211,3 +211,8 @@ F07 17/25, all 25 individual reviews initiated, remaining eight GPU labs partial
 - Lunar Outpost Reference: 9 states per mode, actual47 Mesh, three lights, fixed pivot and selected ray hit, material identities preserved, day/night, beacon, wire, resize and reset. Full-station door small and partly occluded, dark night wireframe; numeric and prior detailed reference visual evidence complement it. Not full collision test; independent project evaluated separately F05. Accepted.
 
 Camera Navigation failures: actual assertion at camera-lab-audit.cjs:129 comparing pose after resize to previously sampled free-look pose; Z desktop -3.8674702787 vs -3.8909594596, mobile -3.8626034105 vs -3.8860862980. resourceFailureEvents show actual positions and rotations continued moving across multiple completed frames after offsets were small; one sample below .001 was not sufficient to establish stationary state. New gate observes three distinct completed frame samples with both camera poses/attachment unchanged (1e-8), actual offsets <1e-8; 30s bounded wait; retains all original movement/reset/resize tolerance assertions. No production camera changes or arbitrary larger tolerance. CJS syntax checked, actual rerun pending. F07 24/25, only navigation remains. F05 72/72, F06 56/74. №297 cancelled, latest visual capture changes require new visual CI. 
+
+
+## F07 — Camera Navigation принята, итог 25/25
+
+[CI №299](https://github.com/djakuzi/babylon-js-ai/actions/runs/48379307322), SHA 21238f053c304f6c64fe498646c9a8a024b2698e. Actual [artifact 16324672115](https://github.com/djakuzi/babylon-js-ai/actions/runs/48379307322/artifacts/16324672115), labs-identity exact SHA, Chromium145.0.7632.6 Node22.23.5, 50/50 rows. Both navigation rows success, 13 states each, four actual releases Scene/Engine 1/1 loops0. Viewed all 30 navigation canvas PNG (26 states and four resize/restore). Real orbit drag and wheel, disabled input no-op, free keyboard and pointer, switch inactive camera preserves pose, reset. Free-look/restored desktop position [0,.9782820786628658,-3.9131285657450148] and rotation [.32892958128271726,.49323080240344125,0] identical; mobile [0,.9746567827824711,-3.898627383114369], rotation [.3061069346171017,.35934757398695816,0] identical; reset [0,2,-8]. Resize454×341→340×341 and330×248→247×248 restored. At strong zoom/forward movement landmarks partly leave frame as expected; reset gives recognizable baseline, no claim of collision constraints or physical touch. Stationary-frame fix confirmed without relaxed tolerance. Previous F07 accepted labs remain supported; later shared UI canvas tabindex/fullscreen/rubric changes require final regression on current main, no new current-sha pass implied. F07 individual acceptance complete; F06/F08/F09 remain separate.

@@ -10,8 +10,8 @@ slug: /project/workflow/foundation-quality-acceptance
 | --- | --- |
 | Зависимости и lockfile | Частично: инвентарь и gate |
 | Уязвимости и исправления | Открыто |
-| Архитектурные границы | Открыто |
-| AGENTS / 12 Skills / канонические стандарты | Открыто |
+| Архитектурные границы | Проверен текущий срез; новый AST regression gate ожидает CI |
+| AGENTS / 12 Skills / канонические стандарты | Reviewed; маршрутизация к единому протоколу доказательств обновлена |
 | Критерии выпуска и доказательства | Частично: security gate |
 | Активация Codex / Claude Code | Не проверена в клиентах |
 
@@ -26,3 +26,8 @@ slug: /project/workflow/foundation-quality-acceptance
 Добавлен security-audit.cjs и четыре unit-теста. Проверяет все три канонических lock и фактический inspector-package-lock.json из documentation-qa, сверяет identity.sha и lockSha256 из inspector.json, exact Inspector version с core. Создаёт временную директорию с копией lock и root dependency manifest, запускает npm audit --package-lock-only --ignore-scripts --json --audit-level=high для полного дерева и отдельно --omit=dev, не устанавливает пакеты и не меняет repo. Строго проверяет npm audit v2 shape, counts, severity entries и exit status, сохраняет восемь raw JSON и общий security.json (при отсутствующем/ошибочном scope сохраняет fail reason). Высокая/критическая уязвимость, недоступность registry, ошибка схемы или отсутствие точного Inspector evidence => fail. Low/moderate не блокируют автоматически по машинному порогу, но требуют manual triage; никакого принятого исключения ещё нет. Security job needs browser, выполняется даже после failed browser (если не cancelled), чтобы сохранить канонические audit results; отсутствие QA artifact не скрывается. Deploy теперь требует security в дополнение к verify/browser/routes/laboratories/visuals. publicationApproved=false unchanged, no publish. Security job ещё не исполнен.
 
 Обновлены канонические зависимости/verification/git-release standards, не дублировать их в skills. Тесты pure interpretation/lock проверены локальной JS-логикой в tool isolate, не реальным npm registry или Node test runner; новое CI ожидается. Следующие работы: фактический audit и remediation, review архитектурных границ, 12 skills и финальная release matrix. Не объявлять F09 или Foundation закрытым.
+
+
+## Архитектура и AI: текущий срез
+
+Прочитаны все 12 канонических SKILL.md и пять AGENTS.md, документация Architecture 2.0, текущий architecture/index, канонические генераторы и tests. Историческая строка labs разрешала Babylon.js, фактическое принятое решение — pure models; уточнены границы без переноса файлов. Проверены 14 TS models (no import or host token), curriculum core/core declaration/load, шесть TS source files standalone examples (only local and Babylon imports). В дереве Git отсутствуют пять известных generated output roots. Добавлен AST regression test с уже закреплённым TypeScript: static/type-only/dynamic/re-export/require imports, разрешение локального пути, отсутствие escape/cycles, очевидные host identifiers и tracked generated. Это ограниченный статический gate, не полный proof of purity; пять тестов ещё требуют реального Node/TS выполнения. Никаких новых пакетов. Текущие 12 Skills сохраняют независимые сценарии, дополнены конкретными задачами и ссылкой на единый протокол в verification.md; AGENTS маршрутизирует к актуальным журналам, docs/agents описывает различие structure/runtime. Все пять acceptance docs добавлены в project sidebar. Не утверждаем загрузку клиента; Codex/Claude activation и F10 open/deferred соответственно. Security job №302 pending, remediation Vite not done. F09 остаётся открыт.
