@@ -78,14 +78,14 @@ slug: /project/workflow/foundation-curriculum-acceptance
 | lighting/spot | BEG-V051 | ОК | ОК | ОК | 96 |
 | lighting/light-color | BEG-V047 | ОК | ОК | ОК | 97 |
 | lighting/light-combination | BEG-V048 | ОК | ОК | ОК | 96 |
-| materials/material | BEG-V057 | Ч | Ч | Ч | — |
-| materials/standard | BEG-V059 | Ч | Ч | Ч | — |
-| materials/color | BEG-V054 | Ч | Ч | Ч | — |
-| materials/diffuse | BEG-V055 | Ч | Ч | Ч | — |
-| materials/specular | BEG-V058 | Ч | Ч | Ч | — |
-| materials/emissive | BEG-V056 | Ч | Ч | Ч | — |
-| materials/alpha | BEG-V052, BEG-V053 | Ч | Ч | Ч | — |
-| materials/wireframe | BEG-V060 | Ч | Ч | Ч | — |
+| materials/material | BEG-V057 | ОК | ОК | ОК | 97 |
+| materials/standard | BEG-V059 | ОК | ОК | ОК | 96 |
+| materials/color | BEG-V054 | ОК | ОК | ОК | 97 |
+| materials/diffuse | BEG-V055 | ОК | ОК | ОК | 97 |
+| materials/specular | BEG-V058 | ОК | ОК | ОК | 98 |
+| materials/emissive | BEG-V056 | ОК | ОК | ОК | 97 |
+| materials/alpha | BEG-V052, BEG-V053 | ОК | ОК | ОК | 98 |
+| materials/wireframe | BEG-V060 | ОК | ОК | Д | — |
 | debugging/inspector | BEG-V064 | НП | Ч | ОК | — |
 | debugging/inspect-objects | BEG-V063 | Ч | Ч | Ч | — |
 | debugging/invisible-scene | BEG-V065, BEG-V066 | Ч | Ч | Ч | — |
@@ -101,7 +101,7 @@ slug: /project/workflow/foundation-curriculum-acceptance
 
 Покрытие: 72 урока, 74 визуальных мест. Без зарегистрированных визуальных мест: getting-started/first-mesh, engine-scene/scene, engine-scene/dispose. Это не заключение об отсутствии необходимости иллюстраций.
 
-Текущая окончательная приёмка: 52/72. F05 остаётся в работе. F06–F09 не закрываются этим журналом, F10 отложен.
+Текущая окончательная приёмка: 59/72. F05 остаётся в работе. F06–F09 не закрываются этим журналом, F10 отложен.
 
 
 ## Introduction — проверка примеров и самостоятельных заданий
@@ -1001,3 +1001,19 @@ CI [№263](https://github.com/djakuzi/babylon-js-ai/actions/runs/48310096740), 
 - light-combination / V048 — 96/100 (20/15/15/9/12/10/10/5). №264 standalone: неизменные три Light, enabled0/1/2/3/1; entrance [0,0,0]→[114,97,74]→[138,128,118]→[196,186,176]→[114,97,74], shadow-side [0,0,0]→[0,0,0]→[16,20,29]→[16,20,29]→[0,0,0]. Четыре состояния LightStudio и reset, fill-only очень тёмный, но роль fill видна при сравнении key с key+fill. Самостоятельная сцена с тремя источниками не подменяется лабораторией с двумя активными. Visual 30/25/19/8/9/5=96.
 
 Итог Lighting 7/7, F05 52/72, осталось 20. Оценки относятся к проверенным учебным сценариям, не к универсальным условиям освещения. F06/F07/F08/F09 остаются открытыми.
+
+## F05 — Materials: индивидуальная приёмка 7/8, CUR-053
+
+CI [№268](https://github.com/djakuzi/babylon-js-ai/actions/runs/48314658596), SHA 035688662ae413cf2dff19e6814b5609fcd3cd70: 8/8 verification jobs success, deploy/public-check skipped, 50 typechecked, 51/51 browser cases. QA ZIP 16291929185, Visual ZIP dd16293856356/dl16293221584/md16293681040/ml16293026299. SHA совпадает во всех JSON, 74/74 placements в каждом. Прочитаны materialEvidence/colorEvidence/opticsEvidence и disposeEvidence восьми cases; просмотрены 49 QA PNG, 124 canvas PNG V053–060, 20 V052 alpha sections, 32 active full sections (225 изображений). 124 canvasViewportEvidence, 10 mobile viewportEvidence V052; 36 placements без overflow/failure. На desktop full section navbar перекрывает часть вводного текста; отдельный canvas видим. Static evidence расширен на V052–060, дополнительные states и reset ожидают CI; остаток F06. В самостоятельных сценах с белым hemi и фронтальным ракурсом кубы выглядят плоскими, что допустимо для сравнения RGB и geometry identity; production MaterialStudio показывает объёмную сцену. Все восемь cleanup success (scene/engine 1/1, loops0).
+
+- material/BEG-V057 — 97/100 (20/15/15/9/13/10/10/5; visual 30/25/20/8/9/5). Общие RGB [0,0,230]→[0,230,0], после clone второй [230,230,230], третий [230,0,0] неизменен. Registry materials 3→4→4 (Mesh.dispose)→3 (release), meshes 3→2; Geometry/positions/normals/indices сохранены. V057 shared/independent читаемы, тёмный cube-reference менее выразителен.
+- standard/BEG-V059 — 96/100 (20/15/15/9/12/10/10/5; visual 30/25/19/8/9/5). Фабрика +2 материалов, остальные registry неизменны. Панели [57,149,138] обе, только A→[230,0,0], reset идентичен. V059 diffuse/power64 и V058 общего MaterialStudio подтверждают свойства; дополнительные 4/32/128 входят в новый F06 gate.
+- color/BEG-V054 — 97/100 (20/15/15/9/13/10/10/5; visual 30/25/20/8/9/5). Два input events, diffuse [64/255,128/255,1], background [16/255,32/255,48/255,1], alpha .65 неизменна. PNG center [42,83,86]→[42,83,161]→[43,86,166]. V054 независимые параметры видны, фоновые оттенки близки.
+- diffuse/BEG-V055 — 97/100 (20/15/15/9/13/10/10/5; visual 30/25/20/8/9/5). Одинаковые front faces red/white: red light [180,0,0]/[180,0,0], green [0,0,0]/[0,180,0], white [180,0,0]/[180,180,180]. Direction/material/geometry/view/reset неизменны. V055 числовая модель и красный/зелёный/белый подтверждены; blue/off добавлены для F06.
+- specular/BEG-V058 — 98/100 (20/15/15/9/14/10/10/5; visual 30/25/20/9/9/5). Shiny sphere PNG difference>12 к specular-off 2889 px при64 (bounds 632…691,262…322), 18692 при8 (590…742,216…371), ×6.47, matte0, restore/off/on успешны; поворот камеры зафиксирован. V058 power4/32/128 и off во всех режимах, профиль — математическая аналогия.
+- emissive/BEG-V056 — 97/100 (20/15/15/9/13/10/10/5; visual 30/25/20/8/9/5). Без Light и с disabled lamp тело [0,0,0], beacon [255,0,0]. Black emissive beacon [0,0,0], включённый PointLight body [63,0,0] независимо от beacon. Registry 0→1, далее неизменен. V056 independent/shared red различимы, плоский насыщенный цвет не означает glow.
+- alpha/BEG-V052, BEG-V053 — 98/100 (20/15/15/9/14/10/10/5; visual 30/25/20/9/9/5). Overlap orange front [138,90,90], blue front [88,90,128]; opaque rear [140,110,135], opaque front [240,110,60]; alpha0 background [30,30,30], обе Mesh registered/enabled, reset точен. Отдельные слои [135,70,45]/[35,70,120] неизменны при swap. В этом renderer совпало с округлённой моделью, не универсальная гарантия. V052 пять состояний ×4, V053 четыре ×4, полосы/прозрачность/чёрный opaque различимы.
+
+### CUR-053 — Wireframe contrast (P2)
+
+Самостоятельная задача V060 П/С ОК: все 3 Geometry и массивы сохранены, 24 vertices/36 indices; область заполнения первых двух 48128→3960 при shared-wireframe, после clone только второй 3960, первый/третий 48128; reset, cleanup 1/1. Но production V060 shared-wireframe имеет тёмный каркас куба поверх сетки, особенно mobile. Независимый crop x=.52… .80, y=.30… .70 из PNG №268: desktop/mobile peak max channel 110, bright>135 ноль; наблюдение контраста, не формальная WCAG оценка. Добавлен явный постоянный emissive #608090 только в wireframe preset (другие режимы не меняются), UI поясняет его роль, generated code отражает свойство, при toggle solid/wireframe оно неизменно. Новый gate в actual shared-wireframe PNG требует ≥30 пикселей с B>135, G>R+10, B>R+10 в правой области. Выбранные порог и цвет требуют подтверждения CI, V060 В Д до review. Unit regression для preset, CJS syntax проверен, TypeScript/GPU ещё не подтверждены. Дополнительные V055 blue/off, V059 power4/32/128 и reset, V052–060 staticEvidence входят в [visual-audit]. Итог F05 59/72, осталось 13, Materials 7/8. F06–F09 открыты.

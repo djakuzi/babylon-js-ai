@@ -37,3 +37,5 @@ test('cosine power concentrates the illustrative specular profile',()=>{
  close(Math.pow(.9,4),.6561);
  close(Math.pow(.9,64),.001179018457773858);
 });
+
+test('wireframe preset adds an explicit constant emissive contribution for line contrast',()=>{const p=defaults('wireframe');assert.equal(p.emissive,'#608090');assert.equal(defaults('material').emissive,'#000000');assert.ok(code(p).includes('material.emissiveColor = Color3.FromHexString("#608090");'));assert.ok(code({...p,wireframe:false}).includes('material.emissiveColor = Color3.FromHexString("#608090");'));});

@@ -344,6 +344,22 @@ async function auditVisuals(browser,address,output){
        (row.pivotMarkerEvidence??=[]).push({file:name,goldPixels});
        assert.ok(goldPixels>=5,'Expected visible gold pivot marker in rendered PNG');
       }
+      if(item.id==='BEG-V060'&&name.endsWith('-shared-wireframe-canvas.png')){
+       // Fixed-view right-cube region. Do not count dark grid pixels as readable lines.
+       const contrast=await page.evaluate(async data=>{
+        const img=new Image();img.src='data:image/png;base64,'+data;await img.decode();
+        const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const ctx=c.getContext('2d');ctx.drawImage(img,0,0);
+        const bytes=ctx.getImageData(0,0,c.width,c.height).data;
+        let bright=0,peak=0;
+        for(let y=Math.floor(c.height*.30);y<c.height*.70;y++)for(let x=Math.floor(c.width*.52);x<c.width*.80;x++){
+         const i=4*(y*c.width+x),r=bytes[i],g=bytes[i+1],b=bytes[i+2];peak=Math.max(peak,r,g,b);
+         if(b>135&&g>r+10&&b>r+10)bright++;
+        }
+        return {width:c.width,height:c.height,bright,peak};
+       },png.toString('base64'));
+       (row.wireframeContrastEvidence??=[]).push({file:name,...contrast});
+       assert.ok(contrast.bright>=30,'Shared cube wireframe lacks bright readable lines');
+      }
       if(item.id==='BEG-V051'){
        // Diagnostic gold guide, not illuminated floor pixels.
        const measured=await page.evaluate(async data=>{
@@ -396,7 +412,7 @@ async function auditVisuals(browser,address,output){
       // Long static sections can contain the sticky navbar in an element screenshot.
       // Keep a genuine viewport image with the navbar, then capture the full section
       // at document scroll origin. No CSS override and no hidden navigation.
-      const staticEvidence=fixedDiagram||['BEG-V006','BEG-V009','BEG-V010','BEG-V012','BEG-V013','BEG-V014','BEG-V015','BEG-V016','BEG-V019','BEG-V020','BEG-V021','BEG-V022','BEG-V023','BEG-V024','BEG-V025','BEG-V026','BEG-V027','BEG-V028','BEG-V029','BEG-V030','BEG-V031','BEG-V032','BEG-V033','BEG-V034','BEG-V039','BEG-V040','BEG-V045','BEG-V046','BEG-V047','BEG-V048','BEG-V049','BEG-V050','BEG-V051'].includes(item.id)||(mode.name.startsWith('mobile')&&['BEG-V001','BEG-V004','BEG-V011','BEG-V016','BEG-V026','BEG-V028','BEG-V052','BEG-V074'].includes(item.id));
+      const staticEvidence=fixedDiagram||['BEG-V006','BEG-V009','BEG-V010','BEG-V012','BEG-V013','BEG-V014','BEG-V015','BEG-V016','BEG-V019','BEG-V020','BEG-V021','BEG-V022','BEG-V023','BEG-V024','BEG-V025','BEG-V026','BEG-V027','BEG-V028','BEG-V029','BEG-V030','BEG-V031','BEG-V032','BEG-V033','BEG-V034','BEG-V039','BEG-V040','BEG-V045','BEG-V046','BEG-V047','BEG-V048','BEG-V049','BEG-V050','BEG-V051','BEG-V052','BEG-V053','BEG-V054','BEG-V055','BEG-V056','BEG-V057','BEG-V058','BEG-V059','BEG-V060'].includes(item.id)||(mode.name.startsWith('mobile')&&['BEG-V001','BEG-V004','BEG-V011','BEG-V016','BEG-V026','BEG-V028','BEG-V052','BEG-V074'].includes(item.id));
       if(staticEvidence){
        await lab.evaluate(el=>{
         const nav=document.querySelector('.navbar');
@@ -912,11 +928,12 @@ async function auditVisuals(browser,address,output){
        }else if(item.id==='BEG-V055'){
         await color('Diffuse Color').fill('#ff0000');
         const values=lab.locator('.academy-experiment-detail .academy-stat-grid strong');
-        for(const [hex,expected] of [['#ff0000',['1.000','0.000','0.000']],['#00ff00',['0.000','0.000','0.000']],['#ffffff',['1.000','0.000','0.000']]]){
+        for(const [hex,expected] of [['#ff0000',['1.000','0.000','0.000']],['#00ff00',['0.000','0.000','0.000']],['#0000ff',['0.000','0.000','0.000']],['#ffffff',['1.000','0.000','0.000']]]){
          await color('Цвет источника').fill(hex);
          assert.deepEqual(await values.allTextContents(),expected);
          await settle();await capture('diffuse-light-'+hex.slice(1));
         }
+        await light.uncheck();assert.deepEqual(await values.allTextContents(),['0.000','0.000','0.000']);await settle();await capture('diffuse-light-off');
        }else if(item.id==='BEG-V056'){
         assert.equal(await light.isChecked(),false);
         await color('Emissive Color').fill('#ff0000');
@@ -944,8 +961,13 @@ async function auditVisuals(browser,address,output){
         await settle();await capture('standard-diffuse');
         await setSlider('Specular Power',64);await checkCode('material.diffuseColor = Color3.FromHexString("#4080ff");');
         await settle();await capture('standard-power');
+        await lab.getByRole('button',{name:'Сброс',exact:true}).click();
+        for(const power of [4,32,128]){
+         await setSlider('Specular Power',power);await checkCode('material.specularPower = '+power+';');await settle();await capture('standard-power-'+power);
+        }
        }else if(item.id==='BEG-V060'){
-        await wire.uncheck();await checkCode('material.wireframe = false;');await settle();await capture('solid');
+        await checkCode('material.emissiveColor = Color3.FromHexString("#608090");');
+        await wire.uncheck();await checkCode('material.wireframe = false;');await checkCode('material.emissiveColor = Color3.FromHexString("#608090");');await settle();await capture('solid');
         await wire.check();await checkCode('material.wireframe = true;');await settle();await capture('independent-wireframe');
         await share.check();assert.equal(await materialCount.innerText(),'1');
         await settle();await capture('shared-wireframe');
@@ -961,6 +983,8 @@ async function auditVisuals(browser,address,output){
        assert.equal(Number(await lab.getByRole('slider',{name:'Alpha',exact:true}).inputValue()),item.id==='BEG-V053'?.5:1);
        assert.equal(await light.isChecked(),item.id!=='BEG-V056');
        assert.equal(await wire.isChecked(),item.id==='BEG-V060');
+       if(item.id==='BEG-V060')assert.equal(await color('Emissive Color').inputValue(),'#608090');
+       await settle();await capture('reset');
       }
       if(['BEG-V062','BEG-V063','BEG-V066'].includes(item.id)){
        // Read Babylon.js' reported state, not just the requested control values.

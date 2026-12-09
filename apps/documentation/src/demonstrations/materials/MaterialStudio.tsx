@@ -18,6 +18,7 @@ export default function MaterialStudio({mode='material'}:{mode?:Mode}){
   return <section className="academy-lab" aria-label="Material Studio">
     <div className="lab-heading"><div><p className="academy-kicker">LAB / MATERIAL STUDIO</p><h2>{experiments[mode].title}</h2></div><div className="lab-actions"><button className="button button--primary" onClick={()=>setActive(a=>!a)}>{active?'Остановить 3D':'Запустить 3D'}</button><button className="button button--secondary" onClick={()=>{setP(defaults(mode));setReset(n=>n+1);}}>Сброс</button></div></div>
     <p>Сфера использует редактируемый StandardMaterial. Куб — независимый серый материал, пока не включено совместное использование. Полосы за сферой помогают исследовать прозрачность. Они не зависят от основного света.</p>
+    {mode==='wireframe'&&<p className="academy-note">Для читаемости каркаса выбран ненулевой Emissive Color. Он сохраняется при включении и выключении Wireframe; геометрия не меняется. Можно обнулить emissive и сравнить контраст линий.</p>}
     <div className="lab-layout">{active?<SceneCanvas parameters={p} loadScene={loadScene} resetVersion={reset} label="Сфера, контрольный куб и фон для прозрачности"/>:<div className="lab-viewport lab-preview"><div>WebGL не запущен.<p>Параметры и код доступны без GPU.</p></div></div>}
     <div className="lab-controls">
     {colors.map(({id,label})=><label key={id}>{label} <input aria-label={label} type="color" value={p[id]} onChange={e=>{const value=e.target.value;setP(v=>({...v,[id]:value}));}}/> <output>{p[id]}</output></label>)}

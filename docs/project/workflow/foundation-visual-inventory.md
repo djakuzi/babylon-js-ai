@@ -525,3 +525,19 @@ CI №264, SHA 32161ef, 296/296 placements: 160 canvas PNG Lighting, 28 full act
 | `BEG-V051` | 30 | 25 | 20 | 7 | 9 | 5 | 96 |
 
 V050 ранее принят 96, повторные capture/heading assertions подтверждены. Новая оценка V047 заменяет открытую строку. F06 в целом открыт.
+
+### Materials — CI №268, индивидуальная визуальная оценка
+
+49 standalone PNG, 124 canvas, 20 V052 sections и 32 active sections; 124 canvas hit-test records, 10 V052 mobile viewport records. SHA 0356886, 296/296 placements. [Журнал F05](foundation-curriculum-acceptance.md). CUR-053: V060 shared-wireframe тёмный на сетке; emissive preset и PNG gate ожидают CI. StaticEvidence V052–060, дополнительные состояния V055/V059 и reset captures ещё не исполнены. F06 открыт.
+
+| ID | Математика /30 | Геометрия /25 | Педагогика /20 | Читаемость /10 | Композиция /10 | Адаптивность /5 | Итог /100 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `BEG-V057` | 30 | 25 | 20 | 8 | 9 | 5 | 97 |
+| `BEG-V059` | 30 | 25 | 19 | 8 | 9 | 5 | 96 |
+| `BEG-V054` | 30 | 25 | 20 | 8 | 9 | 5 | 97 |
+| `BEG-V055` | 30 | 25 | 20 | 8 | 9 | 5 | 97 |
+| `BEG-V058` | 30 | 25 | 20 | 9 | 9 | 5 | 98 |
+| `BEG-V056` | 30 | 25 | 20 | 8 | 9 | 5 | 97 |
+| `BEG-V052` | 30 | 25 | 20 | 9 | 9 | 5 | 98 |
+| `BEG-V053` | 30 | 25 | 20 | 9 | 9 | 5 | 98 |
+| `BEG-V060` | — | — | — | — | — | — | Д (CUR-053) |
