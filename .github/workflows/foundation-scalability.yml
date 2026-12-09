@@ -1,0 +1,43 @@
+name: Foundation / Scalability
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/foundation-scalability.yml'
+      - 'apps/documentation/scripts/scalability-*.mjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  isolated-builds:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Export isolated checkout
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$(mktemp -d "$RUNNER_TEMP/academy-f10-build.XXXXXX")"
+          git archive HEAD | tar -xf - -C "$root"
+          echo "F10_ISOLATED_ROOT=$root" >> "$GITHUB_ENV"
+          echo "F10_REPORT_DIR=$RUNNER_TEMP/academy-f10-report" >> "$GITHUB_ENV"
+      - name: Compare Beginner and six-level production builds
+        run: node "$F10_ISOLATED_ROOT/apps/documentation/scripts/scalability-build.mjs"
+      - name: Save measurement evidence (never a Pages artifact)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: foundation-scalability-metrics
+          path: ${{ runner.temp }}/academy-f10-report
+          if-no-files-found: warn
+      - name: Confirm canonical checkout is untouched
+        if: always()
+        run: |
+          test -z "$(git status --porcelain --untracked-files=all)"
+          node -e 'const p=require("./apps/documentation/release/manifest.json");if(p.publicationApproved!==false)throw Error("Publication flag changed")'

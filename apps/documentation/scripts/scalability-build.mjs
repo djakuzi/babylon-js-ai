@@ -1,0 +1,106 @@
+import assert from 'node:assert/strict';
+import {spawnSync} from 'node:child_process';
+import {existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync, realpathSync} from 'node:fs';
+import {join, relative, resolve, isAbsolute, sep} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {gzipSync} from 'node:zlib';
+import {createHash} from 'node:crypto';
+import {performance} from 'node:perf_hooks';
+import {createScalabilityFixture} from './scalability-fixture.mjs';
+import {loadRouteManifest, availableSearchIds} from './route-manifest.mjs';
+import {inspectBuildRoutes} from './check-build-routes.mjs';
+import {loadCurriculum} from '../../../curriculum/load.mjs';
+import {createCatalog} from '../../../curriculum/core.mjs';
+import {publicationErrors} from './release-gate.mjs';
+
+const repo = realpathSync(fileURLToPath(new URL('../../../', import.meta.url)));
+const app = join(repo,'apps/documentation');
+const build = join(app,'build');
+const runnerTemp = realpathSync(process.env.RUNNER_TEMP || '/');
+const sub = relative(runnerTemp,repo);
+assert.ok(process.env.RUNNER_TEMP && sub && !isAbsolute(sub) && sub !== '..' && !sub.startsWith('..'+sep));
+assert.equal(realpathSync(process.env.F10_ISOLATED_ROOT || '/'),repo,'Run only in isolated exported repository');
+assert.ok(!existsSync(join(repo,'.git')), 'Do not mutate a Git checkout');
+assert.match(process.env.GITHUB_SHA || '',/^[a-f0-9]{40}$/);
+const reportDir = resolve(process.env.F10_REPORT_DIR || join(repo,'f10-report'));
+assert.ok(!existsSync(reportDir),'Use a fresh report directory');
+mkdirSync(reportDir,{recursive:true});
+const report = {schemaVersion:1,sha:process.env.GITHUB_SHA,node:process.version,mode:'isolated-cold-builds',baseline:null,synthetic:null};
+function save() {writeFileSync(join(reportDir,'build-metrics.json'),JSON.stringify(report,null,2)+'\n');}
+function run(command,args) {
+  const start = performance.now();
+  const r = spawnSync(command,args,{cwd:app,stdio:'inherit',timeout:20*60*1000});
+  if(r.error) throw r.error;
+  assert.equal(r.status,0,command+' '+args.join(' ')+' failed');
+  return Math.round(performance.now()-start);
+}
+function walk(dir) {
+  return readdirSync(dir,{withFileTypes:true}).flatMap(e=>{
+    const p=join(dir,e.name);
+    if(e.isDirectory())return walk(p);
+    assert.ok(e.isFile(),'Unexpected build entry: '+p);
+    return [p];
+  });
+}
+function measureFile(path) {
+  const bytes=readFileSync(path);
+  return {bytes:bytes.length,gzipBytes:gzipSync(bytes).length,sha256:createHash('sha256').update(bytes).digest('hex')};
+}
+function buildAndMeasure(expectedLessons,expectedLevels) {
+  // Clear only generated build caches in this disposable export; keep the exact locked install.
+  for(const path of [build,join(app,'.docusaurus'),join(app,'node_modules','.cache')])rmSync(path,{recursive:true,force:true});
+  const validationMs=run('npm',['run','validate:curriculum']);
+  run('node',['scripts/lesson-links.mjs']);
+  const buildMs=run('npm',['run','build']);
+  const {manifest,registries}=loadCurriculum();
+  const catalog=createCatalog(manifest,registries);
+  assert.equal(catalog.readyIds.size,expectedLessons);
+  assert.equal(manifest.levels.filter(l=>l.status==='available').length,expectedLevels);
+  const routes=loadRouteManifest();
+  const checked=inspectBuildRoutes(build,routes);
+  assert.deepEqual(checked,{missing:[],unexpected:[],count:routes.length});
+  const indexPath=join(build,'search-index.json');
+  const index=JSON.parse(readFileSync(indexPath,'utf8'));
+  assert.equal(index.version,1);
+  assert.deepEqual(Object.keys(index.lessons).sort(),availableSearchIds(routes));
+  assert.equal(Object.keys(index.lessons).length,expectedLessons);
+  assert.ok(Object.values(index.lessons).every(s=>typeof s==='string'&&s.length>0));
+  const files=walk(build);
+  const scripts=files.filter(p=>p.endsWith('.js'));
+  return {levels:expectedLevels,lessons:expectedLessons,routeCount:routes.length,validationMs,buildMs,
+    fileCount:files.length,buildBytes:files.reduce((sum,p)=>sum+statSync(p).size,0),
+    javascript:{files:scripts.length,bytes:scripts.reduce((sum,p)=>sum+statSync(p).size,0),
+      gzipBytes:scripts.reduce((sum,p)=>sum+gzipSync(readFileSync(p)).length,0)},
+    learnerSearch:measureFile(indexPath),projectSearch:measureFile(join(build,'project-search.json')),
+    catalogSnapshot:measureFile(join(app,'src/curriculum/generated/academy.json'))};
+}
+let fixture;
+try {
+  assert.equal(JSON.parse(readFileSync(join(app,'release/manifest.json'),'utf8')).publicationApproved,false);
+  report.installMs=run('npm',['ci']);
+  report.baseline=buildAndMeasure(72,1);
+  save();
+  fixture=createScalabilityFixture();
+  const backup=join(repo,'curriculum-baseline-f10');
+  renameSync(join(repo,'curriculum'),backup);
+  renameSync(fixture.root,join(repo,'curriculum'));
+  // Ensure the same real release policy rejects the synthetic six-level curriculum.
+  const scaled=loadCurriculum();
+  const blocked=publicationErrors(scaled.manifest,scaled.registries);
+  assert.ok(blocked.some(e=>e.includes('Available level outside release scope')));
+  assert.ok(blocked.some(e=>e.includes('Publication not approved')));
+  report.synthetic=buildAndMeasure(572,6);
+  assert.equal(report.synthetic.routeCount,report.baseline.routeCount+505);
+  report.ratios={buildTime:report.synthetic.buildMs/report.baseline.buildMs,
+    searchGzip:report.synthetic.learnerSearch.gzipBytes/report.baseline.learnerSearch.gzipBytes,
+    totalBuild:report.synthetic.buildBytes/report.baseline.buildBytes};
+  report.publicationBlocked=true;
+  report.success=true;
+} catch(error) {
+  report.success=false;
+  report.error=String(error.stack || error);
+  throw error;
+} finally {
+  if(fixture)rmSync(fixture.workspace,{recursive:true,force:true});
+  save();
+}
