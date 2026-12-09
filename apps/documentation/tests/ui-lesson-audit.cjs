@@ -173,7 +173,12 @@ async function auditUiLessons(browser,address,output){
    await activate(nav(page).getByRole('link',{name:/Предыдущий урок/}));await page.waitForURL('**/'+first.id+'/');
    await auditLessonLinks(page,first.id,address);await checkRouteFocus(page,'previous');
    await go(page,last.id);await auditLessonLinks(page,last.id,address);await capture(page,'last-nav',nav(page));
-   await activate(nav(page).getByRole('link',{name:/Дорожная карта/}));await page.waitForURL('**/roadmap/');await checkRouteFocus(page,'roadmap');
+   await activate(nav(page).getByRole('link',{name:/Дорожная карта/}));await page.waitForURL('**/roadmap/');
+   // URL changes before the async route component commits. Wait for the
+   // destination's own heading and removal of the previous lesson nav.
+   await page.getByRole('main').getByRole('heading',{level:1,name:'Дорожная карта',exact:true}).waitFor({state:'visible',timeout:15000});
+   await nav(page).waitFor({state:'detached',timeout:15000});
+   await checkRouteFocus(page,'roadmap');
    // Verify code readability/reflow at the narrowest supported width.
    await page.setViewportSize({width:320,height:844});await go(page,'beginner-transformations-pivot');
    const pre=article.locator('pre').first();await pre.waitFor();
