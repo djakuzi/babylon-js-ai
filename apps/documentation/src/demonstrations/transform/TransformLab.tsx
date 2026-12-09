@@ -23,7 +23,9 @@ export default function TransformLab({focus='combined'}:{focus?:TransformFocus})
   const [active, setActive] = useState(false);
   const [resetVersion, setResetVersion] = useState(0);
   const [field, setField] = useState<VectorField>(()=>initialField(focus));
-  const [feedback, setFeedback] = useState('');
+  const [copyFeedback, setCopyFeedback] = useState('');
+  const [fullscreenFeedback, setFullscreenFeedback] = useState('');
+  const copyAttempt=useRef(0);
   const root = useRef<HTMLElement>(null);
   const [isFullscreen,setIsFullscreen]=useState(false);
   useEffect(()=>{
@@ -33,20 +35,23 @@ export default function TransformLab({focus='combined'}:{focus?:TransformFocus})
     return ()=>document.removeEventListener('fullscreenchange',sync);
   },[]);
   const code = codeFor(parameters);
+  useEffect(()=>{copyAttempt.current++;setCopyFeedback('');},[code]);
   const challengeSolved = matchesTarget(parameters,focus);
   const localSize=scaledDimensions(parameters.scale);
   const lesson=lessonFocus[focus];
 
   async function copy() {
-    try { await navigator.clipboard.writeText(code); setFeedback('Код скопирован.'); }
-    catch { setFeedback('Копирование недоступно. Выделите текст кода вручную.'); }
+    const attempt=++copyAttempt.current;
+    try { await navigator.clipboard.writeText(code); if(attempt===copyAttempt.current)setCopyFeedback('Код скопирован.'); }
+    catch { if(attempt===copyAttempt.current)setCopyFeedback('Копирование недоступно. Выделите текст кода вручную.'); }
   }
   async function fullscreen() {
+    setFullscreenFeedback('');
     try {
       if (document.fullscreenElement === root.current) await document.exitFullscreen();
       else if (root.current?.requestFullscreen) await root.current.requestFullscreen();
-      else setFeedback('Полноэкранный режим недоступен.');
-    } catch { setFeedback('Не удалось изменить полноэкранный режим.'); }
+      else setFullscreenFeedback('Полноэкранный режим недоступен.');
+    } catch { setFullscreenFeedback('Не удалось изменить полноэкранный режим.'); }
   }
 
   return (
@@ -54,11 +59,12 @@ export default function TransformLab({focus='combined'}:{focus?:TransformFocus})
       <div className="lab-heading">
         <div><p className="academy-kicker">LAB 01 / TRANSFORM STUDIO</p><h2>Управление объектом</h2></div>
         <div className="lab-actions">
-          <button type="button" className="button button--secondary" onClick={() => { setParameters(defaults()); setField(initialField(focus)); setResetVersion((n) => n + 1); setFeedback(''); }}>Сброс</button>
+          <button type="button" className="button button--secondary" onClick={() => { setParameters(defaults()); setField(initialField(focus)); setResetVersion((n) => n + 1); copyAttempt.current++; setCopyFeedback(''); setFullscreenFeedback(''); }}>Сброс</button>
           <button type="button" className="button button--secondary" aria-pressed={isFullscreen} onClick={() => { void fullscreen(); }}>{isFullscreen?'Выйти из полноэкранного режима':'Полный экран'}</button>
           <button type="button" className="button button--primary" onClick={() => setActive((value) => !value)}>{active ? 'Остановить 3D' : 'Запустить 3D'}</button>
         </div>
       </div>
+      <p role="status" className="lab-feedback">{fullscreenFeedback}</p>
       <p>Поворачивайте камеру мышью или касанием. Колесо меняет расстояние. Оранжевый маркер помогает видеть ориентацию объекта; сетка лежит в плоскости XZ, а золотая точка обозначает начало координат.</p>
       <div className="lab-layout">
         <div>
@@ -83,6 +89,7 @@ export default function TransformLab({focus='combined'}:{focus?:TransformFocus})
       <p className="academy-note">Размеры вычисляются для основного прямоугольного Mesh без маркера. Это размеры вдоль его преобразованных локальных осей, а не мировые габариты после вращения.</p>
       <div className="lab-code">
         <div className="lab-heading"><strong>TypeScript · изменения параметров</strong><button type="button" className="button button--secondary" onClick={() => { void copy(); }}>Копировать</button></div>
+        <p role="status" className="lab-feedback">{copyFeedback}</p>
         <pre><code>{code}</code></pre>
         <p>Фрагмент использует уже созданные mesh, material и axes; это не полный файл приложения.</p>
       </div>
@@ -92,7 +99,6 @@ export default function TransformLab({focus='combined'}:{focus?:TransformFocus})
         <p>Сначала предскажите результат. {lesson.task}</p>
         <p role="status">{challengeSolved ? 'Параметры совпали. '+lesson.result : 'Ожидается совпадение всех девяти компонентов.'}</p>
       </div>
-      <p role="status" className="lab-feedback">{feedback}</p>
     </section>
   );
 }
