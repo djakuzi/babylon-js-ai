@@ -12,6 +12,7 @@ import {inspectBuildRoutes} from './check-build-routes.mjs';
 import {loadCurriculum} from '../../../curriculum/load.mjs';
 import {createCatalog} from '../../../curriculum/core.mjs';
 import {publicationErrors} from './release-gate.mjs';
+import {evaluateBudgets} from './scalability-budgets.mjs';
 
 const repo = realpathSync(fileURLToPath(new URL('../../../', import.meta.url)));
 const app = join(repo,'apps/documentation');
@@ -106,6 +107,12 @@ try {
     totalBuild:report.synthetic.buildBytes/report.baseline.buildBytes};
   report.publicationBlocked=true;
   report.success=true;
+  const baselineBrowser=JSON.parse(readFileSync(join(reportDir,'browser-baseline.json'),'utf8'));
+  const syntheticBrowser=JSON.parse(readFileSync(join(reportDir,'browser-synthetic.json'),'utf8'));
+  const budgets=evaluateBudgets(report,baselineBrowser,syntheticBrowser);
+  writeFileSync(join(reportDir,'budget-results.json'),JSON.stringify(budgets,null,2)+'\n');
+  report.budgetsPassed=budgets.success;
+  assert.ok(budgets.success,'F10 budgets failed: '+budgets.checks.filter(c=>!c.pass).map(c=>c.id).join(', '));
 } catch(error) {
   report.success=false;
   report.error=String(error.stack || error);
