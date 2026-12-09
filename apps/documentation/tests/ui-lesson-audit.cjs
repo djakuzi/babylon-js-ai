@@ -70,7 +70,10 @@ async function auditUiLessons(browser,address,output){
    const details=article.locator('details').filter({hasText:'Подсказка и разбор'}).first();
    const summary=details.locator('summary');await activate(summary);
    assert.equal(await details.evaluate(el=>el.open),true);await capture(page,'hint',summary);
-   await activate(summary);assert.equal(await details.evaluate(el=>el.open),false);
+   // Docusaurus closes Details after its collapse animation, not synchronously on keypress.
+   await activate(summary);
+   await details.and(page.locator('details:not([open])')).waitFor({state:'attached',timeout:5000});
+   assert.equal(await details.evaluate(el=>el.open),false);
    const quiz=page.getByRole('region',{name:'Самопроверка',exact:true}),submit=quiz.getByRole('button',{name:'Проверить ответы',exact:true}),retry=quiz.getByRole('button',{name:'Заново',exact:true});
    const groups=quiz.locator('fieldset');assert.equal(await groups.count(),2);
    assert.equal(await submit.isDisabled(),true);
@@ -138,7 +141,7 @@ async function auditUiLessons(browser,address,output){
    await offline.getByText(/Хранилище недоступно; изменения остаются в памяти/).waitFor();
    await capture(offline,'progress-memory-reload',select(offline));
    assert.deepEqual(errors,[]);row.success=true;
-  }catch(error){row.failed=true;row.error=error.stack||String(error);try{await page.screenshot({path:path.join(output,name+'-lesson-error.png')});}catch{}}
+  }catch(error){row.failed=true;row.error=error.stack||String(error);console.error(name+' lesson audit:',row.error);try{await page.screenshot({path:path.join(output,name+'-lesson-error.png')});}catch{}}
   finally{await blocked?.close();await context.close();await fs.writeFile(path.join(output,'ui-lessons.json'),JSON.stringify(report,null,2));}
  }
  assert.equal(report.rows.filter(r=>r.success&&r.states.length===13).length,4,'Four lesson UI scenarios with all 13 states required');
