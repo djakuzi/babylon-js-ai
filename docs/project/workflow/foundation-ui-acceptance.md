@@ -12,7 +12,7 @@ slug: /project/workflow/foundation-ui-acceptance
 | Catalog | src/components/education/LevelCatalogPage.tsx | Six level navigation, Beginner modules, filters/progress, empty states | ОК |
 | Search | src/pages/docs/search.tsx, search.module.css | Relevant Russian/English queries, no results, keyboard and route navigation | ОК |
 | Lesson reading | curriculum/beginner MDX, theme/DocItem/Footer/index.js | Readable typography, code scroll, headings, sticky navigation, mobile | ОК |
-| Lesson navigation | LessonNavigation.tsx, LessonPrerequisites.tsx | Previous/next, prerequisites, valid links, focus after navigation | ОК |
+| Lesson navigation | LessonNavigation.tsx, LessonPrerequisites.tsx | Previous/next, prerequisites, valid links, focus after navigation | Ч |
 | Knowledge checks | KnowledgeCheck.tsx | Correct/incorrect/retry, accessible input and status, persistence contract | ОК |
 | Progress | LessonProgress.tsx | Actual save/reload and unavailable/corrupt storage, clear indication | ОК |
 | Laboratory shell | SceneCanvas.tsx and shared demonstration UI | Keyboard, controls, start/stop, focus, error/recovery, copy/fullscreen | Ч |
