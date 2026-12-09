@@ -54,12 +54,46 @@ async function drag(page,canvas){
  await page.mouse.move(box.x+box.width*.5,box.y+box.height*.5);await page.mouse.down();
  await page.mouse.move(box.x+box.width*.65,box.y+box.height*.58,{steps:10});await page.mouse.up();
 }
+
+ // Independent Basic Metrics exercise. The exact lesson's calculation is extracted
+ // from MDX; the only adaptation is to return its table so it can be preserved.
+async function metricsVariant(data){
+ const base=data.cases.find(c=>c.id==='dev-baseline');assert.ok(base);
+ const lesson=await fs.readFile(path.resolve(__dirname,'../../../curriculum/beginner/debugging/beginner-debugging-basic-metrics.mdx'),'utf8');
+ const example=lesson.match(/\x60\x60\x60ts\n([\s\S]*?)\n\x60\x60\x60/);assert.ok(example);
+ const calculation=substitute(example[1],'console.table({','return ({');
+ let main=substitute(base.main,"import { Engine }","import { Engine, MeshBuilder, Vector3, StandardMaterial, Color3, type Mesh }");
+ const body=[
+  'let completed=0,ownEvents=0,sceneDisposals=0,engineDisposals=0;',
+  'const metricAbort=new AbortController();',
+  'scene.onDisposeObservable.add(()=>{sceneDisposals++;});engine.onDisposeObservable.add(()=>{engineDisposals++;});',
+  'const camera=world.camera;camera.detachControl();camera.setTarget(new Vector3(0,.5,0));camera.alpha=-Math.PI/2;camera.beta=Math.PI/3;camera.upperRadiusLimit=30;camera.radius=18;',
+  'world.mesh.position.set(0,.75,-5.2);const floor=MeshBuilder.CreateGround("floor",{width:12,height:12},scene);floor.material=world.material;',
+  'const beacon=MeshBuilder.CreateSphere("beacon",{diameter:.5,segments:16},scene);beacon.position.set(0,1.75,-5.2);beacon.material=world.material;',
+  'const cubeMaterial=new StandardMaterial("extras",scene);cubeMaterial.diffuseColor=new Color3(.8,.4,.15);',
+  'const extra:Mesh[]=[];const baseline=[world.mesh,floor,beacon];',
+  'const setCount=(count:number)=>{while(extra.length>count)extra.pop()!.dispose();while(extra.length<count){const i=extra.length;const mesh=MeshBuilder.CreateBox("extra-"+i,{size:.36},scene);mesh.position.set((i%20-9.5)*.5,.18,(Math.floor(i/20)-4.5));mesh.material=cubeMaterial;extra.push(mesh);}};',
+  'const measure=()=>{'+calculation+'};',
+  'type Measurement=ReturnType<typeof measure>;',
+  'let last: (Measurement & {count:number;completed:number;buffer:number[];css:number[];visible:boolean;scaling:number;version:string;baselineIntact:boolean;uniqueExtraGeometry:number;extraEnabled:boolean})|null=null;',
+  'const record=()=>{const m=measure();last={...m,count:extra.length,completed,buffer:[engine.getRenderWidth(),engine.getRenderHeight()],css:[canvas.clientWidth,canvas.clientHeight],visible:document.visibilityState==="visible",scaling:engine.getHardwareScalingLevel(),version:Engine.Version,baselineIntact:baseline.every(mesh=>scene.meshes.includes(mesh)&&!mesh.isDisposed()),uniqueExtraGeometry:new Set(extra.map(mesh=>mesh.geometry)).size,extraEnabled:extra.every(mesh=>mesh.isEnabled())};console.table(m);const out=document.getElementById("qa-metrics");if(out)out.textContent=JSON.stringify(last);};',
+  'const actions:Record<string,()=>void>={zero:()=>setCount(0),hundred:()=>setCount(100),twohundred:()=>setCount(200),measure:record,close:()=>dispose()};',
+  'Object.assign(window,{__qaMetrics:()=>({last,completed,count:extra.length,ownEvents,sceneDisposals,engineDisposals,disposed,loops:engine.activeRenderLoops.length})});'
+ ].join('\n');
+ main=substitute(main,'let disposed = false;','let disposed = false;\n'+body);
+ main=substitute(main,'const render = () => { if (!disposed) scene.render(); };','const render = () => { if (!disposed) {scene.render();completed++;} };');
+ main=substitute(main,"  window.removeEventListener('resize', resize);","  metricAbort.abort();\n  window.removeEventListener('resize', resize);");
+ main=substitute(main,"  window.addEventListener('resize', resize);","  for(const [id,action] of Object.entries(actions)){const button=document.getElementById('qa-'+id);if(!button)throw new Error('Missing metrics button '+id);button.addEventListener('click',()=>{ownEvents++;action();},{signal:metricAbort.signal});}\n  window.addEventListener('resize', resize);");
+ const html=substitute(base.html,'<canvas id="renderCanvas"','<div aria-label="Independent metrics controls"><button id="qa-zero">0 cubes</button><button id="qa-hundred">100 cubes</button><button id="qa-twohundred">200 cubes</button><button id="qa-measure">Record</button><button id="qa-close">Dispose</button><pre id="qa-metrics" style="white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%;min-height:6em"></pre></div>\n<canvas style="height:550px" id="renderCanvas"');
+ return {...base,id:'metrics-independent',main,html};
+}
+
 async function main(){
  await fs.mkdir(output,{recursive:true});
  const identity=JSON.parse(await fs.readFile(path.join(artifact,'release-info.json'),'utf8'));
  if(process.env.GITHUB_SHA)assert.equal(identity.sha,process.env.GITHUB_SHA);
  const data=await variants(),root=await fs.mkdtemp(path.join(os.tmpdir(),'academy-getting-started-'));
- data.cases.push(...engineSceneVariants(data),...mathematicsVariants(data),...geometryVariants(data),...transformationVariants(data),...cameraProjectionVariants(data),...cameraBoundsVariants(data),...cameraViewVariants(data),...cameraInputVariants(data),...pointLightVariants(data),...surfaceLightVariants(data),...spotLightVariants(data),...materialOwnershipVariants(data),...materialColorVariants(data),...materialOpticsVariants(data),...debuggingVariants(data));
+ data.cases.push(...engineSceneVariants(data),...mathematicsVariants(data),...geometryVariants(data),...transformationVariants(data),...cameraProjectionVariants(data),...cameraBoundsVariants(data),...cameraViewVariants(data),...cameraInputVariants(data),...pointLightVariants(data),...surfaceLightVariants(data),...spotLightVariants(data),...materialOwnershipVariants(data),...materialColorVariants(data),...materialOpticsVariants(data),...debuggingVariants(data),await metricsVariant(data));
  const report={sha:identity.sha,node:process.version,npm:execFileSync('npm',['--version'],{encoding:'utf8'}).trim(),cases:[]};
  let browser,server,previewServer;
  try{
@@ -187,6 +221,45 @@ async function main(){
         await click(button);const actual=(await math()).rotation;close(actual,expected);row.angles.push({button,actual});await capture('angle-'+row.angles.length);
        }
       }
+
+     }else if(c.id==='metrics-independent'){
+      const readMetrics=()=>page.evaluate(()=>window.__qaMetrics());
+      const click=id=>page.locator('#qa-'+id).click();
+      row.metricsEnvironment={platform:os.platform(),arch:os.arch(),cpu:os.cpus()[0]?.model,logicalCpus:os.cpus().length,browser:browser.version(),userAgent:row.browser,viewport:page.viewportSize(),renderer:'Chromium with ANGLE SwiftShader requested; not a physical GPU benchmark'};
+      row.metricsSeries=[];
+      let base;
+      const capture=async(name,count,button)=>{
+       await click(button);const before=await readMetrics();assert.equal(before.count,count);
+       await page.waitForFunction(frame=>window.__qaMetrics().completed>=frame+40,before.completed,{timeout:90000});
+       // A fresh, user-triggered sample; no screenshot or extra logging during warmup.
+       await click('measure');const current=await readMetrics(),m=current.last;
+       assert.ok(m&&m.completed>=before.completed+40);assert.equal(m.count,count);assert.ok(m.visible&&m.baselineIntact&&m.extraEnabled);
+       assert.equal(m.uniqueExtraGeometry,count);assert.equal(m.meshes,3+count);
+       assert.ok(Number.isFinite(m.fps)&&m.fps>0&&Number.isFinite(m.estimatedFrameInterval));close(m.estimatedFrameInterval,1000/m.fps);
+       assert.ok(Number.isInteger(m.active)&&m.active>=0&&m.active<=m.meshes);
+       assert.ok(Number.isInteger(m.vertices)&&Number.isInteger(m.indices)&&m.vertices>0&&m.indices>0);
+       if(!base)base=m;
+       assert.equal(m.vertices-base.vertices,count*24);assert.equal(m.indices-base.indices,count*36);
+       assert.deepEqual(m.buffer,base.buffer);assert.deepEqual(m.css,base.css);assert.equal(m.scaling,base.scaling);assert.equal(m.version,base.version);
+       assert.equal(current.loops,1);
+       const display=JSON.parse(await page.locator('#qa-metrics').innerText());assert.deepEqual(display,m);
+       const image=await sample(page,canvas,c.id+'-'+name+'.png',bg);row.files.push(image);
+       const evidence=c.id+'-'+name+'-report.png';await page.screenshot({path:path.join(output,evidence)});row.files.push({file:evidence});
+       return {count,state:m,file:image.file,report:evidence};
+      };
+      for(let series=1;series<=3;series++){
+       const samples=[];
+       for(const [count,button] of [[0,'zero'],[100,'hundred'],[200,'twohundred']])samples.push(await capture('series-'+series+'-'+count,count,button));
+       row.metricsSeries.push(samples);
+      }
+      row.metricsReset=await capture('reset',0,'zero');
+      row.metricsSummary=[0,100,200].map(count=>{
+       const fps=row.metricsSeries.map(series=>series.find(sample=>sample.count===count).state.fps).sort((a,b)=>a-b);
+       return {count,samples:fps,min:fps[0],median:fps[1],max:fps[2]};
+      });
+      assert.equal(row.metricsReset.state.meshes,base.meshes);assert.equal(row.metricsReset.state.vertices,base.vertices);assert.equal(row.metricsReset.state.indices,base.indices);
+      await click('close');const closed=await readMetrics();assert.equal(closed.disposed,true);assert.equal(closed.sceneDisposals,1);assert.equal(closed.engineDisposals,1);assert.equal(closed.loops,0);
+      await click('close');await click('hundred');await click('measure');await page.waitForTimeout(300);assert.deepEqual(await readMetrics(),closed);row.disposeEvidence={closed,after:await readMetrics()};
      }else if(c.id.startsWith('debugging-')){
       const readDebug=()=>page.evaluate(()=>window.__qaDebug()),initial=await readDebug();
       const click=id=>page.locator('#qa-'+id).click();
