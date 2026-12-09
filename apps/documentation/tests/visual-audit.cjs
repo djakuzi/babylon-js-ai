@@ -330,7 +330,20 @@ async function auditVisuals(browser,address,output){
       },manualFrame);
       (row.canvasViewportEvidence??=[]).push({file:name,...geometry});
       assert.ok(geometry.top>=geometry.navBottom&&geometry.bottom<=geometry.viewportHeight+1&&geometry.left>=-1&&geometry.right<=geometry.viewportWidth+1&&geometry.hits.every(Boolean),'Live canvas is obscured or outside the real viewport');
-      await canvas.screenshot({path:path.join(output,name),animations:'disabled',timeout:30000});
+      const png=await canvas.screenshot({path:path.join(output,name),animations:'disabled',timeout:30000});
+      if(item.id==='BEG-V030'){
+       // Inspect the screenshot itself, not a visibility flag or a mesh property.
+       const goldPixels=await page.evaluate(async data=>{
+        const image=new Image();image.src='data:image/png;base64,'+data;await image.decode();
+        const surface=document.createElement('canvas');surface.width=image.width;surface.height=image.height;
+        const ctx=surface.getContext('2d');ctx.drawImage(image,0,0);
+        const pixels=ctx.getImageData(0,0,surface.width,surface.height).data;
+        let count=0;for(let i=0;i<pixels.length;i+=4){const r=pixels[i],g=pixels[i+1],b=pixels[i+2];if(r>180&&g>145&&g>r*.68&&b<g*.6)count++;}
+        return count;
+       },png.toString('base64'));
+       (row.pivotMarkerEvidence??=[]).push({file:name,goldPixels});
+       assert.ok(goldPixels>=5,'Expected visible gold pivot marker in rendered PNG');
+      }
       row.files.push(name);
      };
      let liveCanvas;

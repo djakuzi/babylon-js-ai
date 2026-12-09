@@ -15,6 +15,10 @@ export const createSpaceScene: SceneFactory<SceneParameters> = (engine,canvas) =
     const markerMat=new StandardMaterial('orange',scene);markerMat.emissiveColor=new Color3(1,.5,.13);marker.material=markerMat;
     const pivot=MeshBuilder.CreateSphere('pivot',{diameter:.16},scene);
     const pivotMat=new StandardMaterial('pivot-material',scene);pivotMat.disableLighting=true;pivotMat.emissiveColor=new Color3(1,.82,.22);pivot.material=pivotMat;
+    // Diagnostic overlay: the actual pivot can lie inside the opaque door.
+    // Render its marker after scene geometry with a fresh depth buffer, at the same world point.
+    pivot.renderingGroupId=1;
+    scene.setRenderingAutoClearDepthStencil(1,true,true,false);
     const grid:Vector3[][]=[];
     for(let i=-4;i<=4;i++)if(i!==0)grid.push([new Vector3(i,0,-4),new Vector3(i,0,4)],[new Vector3(-4,0,i),new Vector3(4,0,i)]);
     MeshBuilder.CreateLineSystem('grid',{lines:grid},scene).color=new Color3(.25,.34,.43);
