@@ -65,12 +65,12 @@ slug: /project/workflow/foundation-curriculum-acceptance
 | cameras/camera | BEG-V037 | ОК | ОК | ОК | 96 |
 | cameras/target | BEG-V043 | ОК | ОК | ОК | 96 |
 | cameras/arcrotate | BEG-V035 | ОК | ОК | ОК | 96 |
-| cameras/universal | BEG-V044 | ОК | Д | Ч | — |
+| cameras/universal | BEG-V044 | ОК | ОК | ОК | 96 |
 | cameras/perspective | BEG-V041, BEG-V042 | ОК | ОК | ОК | 98 |
 | cameras/orthographic | BEG-V040 | ОК | ОК | ОК | 98 |
 | cameras/fov | BEG-V039 | ОК | ОК | ОК | 98 |
 | cameras/clipping | BEG-V038 | ОК | ОК | ОК | 98 |
-| cameras/camera-controls | BEG-V036 | ОК | Д | Ч | — |
+| cameras/camera-controls | BEG-V036 | ОК | ОК | ОК | 95 |
 | lighting/light | BEG-V049 | Ч | Ч | Ч | — |
 | lighting/hemispheric | BEG-V046 | Ч | Ч | Ч | — |
 | lighting/directional | BEG-V045 | Ч | Ч | Ч | — |
@@ -101,7 +101,7 @@ slug: /project/workflow/foundation-curriculum-acceptance
 
 Покрытие: 72 урока, 74 визуальных мест. Без зарегистрированных визуальных мест: getting-started/first-mesh, engine-scene/scene, engine-scene/dispose. Это не заключение об отсутствии необходимости иллюстраций.
 
-Текущая окончательная приёмка: 43/72. F05 остаётся в работе. F06–F09 не закрываются этим журналом, F10 отложен.
+Текущая окончательная приёмка: 45/72. F05 остаётся в работе. F06–F09 не закрываются этим журналом, F10 отложен.
 
 
 ## Introduction — проверка примеров и самостоятельных заданий
@@ -922,3 +922,17 @@ CUR-051: в №257 оба независимых опыта завершилис
 ### Lighting — начало независимых PointLight и Light Color
 
 На 98dc5ee3eebae1448677cfd0df885a092632eb57, F05 43/72. №258 Verify success, browser/visuals выполняются; CUR-051 пока открыт. Добавлены два самостоятельных временных приложения lighting-point, lighting-color. Для обоих выбран почти вертикальный неподвижный ортографический ракурс (beta=.01, horizontal span7.5), чтобы точки измерения находились внутри верхних граней. Из оригинального PNG берётся поканальная медиана патчей 9×9 в центрах граней; это качественный диффузный тест, не формула затухания или физическая фотометрия. PointLight: кубы ±2,.5,0; лампа (−2,2,0)→(2,2,0), range10→3, reset; сравнение порядков яркости, почти чёрная дальняя грань при range3, неизменность материалов, геометрии, камеры, falloff. Light Color: кубы ±1.5,.5,0 с белым/красным материалом, источник (0,3,−2) range10, white/red/blue, intensity0/.5/1/2, disabled; проверяются доминирующий канал и нулевой вклад несовместимых цветов, отдельный isEnabled. Без specular, emissive, ambient и дополнительных источников. Прямой RGB зависит от renderer; абсолютные значения не предсказываются. Проверены синтаксис CJS и генерация двух приложений из канонических main/html/world; 37 временных проектов, ожидаемые 38 browser cases. TypeScript и GPU проверяются новым CI; ни один Lighting урок ещё не принят. №258 уже running, новый push не отменяет активный main run, но может заменить ожидающий docs-only run; включён [visual-audit].
+
+## F05 — окончательная приёмка Cameras 9/9
+
+CI [№258](https://github.com/djakuzi/babylon-js-ai/actions/runs/48306683826) на 7d70d97d9e255e7f0026016afb3fd0958b6d57bf: verify/browser/routes/laboratories и четыре visual jobs completed success; deploy/public-check skipped. QA ZIP 16287890303: SHA совпадает, 35 typechecked, 36 cases без failed (включая намеренную диагностику missing-canvas). Из архива прочитаны focusEvidence, navigation, disposeEvidence для camera-input-free/combined; просмотрены все 11 PNG этих cases. Повторно просмотрены восемь V036/V044 canvas PNG из четырёх ZIP №257, 40/40 hit tests успешны. Производственные NavigationLab и navigationScene не менялись при CUR-051 (исправление только standalone fixtures/audit). В №258 четыре visual jobs снова success. Верхний дальний ориентир V036 близок к границе кадра, у V044 некоторые ориентиры перекрывают друг друга перспективой, но проход и изменение модели наблюдения читаются; самостоятельный combined при близком орбитальном ракурсе обрезает часть стен, не является эталонной production-композицией. Оставшиеся полные sections/heading captures относятся к F06, лабораторная приёмка — F07. Физический touch не проверен, статус not-tested; это допускаемое условное исключение в рубрике Camera Controls, а не утверждение о поддержке любого устройства.
+
+### cameras/universal — 96/100
+
+camera-input-free: шесть кубов, внутренние границы ±1.5, ширина прохода 3. Position (0,1.7,-8) → (0,1.7,-7.7012080) после ArrowUp; drag меняет forward на (0.148160,-0.051598,0.987617). Reset восстанавливает (0,1.7,-8) и forward (0,0,1), пять нулевых offsets, 12 кадров без движения. Коллизии и гравитация выключены. Tab: qa-close → renderCanvas → qa-outside, tabindex=0 во всех контролах до/после; после выхода owner=null и повторный ArrowUp не меняет камеру. Dispose counters 1/1, loops0, ownEvents3, после повторных кликов и ввода значения неизменны. V044 в четырёх режимах проверен по PNG, текущий режим Universal различим, общие reset/переключения NavigationLab прошли лабораторные проверки. Визуализация 30/25/19/7/9/5=95; урок 20/15/15/9/12/10/10/5=96.
+
+### cameras/camera-controls — 95/100
+
+camera-input-combined: шесть переключений free/orbit, всегда две камеры, одна Scene и один render loop. Orbit before radius6, после drag/wheel 3.99864984 и изменённый alpha/beta; blocked/blockedAfter идентичны; восстановление меняет pose. Free before Z=-8, после ArrowUp/drag Z=-7.63222065; disabled pose неизменен при drag/wheel/keyboard; restored изменяет position до (0.059812,1.679173,-7.235108). Неактивная камера неизменна в каждой серии после установившегося состояния. Tab из canvas во внешний input успешен, owner=null; после ввода снаружи камера не движется. Dispose 1/1, loops0, ownEvents17 неизменно после повторных действий. В fixtures выбран явный focus/blur ownership; не выдавать эту политику за стандарт Babylon. CUR-051 закрыт по успешному повтору всех трёх Tab переходов в №258, исходная причина положительного tabindex в №257 не доказана ретроспективно. V036 production кадр и ранее проверенный NavigationLab, без физического touch. Визуализация 30/25/18/7/9/5=94; урок 20/15/15/9/12/10/9/5=95 (условный touch не подтверждён). 
+
+Итог: Cameras 9/9, F05 45/72, осталось 27. №260 уже выполняет Verify на bb5e7b8 с первыми двумя упражнениями Lighting. Этот коммит только документация; F06–F09 остаются открытыми.
