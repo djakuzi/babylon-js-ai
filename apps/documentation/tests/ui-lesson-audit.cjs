@@ -65,18 +65,42 @@ async function auditUiLessons(browser,address,output){
   };
   const focus=async locator=>{await locator.focus();assert.equal(await locator.evaluate(el=>el===document.activeElement),true);};
   const activate=async locator=>{await focus(locator);await locator.press('Enter');};
+  const focusSnapshot=p=>p.evaluate(()=>{
+   const el=document.activeElement,skip=document.querySelector('a[href="#__docusaurus_skipToContent_fallback"]'),main=document.querySelector('main:first-of-type'),fallback=document.getElementById('__docusaurus_skipToContent_fallback');
+   const kind=el===skip?'skip':el===skip?.parentElement?'skip-region':el===main?'main':el===fallback?'fallback':el===main?.querySelector('h1')?'heading':el===document.body?'body':main?.contains(el)?'main-descendant':'other';
+   return {kind,tag:el?.tagName??null,id:el?.id??null,role:el?.getAttribute('role')??null,href:el?.getAttribute('href')??null,tabindex:el?.getAttribute('tabindex')??null,documentFocused:document.hasFocus()};
+  });
   const checkRouteFocus=async(p,label)=>{
    const selector='a[href="#__docusaurus_skipToContent_fallback"]';
-   const skip=p.locator(selector);
-   await p.waitForFunction(sel=>{const a=document.querySelector(sel);return !!a&&document.activeElement===a.parentElement;},selector,{timeout:10000});
+   const skip=p.locator(selector),main=p.locator('main').first();
+   await skip.waitFor({state:'attached'});
+   await main.waitFor({state:'visible'});
+   const detail={before:await focusSnapshot(p)};row.routeFocus[label]=detail;
+   // Docusaurus uses temporary tabindex=-1. Browser focus may be reset to
+   // body when it removes the attribute, while sequential focus starts at
+   // the skip region. Judge the actual next keyboard action, not the
+   // implementation-specific activeElement of that transient container.
+   const direct=label!=='initial'&&['main','heading','fallback'].includes(detail.before.kind);
+   if(!direct){
+    if(detail.before.kind!=='skip')await p.keyboard.press('Tab');
+    detail.afterTab=await focusSnapshot(p);
+    assert.equal(detail.afterTab.kind,'skip',label+' next Tab must reach skip link: '+JSON.stringify(detail));
+    await p.waitForFunction(sel=>{const a=document.querySelector(sel);if(!a)return false;const r=a.getBoundingClientRect();return r.width>0&&r.height>0&&r.left>=0&&r.top>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1;},selector,{timeout:5000});
+    assert.equal(await skip.evaluate(a=>a.matches(':focus-visible')),true,label+' skip link keyboard focus');
+    detail.skip=true;detail.inViewport=true;
+    detail.file=name+'-lesson-focus-'+label+'.png';await p.screenshot({path:path.join(output,detail.file),animations:'disabled'});
+    await p.keyboard.press('Enter');
+    detail.afterEnter=await focusSnapshot(p);
+   }else{
+    detail.direct=true;
+    detail.file=name+'-lesson-focus-'+label+'.png';await p.screenshot({path:path.join(output,detail.file),animations:'disabled'});
+   }
+   // Test the reading position, including browsers that blur on removal of
+   // the temporary tabindex. Never focus a target from the test.
    await p.keyboard.press('Tab');
-   assert.equal(await skip.evaluate(a=>a===document.activeElement),true,label+' skip link must be next in Tab order');
-   await p.waitForFunction(sel=>{const a=document.querySelector(sel);if(!a)return false;const r=a.getBoundingClientRect();return r.width>0&&r.height>0&&r.left>=0&&r.top>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1;},selector,{timeout:5000});
-   assert.equal(await skip.evaluate(a=>a.matches(':focus-visible')),true,label+' skip link keyboard focus');
-   const file=name+'-lesson-focus-'+label+'.png';await p.screenshot({path:path.join(output,file),animations:'disabled'});
-   await p.keyboard.press('Enter');
-   await p.waitForFunction(()=>document.activeElement===document.querySelector('main:first-of-type'),null,{timeout:10000});
-   row.routeFocus[label]={region:true,skip:true,inViewport:true,main:true,file};
+   detail.contentTab=await focusSnapshot(p);
+   assert.equal(await main.evaluate(el=>el.contains(document.activeElement)&&el!==document.activeElement),true,label+' next Tab must enter destination main: '+JSON.stringify(detail));
+   detail.main=true;
   };
   const nav=p=>p.getByRole('navigation',{name:'Последовательность курса',exact:true});
   const select=p=>p.getByLabel('Ваш результат',{exact:true});
@@ -91,6 +115,7 @@ async function auditUiLessons(browser,address,output){
    if(report.sha)assert.equal(sha,report.sha);else report.sha=sha;
    await go(page,first.id);await auditLessonLinks(page,first.id,address);
    await capture(page,'reading');
+   await checkRouteFocus(page,'initial');
    await select(page).and(page.locator('select:enabled')).waitFor({state:'visible',timeout:15000});
    row.contrast.push(await measure(nav(page).locator('.academy-kicker'),'lesson ordinal'),await measure(nav(page).locator('a strong').first(),'lesson navigation title'),await measure(nav(page).locator('a small').first(),'lesson navigation label'),await measure(select(page),'progress select'));
    const article=page.locator('.theme-doc-markdown');
@@ -141,6 +166,7 @@ async function auditUiLessons(browser,address,output){
    await page.reload();await value(page,'mastered');await capture(page,'progress-restored',select(page));
    await select(page).selectOption('');await applied(other,0);assert.deepEqual(await read(page),{});
    await other.close();
+   await page.bringToFront();
    await activate(nav(page).getByRole('link',{name:/Следующий урок/}));
    await page.waitForURL('**/'+second.id+'/');await auditLessonLinks(page,second.id,address);await checkRouteFocus(page,'next');
    await capture(page,'next',page.getByRole('region',{name:'Результаты и зависимости'}));
@@ -176,6 +202,6 @@ async function auditUiLessons(browser,address,output){
   }catch(error){row.failed=true;row.error=error.stack||String(error);console.error(name+' lesson audit:',row.error);try{await page.screenshot({path:path.join(output,name+'-lesson-error.png')});}catch{}}
   finally{await blocked?.close();await context.close();await fs.writeFile(path.join(output,'ui-lessons.json'),JSON.stringify(report,null,2));}
  }
- assert.equal(report.rows.filter(r=>r.success&&r.states.length===13&&r.contrast.length===7&&Object.keys(r.routeFocus).length===3).length,4,'Four lesson UI scenarios with 13 states, seven contrast samples and three route focus transitions required');
+ assert.equal(report.rows.filter(r=>r.success&&r.states.length===13&&r.contrast.length===7&&Object.keys(r.routeFocus).length===4&&Object.values(r.routeFocus).every(f=>f.main===true)).length,4,'Four lesson UI scenarios with 13 states, seven contrast samples, initial skip link and three route focus transitions required');
 }
 module.exports={auditLessonLinks,auditUiLessons};
