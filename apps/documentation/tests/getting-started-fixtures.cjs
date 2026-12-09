@@ -514,4 +514,39 @@ function pointLightVariants(data){
  return ['point','color'].map(exercise);
 }
 
-module.exports={variants,substitute,engineSceneVariants,mathematicsVariants,geometryVariants,transformationVariants,cameraProjectionVariants,cameraBoundsVariants,cameraViewVariants,cameraInputVariants,pointLightVariants};
+
+// Independent neutral-material light exercises, with face-center pixel probes.
+// The probe projects known world-space face centers, not simulated colors.
+function surfaceLightVariants(data){
+ const base=data.cases.find(c=>c.id==='dev-baseline');assert.ok(base);
+ function exercise(kind){
+  const hemi=kind==='hemispheric',directional=kind==='directional';
+  let main=substitute(base.main,"import { Engine }","import { Engine, Camera, Vector3, Matrix, Color3, DirectionalLight, HemisphericLight, MeshBuilder, StandardMaterial }");
+  const body=[
+   'world.mesh.dispose();world.light.dispose();',
+   'const camera=world.camera;camera.detachControl();camera.radius=12;camera.alpha='+ (directional?'-Math.PI/2+.25':'-Math.PI/2')+';camera.beta=Math.PI/3;camera.setTarget(new Vector3(0,.75,0));camera.mode=Camera.ORTHOGRAPHIC_CAMERA;camera.minZ=.1;camera.maxZ=40;',
+   'camera.orthoLeft=-4.5;camera.orthoRight=4.5;const fit=()=>{camera.orthoTop=4.5*engine.getRenderHeight()/Math.max(1,engine.getRenderWidth());camera.orthoBottom=-camera.orthoTop;};fit();scene.onBeforeRenderObservable.add(fit);',
+   'scene.ambientColor=Color3.Black();',
+   'const material=new StandardMaterial("neutral",scene);material.diffuseColor=new Color3(.7,.7,.7);material.specularColor=Color3.Black();material.emissiveColor=Color3.Black();material.ambientColor=Color3.Black();',
+   'const centers='+ (directional?'[-2,0,2]':'[-1.5]')+';',
+   'centers.forEach((x,i)=>{const box=MeshBuilder.CreateBox("cube-"+i,{size:1.5},scene);box.position.set(x,.75,0);box.material=material;});',
+   ...(!directional?['const sphere=MeshBuilder.CreateSphere("sphere",{diameter:1.5,segments:32},scene);sphere.position.set(1.5,.75,0);sphere.material=material;']:[]),
+   hemi?'const lamp=new HemisphericLight("lamp",Vector3.Up(),scene);lamp.diffuse=new Color3(.8,.9,1);lamp.groundColor=new Color3(.4,.2,.1);lamp.intensity=.8;':'const lamp=new DirectionalLight("lamp",new Vector3('+ (directional?'-1,-1,0':'0,-1,1')+').normalize(),scene);lamp.diffuse=Color3.White();lamp.intensity=1;',
+   'lamp.specular=Color3.Black();',
+   hemi?'const lightActions:Record<string,()=>void>={above:()=>{camera.beta=Math.PI/3;},below:()=>{camera.beta=2*Math.PI/3;},equal:()=>{lamp.groundColor=lamp.diffuse.clone();},restore:()=>{lamp.groundColor=new Color3(.4,.2,.1);camera.beta=Math.PI/3;}};':directional?'const lightActions:Record<string,()=>void>={positive:()=>{lamp.direction.set(-1,-1,0).normalize();},negative:()=>{lamp.direction.set(1,-1,0).normalize();},move:()=>{lamp.position.set(11,7,-9);},other:()=>{camera.alpha=-Math.PI/2-.25;},initialView:()=>{camera.alpha=-Math.PI/2+.25;}};':'const lightActions:Record<string,()=>void>={front:()=>{lamp.direction.set(0,-1,1).normalize();},back:()=>{lamp.direction.set(0,-1,-1).normalize();}};',
+   'const lightAbort=new AbortController();',
+   'const project=(v:Vector3)=>Vector3.Project(v,Matrix.Identity(),scene.getTransformMatrix(),camera.viewport.toGlobal(engine.getRenderWidth(),engine.getRenderHeight())).asArray();',
+   'const patches=()=>centers.flatMap((x,i)=>{const faces:Record<string,Vector3>={top:new Vector3(x,1.5,0),bottom:new Vector3(x,0,0),front:new Vector3(x,.75,-.75),positiveX:new Vector3(x+.75,.75,0),negativeX:new Vector3(x-.75,.75,0)};const visible=camera.beta>Math.PI/2?"bottom":"top";const side='+ (directional?'camera.alpha>-Math.PI/2?"positiveX":"negativeX"':'"front"')+';return [visible,side].map(face=>({id:i+"-"+face,point:project(faces[face])}));});',
+   'Object.assign(window,{__qaSurfaceLight:()=>({direction:lamp.direction.asArray(),diffuse:lamp.diffuse.asArray(),specular:lamp.specular.asArray(),intensity:lamp.intensity,'+(hemi?'ground:lamp.groundColor.asArray(),':'position:lamp.position.asArray(),')+'registered:scene.lights.length===1&&scene.lights[0]===lamp,view:camera.getViewMatrix(true).asArray(),material:{diffuse:material.diffuseColor.asArray(),specular:material.specularColor.asArray(),emissive:material.emissiveColor.asArray()},patches:patches()})});'
+  ].join('\n');
+  main=substitute(main,'let disposed = false;','let disposed = false;\n'+body);
+  main=substitute(main,"  window.removeEventListener('resize', resize);","  lightAbort.abort();\n  window.removeEventListener('resize', resize);");
+  main=substitute(main,"  window.addEventListener('resize', resize);","  for(const [id,action] of Object.entries(lightActions)){const button=document.getElementById('qa-'+id);if(!button)throw new Error('Missing light control '+id);button.addEventListener('click',action,{signal:lightAbort.signal});}\n  window.addEventListener('resize', resize);");
+  const buttons=hemi?[['above','Above'],['below','Below'],['equal','Equal sky and ground'],['restore','Restore']]:directional?[['positive','Light from positive X'],['negative','Light from negative X'],['move','Move light'],['other','Other side'],['initialView','Original view']]:[['front','Light from front'],['back','Light from back']];
+  const html=substitute(base.html,'<canvas id="renderCanvas"','<div aria-label="Surface light exercise controls">'+buttons.map(([id,label])=>'<button id="qa-'+id+'">'+label+'</button>').join('')+'</div>\n<canvas style="height:600px" id="renderCanvas"');
+  return {...base,id:'lighting-'+kind,main,html};
+ }
+ return ['light','hemispheric','directional'].map(exercise);
+}
+
+module.exports={variants,substitute,engineSceneVariants,mathematicsVariants,geometryVariants,transformationVariants,cameraProjectionVariants,cameraBoundsVariants,cameraViewVariants,cameraInputVariants,pointLightVariants,surfaceLightVariants};
