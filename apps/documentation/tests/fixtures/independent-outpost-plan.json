@@ -1,0 +1,512 @@
+{
+  "schema": 1,
+  "units": "scene units",
+  "epsilon": 0.00001,
+  "parts": [
+    {
+      "name": "platform",
+      "center": [
+        0,
+        0.2,
+        0
+      ],
+      "size": [
+        18,
+        0.4,
+        12
+      ],
+      "material": "deck",
+      "group": "platform"
+    },
+    {
+      "name": "habitat-left",
+      "center": [
+        -4.9,
+        1.7,
+        0
+      ],
+      "size": [
+        0.2,
+        2.6,
+        2.6
+      ],
+      "material": "shell",
+      "group": "habitat"
+    },
+    {
+      "name": "habitat-right",
+      "center": [
+        -1.1,
+        1.7,
+        0
+      ],
+      "size": [
+        0.2,
+        2.6,
+        2.6
+      ],
+      "material": "shell",
+      "group": "habitat"
+    },
+    {
+      "name": "habitat-back",
+      "center": [
+        -3,
+        1.7,
+        1.4
+      ],
+      "size": [
+        4,
+        2.6,
+        0.2
+      ],
+      "material": "shell",
+      "group": "habitat"
+    },
+    {
+      "name": "facade-left",
+      "center": [
+        -4.225,
+        1.7,
+        -1.4
+      ],
+      "size": [
+        1.55,
+        2.6,
+        0.2
+      ],
+      "material": "shell",
+      "group": "habitat"
+    },
+    {
+      "name": "facade-right",
+      "center": [
+        -1.775,
+        1.7,
+        -1.4
+      ],
+      "size": [
+        1.55,
+        2.6,
+        0.2
+      ],
+      "material": "shell",
+      "group": "habitat"
+    },
+    {
+      "name": "facade-lintel",
+      "center": [
+        -3,
+        2.6,
+        -1.4
+      ],
+      "size": [
+        0.9,
+        0.8,
+        0.2
+      ],
+      "material": "shell",
+      "group": "habitat"
+    },
+    {
+      "name": "habitat-roof",
+      "center": [
+        -3,
+        3.15,
+        0
+      ],
+      "size": [
+        4.4,
+        0.3,
+        3.4
+      ],
+      "material": "roof",
+      "group": "habitat"
+    },
+    {
+      "name": "lab",
+      "center": [
+        2,
+        1.7,
+        0
+      ],
+      "size": [
+        4,
+        2.6,
+        3
+      ],
+      "material": "shell",
+      "group": "lab"
+    },
+    {
+      "name": "lab-roof",
+      "center": [
+        2,
+        3.15,
+        0
+      ],
+      "size": [
+        4.4,
+        0.3,
+        3.4
+      ],
+      "material": "roof",
+      "group": "lab"
+    },
+    {
+      "name": "lab-window",
+      "center": [
+        2,
+        1.9,
+        -1.52
+      ],
+      "size": [
+        1.6,
+        0.85,
+        0.08
+      ],
+      "material": "window",
+      "group": "lab"
+    },
+    {
+      "name": "connection",
+      "center": [
+        -0.5,
+        1.35,
+        0
+      ],
+      "size": [
+        1,
+        1.9,
+        1.6
+      ],
+      "material": "connector",
+      "group": "connection"
+    },
+    {
+      "name": "door",
+      "center": [
+        -3,
+        1.3,
+        -1.56
+      ],
+      "size": [
+        0.9,
+        1.8,
+        0.12
+      ],
+      "material": "door",
+      "group": "door"
+    },
+    {
+      "name": "mast",
+      "center": [
+        6,
+        2.4,
+        3
+      ],
+      "size": [
+        0.6,
+        4,
+        0.6
+      ],
+      "material": "metal",
+      "group": "antenna"
+    },
+    {
+      "name": "antenna-bar",
+      "center": [
+        6,
+        4.35,
+        3
+      ],
+      "size": [
+        1.8,
+        0.1,
+        0.12
+      ],
+      "material": "metal",
+      "group": "antenna"
+    },
+    {
+      "name": "beacon",
+      "center": [
+        6,
+        4.65,
+        3
+      ],
+      "size": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "material": "beacon",
+      "group": "antenna"
+    },
+    {
+      "name": "solar-support",
+      "center": [
+        -5,
+        1,
+        -3.7
+      ],
+      "size": [
+        0.35,
+        1.2,
+        0.35
+      ],
+      "material": "metal",
+      "group": "solar"
+    },
+    {
+      "name": "solar-panel",
+      "center": [
+        -5,
+        1.7,
+        -3.7
+      ],
+      "size": [
+        4,
+        0.2,
+        2
+      ],
+      "material": "solar",
+      "group": "solar"
+    },
+    {
+      "name": "rover-body",
+      "center": [
+        3.5,
+        1.175,
+        -3.7
+      ],
+      "size": [
+        2.4,
+        0.65,
+        1.25
+      ],
+      "material": "accent",
+      "group": "rover"
+    },
+    {
+      "name": "wheel-0-0",
+      "center": [
+        2.7,
+        0.725,
+        -4.4
+      ],
+      "size": [
+        0.65,
+        0.65,
+        0.24
+      ],
+      "material": "wheel",
+      "group": "rover"
+    },
+    {
+      "name": "wheel-0-1",
+      "center": [
+        2.7,
+        0.725,
+        -3
+      ],
+      "size": [
+        0.65,
+        0.65,
+        0.24
+      ],
+      "material": "wheel",
+      "group": "rover"
+    },
+    {
+      "name": "wheel-1-0",
+      "center": [
+        4.3,
+        0.725,
+        -4.4
+      ],
+      "size": [
+        0.65,
+        0.65,
+        0.24
+      ],
+      "material": "wheel",
+      "group": "rover"
+    },
+    {
+      "name": "wheel-1-1",
+      "center": [
+        4.3,
+        0.725,
+        -3
+      ],
+      "size": [
+        0.65,
+        0.65,
+        0.24
+      ],
+      "material": "wheel",
+      "group": "rover"
+    }
+  ],
+  "door": {
+    "localPivot": [
+      -0.45,
+      0,
+      0
+    ],
+    "angles": [
+      0,
+      45,
+      90
+    ],
+    "opening": {
+      "x": [
+        -3.45,
+        -2.55
+      ],
+      "y": [
+        0.4,
+        2.2
+      ],
+      "z": [
+        -1.5,
+        -1.3
+      ]
+    }
+  },
+  "camera": {
+    "target": [
+      0,
+      1.5,
+      0
+    ],
+    "fov": 0.8,
+    "limits": {
+      "radius": [
+        18,
+        55
+      ],
+      "beta": [
+        15,
+        88
+      ]
+    },
+    "presets": {
+      "overview": {
+        "alpha": -65,
+        "beta": 57,
+        "radius": 34
+      },
+      "facade": {
+        "alpha": -90,
+        "beta": 88,
+        "radius": 32
+      },
+      "above": {
+        "alpha": -65,
+        "beta": 30,
+        "radius": 38
+      }
+    }
+  },
+  "lighting": {
+    "directional": [
+      0.4,
+      -1,
+      0.6
+    ],
+    "hemispheric": [
+      0,
+      1,
+      0
+    ],
+    "spot": {
+      "position": [
+        -3,
+        3.7,
+        -4.8
+      ],
+      "target": [
+        -3,
+        1.2,
+        -1.5
+      ],
+      "angleDegrees": 50
+    },
+    "day": {
+      "key": 1,
+      "fill": 0.55,
+      "spot": 0
+    },
+    "night": {
+      "key": 0.08,
+      "fill": 0.16,
+      "spot": 2
+    }
+  },
+  "materials": {
+    "deck": "#4d5866",
+    "shell": "#aebbc3",
+    "roof": "#d8e0e5",
+    "window": {
+      "color": "#6b9db2",
+      "alpha": 0.5
+    },
+    "connector": "#6a7887",
+    "door": "#d59941",
+    "metal": "#a9b4bf",
+    "beacon": {
+      "color": "#ed663e",
+      "emissive": "#ed663e"
+    },
+    "solar": "#254875",
+    "accent": "#d59941",
+    "wheel": "#303840"
+  },
+  "wireframeMaterials": [
+    "deck",
+    "shell",
+    "roof",
+    "connector",
+    "metal",
+    "solar",
+    "accent",
+    "wheel"
+  ],
+  "allowedOverlap": [
+    [
+      "lab",
+      "lab-window"
+    ],
+    [
+      "mast",
+      "antenna-bar"
+    ],
+    [
+      "rover-body",
+      "wheel-0-0"
+    ],
+    [
+      "rover-body",
+      "wheel-0-1"
+    ],
+    [
+      "rover-body",
+      "wheel-1-0"
+    ],
+    [
+      "rover-body",
+      "wheel-1-1"
+    ]
+  ],
+  "decisions": [
+    "Platform serves as habitat floor; no solid habitat box behind the doorway.",
+    "Connector meets exterior module walls; not a navigable interior passage.",
+    "Antenna upright with horizontal crossbar; no tilt assumed.",
+    "Wheel cylinders have their axis along Z; their listed size is world AABB after rotation.",
+    "Door mounted flush outside facade with left hinge; only opens outward.",
+    "Solar panel horizontal; support contacts deck and underside.",
+    "Wireframe applies to construction materials, not independent beacon/window/door."
+  ]
+}
