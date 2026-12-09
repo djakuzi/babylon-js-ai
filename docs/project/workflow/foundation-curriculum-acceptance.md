@@ -71,13 +71,13 @@ slug: /project/workflow/foundation-curriculum-acceptance
 | cameras/fov | BEG-V039 | ОК | ОК | ОК | 98 |
 | cameras/clipping | BEG-V038 | ОК | ОК | ОК | 98 |
 | cameras/camera-controls | BEG-V036 | ОК | ОК | ОК | 95 |
-| lighting/light | BEG-V049 | Ч | Ч | Ч | — |
-| lighting/hemispheric | BEG-V046 | Ч | Ч | Ч | — |
-| lighting/directional | BEG-V045 | Ч | Ч | Ч | — |
+| lighting/light | BEG-V049 | ОК | ОК | ОК | 96 |
+| lighting/hemispheric | BEG-V046 | ОК | ОК | ОК | 97 |
+| lighting/directional | BEG-V045 | ОК | ОК | ОК | 97 |
 | lighting/point | BEG-V050 | ОК | ОК | ОК | 97 |
-| lighting/spot | BEG-V051 | Ч | Ч | Ч | — |
-| lighting/light-color | BEG-V047 | ОК | ОК | Ч | — |
-| lighting/light-combination | BEG-V048 | Ч | Ч | Ч | — |
+| lighting/spot | BEG-V051 | ОК | ОК | ОК | 96 |
+| lighting/light-color | BEG-V047 | ОК | ОК | ОК | 97 |
+| lighting/light-combination | BEG-V048 | ОК | ОК | ОК | 96 |
 | materials/material | BEG-V057 | Ч | Ч | Ч | — |
 | materials/standard | BEG-V059 | Ч | Ч | Ч | — |
 | materials/color | BEG-V054 | Ч | Ч | Ч | — |
@@ -101,7 +101,7 @@ slug: /project/workflow/foundation-curriculum-acceptance
 
 Покрытие: 72 урока, 74 визуальных мест. Без зарегистрированных визуальных мест: getting-started/first-mesh, engine-scene/scene, engine-scene/dispose. Это не заключение об отсутствии необходимости иллюстраций.
 
-Текущая окончательная приёмка: 46/72. F05 остаётся в работе. F06–F09 не закрываются этим журналом, F10 отложен.
+Текущая окончательная приёмка: 52/72. F05 остаётся в работе. F06–F09 не закрываются этим журналом, F10 отложен.
 
 
 ## Introduction — проверка примеров и самостоятельных заданий
@@ -984,3 +984,20 @@ CI [№263](https://github.com/djakuzi/babylon-js-ai/actions/runs/48310096740), 
 ### Materials — независимые Specular и Alpha
 
 На f245d09639628ed5653dc1943ad7be49cfd430ce, F05 46/72. Добавлены два самостоятельных временных приложения. Specular: две сферы diameter2/segments24 в (±1.5,1,0), общий исходный diffuse (.25,.6,.55) у двух независимых материалов; matte specular black, shiny white power64/8. Единственный PointLight (0,4,-4), range15 intensity1. Фиксированный ортографический ракурс, отдельное отключение light.specular при сохранении параметров материала, поворот камеры и возврат. Из реальных PNG вычисляется разность каждого пикселя с кадром specular-off, порог >12 в любом канале, count/bounds/sum раздельно по половинам canvas; сравнивается ширина наблюдаемого вклада, не формула полного шейдера. Alpha: две XY плоскости size2, центры (-.5,0,4)/(.5,0,6), UniversalCamera O→+Z, ortho height4, точные цвета и непрозрачный фон из MDX, отключённое освещение/specular, standard alpha mode, одинаковая renderingGroupId. Смена только Z, затем orange alpha1 перед/за blue, обе alpha0 и reset .5. Медианы RGB 7×7 в overlap/отдельных слоях/background, проверка порядков цвета и сохранения Mesh при alpha0; числа модели AlphaLab записываются отдельно от измеренных. В обоих: проверка cleanup AbortController, disposal 1/1 и loops0. CJS syntax и генерация двух fixtures из canonical main/world/html прошли. TypeScript и GPU ещё не исполнены. Всего 50 временных проектов, ожидаемые 51 browser case; Materials независимые сценарии 8/8, окончательная приёмка 0/8. CI №264 active, №267 pending на начало работы: новый [visual-audit] включает все их изменения, CUR-052 и расширенный Lighting gate, может заменить pending №267, но не отменяет активный №264. Ни один новый урок не принят.
+
+## F05 — окончательная приёмка Lighting 7/7
+
+[CI №264](https://github.com/djakuzi/babylon-js-ai/actions/runs/48311470463), SHA 32161ef32f454142e233f72be997efbfbcfc2afc: Verify/Routes/Laboratories/четыре Visuals success, Browser 42/43 (старый CUR-052, запуск предшествует исправлению). QA 16288928567, visual ZIP dd16290807645/dl16289313130/md16288768698/ml16289237829, точные SHA во всех JSON. Повторно просмотрены 160 canvas PNG V045–051, 28 full active sections и 21 standalone PNG Color/Spot/Combination. Для 160 canvasViewportEvidence все hit tests true, 160 viewportEvidence headingHit true, 28 placements без overflow/failure. Full sections теперь без navbar поверх текста; в section capture закономерно виден статус «Рендеринг приостановлен», отдельные live canvas PNG без него. Длинные строки кода имеют собственный scroll, это не полный аудит F08. V047/V048/V051 initial/reset — побайтовое равенство RGB по всем пикселям в четырёх режимах (независимое сравнение PNG). V051 gold gate success: desktop 142/287/588 px при 20/55/100°, mobile 112/211/424, bounds внутри кадра, reset совпадает. CUR-041 закрыт в исходном сценарии. Не гарантируется произвольная позиция источника или физический GPU вне тестового Chromium/SwiftShader.
+
+[CI №268](https://github.com/djakuzi/babylon-js-ai/actions/runs/48314658596), SHA 035688662ae413cf2dff19e6814b5609fcd3cd70: все восемь проверочных jobs success, deploy/public-check skipped. QA ZIP 16291929185: SHA совпадает, 50 typechecked, 51/51 cases; повторно проверены все семь Lighting, отдельно прочитаны surfaceEvidence и просмотрены 17 PNG Light/Hemispheric/Directional после CUR-052. Проверки orbit/target и строгого сравнения view matrix прошли. CUR-052 закрыт. Восемь Materials cases и их disposeEvidence также success (scene/engine 1/1, loops0, after=closed), но F05 Materials остаётся 0/8 до индивидуального разбора изображений и рубрики.
+
+### Индивидуальные оценки
+
+- light / V049 — 96/100 (20/15/15/9/12/10/10/5). Куб и сфера, фиксированная camera orbit (-π/2,π/3,12), top/front RGB 126/126→126/0→126/126; изменение направления подтверждено и матрица совпадает при reset. V049 фактические грани и формульные карточки ясны; одинаковая яркость двух граней в первой позиции затрудняет различение их границы в самостоятельном опыте. Visual 30/25/19/8/9/5=96.
+- hemispheric / V046 — 97/100 (20/15/15/9/13/10/10/5). Самостоятельно верх/низ при βπ/3 и 2π/3: [114,129,143]/[57,29,14], после clone ground=diffuse обе [114,129,143], front [86,79,79]→[114,129,143], restore исходный верх/front. Сфера теряет градиент при совпадении цветов, в исходном лабораторном ракурсе нижняя грань куба закрыта полом, самостоятельный опыт без пола компенсирует. Visual 30/25/20/8/9/5=97.
+- directional / V045 — 97/100 (20/15/15/9/13/10/10/5). Три одинаковых куба: top=126 каждый, +X=126→0, −X=126→0 при обратном направлении и ракурсе; position (11,7,-9) при неизменном направлении не меняет измерения. Обе матрицы в парных сравнениях, initial/reset совпадают; V045 −90/+90/180 и reset просмотрены. Чёрные грани при отключённом fill менее различимы, что является частью опыта. Visual 30/25/20/8/9/5=97.
+- spot / V051 — 96/100 (20/15/15/9/12/10/10/5). №264 независимый опыт: 30/75° count 7462/61126, centroidX 317.68775→416.86487 после наклона первого, reset точный; проверены фактические параметры источника и геометрические радиусы отдельно. Visual guide не равен пятну, при 20° малая освещённая область и часть контура перекрыта объектами, fixed-view gate 20/55/100 подтверждён. Visual 30/25/20/7/9/5=96.
+- light-color / V047 — 97/100 (20/15/15/9/13/10/10/5). №264 независимые RGB белый [109,109,109]/[108,0,0], red [109,0,0]/[108,0,0], blue [0,0,109]/[0,0,0]; .5→1→2 white RGB 54→109→217, enabled zero и disabled black; V047 теперь 11 состояний ×4, интенсивность 2 насыщает отдельные области, black/zero отличаются от disabled видимостью диагностической стрелки. Чёткое различие числовой модели и результата GPU. Visual 30/25/20/8/9/5=97.
+- light-combination / V048 — 96/100 (20/15/15/9/12/10/10/5). №264 standalone: неизменные три Light, enabled0/1/2/3/1; entrance [0,0,0]→[114,97,74]→[138,128,118]→[196,186,176]→[114,97,74], shadow-side [0,0,0]→[0,0,0]→[16,20,29]→[16,20,29]→[0,0,0]. Четыре состояния LightStudio и reset, fill-only очень тёмный, но роль fill видна при сравнении key с key+fill. Самостоятельная сцена с тремя источниками не подменяется лабораторией с двумя активными. Visual 30/25/19/8/9/5=96.
+
+Итог Lighting 7/7, F05 52/72, осталось 20. Оценки относятся к проверенным учебным сценариям, не к универсальным условиям освещения. F06/F07/F08/F09 остаются открытыми.

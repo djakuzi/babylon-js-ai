@@ -510,3 +510,18 @@ SHA bb5e7b825449e1eeadfc948b47e9406d20bcc035, 28 Lighting placements, 108 canvas
 | `BEG-V047` | — | — | — | — | — | — | Ч (additional captures) |
 
 F06 открыт.
+
+### Lighting — полная индивидуальная визуальная приёмка
+
+CI №264, SHA 32161ef, 296/296 placements: 160 canvas PNG Lighting, 28 full active sections, 160 canvas hit-test records и 160 headingHit records проверены. Full sections без navbar overlay; paused badge относится к способу захвата полной секции. CUR-041 gold gate success во всех четырёх режимах. Initial/reset V047/V048/V051 пиксельно идентичны; дополнительные состояния V045/V047 подтверждены. CI №268 success и 17 новых independent PNG подтверждают CUR-052. [Журнал F05](foundation-curriculum-acceptance.md).
+
+| ID | Математика /30 | Геометрия /25 | Педагогика /20 | Читаемость /10 | Композиция /10 | Адаптивность /5 | Итог /100 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `BEG-V045` | 30 | 25 | 20 | 8 | 9 | 5 | 97 |
+| `BEG-V046` | 30 | 25 | 20 | 8 | 9 | 5 | 97 |
+| `BEG-V047` | 30 | 25 | 20 | 8 | 9 | 5 | 97 |
+| `BEG-V048` | 30 | 25 | 19 | 8 | 9 | 5 | 96 |
+| `BEG-V049` | 30 | 25 | 19 | 8 | 9 | 5 | 96 |
+| `BEG-V051` | 30 | 25 | 20 | 7 | 9 | 5 | 96 |
+
+V050 ранее принят 96, повторные capture/heading assertions подтверждены. Новая оценка V047 заменяет открытую строку. F06 в целом открыт.
