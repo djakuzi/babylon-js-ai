@@ -1,4 +1,4 @@
-import { ArcRotateCamera, Camera, Color3, Color4, DirectionalLight, HemisphericLight, MeshBuilder, PointLight, Scene, SpotLight, StandardMaterial, Vector3 } from '@babylonjs/core';
+import { ArcRotateCamera, Camera, Color3, Color4, DirectionalLight, HemisphericLight, Mesh, MeshBuilder, PointLight, Scene, SpotLight, StandardMaterial, Vector3 } from '@babylonjs/core';
 import type { SceneFactory } from '../../runtime/sceneContract';
 import { unitRay, directionGuide, spotGuide, spotTeachingView, defaults, type LightParameters } from '../../generated/labs/lighting/lightModel';
 
@@ -37,7 +37,24 @@ const lightScene=(spotLesson:boolean):SceneFactory<LightParameters>=>(engine,can
     const cone=MeshBuilder.CreateLineSystem('spot-section-guide',{lines:coneLines(defaults('spot')),updatable:true},scene);
     cone.color=new Color3(1,.75,.22);cone.isPickable=false;cone.setEnabled(false);
     marker.isPickable=false;
-    return {scene,update(p){
+    const owned=scene.meshes.filter((m):m is Mesh=>m instanceof Mesh);
+    const geometry=owned.map(m=>m.geometry),materials=owned.map(m=>m.material);
+    const originalLights=[...scene.lights];
+    function auditSnapshot(){
+      return {identities:scene.meshes.length===owned.length&&owned.every((m,i)=>scene.meshes.includes(m)&&m.geometry===geometry[i]&&m.material===materials[i])&&scene.lights.length===originalLights.length&&originalLights.every(l=>scene.lights.includes(l)),
+        meshes:scene.meshes.length,lights:scene.lights.length,
+        world:[floor,sphere,box].map(m=>({id:m.uniqueId,position:m.position.asArray(),vertices:m.getTotalVertices(),indices:m.getTotalIndices(),material:m.material?.uniqueId})),
+        neutral:surface.diffuseColor.asArray(),specular:surface.specularColor.asArray(),
+        key:Object.fromEntries(Object.entries(lights).map(([name,l])=>[name,{id:l.uniqueId,enabled:l.isEnabled(),intensity:l.intensity,diffuse:l.diffuse.asArray(),specular:l.specular.asArray()}])),
+        hemi:{direction:hemi.direction.asArray(),ground:hemi.groundColor.asArray()},
+        directional:directional.direction.asArray(),point:{position:point.position.asArray(),range:point.range},
+        spot:{position:spot.position.asArray(),direction:spot.direction.asArray(),angle:spot.angle,range:spot.range},
+        fill:{id:fill.uniqueId,enabled:fill.isEnabled(),intensity:fill.intensity,diffuse:fill.diffuse.asArray()},
+        marker:{enabled:marker.isEnabled(),position:marker.position.asArray()},
+        guide:{enabled:guide.isEnabled(),points:Array.from(guide.getVerticesData('position')??[])},
+        cone:{enabled:cone.isEnabled(),points:Array.from(cone.getVerticesData('position')??[])}};
+    }
+    return {scene,auditLive:true,auditSnapshot,update(p){
       const direction=new Vector3(...unitRay(p.azimuth));
       const position=new Vector3(p.x,p.height,-2);
       hemi.direction.copyFrom(direction.negate());hemi.groundColor=Color3.FromHexString(p.ground);

@@ -4,7 +4,7 @@ slug: /project/workflow/foundation-laboratory-acceptance
 
 # F07 — журнал индивидуальной приёмки лабораторий
 
-Текущая окончательная приёмка F07: 11/25. Не смешивать с F05 (уроки), F06 (визуальные места) или общим smoke test. Изменения статуса только после доказательств.
+Текущая окончательная приёмка F07: 12/25. Не смешивать с F05 (уроки), F06 (визуальные места) или общим smoke test. Изменения статуса только после доказательств.
 
 ## Метод и границы
 
@@ -35,9 +35,9 @@ CI [№282](https://github.com/djakuzi/babylon-js-ai/actions/runs/48344293854), 
 | composition | Composition Lab | модель | ОК | ОК |
 | camera-projection | Camera Simulator | GPU | ОК | Ч |
 | camera-navigation | Camera Navigation Lab | GPU | ОК | Ч |
-| light | Light Studio | GPU | ОК | НП |
-| material | Material Studio | GPU | ОК | НП |
-| alpha | Alpha Blend Lab | модель | ОК | НП |
+| light | Light Studio | GPU | ОК | Ч |
+| material | Material Studio | GPU | ОК | Ч |
+| alpha | Alpha Blend Lab | модель | ОК | ОК |
 | broken-scene | Broken Scene | GPU | ОК | НП |
 | metrics | Metrics Lab | GPU | ОК | НП |
 | relay | Relay Workshop | GPU | ОК | НП |
@@ -147,3 +147,22 @@ Camera Simulator: two 1.5-unit cubes at Z0 and Z4 with fixed geometry, camera Z-
 Navigation: V035/V036 orbit initial view and V044 Universal initial, real 12 canvas PNG; green/orange five landmarks visible, distant tall landmark reaches upper edge in orbit, free camera sees lower view, no ground collisions claimed. Previous main browser smoke switches Universal and checkbox and asserts code, but does not measure real movement in this component. Independent camera exercises (F05) separately verified engine input and limits, not substitute for lab. Added actual sampled active camera/attachment flags, orbit angles/offsets and free position/rotation/offsets, identity and world state. Test 13 states for controls route: orbit drag and wheel, detach and repeat inputs after reset, switch free while detached and verify keyboard no-op, reattach and real keyboard/drag, active resize/restored buffer, switch orbit and reset both cameras. Both viewport modes exercise desktop-style Playwright mouse/keyboard (mobile viewport is not physical touch). Radius bounds checked on observed frames; extreme clamping already covered in independent lesson, not separately driven to both limits here. Generic actual two release checks retained. Keep partial until CI.
 
 Optional auditLive flag in LabScene/SceneCanvas samples only after completed render (first or each eighth frame) and only for audit-enabled camera scenes; no new user controls or raw Babylon references exposed; ordinary runtime does not emit snapshots. Captured snapshots are observational, not simulation from pure model. New CJS syntax checked with Function; TypeScript, Playwright and screenshot generation for new tests not executed. CI №292 verify in_progress at check, no new confirmed F05/F07 acceptance. F07 11/25, 14 remaining; F05 69/72. Geometry/Transform and Space/Pivot gates from previous commits still pending. F06/F08/F09 remain open.
+
+
+## F07 — Light Studio, Material Studio, Alpha Blend
+
+Evidence: four actual visual ZIPs №282, SHA 830d6c945ff41df0bd5d6779a94d9328068e8378, V045–V060 all overflow=false/no failure. Reviewed 160 light canvas PNGs (7 placements), 176 material canvas PNGs (8 placements), 20 alpha full sections, 356 total in reduced contact sheets. Checked matching blob SHAs at 64051cb9ed2fd97cbcbe5dfbd923d25276ecdcf7: LightStudio 027f63eb56c7f9614637549747c0090e55f5a5c4, lightScene bd675b36adccd07cb8337225b374193671fdc1bc, lightModel dd823d10eb9ff9b36880bf2e3bc5ee5193458fd5; AlphaLab 46212d6e6e0d40ebd80c49a20f022962cbbbc00d, MaterialStudio ccc28f047ac5fe1f4dee82060a334a0dc1655507, materialScene 67596ba1353ea6478a1833538202c821d65a8baf, materialModel a1f7eb3fe583c5becfed3c55e4e4c5dd1cf477a0. №290 labs ZIP 16309607935: all 6 rows success/reset; four GPU rows have two actual release snapshots each (8 total, Scene/Engine 1/1, loops/scenes0, errors=[]), canvas454×341 desktop,330×248 mobile. Alpha no canvas, GPU lifecycle N/P.
+
+### Alpha Blend Lab — accepted
+
+V052 alpha0/1/.5, orange/blue front and reset actual text assertions. Independently computed source-over for each of the 20 original PNGs (not rescaled sheets) and counted exact RGB pixels for single result, orange-only, blue-only and overlap; every expected color present >100 pixels. At .5 single result (140,110,135), orange-only(135,70,45), blue-only(35,70,120), overlap orange-front(138,90,90) / blue-front(88,90,128); desktop orange-front overlap color count40030 and blue-front40028 (includes both swatch and intersection), mobile orange-front7717 and blue-front7739. At 0 result blue and both-layer composite background(30,30,30), at 1 result and orange-front overlap orange. Counts are global exact-color counts, not spatial crop coverage; visual inspection confirms colors located in intended swatches/regions and outlines persist at alpha0. Reversal changes overlap and outlines, not single-layer result. No double blending in SVG; explicit numerical channel model, not linear-light/sRGB-correct GPU blending. Mobile long section and horizontally scrollable code, small labels but no page overflow. React local state/no GPU resources; reset actual smoke. F07 accepted.
+
+### Light Studio — partial
+
+V045 directional azimuth±90/180, V046 matching sky/ground removes directional contrast, V047 red/blue/white/black and intensity0/.5/1/2, enabled zero retains diagnostic arrow while disabled hides it; V048 four key/fill combinations, fill-only deliberately very dark, V049 surface direction; V050 source x±4 and range3 dark surfaces with marker still visible; V051 20/55/100 actual golden cone section, previously pixel bounds confirmed. Spot whole scene distant, dark surfaces and small cone at20 on mobile, user can orbit/zoom; not presenting cone as photometric spot or shadows. All shared user-facing math and generated code previously audited; no evidence of exact runtime light identities or actual uploaded guide buffers in this component. New read-only completed-frame snapshot records real lights, positions/ranges/intensity/colors/enabled, fixed neutral world, refs, marker and actual guide buffers. New representative combination-route 13 states include all four light types, enabled zero, color and direction, cone radius/plane/endpoints/rays from actual buffers, active resize and reset, unchanged world/refs. Spot-specific teaching camera separately covered by V051 visuals, not new lifecycle route. Generic release gates unchanged. Keep partial pending real execution.
+
+### Material Studio — partial
+
+V053 alpha0/.5/1 and opaque light-off distinct (stripes visible through alpha, not through black opaque mesh), V054 HEX/RGB and background, V055 colored light channel multiplication, V056 independent red emissive with black box/no key vs shared emissive, V057 material sharing and restoring independent reference, V058/V059 power4/32/128 and no specular, V060 solid/wireframe with persistent emissive contrast and sharing. At mobile cube edges small, wireframe thin but visibly distinct; long controls, no new major visual defect. Explicit local shader analogies, not exact final GPU RGB or physical glass. Need actual refs and properties beyond generated text. New completed-frame snapshot observes Mesh/Geometry identity, registered materials, sphere/box material IDs, reference settings, actual surface diffuse/specular/emissive/alpha/power/wireframe, key and background, immutable world. 14 representative alpha-route states prove alpha0 mesh remains registered/enabled, shared material reassigns without geometry rebuild, independent reference remains unchanged, specular/emissive and shared wireframe, active resize and reset. Other focus initial presets remain covered by earlier four-mode visuals. Keep partial pending execution.
+
+F07 12/25; F05 69/72 unchanged. CI №292 verify in_progress and №293 pending at initial check. Added CJS runtime checks (13+14 states ×2 modes), syntax checked only; TypeScript/browser results not yet available. New light/material snapshots only emitted when existing audit opt-in is active and after completed frames; no raw objects or network telemetry. No actual new render test result claimed. F06/F08/F09 open.
