@@ -740,4 +740,54 @@ function materialOpticsVariants(data){
  return [exercise(false),exercise(true)];
 }
 
-module.exports={variants,substitute,engineSceneVariants,mathematicsVariants,geometryVariants,transformationVariants,cameraProjectionVariants,cameraBoundsVariants,cameraViewVariants,cameraInputVariants,pointLightVariants,surfaceLightVariants,spotLightVariants,materialOwnershipVariants,materialColorVariants,materialOpticsVariants};
+
+// Independent debugging protocols, using actual engine state and the
+// canonical standalone application's render callback and lifetime.
+function debuggingVariants(data){
+ const base=data.cases.find(c=>c.id==='dev-baseline');assert.ok(base);
+ function exercise(kind){
+  const inventory=kind==='inspect-objects',invisible=kind==='invisible-scene';
+  let main=substitute(base.main,"import { Engine }","import { Engine, Camera, Vector3, UniversalCamera, MeshBuilder, Space }");
+  const body=[
+   'let completed=0,ownEvents=0,sceneDisposals=0,engineDisposals=0;',
+   'const debugAbort=new AbortController();',
+   'scene.onDisposeObservable.add(()=>{sceneDisposals++;});engine.onDisposeObservable.add(()=>{engineDisposals++;});',
+   'const camera=world.camera;',
+   ...(inventory?[
+    'camera.detachControl();camera.setTarget(Vector3.Zero());camera.alpha=-Math.PI/2;camera.beta=Math.PI/3;camera.radius=8;camera.mode=Camera.ORTHOGRAPHIC_CAMERA;camera.minZ=.1;camera.maxZ=40;',
+    'camera.orthoLeft=-4;camera.orthoRight=4;const fit=()=>{camera.orthoTop=4*engine.getRenderHeight()/Math.max(1,engine.getRenderWidth());camera.orthoBottom=-camera.orthoTop;};fit();scene.onBeforeRenderObservable.add(fit);',
+    'world.mesh.position.x=-1.5;const second=MeshBuilder.CreateBox("box-2",{size:1.5},scene);second.position.x=1.5;second.material=world.material;',
+    'const inventory=()=>scene.meshes.map(mesh=>({name:mesh.name,enabled:mesh.isEnabled(),visible:mesh.isVisible,visibility:mesh.visibility,vertices:mesh.getTotalVertices(),indices:mesh.getTotalIndices(),position:mesh.position.asArray(),material:mesh.material?.name}));',
+    'const describe=()=>{const rows=inventory();return {rows,found:scene.getMeshByName("box-2")!==null,sharedMaterial:scene.getMeshByName("box-2")?.material===world.material,materialRegistered:scene.materials.includes(world.material),totals:[rows.length,rows.reduce((sum,m)=>sum+m.vertices,0),rows.reduce((sum,m)=>sum+m.indices,0)]};};',
+    'const log=()=>console.table(inventory());',
+    'const actions:Record<string,()=>void>={log,disable:()=>{second.setEnabled(false);log();},enable:()=>{second.setEnabled(true);log();},remove:()=>{if(!second.isDisposed())second.dispose();log();},close:()=>dispose()};'
+   ]:invisible?[
+    'const originalAlpha=world.material.alpha,originalSpecularOverAlpha=world.material.useSpecularOverAlpha;',
+    'let temporary:UniversalCamera|null=null;',
+    'const wrongCamera=()=>{if(temporary)return;camera.detachControl();temporary=new UniversalCamera("away",new Vector3(0,0,-8),scene);temporary.setTarget(new Vector3(0,0,-9));scene.activeCamera=temporary;};',
+    'const restoreCamera=()=>{if(!temporary)return;scene.activeCamera=camera;temporary.dispose();temporary=null;camera.attachControl(canvas,true);};',
+    'const actions:Record<string,()=>void>={pause:()=>engine.stopRenderLoop(render),resume:()=>{if(!engine.activeRenderLoops.includes(render))engine.runRenderLoop(render);},away:wrongCamera,restoreCamera,transparent:()=>{world.material.alpha=0;world.material.useSpecularOverAlpha=false;},restoreMaterial:()=>{world.material.alpha=originalAlpha;world.material.useSpecularOverAlpha=originalSpecularOverAlpha;},close:()=>dispose()};',
+    'const describe=()=>({completed,active:scene.activeCamera?.name,originalInput:camera.inputs.attachedToElement,cameras:scene.cameras.map(c=>({name:c.name,position:c.position.asArray(),forward:c.getForwardRay().direction.asArray()})),meshRegistered:scene.meshes.includes(world.mesh),materialRegistered:scene.materials.includes(world.material),alpha:world.material.alpha,specularOverAlpha:world.material.useSpecularOverAlpha,loops:engine.activeRenderLoops.length,sameCallback:engine.activeRenderLoops.includes(render),view:camera.getViewMatrix(true).asArray()});'
+   ]:[
+    'world.mesh.dispose();camera.detachControl();camera.setTarget(Vector3.Zero());camera.alpha=-Math.PI/3;camera.beta=Math.PI/3;camera.radius=8;camera.mode=Camera.ORTHOGRAPHIC_CAMERA;camera.minZ=.1;camera.maxZ=40;',
+    'camera.orthoLeft=-3.5;camera.orthoRight=3.5;const fit=()=>{camera.orthoTop=3.5*engine.getRenderHeight()/Math.max(1,engine.getRenderWidth());camera.orthoBottom=-camera.orthoTop;};fit();scene.onBeforeRenderObservable.add(fit);',
+    'const door=MeshBuilder.CreateBox("door",{width:2,height:2,depth:.15},scene);door.material=world.material;const hinge=new Vector3(-1,0,0);',
+    'const setAngle=(degrees:number)=>{door.rotation.y=degrees*Math.PI/180;door.computeWorldMatrix(true);};',
+    'const pivot=(point:Vector3)=>{setAngle(0);door.setPivotPoint(point,Space.LOCAL);door.computeWorldMatrix(true);};',
+    'const describe=()=>{door.computeWorldMatrix(true);const box=door.getBoundingInfo().boundingBox;return {angle:door.rotation.y,localPivot:door.getPivotPoint().asArray(),worldPivot:door.getAbsolutePivotPoint().asArray(),hinge:Vector3.TransformCoordinates(hinge,door.getWorldMatrix()).asArray(),center:box.centerWorld.asArray(),scale:door.scaling.asArray(),dimensions:box.maximum.subtract(box.minimum).asArray(),vertices:door.getTotalVertices(),indices:door.getTotalIndices(),parent:door.parent===null,view:camera.getViewMatrix(true).asArray()};};',
+    'const actions:Record<string,()=>void>={wrong:()=>{pivot(Vector3.Zero());setAngle(90);},fix:()=>pivot(hinge),zero:()=>setAngle(0),half:()=>setAngle(45),full:()=>setAngle(90),close:()=>dispose()};'
+   ]),
+   'Object.assign(window,{__qaDebug:()=>({...describe(),counts:{meshes:scene.meshes.length,materials:scene.materials.length,cameras:scene.cameras.length,lights:scene.lights.length,scenes:engine.scenes.length,loops:engine.activeRenderLoops.length}}),__qaDebugLifecycle:()=>({ownEvents,completed,sceneDisposals,engineDisposals,disposed,loops:engine.activeRenderLoops.length})});'
+  ].join('\n');
+  main=substitute(main,'let disposed = false;','let disposed = false;\n'+body);
+  main=substitute(main,'const render = () => { if (!disposed) scene.render(); };','const render = () => { if (!disposed) {scene.render();completed++;} };');
+  main=substitute(main,"  window.removeEventListener('resize', resize);","  debugAbort.abort();\n  window.removeEventListener('resize', resize);");
+  main=substitute(main,"  window.addEventListener('resize', resize);","  for(const [id,action] of Object.entries(actions)){const button=document.getElementById('qa-'+id);if(!button)throw new Error('Missing debug control '+id);button.addEventListener('click',()=>{ownEvents++;action();},{signal:debugAbort.signal});}\n  window.addEventListener('resize', resize);");
+  const buttons=inventory?[['log','Inventory'],['disable','Disable second'],['enable','Enable second'],['remove','Dispose second'],['close','Dispose']]:invisible?[['pause','Pause'],['resume','Resume'],['away','Camera away'],['restoreCamera','Restore camera'],['transparent','Transparent'],['restoreMaterial','Restore material'],['close','Dispose']]:[['wrong','Wrong pivot, 90°'],['fix','Fix hinge'],['zero','0°'],['half','45°'],['full','90°'],['close','Dispose']];
+  const html=substitute(base.html,'<canvas id="renderCanvas"','<div aria-label="Debug exercise controls">'+buttons.map(([id,label])=>'<button id="qa-'+id+'">'+label+'</button>').join('')+'</div>\n<canvas style="height:600px" id="renderCanvas"');
+  return {...base,id:'debugging-'+kind,main,html};
+ }
+ return ['inspect-objects','invisible-scene','debug-transforms'].map(exercise);
+}
+
+module.exports={variants,substitute,engineSceneVariants,mathematicsVariants,geometryVariants,transformationVariants,cameraProjectionVariants,cameraBoundsVariants,cameraViewVariants,cameraInputVariants,pointLightVariants,surfaceLightVariants,spotLightVariants,materialOwnershipVariants,materialColorVariants,materialOpticsVariants,debuggingVariants};
