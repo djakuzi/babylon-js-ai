@@ -220,8 +220,37 @@ jobs:
           path: ${{ runner.temp }}/academy-qa
           if-no-files-found: warn
 
+  security:
+    needs: browser
+    if: always() && !cancelled()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: documentation-qa
+          path: ${{ runner.temp }}/academy-security-qa
+      - name: Audit locked dependencies including actual Inspector QA lock
+        env:
+          INSPECTOR_QA_DIR: ${{ runner.temp }}/academy-security-qa
+          SECURITY_DIR: ${{ runner.temp }}/academy-security
+        run: node apps/documentation/scripts/security-audit.cjs
+      - name: Save security evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: documentation-security-audit
+          path: ${{ runner.temp }}/academy-security
+          if-no-files-found: warn
+
   deploy:
-    needs: [verify, browser, routes, laboratories, visuals]
+    needs: [verify, browser, routes, laboratories, visuals, security]
     if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.publish == true
     runs-on: ubuntu-24.04
     permissions:

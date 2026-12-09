@@ -1,0 +1,28 @@
+---
+slug: /project/workflow/foundation-quality-acceptance
+---
+
+# F09 — Quality & AI
+
+Срез 243c3ec290b3896ba57416c4c5cfb7bf229be75f. F05 72/72, F06 56/74, F07 24/25, F08 0/10 (все области рассмотрены, новые CI pending). CI №296 завершён: verify/browser/routes success, laboratories failure Camera Navigation, visual skipped. №299 verify in progress, №300 cancelled, №301 pending при проверке. Не запускать публикацию. F10 отложен.
+
+| Область | Статус |
+| --- | --- |
+| Зависимости и lockfile | Частично: инвентарь и gate |
+| Уязвимости и исправления | Открыто |
+| Архитектурные границы | Открыто |
+| AGENTS / 12 Skills / канонические стандарты | Открыто |
+| Критерии выпуска и доказательства | Частично: security gate |
+| Активация Codex / Claude Code | Не проверена в клиентах |
+
+## Фактический инвентарь и advisory
+
+Прочитаны три полных lockfile v3 через GitHub fetch_file: documentation blob add7ce2aa0835555d41b3922a7f4e29c39437d53 (1449 package entries), first-scene 455bca13c4f941abab868f253b865fb430f4653a (66), lunar-outpost 5b7f13cf3e1d01bb709d11358b8526274da44244 (66). Все нелокальные записи имеют integrity. Documentation Babylon 9.38.1, Docusaurus 3.10.2, React 19.2.0, Mermaid 11.17.2, webpack 5.113.0; examples Babylon 9.38.1, TS5.9.3, Vite7.2.2 (dev), esbuild0.25.12 (dev). Это инвентарь, не проверка содержимого tarball и не clean audit.
+
+Подтверждена применимость upstream advisory к версии Vite7.2.2: [GHSA-rq7h-c2jc-7f22](https://github.com/vitejs/vite/security/advisories/GHSA-rq7h-c2jc-7f22) Moderate, affected7.0.0–7.3.6, patched7.3.7; [GHSA-p4f5-76q4-ffq7](https://github.com/vitejs/vite/security/advisories/GHSA-p4f5-76q4-ffq7) Critical, affected7.0.0–7.3.7, patched7.3.8, опубликован 10 ноября 2026. Advisory связывает эксплуатацию с открытием Vite dev-server в сеть; не утверждаем уязвимость готового статического сайта. До исправления не открывать dev-server в сеть. Нужен свежий registry audit и обновление минимум до исправленной версии в ветке7, с проверкой последующих advisory. Нельзя утверждать, что именно этот advisory вызвал прежнее сообщение npm ci об одной High: raw audit JSON отсутствовал, ранее видели лишь summary. Inspector не добавлен в production site; его временный lock тоже подлежит проверке. Пакеты и lock не изменялись: в текущей среде не удалось получить воспроизводимое npm-обновление (container transport error), не подменять генерацию lock вручную.
+
+## Security CI
+
+Добавлен security-audit.cjs и четыре unit-теста. Проверяет все три канонических lock и фактический inspector-package-lock.json из documentation-qa, сверяет identity.sha и lockSha256 из inspector.json, exact Inspector version с core. Создаёт временную директорию с копией lock и root dependency manifest, запускает npm audit --package-lock-only --ignore-scripts --json --audit-level=high для полного дерева и отдельно --omit=dev, не устанавливает пакеты и не меняет repo. Строго проверяет npm audit v2 shape, counts, severity entries и exit status, сохраняет восемь raw JSON и общий security.json (при отсутствующем/ошибочном scope сохраняет fail reason). Высокая/критическая уязвимость, недоступность registry, ошибка схемы или отсутствие точного Inspector evidence => fail. Low/moderate не блокируют автоматически по машинному порогу, но требуют manual triage; никакого принятого исключения ещё нет. Security job needs browser, выполняется даже после failed browser (если не cancelled), чтобы сохранить канонические audit results; отсутствие QA artifact не скрывается. Deploy теперь требует security в дополнение к verify/browser/routes/laboratories/visuals. publicationApproved=false unchanged, no publish. Security job ещё не исполнен.
+
+Обновлены канонические зависимости/verification/git-release standards, не дублировать их в skills. Тесты pure interpretation/lock проверены локальной JS-логикой в tool isolate, не реальным npm registry или Node test runner; новое CI ожидается. Следующие работы: фактический audit и remediation, review архитектурных границ, 12 skills и финальная release matrix. Не объявлять F09 или Foundation закрытым.
