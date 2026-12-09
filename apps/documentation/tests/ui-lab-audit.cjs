@@ -1,0 +1,162 @@
+// Production interaction and selected contrast checks; no full WCAG claim.
+const assert=require('node:assert/strict');
+const fs=require('node:fs/promises');
+const path=require('node:path');
+const modes=[['desktop-dark','dark',1440,1000],['desktop-light','light',1440,1000],['mobile-dark','dark',390,844],['mobile-light','light',390,844]];
+const storage='babylon-academy:capstone:v1';
+const contrast=(a,b)=>{
+ const luminance=rgb=>rgb.map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);
+ const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);
+};
+async function measure(locator,name){
+ const c=await locator.evaluate(el=>{
+  const fg=getComputedStyle(el).color;
+  let bg=null;
+  for(let n=el;n;n=n.parentElement){
+   const style=getComputedStyle(n),color=style.backgroundColor;
+   if(style.backgroundImage!=='none')throw Error('Gradient/image background: '+style.backgroundImage);
+   if(color!=='rgba(0, 0, 0, 0)'&&color!=='transparent'){bg=color;break;}
+  }
+  return {fg,bg};
+ });
+ const rgb=value=>{const match=value?.match(/^rgb\((\d+), (\d+), (\d+)\)$/);assert.ok(match,'Expected opaque RGB: '+value);return match.slice(1).map(Number);};
+ const ratio=contrast(rgb(c.fg),rgb(c.bg));assert.ok(ratio>=4.5,name+' contrast '+ratio);
+ return {name,...c,ratio};
+}
+async function auditUiLabs(browser,address,output){
+ const report={sha:null,browser:browser.version(),rows:[]};await fs.mkdir(output,{recursive:true});
+ for(const [name,theme,width,height] of modes){
+  const context=await browser.newContext({viewport:{width,height},colorScheme:theme});let blocked;
+  const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+  const row={mode:name,states:[],contrast:[],errors};report.rows.push(row);
+  const go=async(p,route)=>{
+   assert.equal((await p.goto(address+route,{waitUntil:'load',timeout:45000})).status(),200);
+   await p.waitForFunction(t=>document.documentElement.dataset.theme===t,theme);
+   await p.evaluate(()=>document.fonts.ready);
+  };
+  const capture=async(p,label,element)=>{
+   if(element)await element.scrollIntoViewIfNeeded();
+   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,label+' overflow');
+   const file=name+'-ui-lab-'+label+'.png';await p.screenshot({path:path.join(output,file),animations:'disabled'});
+   row.states.push({label,file,url:p.url(),viewport:p.viewportSize()});
+  };
+  const activate=async el=>{await el.focus();assert.equal(await el.evaluate(n=>n===document.activeElement),true);await el.press('Enter');};
+  const rubricRoute='learn/beginner/beginner-final-project-review/';
+  const transformRoute='labs/transform/';
+  try{
+   await context.addInitScript(theme=>localStorage.setItem('theme',theme),theme);
+   await context.grantPermissions(['clipboard-read','clipboard-write'],{origin:new URL(address).origin});
+   const identity=await page.request.get(address+'release-info.json');assert.equal(identity.status(),200);
+   const {sha}=await identity.json();if(process.env.GITHUB_SHA)assert.equal(sha,process.env.GITHUB_SHA);
+   if(report.sha)assert.equal(sha,report.sha);else report.sha=sha;
+   await go(page,transformRoute);
+   const lab=page.getByRole('region',{name:'Transform Studio',exact:true});
+   const start=lab.getByRole('button',{name:'Запустить 3D',exact:true});
+   const stop=lab.getByRole('button',{name:'Остановить 3D',exact:true});
+   const canvas=lab.locator('.lab-canvas');
+   const code=lab.locator('.lab-code pre code');
+   const copy=lab.getByRole('button',{name:'Копировать',exact:true});
+   assert.equal(await canvas.count(),0);
+   const slider=lab.getByRole('slider',{name:'position X',exact:true});
+   await slider.focus();await slider.press('ArrowRight');assert.notEqual(Number(await slider.inputValue()),0);
+   const changedCode=await code.innerText();
+   row.contrast.push(await measure(lab.locator('.academy-kicker').first(),'lab kicker'),await measure(lab.locator('.academy-note').first(),'lab note'),await measure(lab.locator('.lab-tabs button[aria-pressed=true]'),'active transform tab'));
+   await activate(copy);await lab.getByRole('status').filter({hasText:'Код скопирован.'}).waitFor();
+   assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),changedCode);
+   await capture(page,'code-copy',copy);
+   await page.evaluate(()=>{Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async()=>{throw Error('QA denied');}}});});
+   await activate(copy);await lab.getByRole('status').filter({hasText:'Копирование недоступно.'}).waitFor();
+   assert.equal(await code.innerText(),changedCode);await capture(page,'code-copy-denied',copy);
+   await page.evaluate(()=>{delete navigator.clipboard;});
+   await activate(start);
+   await canvas.waitFor({state:'visible'});await canvas.scrollIntoViewIfNeeded();
+   await lab.locator('.lab-canvas[data-rendered=true]').waitFor({state:'visible',timeout:60000});
+   assert.equal(await canvas.getAttribute('tabindex'),'0');
+   await capture(page,'gpu-started',canvas);
+   const enter=lab.getByRole('button',{name:'Полный экран',exact:true});
+   await activate(enter);
+   await page.waitForFunction(()=>document.fullscreenElement?.getAttribute('aria-label')==='Transform Studio');
+   const exit=lab.getByRole('button',{name:'Выйти из полноэкранного режима',exact:true});
+   await exit.waitFor();assert.equal(await exit.getAttribute('aria-pressed'),'true');
+   await capture(page,'fullscreen',exit);
+   // Exit externally, not by the React button, to verify the event listener.
+   await page.evaluate(()=>document.exitFullscreen());
+   await enter.waitFor();assert.equal(await enter.getAttribute('aria-pressed'),'false');
+   await capture(page,'fullscreen-exit',enter);
+   await activate(stop);assert.equal(await canvas.count(),0);assert.equal(await code.innerText(),changedCode);
+   await capture(page,'gpu-stopped',start);
+   await go(page,rubricRoute);
+   const rubric=page.getByRole('region',{name:'Рубрика Lunar Outpost',exact:true});
+   const ratings=rubric.getByRole('combobox'),evidence=rubric.getByRole('textbox',{name:'Ссылки на код, скриншоты, журнал проверки'});
+   const button=rubric.getByRole('button',{name:'Копировать отчёт',exact:true});
+   const details=rubric.locator('details'),reportCode=details.locator('code');
+   await button.waitFor();assert.equal(await ratings.count(),7);
+   await page.evaluate(k=>localStorage.setItem(k,'{broken'),storage);await page.reload();
+   await ratings.first().waitFor();await page.waitForFunction(()=>!document.querySelector('[aria-label="Рубрика Lunar Outpost"] select')?.disabled);
+   assert.deepEqual(await ratings.evaluateAll(nodes=>nodes.map(n=>n.value)),Array(7).fill('0'));assert.equal(await evidence.inputValue(),'');
+   await capture(page,'rubric-corrupt',ratings.first());
+   for(const select of await ratings.all())await select.selectOption('2');
+   await evidence.fill('QA: README, кадры и журнал');
+   await activate(button);await rubric.getByRole('status').filter({hasText:'Отчёт скопирован.'}).waitFor();
+   const copied=await page.evaluate(()=>navigator.clipboard.readText());
+   assert.equal(copied,await reportCode.textContent());assert.ok(copied.includes('Баллы: 100/100'));assert.ok(copied.includes('QA: README, кадры и журнал'));
+   await capture(page,'rubric-copy',button);
+   await ratings.first().selectOption('0');
+   await rubric.getByRole('status').filter({hasText:'80/100. Требуется доработка.'}).waitFor();
+   await rubric.getByRole('status').filter({hasText:'Отчёт скопирован.'}).waitFor({state:'detached'});
+   await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async()=>{throw Error('QA denied');}}}));
+   await activate(button);await rubric.getByRole('status').filter({hasText:'Копирование недоступно.'}).waitFor();
+   assert.equal(await details.evaluate(el=>el.open),true);
+   assert.equal(await details.locator('pre').evaluate(el=>document.activeElement===el),true);
+   assert.ok((await reportCode.innerText()).includes('Баллы: 80/100'));
+   await capture(page,'rubric-copy-denied',details.locator('pre'));
+   await page.reload();await rubric.getByRole('status').filter({hasText:'80/100.'}).waitFor();assert.equal(await evidence.inputValue(),'QA: README, кадры и журнал');
+   await capture(page,'rubric-reloaded',evidence);
+   row.contrast.push(await measure(rubric.locator('.academy-kicker'),'rubric kicker'),await measure(rubric.locator('.lab-challenge p').first(),'rubric criterion'));
+   await page.setViewportSize({width:320,height:844});await capture(page,'rubric-320',evidence);
+   // Separate session: selected storage failures and actual WebGL API failure.
+   blocked=await browser.newContext({viewport:{width,height},colorScheme:theme});
+   await blocked.addInitScript(({theme,storage})=>{
+    localStorage.setItem('theme',theme);
+    for(const method of ['getItem','setItem']){
+     const original=Storage.prototype[method];
+     Object.defineProperty(Storage.prototype,method,{configurable:true,value(key,...args){if(key===storage)throw Error('QA storage denied');return original.call(this,key,...args);}});
+    }
+    const original=HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext=function(type,...args){
+     if(!sessionStorage.getItem('qa-enable-webgl')&&['webgl','webgl2','experimental-webgl'].includes(type))return null;
+     return original.call(this,type,...args);
+    };
+   },{theme,storage});
+   const p=await blocked.newPage();p.on('pageerror',e=>errors.push(e.message));
+   await go(p,rubricRoute);
+   const offline=p.getByRole('region',{name:'Рубрика Lunar Outpost',exact:true});
+   await offline.getByText(/Локальное хранилище недоступно/).waitFor();
+   await offline.getByRole('combobox').first().selectOption('2');
+   await offline.getByRole('status').filter({hasText:'20/100.'}).waitFor();
+   await capture(p,'rubric-memory',offline.getByRole('combobox').first());
+   await p.reload();await offline.getByRole('status').filter({hasText:'0/100.'}).waitFor();
+   await go(p,'learn/beginner/beginner-getting-started-first-scene/');
+   const scene=p.getByRole('region',{name:'Scene Builder',exact:true});
+   const sceneStart=scene.getByRole('button',{name:'Запустить 3D',exact:true});
+   await activate(sceneStart);
+   const alert=scene.getByRole('alert');await alert.waitFor({timeout:60000});
+   assert.ok((await alert.innerText()).includes('Не удалось запустить сцену'));
+   assert.equal(await scene.locator('canvas').getAttribute('tabindex'),'-1');
+   const size=scene.getByRole('slider',{name:'Размер куба',exact:true});
+   await size.press('End');assert.ok((await scene.locator('.lab-code pre').innerText()).includes('3'));
+   await capture(p,'webgl-unavailable',alert);
+   await activate(scene.getByRole('button',{name:'Остановить 3D',exact:true}));assert.equal(await scene.locator('canvas').count(),0);
+   // Full reload intentionally: browser/engine support detection may cache.
+   await p.evaluate(()=>sessionStorage.setItem('qa-enable-webgl','1'));await p.reload();
+   await activate(sceneStart);await scene.locator('canvas').scrollIntoViewIfNeeded();
+   await scene.locator('canvas[data-rendered=true]').waitFor({state:'visible',timeout:60000});
+   assert.equal(await alert.count(),0);await capture(p,'webgl-recovered',scene.locator('canvas'));
+   await activate(scene.getByRole('button',{name:'Остановить 3D',exact:true}));
+   assert.deepEqual(errors,[]);row.success=true;
+  }catch(error){row.failed=true;row.error=error.stack||String(error);try{await page.screenshot({path:path.join(output,name+'-ui-lab-error.png')});}catch{}}
+  finally{await blocked?.close();await context.close();await fs.writeFile(path.join(output,'ui-labs.json'),JSON.stringify(report,null,2));}
+ }
+ assert.equal(report.rows.filter(r=>r.success&&r.states.length===14).length,4,'Four lab UI scenarios with all 14 states required');
+}
+module.exports={auditUiLabs,contrast};

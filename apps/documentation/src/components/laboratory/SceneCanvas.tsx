@@ -268,7 +268,7 @@ export default function SceneCanvas<P>({ parameters, loadScene, resetVersion, la
 
   return (
     <div className="lab-viewport">
-      <canvas ref={canvasRef} tabIndex={0} aria-label={label} className="lab-canvas" />
+      <canvas ref={canvasRef} tabIndex={status==='ready'?0:-1} aria-label={label} className="lab-canvas" />
       {status === 'loading' && <p className="lab-overlay" role="status">Инициализация WebGL…</p>}
       {status === 'lost' && <div className="lab-overlay" role="status" data-testid="webgl-context-lost"><strong>WebGL-контекст потерян</strong><p>Ожидаем восстановления ресурсов движка. Изменения параметров сохраняются; можно остановить сцену и запустить её снова.</p></div>}
       {status === 'error' && <div className="lab-overlay" role="alert"><strong>Не удалось запустить сцену</strong><p>{message}</p><p>Код, параметры и задания остаются доступными. Остановите лабораторию и запустите снова для повторной попытки.</p></div>}

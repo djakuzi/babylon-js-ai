@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import SceneCanvas from '../../components/laboratory/SceneCanvas';
 import { bounds, changeAxis, codeFor, defaults, initialField, matchesTarget, scaledDimensions, type TransformFocus, type VectorField } from '../../generated/labs/transform/parameters';
 
@@ -25,6 +25,13 @@ export default function TransformLab({focus='combined'}:{focus?:TransformFocus})
   const [field, setField] = useState<VectorField>(()=>initialField(focus));
   const [feedback, setFeedback] = useState('');
   const root = useRef<HTMLElement>(null);
+  const [isFullscreen,setIsFullscreen]=useState(false);
+  useEffect(()=>{
+    const sync=()=>setIsFullscreen(root.current!==null&&document.fullscreenElement===root.current);
+    sync();
+    document.addEventListener('fullscreenchange',sync);
+    return ()=>document.removeEventListener('fullscreenchange',sync);
+  },[]);
   const code = codeFor(parameters);
   const challengeSolved = matchesTarget(parameters,focus);
   const localSize=scaledDimensions(parameters.scale);
@@ -48,7 +55,7 @@ export default function TransformLab({focus='combined'}:{focus?:TransformFocus})
         <div><p className="academy-kicker">LAB 01 / TRANSFORM STUDIO</p><h2>Управление объектом</h2></div>
         <div className="lab-actions">
           <button type="button" className="button button--secondary" onClick={() => { setParameters(defaults()); setField(initialField(focus)); setResetVersion((n) => n + 1); setFeedback(''); }}>Сброс</button>
-          <button type="button" className="button button--secondary" onClick={() => { void fullscreen(); }}>Полный экран</button>
+          <button type="button" className="button button--secondary" aria-pressed={isFullscreen} onClick={() => { void fullscreen(); }}>{isFullscreen?'Выйти из полноэкранного режима':'Полный экран'}</button>
           <button type="button" className="button button--primary" onClick={() => setActive((value) => !value)}>{active ? 'Остановить 3D' : 'Запустить 3D'}</button>
         </div>
       </div>

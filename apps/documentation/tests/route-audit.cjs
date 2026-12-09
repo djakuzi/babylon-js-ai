@@ -3,6 +3,7 @@ const fs=require('node:fs/promises');
 const path=require('node:path');
 const {auditUiNavigation}=require('./ui-navigation-audit.cjs');
 const {auditUiLessons,auditLessonLinks}=require('./ui-lesson-audit.cjs');
+const {auditUiLabs}=require('./ui-lab-audit.cjs');
 async function auditRoutes(browser,address,output){
  const {loadRouteManifest}=await import('../scripts/route-manifest.mjs');
  const routes=loadRouteManifest();
@@ -76,9 +77,9 @@ async function auditRoutes(browser,address,output){
  const failed=report.filter(r=>r.failed);
  console.log('Route audit: '+report.length+' checks, '+failed.length+' failures');
  assert.deepEqual(failed,[],'Route, theme, lazy WebGL or layout checks failed');
- // Run both independent UI suites, preserving each report even on failure.
+ // Run independent UI suites, preserving each report even on failure.
  const uiFailures=[];
- for(const audit of [auditUiNavigation,auditUiLessons]){
+ for(const audit of [auditUiNavigation,auditUiLessons,auditUiLabs]){
   try{await audit(browser,address,output);}catch(error){uiFailures.push(error);}
  }
  if(uiFailures.length)throw new AggregateError(uiFailures,'UI interaction audits failed');
