@@ -87,10 +87,10 @@ slug: /project/workflow/foundation-curriculum-acceptance
 | materials/alpha | BEG-V052, BEG-V053 | ОК | ОК | ОК | 98 |
 | materials/wireframe | BEG-V060 | ОК | ОК | ОК | 97 |
 | debugging/inspector | BEG-V064 | НП | Ч | ОК | — |
-| debugging/inspect-objects | BEG-V063 | Ч | Ч | Ч | — |
-| debugging/invisible-scene | BEG-V065, BEG-V066 | Ч | Ч | Ч | — |
-| debugging/debug-transforms | BEG-V062 | Ч | Ч | Ч | — |
-| debugging/basic-metrics | BEG-V061 | Ч | Ч | Ч | — |
+| debugging/inspect-objects | BEG-V063 | ОК | ОК | Д | — |
+| debugging/invisible-scene | BEG-V065, BEG-V066 | ОК | ОК | Д | — |
+| debugging/debug-transforms | BEG-V062 | ОК | ОК | Д | — |
+| debugging/basic-metrics | BEG-V061 | ОК | ОК | Д | — |
 | practice/geometry-composition | BEG-V070 | Ч | Ч | Ч | — |
 | practice/architecture-scene | BEG-V067, BEG-V068 | Ч | Ч | Ч | — |
 | practice/camera-light-practice | BEG-V069 | Ч | Ч | Ч | — |
@@ -1074,3 +1074,22 @@ CI [№268](https://github.com/djakuzi/babylon-js-ai/actions/runs/48314658596), 
 BEG-V060: просмотрены 20 canvas PNG (solid/shared-wireframe/independent-wireframe/restored-reference/reset ×4) и четыре полноразмерных shared-wireframe sections (уменьшены для обзора), 6 PNG самостоятельного решения. В JSON overflow=false во всех режимах; shared-wireframe bright 578 (455×342 desktop), 435 (332×249 mobile), peak 226; ранее peak 110 и bright 0. Каркас куба и диагонали видны на фоне сетки; сплошной куб после возврата отдельного материала, сферический каркас сохраняется; reset восстанавливает начальный wireframe preset, а не solid. UI поясняет неизменный emissive, не связывает изменение geometry со свойством; код отражает значения. На mobile мелкие линии и длинная вертикальная секция, desktop статистика RGB переносится на несколько строк, но функциональная читаемость сохраняется. Порог ярких пикселей не WCAG и не заменяет визуальную оценку.
 
 Независимый materials-wireframe: case errors=[], typechecked; исходные три куба, shared первые два, отдельный warning третий, затем clone paint-2 и переключение только второго, восстановление solid. 24 vertices/36 indices, сохраняются Mesh/Geometry и индексные данные; evidence materialEvidence и disposeEvidence: cleanup 1/1, loops0, after=closed. Снимки фронтальной проекции выглядят плоскими, но различают неизменность остальных объектов и линии триангуляции. Прежняя индивидуальная проверка П/С ОК подтверждена повторным фактическим исполнением; CUR-053 закрыт. Визуальная оценка 30/25/19/8/9/5=96/100, иллюстрации урока 13/15 (тонкий каркас и плотная секция). Итог восьми критериев 20/15/15/9/13/10/10/5=97/100. Materials 8/8, F05 60/72 (83,33%), осталось 12. Следующий индивидуальный review Debugging, Inspector V2 остаётся отдельным блокером (исправление локатора не подтверждено). №278 verify success, browser/visuals in_progress; №280 pending. F06–F09 остаются открытыми.
+
+
+## F05 — Debugging: actual runtime evidence and targeted corrections
+
+CI [№278](https://github.com/djakuzi/babylon-js-ai/actions/runs/48327144483), SHA eacfa31b8ee61650b11e96403eb787d1570e9ebd, QA artifact [16299955444](https://github.com/djakuzi/babylon-js-ai/actions/runs/48327144483/artifacts/16299955444): 59 cases, 58 passed, one failed practice-relay-geometry. Four independent debugging cases passed, viewed all 52 independent PNG (5+14+12+21). Visual CI [№273](https://github.com/djakuzi/babylon-js-ai/actions/runs/48324029815), SHA 7c5fc66a76caa12d15f3178fce51268210fa297e: read four visuals.json, V061/062/063/065/066 overflow=false; viewed 84 canvas/diagram-viewport PNG and 16 full section screenshots. Numeric gates and visual observations separate; no final lesson scores assigned.
+
+- Inspect Objects / V063: [Mesh, vertices, indices] 2/48/72 unchanged disabled and re-enabled; removal 1/24/36; shared material remains registered. Visible output matches facts.
+- Invisible Scene / V065/066: two repetitions, pause freezes last frame, resume same callback; temporary away camera and alpha0 both blank despite registered Mesh, restored original camera/input and material, no extra camera. Lab disabled/transparent/clipped faults and repaired states match actual snapshots; near=10 vs depth ~6.45…9.67. Flowchart 12 pointer nodes checked in four modes.
+- Debug Transforms / V062: two rounds origin pivot makes hinge [-1,0,0] move to approximately [0,0,1] at 90°, corrected local pivot stays [-1,0,0] at 0/45/90°, 24/36 geometry, correct visible center movement. Lab position/scale/radians and corrections passed.
+- Basic Metrics / V061: three series 0/100/200, registered 3/103/203; vertices 731/3131/5531, indices 3930/7530/11130; median FPS 60.000/60.000/60.060, ranges 60.000…60.012 / 59.988…60.000 / 59.952…60.096; CSS/buffer 1000×550, scaling1, Chromium 145.0.7632.6, Babylon 9.38.1, Linux AMD EPYC runner, SwiftShader requested. No GPU-performance conclusion; exact geometry counts and reset verified. Lab three series in each of four modes. All four cleanup successful/no errors.
+
+### CUR-054 — metrics journal responsive typography (P2)
+Mobile light/dark screenshots show seven columns broken at every character, including numeric values; general overflow=false did not detect this. Scoped horizontally scrollable region with focus/accessible name/help, intrinsic table width, no-wrap headers and values. Added DOM checks all 28 cells, region focusability/overflow, rightmost column access and screenshot at horizontal end. Desktop may also scroll if necessary. Fixture report contrast fixed separately. V061 В Д until fresh review.
+
+### CUR-055 — diagnostic depth status (P2)
+Desktop V062/V063/V066 full section images show status "Внутри диапазона глубины" broken inside word by large-stat style; mobile layout legible. Scoped smaller type and normal word wrapping; new checks for CSS, scroll width and actual Range word rect count in every snapshot. Extended static full-section and viewport evidence to V061/062/063/066 to avoid misleading sticky-navbar overlays in captures. V062/V063/V066 В Д until fresh review; V065 diagram observed, no new defect.
+
+### Actual browser blockers
+CI №278 failed practice-relay-geometry because ArcRotateCamera.setTarget recomputed radius between orthographic presets (10→6.752277...), despite correct mesh bounds. Explicitly set radius=10 last in both presets and assert full orbit; retain exact restored state and PNG check. Architecture, Camera & Light, Reproduce passed on №278 but still require individual visual review. CI [№281](https://github.com/djakuzi/babylon-js-ai/actions/runs/48329816221), SHA b7d173e29d8ce06e0280abe9ab627e7fde57037a, QA artifact 16300713504: TS2556 in independent-lunar-outpost geometry.ts union tuple spread; fixed explicit center components. Typecheck previously aborted all browser cases. Inspector new selector timed out finding Nodes on №281; actual failure PNG and DOM prove Nodes visible and collapsed. Replaced computed getByRole treeitem filter with explicit DOM role locator, added genuine group expansion fallback and outerHTML diagnostics; not yet confirmed. No claim of Inspector editing or release. Verify №278 and №281 passed; new CJS syntax checked using Function, TS/DOM/browser not run. F05 remains 60/72, four Debugging examples and independent tasks confirmed, visual fixes require rerun. F06–F09 open.

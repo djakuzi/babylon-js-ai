@@ -91,7 +91,7 @@ async function metricsVariant(data){
  main=substitute(main,'const render = () => { if (!disposed) scene.render(); };','const render = () => { if (!disposed) {scene.render();completed++;} };');
  main=substitute(main,"  window.removeEventListener('resize', resize);","  metricAbort.abort();\n  window.removeEventListener('resize', resize);");
  main=substitute(main,"  window.addEventListener('resize', resize);","  for(const [id,action] of Object.entries(actions)){const button=document.getElementById('qa-'+id);if(!button)throw new Error('Missing metrics button '+id);button.addEventListener('click',()=>{ownEvents++;action();},{signal:metricAbort.signal});}\n  window.addEventListener('resize', resize);");
- const html=substitute(base.html,'<canvas id="renderCanvas"','<div aria-label="Independent metrics controls"><button id="qa-zero">0 cubes</button><button id="qa-hundred">100 cubes</button><button id="qa-twohundred">200 cubes</button><button id="qa-measure">Record</button><button id="qa-close">Dispose</button><pre id="qa-metrics" style="white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%;min-height:6em"></pre></div>\n<canvas style="height:550px" id="renderCanvas"');
+ const html=substitute(base.html,'<canvas id="renderCanvas"','<div aria-label="Independent metrics controls"><button id="qa-zero">0 cubes</button><button id="qa-hundred">100 cubes</button><button id="qa-twohundred">200 cubes</button><button id="qa-measure">Record</button><button id="qa-close">Dispose</button><pre id="qa-metrics" style="color:#e1e9ef;background:#172534;white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%;min-height:6em"></pre></div>\n<canvas style="height:550px" id="renderCanvas"');
  return {...base,id:'metrics-independent',main,html};
 }
 
@@ -133,8 +133,8 @@ async function relayGeometryVariant(data){
   'const {relay,camera}=world;let height=2.5,x=-2.25;',
   'const objects=[relay.deck,relay.body,relay.mast,relay.beacon];const geometry=objects.map(mesh=>mesh.geometry);const materials=objects.map(mesh=>mesh.material);',
   'const setHeight=(h:number)=>{height=h;relay.update(height,x);};const setX=(v:number)=>{x=v;relay.update(height,x);};',
-  'const side=()=>{camera.setTarget(new Vector3(0,1.8,0));camera.alpha=-Math.PI/2;camera.beta=Math.PI/2;};',
-  'const top=()=>{camera.setTarget(Vector3.Zero());camera.alpha=-Math.PI/2;camera.beta=.0001;};',
+  'const side=()=>{camera.setTarget(new Vector3(0,1.8,0));camera.alpha=-Math.PI/2;camera.beta=Math.PI/2;camera.radius=10;};',
+  'const top=()=>{camera.setTarget(Vector3.Zero());camera.alpha=-Math.PI/2;camera.beta=.0001;camera.radius=10;};',
   'const actions:Record<string,()=>void>={short:()=>setHeight(2.5),tall:()=>setHeight(3),side,top,leftNear:()=>setX(-1.7),leftFar:()=>setX(-2.7),leftOverlap:()=>setX(-1.65),leftOutside:()=>setX(-2.75),rightNear:()=>setX(1.7),rightFar:()=>setX(2.7),resetX:()=>setX(-2.25),close:()=>dispose()};',
   'const bounds=(mesh:typeof relay.deck)=>{mesh.computeWorldMatrix(true);const b=mesh.getBoundingInfo().boundingBox;return {name:mesh.name,min:b.minimumWorld.asArray(),max:b.maximumWorld.asArray(),position:mesh.getAbsolutePosition().asArray(),vertices:mesh.getTotalVertices(),indices:mesh.getTotalIndices()};};',
   'const describe=()=>{const [deck,body,mast,beacon]=objects.map(bounds);const positive=mast.position[0]>=0;return {height,x,deck,body,mast,beacon,gap:positive?mast.min[0]-body.max[0]:body.min[0]-mast.max[0],edge:Math.min(mast.min[0]-deck.min[0],deck.max[0]-mast.max[0]),depthMargin:Math.min(mast.min[2]-deck.min[2],deck.max[2]-mast.max[2]),identities:objects.every((m,i)=>scene.meshes.includes(m)&&m.geometry===geometry[i]&&m.material===materials[i]),meshCount:scene.meshes.length,materialCount:scene.materials.length,sceneCount:engine.scenes.length,loops:engine.activeRenderLoops.length,example:world.exampleEvidence,orbit:[camera.alpha,camera.beta,camera.radius],target:camera.target.asArray(),view:camera.getViewMatrix(true).asArray(),projection:camera.getProjectionMatrix(true).asArray()};};',
@@ -491,10 +491,10 @@ async function main(){
       const capture=async(name)=>{const image=await sample(page,canvas,c.id+'-'+name+'.png',bg);assert.ok(image.foreground>50);row.files.push(image);return image.file;};
       for(const [height,button] of [[2.5,'short'],[3,'tall'],[2.5,'short']]){
        await click(button);await click('side');await waitFrames();
-       const side=await check(height,-2.25);close(side.orbit[1],Math.PI/2);close(side.gap,.75);close(side.edge,.45);
+       const side=await check(height,-2.25);vector(side.orbit,[-Math.PI/2,Math.PI/2,10]);close(side.gap,.75);close(side.edge,.45);
        const sideFile=await capture('side-'+row.relayGeometry.heights.length);
        await click('top');await waitFrames();
-       const top=await check(height,-2.25);close(top.orbit[1],.0001);assert.notDeepEqual(top.view,side.view);
+       const top=await check(height,-2.25);vector(top.orbit,[-Math.PI/2,.0001,10]);assert.notDeepEqual(top.view,side.view);
        for(const part of ['deck','body','mast','beacon'])assert.deepEqual(top[part],side[part]);
        const topFile=await capture('top-'+row.relayGeometry.heights.length);
        row.relayGeometry.heights.push({height,side,top,sideFile,topFile});

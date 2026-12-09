@@ -72,7 +72,8 @@ async function main(){
   assert.equal((await page.goto(url,{waitUntil:'load'})).status(),200);await ready();const baseline=await initialCheck();
   await capture('baseline');
   // Run 273 shows actual treeitem box in Explorer, outside the first tree locator.
-  const item=name=>page.getByRole('treeitem').filter({hasText:new RegExp('^\\s*'+name+'\\s*$')});
+  // Match the observed DOM treeitem, even when excluded by the computed ARIA role query.
+  const item=name=>page.locator('[role="treeitem"]:visible').filter({hasText:new RegExp('^\\s*'+name+'\\s*$')});
   const open=async()=>{
    await page.locator('#qa-show').click();await wait('inspectorDisposed',false);
    await item('Scene').waitFor({state:'visible',timeout:60000});
@@ -84,7 +85,11 @@ async function main(){
    if(!(await target.isVisible())){
     const group=item(name==='surface'?'Materials':'Nodes');
     await group.waitFor({state:'visible'});
-    if(await group.getAttribute('aria-expanded')!=='true'){await group.focus();await group.press('ArrowRight');}
+    await group.focus();await group.press('ArrowRight');
+    if(!(await target.isVisible())){
+     const expander=group.locator('[class*="expandIcon"]:visible');
+     if(await expander.count()===1)await expander.click();else await group.click();
+    }
    }
    await target.waitFor({state:'visible',timeout:20000});assert.equal(await target.count(),1);
    await target.click();report.selections??=[];report.selections.push({name,selected:await target.getAttribute('aria-selected')});
@@ -133,7 +138,7 @@ async function main(){
   await page.locator('#qa-show').click();await page.locator('#qa-dispose').click();await page.waitForTimeout(300);assert.deepEqual(await read(),disposed);
   assert.deepEqual(report.errors,[]);report.success=true;
  }catch(error){report.success=false;report.failure=String(error);report.stack=error.stack;
-  if(page){await page.screenshot({path:path.join(output,'inspector-failure.png')}).catch(()=>{});report.dom=await page.locator('body').innerText().catch(()=>null);report.controls=await page.locator('input,button,[role="treeitem"]').evaluateAll(nodes=>nodes.map(el=>({tag:el.tagName,role:el.getAttribute('role'),title:el.getAttribute('title'),aria:el.getAttribute('aria-label'),text:el.textContent?.slice(0,200),value:el.value}))).catch(()=>null);}
+  if(page){await page.screenshot({path:path.join(output,'inspector-failure.png')}).catch(()=>{});report.dom=await page.locator('body').innerText().catch(()=>null);report.explorerHtml=await page.locator('[role="treeitem"]').evaluateAll(nodes=>nodes.map(el=>el.outerHTML.slice(0,12000))).catch(()=>null);report.controls=await page.locator('input,button,[role="treeitem"]').evaluateAll(nodes=>nodes.map(el=>({tag:el.tagName,role:el.getAttribute('role'),title:el.getAttribute('title'),aria:el.getAttribute('aria-label'),text:el.textContent?.slice(0,200),value:el.value}))).catch(()=>null);}
   throw error;
  }finally{await browser?.close();if(server)await new Promise(resolve=>server.httpServer.close(resolve));await fs.writeFile(path.join(output,'inspector.json'),JSON.stringify(report,null,2));await fs.rm(root,{recursive:true,force:true});}
 }

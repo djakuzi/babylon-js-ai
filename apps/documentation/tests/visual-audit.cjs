@@ -412,7 +412,7 @@ async function auditVisuals(browser,address,output){
       // Long static sections can contain the sticky navbar in an element screenshot.
       // Keep a genuine viewport image with the navbar, then capture the full section
       // at document scroll origin. No CSS override and no hidden navigation.
-      const staticEvidence=fixedDiagram||['BEG-V006','BEG-V009','BEG-V010','BEG-V012','BEG-V013','BEG-V014','BEG-V015','BEG-V016','BEG-V019','BEG-V020','BEG-V021','BEG-V022','BEG-V023','BEG-V024','BEG-V025','BEG-V026','BEG-V027','BEG-V028','BEG-V029','BEG-V030','BEG-V031','BEG-V032','BEG-V033','BEG-V034','BEG-V039','BEG-V040','BEG-V045','BEG-V046','BEG-V047','BEG-V048','BEG-V049','BEG-V050','BEG-V051','BEG-V052','BEG-V053','BEG-V054','BEG-V055','BEG-V056','BEG-V057','BEG-V058','BEG-V059','BEG-V060'].includes(item.id)||(mode.name.startsWith('mobile')&&['BEG-V001','BEG-V004','BEG-V011','BEG-V016','BEG-V026','BEG-V028','BEG-V052','BEG-V074'].includes(item.id));
+      const staticEvidence=fixedDiagram||['BEG-V006','BEG-V009','BEG-V010','BEG-V012','BEG-V013','BEG-V014','BEG-V015','BEG-V016','BEG-V019','BEG-V020','BEG-V021','BEG-V022','BEG-V023','BEG-V024','BEG-V025','BEG-V026','BEG-V027','BEG-V028','BEG-V029','BEG-V030','BEG-V031','BEG-V032','BEG-V033','BEG-V034','BEG-V039','BEG-V040','BEG-V045','BEG-V046','BEG-V047','BEG-V048','BEG-V049','BEG-V050','BEG-V051','BEG-V052','BEG-V053','BEG-V054','BEG-V055','BEG-V056','BEG-V057','BEG-V058','BEG-V059','BEG-V060','BEG-V061','BEG-V062','BEG-V063','BEG-V066'].includes(item.id)||(mode.name.startsWith('mobile')&&['BEG-V001','BEG-V004','BEG-V011','BEG-V016','BEG-V026','BEG-V028','BEG-V052','BEG-V074'].includes(item.id));
       if(staticEvidence){
        await lab.evaluate(el=>{
         const nav=document.querySelector('.navbar');
@@ -1002,6 +1002,13 @@ async function auditVisuals(browser,address,output){
         assert.equal(data.visible,true);assert.equal(data.visibility,1);
         assert.equal(data.camera,'observer');assert.equal(data.material,'container-material');
         assert.equal(data.far,40);
+        const layout=await lab.getByTestId('depth-state').evaluate(el=>{
+         const style=getComputedStyle(el),words=[],text=el.firstChild;
+         if(text?.nodeType===Node.TEXT_NODE)for(const m of text.textContent.matchAll(/\S+/g)){const range=document.createRange();range.setStart(text,m.index);range.setEnd(text,m.index+m[0].length);words.push({word:m[0],rects:range.getClientRects().length});}
+         return {text:el.textContent,width:el.clientWidth,scrollWidth:el.scrollWidth,fontSize:style.fontSize,overflowWrap:style.overflowWrap,wordBreak:style.wordBreak,words};
+        });
+        assert.equal(layout.overflowWrap,'normal');assert.equal(layout.wordBreak,'normal');assert.ok(layout.scrollWidth<=layout.width+1);assert.ok(layout.words.length>0&&layout.words.every(w=>w.rects===1),'Depth-state words must not split');
+        (row.depthLayoutEvidence??=[]).push(layout);
         return data;
        };
        const fieldNames={alpha:'material.alpha',near:'camera.minZ',y:'mesh.position.y',scale:'mesh.scaling',angle:'mesh.rotation.y (рад)'};
@@ -1091,7 +1098,25 @@ async function auditVisuals(browser,address,output){
          assert.deepEqual([current[1]-base[1],current[3]-base[3],current[4]-base[4]],[count,count*24,count*36]);
         }
         // Capture the final loaded scene, then confirm that geometry returns to baseline.
-        if(series===2)await capture('metrics-200');
+        if(series===2){
+         const region=lab.getByRole('region',{name:'Журнал замеров',exact:true});
+         const layout=await region.evaluate(el=>{
+          const cells=[...el.querySelectorAll('th,td')].map(cell=>{const style=getComputedStyle(cell);return {text:cell.textContent,whiteSpace:style.whiteSpace,wordBreak:style.wordBreak,overflowWrap:style.overflowWrap,width:cell.clientWidth,scrollWidth:cell.scrollWidth};});
+          return {width:el.clientWidth,scrollWidth:el.scrollWidth,overflowX:getComputedStyle(el).overflowX,tabIndex:el.tabIndex,cells};
+         });
+         assert.equal(layout.overflowX,'auto');assert.equal(layout.tabIndex,0);assert.equal(layout.cells.length,28);
+         assert.ok(layout.cells.every(cell=>cell.whiteSpace==='nowrap'&&cell.wordBreak==='normal'&&cell.overflowWrap==='normal'&&cell.scrollWidth<=cell.width+1),'Metric cells must not wrap');
+         if(mode.name.startsWith('mobile'))assert.ok(layout.scrollWidth>layout.width,'Narrow journal must scroll inside its own region');
+         row.metricsLayoutEvidence=layout;
+         if(layout.scrollWidth>layout.width){
+          await region.focus();await region.evaluate(el=>{el.scrollLeft=el.scrollWidth;});
+          const scroll=await region.evaluate(el=>({left:el.scrollLeft,remaining:el.scrollWidth-el.clientWidth-el.scrollLeft,lastCellRight:el.querySelector('tbody tr:last-child td:last-child').getBoundingClientRect().right,regionRight:el.getBoundingClientRect().right}));
+          assert.ok(scroll.left>0&&Math.abs(scroll.remaining)<=2&&scroll.lastCellRight<=scroll.regionRight+2);row.metricsLayoutEvidence.scrolled=scroll;
+          const file=mode.name+'-'+item.id+'-journal-scrolled.png';await region.screenshot({path:path.join(output,file),animations:'disabled'});row.files.push(file);
+          await region.evaluate(el=>{el.scrollLeft=0;});
+         }
+         await capture('metrics-200');
+        }
         await lab.getByRole('button',{name:'Сброс',exact:true}).click();
         await resume();
         await page.waitForFunction(()=>{

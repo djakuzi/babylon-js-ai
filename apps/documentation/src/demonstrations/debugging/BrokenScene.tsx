@@ -24,7 +24,7 @@ export default function BrokenScene({inspect=false,initialFault='disabled'}:{ins
  {fields.map(f=><label key={f.key}>{f.name}<select aria-label={f.name} value={values[f.key]} onChange={e=>change(f.key,Number(e.target.value))}>{f.options.map(n=><option key={n} value={n}>{n===Math.PI/2?'π/2':n}</option>)}</select></label>)}
  <button className="button button--secondary" onClick={()=>reset(fault)}>Сброс сценария</button>
  {!inspect&&<><button className="button button--secondary" onClick={()=>setHint(v=>!v)}>Подсказка</button>{hint&&<p>{current?.hint}</p>}<button className="button button--primary" disabled={!active||!snapshot||!(['enabled','alpha','near','y','scale','angle'] as const).every(k=>snapshot[k]===values[k])} onClick={()=>setChecked(true)}>Проверить исправление</button></>}</div></div>
- {active&&snapshot&&<div className="academy-stat-grid" aria-label="Диапазон глубины контейнера">
+ {active&&snapshot&&<div className="academy-stat-grid debug-depth-grid" aria-label="Диапазон глубины контейнера">
   <div><strong>{snapshot.depthMin.toFixed(2)} … {snapshot.depthMax.toFixed(2)}</strong><span>Глубина углов в пространстве камеры</span></div>
   <div><strong>{snapshot.near} … {snapshot.far}</strong><span>Near / Far</span></div>
   <div><strong data-testid="depth-state">{depthLabels[snapshot.depthState]}</strong><span>Только проверка глубины</span></div>

@@ -20,7 +20,7 @@ async function independentOutpostVariant(data){
   '  else if(part.name==="beacon")mesh=MeshBuilder.CreateSphere(part.name,{diameter:width,segments:32},scene);',
   '  else if(part.name.startsWith("wheel-")){mesh=MeshBuilder.CreateCylinder(part.name,{height:depth,diameter:width,tessellation:32},scene);mesh.rotation.x=Math.PI/2;}',
   '  else mesh=MeshBuilder.CreateBox(part.name,{width,height,depth},scene);',
-  '  mesh.position.set(...part.center);meshes[part.name]=mesh;',
+  '  mesh.position.set(part.center[0],part.center[1],part.center[2]);meshes[part.name]=mesh;',
   ' }',
   ' const door=meshes.door;',
   ' function setDoor(open:boolean){',

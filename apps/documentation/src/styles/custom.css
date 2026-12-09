@@ -98,3 +98,10 @@
 .academy-catalog .academy-module-list, .academy-catalog .academy-filter { grid-template-columns:minmax(0,1fr); }
 .academy-catalog .academy-module, .academy-catalog .academy-filter > *, .academy-catalog .academy-lesson-heading > * { min-width:0; max-width:100%; overflow-wrap:anywhere; }
 .academy-catalog .academy-check input { flex-shrink:0; }
+
+/* Debugging: scroll the journal, not the whole page; keep data legible. */
+.metrics-samples-scroll {max-width:100%;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;}
+.metrics-samples-scroll table {display:table;width:max-content;min-width:100%;table-layout:auto;margin:0;}
+.metrics-samples-scroll th,.metrics-samples-scroll td {white-space:nowrap;overflow-wrap:normal;word-break:normal;font-variant-numeric:tabular-nums;}
+.debug-depth-grid {grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));}
+.debug-depth-grid strong {font-size:clamp(1rem,2vw,1.35rem);line-height:1.35;overflow-wrap:normal;word-break:normal;}
