@@ -1,0 +1,48 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {existsSync, readFileSync, rmSync} from 'node:fs';
+import {join} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {createScalabilityFixture} from './scalability-fixture.mjs';
+import {createCatalog, lessonSlug, lessonSource, validateAcademy} from '../../../curriculum/core.mjs';
+import {curriculumRoot, loadCurriculum} from '../../../curriculum/load.mjs';
+import {availableSearchIds, buildRouteManifest} from './route-manifest.mjs';
+import {extractLessonText} from './search-index.mjs';
+import {publicationErrors, releaseErrors} from './release-gate.mjs';
+
+test('F10 isolated 572-topic fixture preserves Beginner and blocks publication', t => {
+  const original = loadCurriculum();
+  const originalManifest = readFileSync(new URL('levels.json', curriculumRoot));
+  const fixture = createScalabilityFixture();
+  t.after(() => rmSync(fixture.workspace, {recursive:true, force:true}));
+  const loaded = loadCurriculum(pathToFileURL(fixture.root + '/'));
+  const catalog = createCatalog(loaded.manifest, loaded.registries);
+  assert.equal(fixture.syntheticLessons, 500);
+  assert.equal(catalog.lessons.length, 572);
+  assert.equal(catalog.readyIds.size, 572);
+  assert.deepEqual([...catalog.levels.values()].map(l => l.lessons.length), [72,100,100,100,100,100]);
+  assert.deepEqual(loaded.registries[0], original.registries[0]);
+  assert.deepEqual(readFileSync(new URL('levels.json', curriculumRoot)), originalManifest);
+  assert.deepEqual(loadCurriculum(), original);
+  const originalIds = new Set(createCatalog(original.manifest,original.registries).readyIds);
+  const routes = buildRouteManifest(loaded.manifest, loaded.registries);
+  assert.equal(routes.length, 583); // 5 fixed routes + 6 catalogs + 572 lessons; no project docs passed here.
+  assert.deepEqual(availableSearchIds(routes), [...catalog.readyIds].sort());
+  for (const lesson of catalog.lessons) {
+    const source = readFileSync(join(fixture.root, lessonSource(lesson)), 'utf8');
+    assert.ok(source.includes('slug: ' + lessonSlug(lesson)));
+    if (!originalIds.has(lesson.id)) {
+      assert.ok(!existsSync(new URL(lessonSource(lesson), curriculumRoot)));
+      assert.ok(extractLessonText(source).includes('f10marker' + lesson.id.replaceAll('-', '')));
+      assert.ok(source.includes('<LessonProgress id="' + lesson.id + '" />'));
+    }
+  }
+  assert.equal(validateAcademy(loaded.manifest, loaded.registries).length, 0);
+  assert.equal(loaded.registries[2].modules[0].lessons[0].prerequisites[0],
+    loaded.registries[1].modules.at(-1).lessons.at(-1).id);
+  assert.match(releaseErrors(loaded.manifest,loaded.registries).join('\n'), /Available level outside release scope/);
+  assert.match(publicationErrors(loaded.manifest,loaded.registries).join('\n'), /Publication not approved/);
+  const invalid = structuredClone(loaded.registries);
+  invalid[0].modules[0].lessons[0].prerequisites = [invalid.at(-1).modules.at(-1).lessons.at(-1).id];
+  assert.match(validateAcademy(loaded.manifest,invalid).join('\n'), /forward|cyclic/);
+});
