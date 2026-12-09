@@ -108,6 +108,11 @@ jobs:
           STANDALONE_DIR: ${{ runner.temp }}/standalone-preview
           QA_DIR: ${{ runner.temp }}/academy-qa
         run: NODE_PATH="$RUNNER_TEMP/academy-browser/node_modules" node apps/documentation/tests/getting-started-audit.cjs
+      - name: Official Inspector V2 independent verification
+        if: success() || failure()
+        env:
+          QA_DIR: ${{ runner.temp }}/academy-qa
+        run: NODE_PATH="$RUNNER_TEMP/academy-browser/node_modules" node apps/documentation/tests/inspector-audit.cjs
       - name: Save browser audit evidence
         if: always()
         uses: actions/upload-artifact@v4
