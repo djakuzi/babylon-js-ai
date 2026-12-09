@@ -18,9 +18,12 @@ jobs:
     env:
       TARGET_VITE: '7.3.8'
       EXAMPLE: ${{ matrix.example }}
-      CANDIDATE_DIR: ${{ runner.temp }}/vite-candidate
-      EVIDENCE_DIR: ${{ runner.temp }}/vite-evidence
     steps:
+      # Runner paths only exist after the job has been assigned to a runner.
+      - name: Initialize isolated runner paths
+        shell: bash
+        run: |
+          printf 'CANDIDATE_DIR=%s/vite-candidate\nEVIDENCE_DIR=%s/vite-evidence\n' "$RUNNER_TEMP" "$RUNNER_TEMP" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
@@ -82,5 +85,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: vite-candidate-${{ matrix.example }}
-          path: ${{ env.EVIDENCE_DIR }}
+          path: ${{ runner.temp }}/vite-evidence
           if-no-files-found: error
