@@ -1,0 +1,115 @@
+name: Dependency / KaTeX candidate
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/katex-dependency-candidate.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  candidate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Export isolated candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$(mktemp -d "$RUNNER_TEMP/katex-candidate.XXXXXX")"
+          evidence="$RUNNER_TEMP/katex-evidence"
+          mkdir -p "$evidence"
+          git archive HEAD | tar -xf - -C "$root"
+          echo "CANDIDATE_DIR=$root" >> "$GITHUB_ENV"
+          echo "EVIDENCE_DIR=$evidence" >> "$GITHUB_ENV"
+          cd "$root/apps/documentation"
+          node -e 'if(require("./release/manifest.json").publicationApproved!==false)throw Error("Expected blocked publication")'
+          cp package.json "$evidence/original-package.json"
+          sha256sum package.json package-lock.json > "$evidence/original-sha256.txt"
+          npm view katex@0.18.6 version engines exports --json > "$evidence/katex-registry.json"
+          npm view mermaid@latest version dependencies peerDependencies engines --json > "$evidence/mermaid-registry.json"
+          node - <<'NODE'
+          const fs=require('node:fs'),assert=require('node:assert/strict');
+          const p=require('./package.json');
+          assert.equal(p.dependencies.mermaid,'11.17.2');
+          assert.ok(!Object.hasOwn(p.overrides,'mermaid'));
+          p.overrides.mermaid={katex:'0.18.6'};
+          fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\n');
+          NODE
+          npm install --package-lock-only --ignore-scripts --no-audit
+          node - "$evidence" <<'NODE'
+          const fs=require('node:fs'),assert=require('node:assert/strict');
+          const dir=process.argv[2],before=JSON.parse(fs.readFileSync(dir+'/original-package.json')),after=require('./package.json'),lock=require('./package-lock.json');
+          assert.deepEqual(after,{...before,overrides:{...before.overrides,mermaid:{katex:'0.18.6'}}});
+          require('./scripts/security-audit.cjs').lockedManifest(lock,after);
+          const entries=Object.entries(lock.packages).filter(([p])=>/(?:^|\/)node_modules\/katex$/.test(p));
+          assert.ok(entries.length);
+          for(const [p,v] of entries)assert.equal(v.version,'0.18.6',p);
+          fs.writeFileSync(dir+'/identity.json',JSON.stringify({sha:process.env.GITHUB_SHA,node:process.version,entries},null,2));
+          NODE
+          cp package.json package-lock.json "$evidence/"
+          sha256sum package.json package-lock.json > "$evidence/candidate-sha256.txt"
+      - name: Audit locked candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$CANDIDATE_DIR/apps/documentation"
+          for scope in all production; do
+            args=()
+            if [ "$scope" = production ]; then args+=(--omit=dev); fi
+            code=0
+            npm audit --package-lock-only --ignore-scripts --json --audit-level=high "${args[@]}" > "$EVIDENCE_DIR/audit-$scope.json" || code=$?
+            node - "$scope" "$code" <<'NODE'
+            const fs=require('node:fs'),assert=require('node:assert/strict');
+            const [scope,code]=process.argv.slice(2);
+            const payload=JSON.parse(fs.readFileSync(process.env.EVIDENCE_DIR+'/audit-'+scope+'.json'));
+            assert.ok(require('./scripts/security-audit.cjs').interpret(payload,Number(code)).passed);
+            const roots=require('./scripts/release-advisory-review.cjs').rootFindings(payload);
+            assert.ok(!roots.some(r=>r.package==='katex'||r.dependency==='katex'),'KaTeX advisory remains');
+            console.log(scope,JSON.stringify(roots));
+            NODE
+          done
+      - name: Verify candidate build and exact browser artifact
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$CANDIDATE_DIR/apps/documentation"
+          npm ci
+          export RELEASE_GRAPH_DIR="$EVIDENCE_DIR"
+          npm run verify 2>&1 | tee "$EVIDENCE_DIR/verify.log"
+          node -e 'require("node:fs").writeFileSync("build/release-info.json",JSON.stringify({sha:process.env.GITHUB_SHA}))'
+          node scripts/release-artifact-evidence.cjs capture build "$EVIDENCE_DIR"
+          sha256sum -c "$EVIDENCE_DIR/candidate-sha256.txt"
+      - name: Install browser verification tools
+        run: |
+          npm install --prefix "$RUNNER_TEMP/katex-browser" --no-save --package-lock=false playwright@1.58.2
+          "$RUNNER_TEMP/katex-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Verify browser and diagrams in four modes
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$CANDIDATE_DIR"
+          export NODE_PATH="$RUNNER_TEMP/katex-browser/node_modules" PREVIEW_DIR="$CANDIDATE_DIR/apps/documentation/build"
+          export QA_DIR="$EVIDENCE_DIR/browser"
+          node apps/documentation/tests/browser.cjs
+          for mode in desktop-light desktop-dark mobile-light mobile-dark; do
+            VISUAL_MODE="$mode" QA_DIR="$EVIDENCE_DIR/$mode" node apps/documentation/tests/browser.cjs --visuals-only
+          done
+      - name: Confirm canonical checkout unchanged
+        if: always()
+        run: |
+          test -z "$(git status --porcelain --untracked-files=all)"
+          node -e 'if(require("./apps/documentation/release/manifest.json").publicationApproved!==false)throw Error("Expected blocked publication")'
+      - name: Save candidate evidence, never a Pages artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: katex-dependency-candidate
+          path: ${{ runner.temp }}/katex-evidence
+          if-no-files-found: error
