@@ -45,4 +45,5 @@ jobs:
         if: always()
         run: |
           test -z "$(git status --porcelain --untracked-files=all)"
-          node -e 'const p=require("./apps/documentation/release/manifest.json");if(p.publicationApproved!==false)throw Error("Publication flag changed")'
+          git show HEAD:apps/documentation/release/manifest.json | cmp - apps/documentation/release/manifest.json
+          node -e 'const p=require("./apps/documentation/release/manifest.json");if(typeof p.publicationApproved!=="boolean")throw Error("Invalid publication flag")'

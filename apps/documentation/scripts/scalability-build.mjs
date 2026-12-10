@@ -11,7 +11,7 @@ import {loadRouteManifest, availableSearchIds} from './route-manifest.mjs';
 import {inspectBuildRoutes} from './check-build-routes.mjs';
 import {loadCurriculum} from '../../../curriculum/load.mjs';
 import {createCatalog} from '../../../curriculum/core.mjs';
-import {publicationErrors} from './release-gate.mjs';
+import {publicationErrors, releasePolicy} from './release-gate.mjs';
 import {evaluateBudgets} from './scalability-budgets.mjs';
 
 const repo = realpathSync(fileURLToPath(new URL('../../../', import.meta.url)));
@@ -87,7 +87,14 @@ function buildAndMeasure(expectedLessons,expectedLevels) {
 }
 let fixture;
 try {
-  assert.equal(JSON.parse(readFileSync(join(app,'release/manifest.json'),'utf8')).publicationApproved,false);
+  // Only this disposable, non-Git export is modified. Always deny publication here,
+  // even when the canonical Foundation policy has already been approved.
+  assert.equal(typeof releasePolicy.publicationApproved,'boolean');
+  const isolatedPolicy={...releasePolicy,publicationApproved:false};
+  const policyPath=join(app,'release/manifest.json');
+  writeFileSync(policyPath,JSON.stringify(isolatedPolicy,null,2)+'\n');
+  assert.equal(JSON.parse(readFileSync(policyPath,'utf8')).publicationApproved,false);
+  report.sourcePublicationApproved=releasePolicy.publicationApproved;
   report.installMs=run('npm',['ci']);
   report.baseline=buildAndMeasure(72,1);
   save();
@@ -97,9 +104,12 @@ try {
   cpSync(fixture.root,join(repo,'curriculum'),{recursive:true,errorOnExist:true,force:false});
   // Ensure the same real release policy rejects the synthetic six-level curriculum.
   const scaled=loadCurriculum();
-  const blocked=publicationErrors(scaled.manifest,scaled.registries);
+  const blocked=publicationErrors(scaled.manifest,scaled.registries,isolatedPolicy);
   assert.ok(blocked.some(e=>e.includes('Available level outside release scope')));
   assert.ok(blocked.some(e=>e.includes('Publication not approved')));
+  const approvedScope=publicationErrors(scaled.manifest,scaled.registries,{...releasePolicy,publicationApproved:true});
+  assert.ok(approvedScope.some(e=>e.includes('Available level outside release scope')));
+  assert.ok(!approvedScope.some(e=>e.includes('Publication not approved')));
   report.synthetic=buildAndMeasure(572,6);
   assert.equal(report.synthetic.routeCount,report.baseline.routeCount+505);
   report.ratios={buildTime:report.synthetic.buildMs/report.baseline.buildMs,

@@ -8,7 +8,7 @@ import {createCatalog, lessonSlug, lessonSource, validateAcademy} from '../../..
 import {curriculumRoot, loadCurriculum} from '../../../curriculum/load.mjs';
 import {availableSearchIds, buildRouteManifest} from './route-manifest.mjs';
 import {extractLessonText} from './search-index.mjs';
-import {publicationErrors, releaseErrors} from './release-gate.mjs';
+import {publicationErrors, releaseErrors, releasePolicy} from './release-gate.mjs';
 
 test('F10 isolated 572-topic fixture preserves Beginner and blocks publication', t => {
   const original = loadCurriculum();
@@ -41,7 +41,12 @@ test('F10 isolated 572-topic fixture preserves Beginner and blocks publication',
   assert.equal(loaded.registries[2].modules[0].lessons[0].prerequisites[0],
     loaded.registries[1].modules.at(-1).lessons.at(-1).id);
   assert.match(releaseErrors(loaded.manifest,loaded.registries).join('\n'), /Available level outside release scope/);
-  assert.match(publicationErrors(loaded.manifest,loaded.registries).join('\n'), /Publication not approved/);
+  const denied = publicationErrors(loaded.manifest,loaded.registries,{...releasePolicy,publicationApproved:false});
+  assert.match(denied.join('\n'), /Publication not approved/);
+  const approved = publicationErrors(loaded.manifest,loaded.registries,{...releasePolicy,publicationApproved:true});
+  assert.match(approved.join('\n'), /Available level outside release scope/);
+  assert.ok(!approved.some(e=>e.includes('Publication not approved')));
+  assert.match(publicationErrors(loaded.manifest,loaded.registries).join('\n'), /Available level outside release scope/);
   const invalid = structuredClone(loaded.registries);
   invalid[0].modules[0].lessons[0].prerequisites = [invalid.at(-1).modules.at(-1).lessons.at(-1).id];
   assert.match(validateAcademy(loaded.manifest,invalid).join('\n'), /forward|cyclic/);
