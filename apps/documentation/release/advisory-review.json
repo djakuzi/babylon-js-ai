@@ -1,4 +1,107 @@
 {
   "schemaVersion": 1,
-  "approvals": []
+  "approvals": [
+    {
+      "tree": "documentation",
+      "scope": "all",
+      "lockSha256": "de8be64046366fc44d4096d1c04703187995b1cfbce10015dd7e6b025c6a4a16",
+      "package": "css-what",
+      "source": 1252497,
+      "name": "css-what",
+      "dependency": "css-what",
+      "url": "https://github.com/advisories/GHSA-4x64-245j-54h4",
+      "severity": "moderate",
+      "range": ">=3.0.0 <8.1.0",
+      "nodes": [
+        "node_modules/css-what"
+      ],
+      "rationale": "Structural selector delimiter/scope escape: the local search indexing step uses fixed selectors on locally built HTML, not visitor-controlled selector strings. Crafted build inputs may still cause incorrect processing. Canonical CI #341 verified the exact static preview: all 492 file hashes and 278 JS hashes, with zero selector-family modules in emitted JS. No compatible patched version across current dependency ranges. No public Node selector-processing endpoint. Build checkout has read-only contents permission and no persisted credentials; separate gated deployment. Residual build risk is accepted only for this exact lock and scope; upstream remediation remains open.",
+      "evidence": "https://github.com/djakuzi/babylon-js-ai/issues/4#issuecomment-7581711652"
+    },
+    {
+      "tree": "documentation",
+      "scope": "all",
+      "lockSha256": "de8be64046366fc44d4096d1c04703187995b1cfbce10015dd7e6b025c6a4a16",
+      "package": "css-what",
+      "source": 1252498,
+      "name": "css-what",
+      "dependency": "css-what",
+      "url": "https://github.com/advisories/GHSA-2xp8-p559-r942",
+      "severity": "moderate",
+      "range": ">=2.0.0 <8.1.0",
+      "nodes": [
+        "node_modules/css-what"
+      ],
+      "rationale": "Parser stack exhaustion: no visitor-facing selector parser in the verified static client. Crafted repository/build inputs may still exhaust build resources. Canonical CI #341 verified the exact static preview: all 492 file hashes and 278 JS hashes, with zero selector-family modules in emitted JS. No compatible patched version across current dependency ranges. No public Node selector-processing endpoint. Build checkout has read-only contents permission and no persisted credentials; separate gated deployment. Residual build risk is accepted only for this exact lock and scope; upstream remediation remains open.",
+      "evidence": "https://github.com/djakuzi/babylon-js-ai/issues/4#issuecomment-7581711652"
+    },
+    {
+      "tree": "documentation",
+      "scope": "all",
+      "lockSha256": "de8be64046366fc44d4096d1c04703187995b1cfbce10015dd7e6b025c6a4a16",
+      "package": "css-what",
+      "source": 1252499,
+      "name": "css-what",
+      "dependency": "css-what",
+      "url": "https://github.com/advisories/GHSA-9j36-46c5-8qff",
+      "severity": "moderate",
+      "range": ">=3.0.0 <8.1.0",
+      "nodes": [
+        "node_modules/css-what"
+      ],
+      "rationale": "Serializer stack exhaustion: no visitor-facing selector serializer in the verified static client. Crafted repository/build inputs may still exhaust build resources. Canonical CI #341 verified the exact static preview: all 492 file hashes and 278 JS hashes, with zero selector-family modules in emitted JS. No compatible patched version across current dependency ranges. No public Node selector-processing endpoint. Build checkout has read-only contents permission and no persisted credentials; separate gated deployment. Residual build risk is accepted only for this exact lock and scope; upstream remediation remains open.",
+      "evidence": "https://github.com/djakuzi/babylon-js-ai/issues/4#issuecomment-7581711652"
+    },
+    {
+      "tree": "documentation",
+      "scope": "production",
+      "lockSha256": "de8be64046366fc44d4096d1c04703187995b1cfbce10015dd7e6b025c6a4a16",
+      "package": "css-what",
+      "source": 1252497,
+      "name": "css-what",
+      "dependency": "css-what",
+      "url": "https://github.com/advisories/GHSA-4x64-245j-54h4",
+      "severity": "moderate",
+      "range": ">=3.0.0 <8.1.0",
+      "nodes": [
+        "node_modules/css-what"
+      ],
+      "rationale": "Structural selector delimiter/scope escape: the local search indexing step uses fixed selectors on locally built HTML, not visitor-controlled selector strings. Crafted build inputs may still cause incorrect processing. Canonical CI #341 verified the exact static preview: all 492 file hashes and 278 JS hashes, with zero selector-family modules in emitted JS. No compatible patched version across current dependency ranges. No public Node selector-processing endpoint. Build checkout has read-only contents permission and no persisted credentials; separate gated deployment. Residual build risk is accepted only for this exact lock and scope; upstream remediation remains open.",
+      "evidence": "https://github.com/djakuzi/babylon-js-ai/issues/4#issuecomment-7581711652"
+    },
+    {
+      "tree": "documentation",
+      "scope": "production",
+      "lockSha256": "de8be64046366fc44d4096d1c04703187995b1cfbce10015dd7e6b025c6a4a16",
+      "package": "css-what",
+      "source": 1252498,
+      "name": "css-what",
+      "dependency": "css-what",
+      "url": "https://github.com/advisories/GHSA-2xp8-p559-r942",
+      "severity": "moderate",
+      "range": ">=2.0.0 <8.1.0",
+      "nodes": [
+        "node_modules/css-what"
+      ],
+      "rationale": "Parser stack exhaustion: no visitor-facing selector parser in the verified static client. Crafted repository/build inputs may still exhaust build resources. Canonical CI #341 verified the exact static preview: all 492 file hashes and 278 JS hashes, with zero selector-family modules in emitted JS. No compatible patched version across current dependency ranges. No public Node selector-processing endpoint. Build checkout has read-only contents permission and no persisted credentials; separate gated deployment. Residual build risk is accepted only for this exact lock and scope; upstream remediation remains open.",
+      "evidence": "https://github.com/djakuzi/babylon-js-ai/issues/4#issuecomment-7581711652"
+    },
+    {
+      "tree": "documentation",
+      "scope": "production",
+      "lockSha256": "de8be64046366fc44d4096d1c04703187995b1cfbce10015dd7e6b025c6a4a16",
+      "package": "css-what",
+      "source": 1252499,
+      "name": "css-what",
+      "dependency": "css-what",
+      "url": "https://github.com/advisories/GHSA-9j36-46c5-8qff",
+      "severity": "moderate",
+      "range": ">=3.0.0 <8.1.0",
+      "nodes": [
+        "node_modules/css-what"
+      ],
+      "rationale": "Serializer stack exhaustion: no visitor-facing selector serializer in the verified static client. Crafted repository/build inputs may still exhaust build resources. Canonical CI #341 verified the exact static preview: all 492 file hashes and 278 JS hashes, with zero selector-family modules in emitted JS. No compatible patched version across current dependency ranges. No public Node selector-processing endpoint. Build checkout has read-only contents permission and no persisted credentials; separate gated deployment. Residual build risk is accepted only for this exact lock and scope; upstream remediation remains open.",
+      "evidence": "https://github.com/djakuzi/babylon-js-ai/issues/4#issuecomment-7581711652"
+    }
+  ]
 }
