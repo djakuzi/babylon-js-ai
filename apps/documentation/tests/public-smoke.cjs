@@ -59,7 +59,7 @@ async function auditPublicSmoke(browser,address,output,expectedSha) {
       await page.getByRole('checkbox',{name:'Искать в содержимом уроков и примерах кода'}).check();
       await page.getByText('Поиск по тексту активен.',{exact:true}).waitFor();
       await page.getByRole('searchbox').fill('getAbsolutePivotPoint');
-      const link=page.locator('a[href$="/beginner-transformations-pivot/"]').first();
+      const link=page.locator('.academy-lesson-heading a[href$="/beginner-transformations-pivot/"]').first();
       await link.waitFor({state:'visible'});
       await link.click();
       await page.waitForURL(new URL('learn/beginner/beginner-transformations-pivot/',base).href);
