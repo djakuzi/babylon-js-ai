@@ -23,13 +23,14 @@ export default function Roadmap() {
       if(!detail)throw Error('Missing roadmap profile: '+level.id);
       const resume=learningResume(level.readyLessons,progress);
       const open=level.status==='available';
+      const previous=levels[index-1];
       return <li key={level.id} data-level-id={level.id} data-level-status={level.status}>
        <div className="academy-roadmap-node" aria-hidden="true">{String(index+1).padStart(2,'0')}</div>
        <div className="academy-roadmap-card">
         <div className="academy-roadmap-heading"><div><p className="academy-kicker">LEVEL {String(index+1).padStart(2,'0')}</p><h2>{level.title}</h2></div><span className="academy-roadmap-status">{open?'Доступен':'Запланирован'}</span></div>
         <p>{level.description}</p>
         <div className="academy-roadmap-details">
-         <section><h3>Перед началом</h3><p>{detail.entry}</p><p className="academy-note">{index===0?'Первый уровень':'Рекомендуемый предыдущий уровень: '+levels[index-1].title}</p></section>
+         <section><h3>Перед началом</h3><p>{detail.entry}</p><p className="academy-note">{previous?'Рекомендуемый предыдущий уровень: '+previous.title:'Первый уровень'}</p></section>
          <section><h3>Ключевые навыки</h3><div className="academy-roadmap-skills">{detail.skills.map(skill=><span key={skill}>{skill}</span>)}</div></section>
          <section className="academy-roadmap-project"><h3>{open?'Итоговый проект':'Планируемый проект'}</h3><strong>{detail.project}</strong><p>{detail.result}</p></section>
         </div>
