@@ -13,13 +13,19 @@ const sidebars: SidebarsConfig = {
       .map(level => ({
         type: 'category' as const,
         label: level.title,
+        customProps: { academyProgress: { kind: 'level', levelId: level.id } },
         items: level.modules.flatMap((module, index) => {
           const items = module.lessons
             .filter(lesson => lesson.status !== 'planned')
-            .map(lesson => lessonSource(lesson).replace(/\.mdx$/, ''));
+            .map(lesson => ({
+              type: 'doc' as const,
+              id: lessonSource(lesson).replace(/\.mdx$/, ''),
+              customProps: { academyProgress: { kind: 'lesson', lessonId: lesson.id } },
+            }));
           return items.length ? [{
             type: 'category' as const,
             label: String(index + 1).padStart(2, '0') + ' / ' + module.title,
+            customProps: { academyProgress: { kind: 'module', levelId: level.id, moduleId: module.id } },
             items,
           }] : [];
         }),

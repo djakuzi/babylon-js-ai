@@ -10,7 +10,7 @@ const catalog = createCatalog(manifest,registries);
 const level = catalog.levels.get('beginner');
 const first = level.availableLessons[0];
 const href = lesson => '/babylon-js-ai/learn/beginner/' + lesson.id + '/';
-const category = (depth,label,children='') => '<li class="theme-doc-sidebar-item-category-level-'+depth+'"><div class="menu__list-item-collapsible"><a>'+label+'</a></div>'+children+'</li>';
+const category = (depth,label,children='') => '<li class="theme-doc-sidebar-item-category-level-'+depth+(depth===1?' academy-sidebar-level':'')+'"><div class="menu__list-item-collapsible"><a>'+label+'</a></div>'+children+'</li>';
 function fixture({reverseModules=false,reverseLessons=false,badNext=false,badActive=false}={}) {
  const modules = level.modules.map((module,i)=>{
   let lessons = module.lessons.map((lesson,j)=>'<li><a href="'+href(lesson)+'"'+(j===0&&!badActive?' aria-current="page"':'')+'>'+lesson.title+'</a></li>');

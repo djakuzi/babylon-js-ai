@@ -30,6 +30,7 @@ export function verifyLearningPage(html, catalog, lesson) {
   const levelItems = menu.children('.theme-doc-sidebar-item-category-level-1');
   const label = item => $(item).children('.menu__list-item-collapsible').children('a').text().trim();
   assert.equal(menu.length, 1, 'Missing sidebar: ' + lesson.id);
+  assert.equal(levelItems.filter('.academy-sidebar-level').length, levels.length, 'Level progress metadata: ' + lesson.id);
   assert.deepEqual(levelItems.toArray().map(label), levels.map(item => item.title), 'Level order: ' + lesson.id);
   const moduleItems = levelItems.eq(levelIndex).children('ul').children('.theme-doc-sidebar-item-category-level-2');
   assert.deepEqual(moduleItems.toArray().map(label), modules.map(item => item.label), 'Module order: ' + lesson.id);

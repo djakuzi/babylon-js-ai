@@ -79,11 +79,12 @@ async function auditPublicSmoke(browser,address,output,expectedSha) {
       const registry=require('../../../curriculum/beginner/registry.json');
       const modules=registry.modules.filter(module=>module.lessons.some(lesson=>lesson.status!=='planned'));
       const route=lesson=>new URL('learn/beginner/'+lesson.id+'/',base).href;
-      const labels=registry.modules.map((module,i)=>String(i+1).padStart(2,'0')+' / '+module.title);
+      const labels=registry.modules.map((module,i)=>String(i+1).padStart(2,'0')+' / '+module.title+' · 0/'+module.lessons.filter(lesson=>lesson.status==='ready').length+' задач');
       const verify=async(index)=>{
         const lessons=modules[index].lessons.filter(lesson=>lesson.status!=='planned');
         const items=page.locator('.theme-doc-sidebar-menu').first().locator('.theme-doc-sidebar-item-category-level-2');
         await items.first().waitFor({state:'visible'});
+        await page.waitForFunction(expected=>JSON.stringify(Array.from(document.querySelectorAll('.theme-doc-sidebar-menu .theme-doc-sidebar-item-category-level-2 > .menu__list-item-collapsible > a'),a=>a.textContent))===JSON.stringify(expected),labels);
         assert.deepEqual(await items.locator(':scope > .menu__list-item-collapsible > a').allTextContents(),labels);
         const links=items.nth(index).locator(':scope > ul > li > a');
         assert.deepEqual(await links.evaluateAll(nodes=>nodes.map(a=>a.href)),lessons.map(route));
