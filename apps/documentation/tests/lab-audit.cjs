@@ -10,6 +10,7 @@ const {auditLightRuntime,auditMaterialRuntime}=require('./light-material-lab-aud
 const {auditBrokenScene,auditMetrics}=require('./debugging-lab-audit.cjs');
 const {auditRelayRuntime,auditOutpostRuntime}=require('./capstone-lab-audit.cjs');
 // One representative route for every demonstration component; SpacePivotLab has two modes.
+const versions=require('../release/learning-versions.json');
 const demos=[
  ['raster','beginner-introduction-graphics','Лаборатория растеризации',false],
  ['frame-explorer','beginner-introduction-frame',null,false],
@@ -188,6 +189,18 @@ async function auditLabs(browser,address,output){
      assert.equal(response?.status(),200);
      const lab=label?page.getByRole('region',{name:label,exact:true}):page.locator(webgl?'.academy-lab':'.academy-experiment').first();
      await lab.waitFor({state:'visible'});
+     const kind=webgl?'webgl':id==='rubric'?'assessment':'model';
+     assert.equal(await lab.getAttribute('data-lab-kind'),kind);
+     const identity=lab.locator('.lab-identity');
+     assert.equal(await identity.count(),1);
+     assert.equal(await identity.getAttribute('data-kind'),kind);
+     assert.ok((await identity.innerText()).includes(webgl?'Babylon.js '+versions.babylon:'Без WebGL'));
+     assert.equal(await lab.locator('.lab-canvas').count(),0,'Identity must not start WebGL');
+     row.presentation={kind,identity:await identity.innerText()};
+     if(webgl){
+      assert.equal(await lab.locator('.lab-viewport[data-viewport-state=stopped]').count(),1);
+      assert.equal(await lab.getByRole('group',{name:'Параметры эксперимента',exact:true}).count(),1);
+     }
      await page.waitForFunction(theme=>document.documentElement.dataset.theme===theme,mode.theme);
      if(id==='camera-projection'){
       const diagram=page.getByRole('img',{name:'Перспективная проекция: высота сечения H на глубине d и 2H на глубине 2d',exact:true});
@@ -202,6 +215,7 @@ async function auditLabs(browser,address,output){
       const canvas=lab.locator('.lab-canvas');
       await canvas.waitFor({state:'visible'});
       await lab.locator('.lab-overlay[role=status]').waitFor({state:'hidden',timeout:60000});
+      await lab.locator('.lab-viewport[data-viewport-state=ready]').waitFor({state:'visible'});
       assert.equal(await lab.locator('.lab-overlay[role=alert]').count(),0);
       if(manual)await lab.getByRole('button',{name:'Следующий кадр',exact:true}).click();
       await positionCanvas(canvas);

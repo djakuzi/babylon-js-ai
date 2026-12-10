@@ -1,3 +1,4 @@
+import LabIdentity from '../../components/laboratory/LabIdentity';
 import {useState} from 'react';
 import SceneCanvas from '../../components/laboratory/SceneCanvas';
 import {code,criteria,defaults,geometry,reference,relayFootprints,type Mode,type Parameters} from '../../generated/labs/practice/practiceModel';
@@ -36,12 +37,12 @@ export default function RelayWorkshop({mode}:{mode:Mode}){
  const result=criteria(mode,p),passed=result.filter(c=>c.pass).length,g=geometry(p);
  const visible=(group:string)=>mode==='reproduce'||(mode==='composition'&&group==='geometry')||(mode==='architecture'&&group!=='presentation')||(mode==='presentation'&&group==='presentation');
  function change<K extends keyof Parameters>(key:K,value:Parameters[K]){setP(v=>({...v,[key]:value}));setChecked(false);}
- return <section className="academy-lab" aria-label="Relay Workshop">
+ return <section className="academy-lab" aria-label="Relay Workshop" data-lab-kind="webgl"><LabIdentity kind="webgl" />
   <div className="lab-heading"><div><p className="academy-kicker">WORKSHOP / RELAY STATION</p><h2>{mode==='reproduce'?'Восстановите эталонную станцию':'Мастерская станции связи'}</h2></div><div className="lab-actions"><button className="button button--primary" onClick={()=>setActive(a=>!a)}>{active?'Остановить 3D':'Запустить 3D'}</button><button className="button button--secondary" onClick={()=>{setP(defaults(mode));setShowRef(false);setChecked(false);}}>Сброс</button></div></div>
   <p>Платформа, корпус, крыша, дверь, панели, мачта и маяк собраны из примитивов. Положение мачты и маяка связано с высотой платформы и мачты. Камера управляется только контролами, чтобы сравнения были воспроизводимыми.</p>
   {mode==='reproduce'&&<div className="lab-tabs" role="group" aria-label="Сравнение сцен"><button aria-pressed={!showRef} onClick={()=>setShowRef(false)}>Моя сцена</button><button aria-pressed={showRef} onClick={()=>setShowRef(true)}>Эталон</button></div>}
-  <div className="lab-layout">{active?<SceneCanvas parameters={showRef?reference:p} loadScene={loadScene} resetVersion={0} label={showRef?'Эталон станции':'Рабочая сцена станции'}/>:<div className="lab-viewport lab-preview"><div>WebGL не запущен.<p>Запустите сцену для визуального сравнения.</p></div></div>}
-   <div className="lab-controls">
+  <div className="lab-layout">{active?<SceneCanvas parameters={showRef?reference:p} loadScene={loadScene} resetVersion={0} label={showRef?'Эталон станции':'Рабочая сцена станции'}/>:<div className="lab-viewport lab-preview" data-viewport-state="stopped"><div>WebGL не запущен.<p>Запустите сцену для визуального сравнения.</p></div></div>}
+   <div className="lab-controls" role="group" aria-label="Параметры эксперимента">
     {controls.filter(c=>visible(c.group)).map(({id,label,min,max,step})=><label key={id} className="lab-slider"><span>{label} <output>{p[id]}</output></span><input aria-label={label} type="range" min={min} max={max} step={step} disabled={showRef} value={p[id]} onChange={e=>change(id,e.target.valueAsNumber)}/></label>)}
     {mode==='reproduce'&&<><label>Цвет корпуса<select aria-label="Цвет корпуса" value={p.bodyColor} disabled={showRef} onChange={e=>change('bodyColor',e.target.value)}>{palette.map(c=><option key={c.value} value={c.value}>{c.name}</option>)}</select></label><label><input type="checkbox" checked={p.beacon} disabled={showRef} onChange={e=>change('beacon',e.target.checked)}/> Маяк</label></>}
    </div></div>

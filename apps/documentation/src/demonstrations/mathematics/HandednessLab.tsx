@@ -1,3 +1,4 @@
+import LabIdentity from '../../components/laboratory/LabIdentity';
 import { useState } from 'react';
 import {handednessPoint,handednessDiagram,type Triple} from '../../generated/labs/mathematics/vectorMath';
 
@@ -9,7 +10,7 @@ export default function HandednessLab(){
  const project=(v:Triple)=>handednessDiagram(v,right);
  const origin=project([0,0,0]),plane=project([1,1,0]);
  const axes:[string,Triple,string][]=[['X',[2.7,0,0],'#ff8d80'],['Y',[0,2.7,0],'#6cd9b4'],['Z',[0,0,3.8],'#83b5ff']];
- return <section className="academy-experiment" aria-label="Handedness Explorer">
+ return <section className="academy-experiment" aria-label="Handedness Explorer" data-lab-kind="model"><LabIdentity kind="model" />
   <p className="academy-kicker">EXPLORE / COORDINATE CONVENTIONS</p><h2>Одна точка, две системы</h2>
   <div className="lab-tabs" role="group" aria-label="Система координат">
    <button aria-pressed={!right} onClick={()=>setRight(false)}>Left-handed</button>

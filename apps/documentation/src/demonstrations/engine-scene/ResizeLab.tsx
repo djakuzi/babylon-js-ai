@@ -1,3 +1,4 @@
+import LabIdentity from '../../components/laboratory/LabIdentity';
 import { useState } from 'react';
 import { idealBuffer, resolutionDiagram } from '../../generated/labs/engine-scene/resizeMath';
 
@@ -8,7 +9,7 @@ export default function ResizeLab() {
   const h=360;
   const buffer=idealBuffer(width,h,dpr,scale);
   const {width:drawWidth,height:drawHeight,vertical,horizontal}=resolutionDiagram(width,h,dpr,scale);
-  return <section className="academy-experiment" aria-label="Canvas Resolution Lab">
+  return <section className="academy-experiment" aria-label="Canvas Resolution Lab" data-lab-kind="model"><LabIdentity kind="model" />
     <p className="academy-kicker">LAB / CANVAS RESOLUTION</p><h2>CSS-пиксели и буфер</h2>
     <p>Предскажите результат удвоения DPR без изменения CSS-размеров. Затем уменьшите масштаб разрешения.</p>
     <svg viewBox="0 0 320 210" role="img" aria-label="Схема размера canvas и внутренней сетки">

@@ -1,3 +1,4 @@
+import LabIdentity from '../../components/laboratory/LabIdentity';
 import { useCallback, useRef, useState } from 'react';
 import SceneCanvas from '../../components/laboratory/SceneCanvas';
 
@@ -26,13 +27,13 @@ export default function FrameLoopLab() {
     setCount(0);
     setStep(0);
   }
-  return <section className="academy-lab" aria-label="Frame Controller">
+  return <section className="academy-lab" aria-label="Frame Controller" data-lab-kind="webgl"><LabIdentity kind="webgl" />
     <p className="academy-kicker">LAB / FRAME CONTROLLER</p>
     <h2>Один кадр за раз</h2>
     <p>Поверните куб на 10° за каждый фактически отрисованный кадр. Запустите сцену в ручном режиме, сделайте три шага, затем включите непрерывный цикл и остановите его.</p>
     <div className="lab-layout">
-      {active ? <SceneCanvas parameters={{degreesPerFrame}} loadScene={loadScene} resetVersion={0} label="Куб с управляемым циклом кадров" continuous={continuous} retainFrame stepRequest={step} onFrame={onFrame} /> : <div className="lab-viewport lab-preview"><div>GPU не запущен.<p>Активируйте лабораторию.</p></div></div>}
-      <div className="lab-controls">
+      {active ? <SceneCanvas parameters={{degreesPerFrame}} loadScene={loadScene} resetVersion={0} label="Куб с управляемым циклом кадров" continuous={continuous} retainFrame stepRequest={step} onFrame={onFrame} /> : <div className="lab-viewport lab-preview" data-viewport-state="stopped"><div>GPU не запущен.<p>Активируйте лабораторию.</p></div></div>}
+      <div className="lab-controls" role="group" aria-label="Параметры эксперимента">
         <button className="button button--primary" onClick={startOrStop}>{active ? 'Освободить сцену' : 'Создать сцену'}</button>
         <button className="button button--secondary" disabled={!active || continuous} onClick={() => setStep(n => n+1)}>Следующий кадр</button>
         <button className="button button--secondary" disabled={!active} onClick={() => {setCount(countRef.current);setContinuous(v=>!v);}}>{continuous?'Пауза цикла':'Непрерывный цикл'}</button>

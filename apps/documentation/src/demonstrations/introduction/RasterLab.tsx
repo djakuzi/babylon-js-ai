@@ -1,3 +1,4 @@
+import LabIdentity from '../../components/laboratory/LabIdentity';
 import { useState } from 'react';
 import { coverage, triangleAt } from '../../generated/labs/introduction/rasterMath';
 
@@ -8,7 +9,7 @@ export default function RasterLab() {
   const triangle=triangleAt(offset);
   const cells=coverage(triangle,resolution);
   const size=240/resolution;
-  return <section className="academy-experiment" aria-label="Лаборатория растеризации">
+  return <section className="academy-experiment" aria-label="Лаборатория растеризации" data-lab-kind="model"><LabIdentity kind="model" />
     <p className="academy-kicker">LAB / PIXEL COVERAGE</p><h2>Одна форма, разные пиксели</h2>
     <p>Предскажите, изменится ли число закрашенных ячеек после увеличения разрешения. Затем переместите треугольник, не меняя его форму.</p>
     <div className="intro-raster">

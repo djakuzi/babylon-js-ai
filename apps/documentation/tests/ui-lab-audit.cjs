@@ -77,6 +77,8 @@ async function auditUiLabs(browser,address,output){
     assert.ok(b.y>=0&&s.y+s.height<=page.viewportSize().height+1,'Button and feedback must be visible together');
    };
    assert.equal(await canvas.count(),0);
+   assert.equal(await lab.locator('.lab-viewport[data-viewport-state=stopped]').count(),1);
+   assert.equal(await lab.locator('.lab-identity').getAttribute('data-kind'),'webgl');
    const slider=lab.getByRole('slider',{name:'position X',exact:true});
    await slider.focus();await slider.press('ArrowRight');assert.notEqual(Number(await slider.inputValue()),0);
    const changedCode=await code.innerText();
@@ -93,6 +95,7 @@ async function auditUiLabs(browser,address,output){
    await activate(start);
    await canvas.waitFor({state:'visible'});await canvas.scrollIntoViewIfNeeded();
    await lab.locator('.lab-canvas[data-rendered=true]').waitFor({state:'visible',timeout:60000});
+   assert.equal(await lab.locator('.lab-viewport').getAttribute('data-viewport-state'),'ready');
    assert.equal(await canvas.getAttribute('tabindex'),'0');
    await capture(page,'gpu-started',canvas);
    const enter=lab.getByRole('button',{name:'Полный экран',exact:true});
@@ -106,6 +109,7 @@ async function auditUiLabs(browser,address,output){
    await enter.waitFor();assert.equal(await enter.getAttribute('aria-pressed'),'false');
    await capture(page,'fullscreen-exit',enter);
    await activate(stop);assert.equal(await canvas.count(),0);assert.equal(await code.innerText(),changedCode);
+   assert.equal(await lab.locator('.lab-viewport').getAttribute('data-viewport-state'),'stopped');
    await capture(page,'gpu-stopped',start);
    await go(page,rubricRoute);
    const rubric=page.getByRole('region',{name:'Рубрика Lunar Outpost',exact:true});
@@ -163,6 +167,7 @@ async function auditUiLabs(browser,address,output){
    const sceneStart=scene.getByRole('button',{name:'Запустить 3D',exact:true});
    await activate(sceneStart);
    const alert=scene.getByRole('alert');await alert.waitFor({timeout:60000});
+   assert.equal(await scene.locator('.lab-viewport').getAttribute('data-viewport-state'),'error');
    assert.ok((await alert.innerText()).includes('Не удалось запустить сцену'));
    assert.equal(await scene.locator('canvas').getAttribute('tabindex'),'-1');
    const size=scene.getByRole('slider',{name:'Размер куба',exact:true});

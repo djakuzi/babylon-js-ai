@@ -1,3 +1,4 @@
+import LabIdentity from '../../components/laboratory/LabIdentity';
 import { useState } from 'react';
 import { radians, anglePoint, angleArrow } from '../../generated/labs/mathematics/vectorMath';
 export default function AngleLab(){
@@ -7,7 +8,7 @@ export default function AngleLab(){
   const points=Array.from({length:count},(_,i)=>{
     return anglePoint(angle*i/(count-1)).join(',');
   }).join(' ');
-  return <section className="academy-experiment" aria-label="Angle Lab">
+  return <section className="academy-experiment" aria-label="Angle Lab" data-lab-kind="model"><LabIdentity kind="model" />
     <p className="academy-kicker">LAB / ANGLE CONVERTER</p><h2>Угол на единичной окружности</h2>
     <svg viewBox="0 0 240 200" role="img" aria-label={'Угол '+angle+' градусов на окружности'}>
       <circle cx="120" cy="100" r="76" fill="none" stroke="currentColor" opacity=".35"/>

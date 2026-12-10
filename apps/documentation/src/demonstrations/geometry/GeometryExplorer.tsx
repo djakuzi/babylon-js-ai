@@ -1,3 +1,4 @@
+import LabIdentity from '../../components/laboratory/LabIdentity';
 import { useState } from 'react';
 import SceneCanvas from '../../components/laboratory/SceneCanvas';
 import { defaults,creationCode,geometryKey,type Shape,type GeometryFocus } from '../../generated/labs/geometry/geometryModel';
@@ -15,11 +16,11 @@ export default function GeometryExplorer({focus='parameters'}:{focus?:GeometryFo
   const [p,setP]=useState(()=>defaults(focus));const [active,setActive]=useState(false);const [reset,setReset]=useState(0);
   const [stats,setStats]=useState<GeometryStats|null>(null);
   const currentStats=active&&stats?.key===geometryKey(p)?stats:null;
-  return <section className="academy-lab" aria-label="Geometry Explorer">
+  return <section className="academy-lab" aria-label="Geometry Explorer" data-lab-kind="webgl"><LabIdentity kind="webgl" />
     <div className="lab-heading"><div><p className="academy-kicker">LAB / GEOMETRY EXPLORER</p><h2>{prompts[focus].title}</h2></div><div className="lab-actions"><button className="button button--primary" onClick={()=>{setStats(null);setActive(v=>!v);}}>{active?'Остановить 3D':'Запустить 3D'}</button><button className="button button--secondary" onClick={()=>{setP(defaults(focus));setReset(n=>n+1);}}>Сброс</button></div></div>
     <p>{prompts[focus].task} Оранжевые стрелки показывают выборку направлений вершинных нормалей одинаковой визуальной длины, не все нормали.</p>
-    <div className="lab-layout">{active?<SceneCanvas parameters={{...p,report:setStats}} loadScene={loadScene} resetVersion={reset} label="Геометрия, рёбра треугольников и нормали"/>:<div className="lab-viewport lab-preview"><div>WebGL не запущен.<p>Параметры и код доступны без GPU.</p></div></div>}
-    <div className="lab-controls"><div className="lab-tabs" role="group" aria-label="Примитив">{shapes.map(s=><button key={s.id} aria-pressed={p.shape===s.id} onClick={()=>setP(v=>({...v,shape:s.id}))}>{s.label}</button>)}</div>
+    <div className="lab-layout">{active?<SceneCanvas parameters={{...p,report:setStats}} loadScene={loadScene} resetVersion={reset} label="Геометрия, рёбра треугольников и нормали"/>:<div className="lab-viewport lab-preview" data-viewport-state="stopped"><div>WebGL не запущен.<p>Параметры и код доступны без GPU.</p></div></div>}
+    <div className="lab-controls" role="group" aria-label="Параметры эксперимента"><div className="lab-tabs" role="group" aria-label="Примитив">{shapes.map(s=><button key={s.id} aria-pressed={p.shape===s.id} onClick={()=>setP(v=>({...v,shape:s.id}))}>{s.label}</button>)}</div>
     <label className="lab-slider"><span>Размер <output>{p.size}</output></span><input aria-label="Размер примитива" type="range" min="1" max="3" step=".25" value={p.size} onChange={e=>setP(v=>({...v,size:e.target.valueAsNumber}))}/></label>
     <label className="lab-slider"><span>Детализация <output>{p.detail}</output></span><input aria-label="Детализация" type="range" min="4" max="32" step="4" value={p.detail} disabled={p.shape==='box'||p.shape==='plane'} onChange={e=>setP(v=>({...v,detail:e.target.valueAsNumber}))}/></label>
     <label><input type="checkbox" checked={p.wireframe} onChange={e=>setP(v=>({...v,wireframe:e.target.checked}))}/> Wireframe</label>

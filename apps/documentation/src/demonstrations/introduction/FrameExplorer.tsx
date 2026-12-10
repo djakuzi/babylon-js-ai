@@ -1,3 +1,4 @@
+import LabIdentity from '../../components/laboratory/LabIdentity';
 import { useState } from 'react';
 
 const stages=[
@@ -22,7 +23,7 @@ const cell=viewport.size/frameResolution;
 export default function FrameExplorer(){
  const [step,setStep]=useState(0);
  const stage=stages[step] ?? stages[0];
- return <section className="academy-experiment">
+ return <section className="academy-experiment" data-lab-kind="model"><LabIdentity kind="model" />
   <p className="academy-kicker">EXPLORE / FRAME PIPELINE</p><h2>Проследите путь одного треугольника</h2>
   <div className="lab-tabs" role="group" aria-label="Этап кадра">{stages.map((s,i)=><button key={s.name} aria-pressed={i===step} onClick={()=>setStep(i)}>{i+1}. {s.name}</button>)}</div>
   <svg viewBox="0 0 320 180" role="img" aria-label={stage.name}>

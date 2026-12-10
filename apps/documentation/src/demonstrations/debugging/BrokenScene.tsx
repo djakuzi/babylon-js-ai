@@ -1,3 +1,4 @@
+import LabIdentity from '../../components/laboratory/LabIdentity';
 import {useMemo,useState} from 'react';
 import SceneCanvas from '../../components/laboratory/SceneCanvas';
 import {baseline,broken,cases,matches,type Fault,type Values} from '../../generated/labs/debugging/debugModel';
@@ -14,12 +15,12 @@ export default function BrokenScene({inspect=false,initialFault='disabled'}:{ins
  const params=useMemo(()=>({values,count:0,report:setSnapshot,metrics:ignoreMetrics}),[values]);
  function reset(id:Fault){setFault(id);setValues(inspect?{...baseline}:broken(id));setSnapshot(null);setHint(false);setChecked(false);}
  function change<K extends keyof Values>(key:K,value:Values[K]){setValues(v=>({...v,[key]:value}));setSnapshot(null);setChecked(false);}
- return <section className="academy-lab" aria-label="Broken Scene">
+ return <section className="academy-lab" aria-label="Broken Scene" data-lab-kind="webgl"><LabIdentity kind="webgl" />
  <p className="academy-kicker">LAB / SCENE DIAGNOSTICS</p><h2>{inspect?'Панель состояния сцены':'Восстановите контейнер'}</h2>
  <p>{inspect?'Учебная панель читает реальные свойства Babylon.js, но не заменяет официальный Inspector.':'Найдите причину по симптомам, прочитайте фактические свойства, исправьте только ошибочный параметр. Эталон: непрозрачный контейнер на полу с поворотом 90° вокруг Y.'}</p>
  {!inspect&&<><label>Сценарий <select aria-label="Сценарий" value={fault} onChange={e=>reset(e.target.value as Fault)}>{cases.map(c=><option key={c.id} value={c.id}>{c.title}</option>)}</select></label><p>{current?.symptom}</p></>}
- <div className="lab-layout">{active?<SceneCanvas parameters={params} loadScene={loadScene} resetVersion={0} label="Диагностическая сцена с контейнером и контрольным маяком"/>:<div className="lab-viewport lab-preview"><div>WebGL не запущен.<p>Запустите сцену для чтения фактического состояния.</p></div></div>}
- <div className="lab-controls"><button className="button button--primary" onClick={()=>{setSnapshot(null);setChecked(false);setActive(v=>!v);}}>{active?'Остановить 3D':'Запустить 3D'}</button>
+ <div className="lab-layout">{active?<SceneCanvas parameters={params} loadScene={loadScene} resetVersion={0} label="Диагностическая сцена с контейнером и контрольным маяком"/>:<div className="lab-viewport lab-preview" data-viewport-state="stopped"><div>WebGL не запущен.<p>Запустите сцену для чтения фактического состояния.</p></div></div>}
+ <div className="lab-controls" role="group" aria-label="Параметры эксперимента"><button className="button button--primary" onClick={()=>{setSnapshot(null);setChecked(false);setActive(v=>!v);}}>{active?'Остановить 3D':'Запустить 3D'}</button>
  <label><input type="checkbox" checked={values.enabled} onChange={e=>change('enabled',e.target.checked)}/> mesh.isEnabled()</label>
  {fields.map(f=><label key={f.key}>{f.name}<select aria-label={f.name} value={values[f.key]} onChange={e=>change(f.key,Number(e.target.value))}>{f.options.map(n=><option key={n} value={n}>{n===Math.PI/2?'π/2':n}</option>)}</select></label>)}
  <button className="button button--secondary" onClick={()=>reset(fault)}>Сброс сценария</button>

@@ -1,3 +1,4 @@
+import LabIdentity from '../../components/laboratory/LabIdentity';
 import {useEffect,useRef,useState} from 'react';
 import {decodeRubricDraft,evaluate,reportFor,rubric,rubricStorageKey,type Rating,type RubricDraft} from '../../generated/reference/lunar-outpost/outpostModel';
 export default function ProjectRubric(){
@@ -21,7 +22,7 @@ export default function ProjectRubric(){
    reportText.current?.focus();
   }
  }
- return <section className="academy-experiment" aria-label="Рубрика Lunar Outpost"><p className="academy-kicker">ASSESS / CAPSTONE</p><h2>Самостоятельная приёмка</h2><p>Оценка 0 — нет результата; 1 — частично; 2 — полностью с доказательствами. Критические критерии должны быть выполнены полностью. Их общий вес — {criticalWeight} баллов. Это самооценка, не автоматическая проверка вашего проекта.</p>
+ return <section className="academy-experiment" aria-label="Рубрика Lunar Outpost" data-lab-kind="assessment"><LabIdentity kind="assessment" /><p className="academy-kicker">ASSESS / CAPSTONE</p><h2>Самостоятельная приёмка</h2><p>Оценка 0 — нет результата; 1 — частично; 2 — полностью с доказательствами. Критические критерии должны быть выполнены полностью. Их общий вес — {criticalWeight} баллов. Это самооценка, не автоматическая проверка вашего проекта.</p>
  {rubric.map(c=><div key={c.id} className="lab-challenge"><label>{c.label} — {c.points} баллов {c.critical?'(критический)':''}<select aria-label={c.label} disabled={!loaded} value={ratings[c.id]??0} onChange={e=>{const value=Number(e.target.value) as Rating;setDraft(d=>({...d,ratings:{...d.ratings,[c.id]:value}}));}}><option value="0">0 — не выполнено</option><option value="1">1 — частично</option><option value="2">2 — полностью</option></select></label><p>{c.evidence}</p></div>)}
  <p role="status">{result.score}/100. {result.pass?'Порог самооценки достигнут.':'Требуется доработка.'} Критических критериев осталось: {result.missing.length}.</p>
  <label>Ссылки на код, скриншоты, журнал проверки<textarea rows={4} disabled={!loaded} value={evidence} onChange={e=>{const value=e.target.value;setDraft(d=>({...d,evidence:value}));}}/></label>

@@ -1,3 +1,4 @@
+import LabIdentity from '../../components/laboratory/LabIdentity';
 import { useState } from 'react';
 import { positions,quadIndices,triangleCount,quadDiagram,windingArrows } from '../../generated/labs/geometry/geometryModel';
 const pts=quadDiagram;
@@ -5,7 +6,7 @@ export default function IndexLab(){
   const [second,setSecond]=useState(true);const [reverse,setReverse]=useState(false);
   const indices=quadIndices(second,reverse);
   const triangles=Array.from({length:triangleCount(indices)},(_,i)=>indices.slice(i*3,i*3+3));
-  return <section className="academy-experiment" aria-label="Index Lab"><p className="academy-kicker">LAB / INDEX BUFFER</p><h2>Соберите поверхность из индексов</h2>
+  return <section className="academy-experiment" aria-label="Index Lab" data-lab-kind="model"><LabIdentity kind="model" /><p className="academy-kicker">LAB / INDEX BUFFER</p><h2>Соберите поверхность из индексов</h2>
   <svg viewBox="0 0 280 175" role="img" aria-label={'Четыре вершины, '+triangles.length+' треугольника'}>
     <rect width="280" height="175" rx="8" fill="#15232e"/>
     {triangles.map((t,i)=><polygon key={i} points={t.map(v=>pts[v]?.join(',')).join(' ')} fill={i?'#377f94':'#419d86'} stroke="#d8f6ef" strokeWidth="1.5"/>)}

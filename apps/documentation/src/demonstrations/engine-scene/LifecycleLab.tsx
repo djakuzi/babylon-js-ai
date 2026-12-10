@@ -1,3 +1,4 @@
+import LabIdentity from '../../components/laboratory/LabIdentity';
 import { useState } from 'react';
 import { initial, transition, resources, type Action } from '../../generated/labs/engine-scene/lifecycleModel';
 const actions: {id:Action; label:string}[]=[
@@ -8,7 +9,7 @@ const actions: {id:Action; label:string}[]=[
 export default function LifecycleLab(){
   const [state,setState]=useState(initial);
   const r=resources(state.phase);
-  return <section className="academy-experiment" aria-label="Lifecycle Simulator">
+  return <section className="academy-experiment" aria-label="Lifecycle Simulator" data-lab-kind="model"><LabIdentity kind="model" />
     <p className="academy-kicker">LAB / RESOURCE OWNERSHIP</p><h2>Соберите безопасный жизненный цикл</h2>
     <p>Создайте сцену, запустите цикл, остановите его и освободите ресурсы в правильной последовательности. Ошибочные действия блокируются моделью.</p>
     <div className="academy-stat-grid">{Object.entries(r).map(([name,value])=><div key={name}><strong>{value}</strong><span>{name}</span></div>)}</div>

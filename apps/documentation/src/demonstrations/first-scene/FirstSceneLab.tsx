@@ -1,3 +1,4 @@
+import LabIdentity from '../../components/laboratory/LabIdentity';
 import { useState } from 'react';
 import SceneCanvas from '../../components/laboratory/SceneCanvas';
 import { defaults, firstSceneCode } from '../../generated/labs/first-scene/parameters';
@@ -7,14 +8,14 @@ export default function FirstSceneLab() {
   const [parameters,setParameters] = useState(defaults);
   const [active,setActive] = useState(false);
   const [reset,setReset] = useState(0);
-  return <section className="academy-lab" aria-label="Scene Builder">
+  return <section className="academy-lab" aria-label="Scene Builder" data-lab-kind="webgl"><LabIdentity kind="webgl" />
     <div className="lab-heading"><div><p className="academy-kicker">LAB / SCENE BUILDER</p><h2>Разберите сцену на компоненты</h2></div>
       <div className="lab-actions"><button className="button button--primary" onClick={()=>setActive(a=>!a)}>{active?'Остановить 3D':'Запустить 3D'}</button>
       <button className="button button--secondary" onClick={()=>{setParameters(defaults());setReset(n=>n+1);}}>Сброс</button></div></div>
     <p>Перед каждым изменением предскажите результат. Попробуйте убрать Mesh, затем вернуть его и отключить свет. Сцена и камера при этом остаются существовать.</p>
     <div className="lab-layout">
-      {active?<SceneCanvas parameters={parameters} loadScene={loadScene} resetVersion={reset} label="Первая сцена с кубом"/>:<div className="lab-viewport lab-preview"><div><strong>WebGL не запущен</strong><p>Нажмите «Запустить 3D».</p></div></div>}
-      <div className="lab-controls">
+      {active?<SceneCanvas parameters={parameters} loadScene={loadScene} resetVersion={reset} label="Первая сцена с кубом"/>:<div className="lab-viewport lab-preview" data-viewport-state="stopped"><div><strong>WebGL не запущен</strong><p>Нажмите «Запустить 3D».</p></div></div>}
+      <div className="lab-controls" role="group" aria-label="Параметры эксперимента">
         <label><input type="checkbox" checked={parameters.mesh} onChange={e=>setParameters(p=>({...p,mesh:e.target.checked}))}/> Mesh включён</label>
         <label><input type="checkbox" checked={parameters.light} onChange={e=>setParameters(p=>({...p,light:e.target.checked}))}/> Light включён</label>
         <label className="lab-slider"><span>Размер куба <output>{parameters.size.toFixed(1)} ед.</output></span><input aria-label="Размер куба" type="range" min=".5" max="3" step=".1" value={parameters.size} onChange={e=>setParameters(p=>({...p,size:e.target.valueAsNumber}))}/></label>

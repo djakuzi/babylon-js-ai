@@ -1,3 +1,4 @@
+import LabIdentity from '../../components/laboratory/LabIdentity';
 import { useState } from 'react';
 import SceneCanvas from '../../components/laboratory/SceneCanvas';
 import { defaults,lightCode,coneRadius,diffuseFactor,type LightFocus,type Kind } from '../../generated/labs/lighting/lightModel';
@@ -18,11 +19,11 @@ export default function LightStudio({kind='hemispheric',combine=false,focus=comb
   const [p,setP]=useState(()=>defaults(kind,combine));const [active,setActive]=useState(false);const [reset,setReset]=useState(0);
   const local=p.kind==='point'||p.kind==='spot';
   const sliders=[{id:'intensity',label:'Интенсивность',min:0,max:2,step:.1,show:true},{id:'azimuth',label:'Азимут направления',min:-180,max:180,step:15,show:p.kind!=='point'},{id:'x',label:'Положение X',min:-4,max:4,step:.5,show:local},{id:'height',label:'Высота источника',min:2,max:6,step:.5,show:local},{id:'range',label:'Дальность range',min:2,max:15,step:1,show:local},{id:'angle',label:'Полный угол конуса',min:20,max:100,step:5,show:p.kind==='spot'}] as const;
-  return <section className="academy-lab" aria-label="Light Studio">
+  return <section className="academy-lab" aria-label="Light Studio" data-lab-kind="webgl"><LabIdentity kind="webgl" />
     <div className="lab-heading"><div><p className="academy-kicker">LAB / LIGHT STUDIO</p><h2>{experiments[focus].title}</h2></div><div className="lab-actions"><button className="button button--primary" onClick={()=>setActive(a=>!a)}>{active?'Остановить 3D':'Запустить 3D'}</button><button className="button button--secondary" onClick={()=>{setP(defaults(kind,combine));setReset(n=>n+1);}}>Сброс</button></div></div>
     <p>Сфера и куб имеют одинаковый нейтральный материал без бликов. Золотая точка отмечает локальный источник, стрелка — направление распространения (у Hemispheric к условному небу). У Spot золотой контур показывает идеальное сечение на осевой глубине 3, без учёта range и затухания. Тени не включены, поэтому объекты не заслоняют свет. Вращайте камеру, чтобы увидеть обратные стороны.</p>
-    <div className="lab-layout">{active?<SceneCanvas parameters={p} loadScene={focus==='spot'?loadSpotScene:loadScene} resetVersion={reset} label="Освещение сферы, куба и пола"/>:<div className="lab-viewport lab-preview"><div>WebGL не запущен.<p>Настройки и код доступны без GPU.</p></div></div>}
-    <div className="lab-controls"><div className="lab-tabs" role="group" aria-label="Тип света">{kinds.map(k=><button key={k} aria-pressed={p.kind===k} onClick={()=>setP(v=>({...v,kind:k}))}>{labels[k]}</button>)}</div>
+    <div className="lab-layout">{active?<SceneCanvas parameters={p} loadScene={focus==='spot'?loadSpotScene:loadScene} resetVersion={reset} label="Освещение сферы, куба и пола"/>:<div className="lab-viewport lab-preview" data-viewport-state="stopped"><div>WebGL не запущен.<p>Настройки и код доступны без GPU.</p></div></div>}
+    <div className="lab-controls" role="group" aria-label="Параметры эксперимента"><div className="lab-tabs" role="group" aria-label="Тип света">{kinds.map(k=><button key={k} aria-pressed={p.kind===k} onClick={()=>setP(v=>({...v,kind:k}))}>{labels[k]}</button>)}</div>
     <label><input type="checkbox" checked={p.enabled} onChange={e=>setP(v=>({...v,enabled:e.target.checked}))}/> Основной свет</label>
     <label><input type="checkbox" checked={p.fill} onChange={e=>setP(v=>({...v,fill:e.target.checked}))}/> Холодный заполняющий свет</label>
     {sliders.filter(s=>s.show).map(({id,label,min,max,step})=><label key={id} className="lab-slider"><span>{label}<output>{p[id]}</output></span><input aria-label={label} type="range" min={min} max={max} step={step} value={p[id]} onChange={e=>{const value=e.target.valueAsNumber;setP(v=>({...v,[id]:value}));}}/></label>)}

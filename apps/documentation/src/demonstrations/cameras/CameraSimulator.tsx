@@ -1,3 +1,4 @@
+import LabIdentity from '../../components/laboratory/LabIdentity';
 import { useState } from 'react';
 import SceneCanvas from '../../components/laboratory/SceneCanvas';
 import {cameraDefaults,perspectiveHeight,projectionCode,depthInterval,targetDistance,planarHeightFraction,type CameraFocus,type ProjectionParameters} from '../../generated/labs/cameras/cameraMath';
@@ -23,11 +24,11 @@ export default function CameraSimulator({focus='perspective'}:{focus?:CameraFocu
   const [p,setP]=useState(()=>cameraDefaults(focus));const [active,setActive]=useState(false);
   const targetDepth=targetDistance(p);
   const lesson=prompts[focus];
-  return <section className="academy-lab" aria-label="Camera Simulator">
+  return <section className="academy-lab" aria-label="Camera Simulator" data-lab-kind="webgl"><LabIdentity kind="webgl" />
     <div className="lab-heading"><div><p className="academy-kicker">LAB / CAMERA SIMULATOR</p><h2>{lesson.title}</h2></div><div className="lab-actions"><button className="button button--primary" onClick={()=>setActive(a=>!a)}>{active?'Остановить 3D':'Запустить 3D'}</button><button className="button button--secondary" onClick={()=>setP(cameraDefaults(focus))}>Сброс</button></div></div>
     <p>Два куба имеют одинаковую сторону 1,5, но находятся на разной глубине: Z = 0 и Z = 4. Камера смотрит вдоль +Z при Target X = 0. Сравните их размер в двух режимах. Расстояние в контроле — модуль координаты Z камеры; при смещении Target X расстояние до цели больше. Управление указателем отключено, чтобы параметры оставались точными.</p>
-    <div className="lab-layout">{active?<SceneCanvas parameters={p} loadScene={loadScene} resetVersion={0} label="Два куба в перспективной или ортографической проекции"/>:<div className="lab-viewport lab-preview"><div>WebGL не запущен.<p>Запустите сцену для сравнения проекций.</p></div></div>}
-    <div className="lab-controls"><div className="lab-tabs" role="group" aria-label="Проекция"><button aria-pressed={p.projection==='perspective'} onClick={()=>setP(v=>({...v,projection:'perspective'}))}>Perspective</button><button aria-pressed={p.projection==='orthographic'} onClick={()=>setP(v=>({...v,projection:'orthographic'}))}>Orthographic</button></div>
+    <div className="lab-layout">{active?<SceneCanvas parameters={p} loadScene={loadScene} resetVersion={0} label="Два куба в перспективной или ортографической проекции"/>:<div className="lab-viewport lab-preview" data-viewport-state="stopped"><div>WebGL не запущен.<p>Запустите сцену для сравнения проекций.</p></div></div>}
+    <div className="lab-controls" role="group" aria-label="Параметры эксперимента"><div className="lab-tabs" role="group" aria-label="Проекция"><button aria-pressed={p.projection==='perspective'} onClick={()=>setP(v=>({...v,projection:'perspective'}))}>Perspective</button><button aria-pressed={p.projection==='orthographic'} onClick={()=>setP(v=>({...v,projection:'orthographic'}))}>Orthographic</button></div>
     {sliders.map(({id,label,min,max,step})=><label key={id} className="lab-slider"><span>{label}<output>{p[id]}</output></span><input aria-label={label} type="range" min={min} max={max} step={step} disabled={id==='fov'&&p.projection==='orthographic'||id==='span'&&p.projection==='perspective'} value={p[id]} onChange={e=>{const value=e.target.valueAsNumber;setP(v=>({...v,[id]:value} as ProjectionParameters));}}/></label>)}</div></div>
     <p role="status">{p.projection==='perspective'?'Высота сечения через target на глубине '+targetDepth.toFixed(2)+': '+perspectiveHeight(targetDepth,p.fov).toFixed(2):'Постоянная высота области: '+p.span.toFixed(2)} ед. Near = {p.near}, Far = {p.far}.</p>
     <div className="academy-stat-grid">{([{name:'Мятный куб',x:-1.6,z:0},{name:'Оранжевый куб',x:1.6,z:4}]).map(c=>{const d=depthInterval(p,c.x,c.z);return <div key={c.name}><strong>{d.min.toFixed(2)}…{d.max.toFixed(2)}</strong><span>{c.name}: {states[d.state]}</span></div>;})}</div>

@@ -1,3 +1,4 @@
+import LabIdentity from '../../components/laboratory/LabIdentity';
 import { useState } from 'react';
 import SceneCanvas from '../../components/laboratory/SceneCanvas';
 import { defaults,code,channels,diffuseChannels,specularProfile,type Mode } from '../../generated/labs/materials/materialModel';
@@ -15,12 +16,12 @@ const experiments:Record<Mode,{title:string;task:string}>={
 };
 export default function MaterialStudio({mode='material'}:{mode?:Mode}){
   const [p,setP]=useState(()=>defaults(mode));const [active,setActive]=useState(false);const [reset,setReset]=useState(0);
-  return <section className="academy-lab" aria-label="Material Studio">
+  return <section className="academy-lab" aria-label="Material Studio" data-lab-kind="webgl"><LabIdentity kind="webgl" />
     <div className="lab-heading"><div><p className="academy-kicker">LAB / MATERIAL STUDIO</p><h2>{experiments[mode].title}</h2></div><div className="lab-actions"><button className="button button--primary" onClick={()=>setActive(a=>!a)}>{active?'Остановить 3D':'Запустить 3D'}</button><button className="button button--secondary" onClick={()=>{setP(defaults(mode));setReset(n=>n+1);}}>Сброс</button></div></div>
     <p>Сфера использует редактируемый StandardMaterial. Куб — независимый серый материал, пока не включено совместное использование. Полосы за сферой помогают исследовать прозрачность. Они не зависят от основного света.</p>
     {mode==='wireframe'&&<p className="academy-note">Для читаемости каркаса выбран ненулевой Emissive Color. Он сохраняется при включении и выключении Wireframe; геометрия не меняется. Можно обнулить emissive и сравнить контраст линий.</p>}
-    <div className="lab-layout">{active?<SceneCanvas parameters={p} loadScene={loadScene} resetVersion={reset} label="Сфера, контрольный куб и фон для прозрачности"/>:<div className="lab-viewport lab-preview"><div>WebGL не запущен.<p>Параметры и код доступны без GPU.</p></div></div>}
-    <div className="lab-controls">
+    <div className="lab-layout">{active?<SceneCanvas parameters={p} loadScene={loadScene} resetVersion={reset} label="Сфера, контрольный куб и фон для прозрачности"/>:<div className="lab-viewport lab-preview" data-viewport-state="stopped"><div>WebGL не запущен.<p>Параметры и код доступны без GPU.</p></div></div>}
+    <div className="lab-controls" role="group" aria-label="Параметры эксперимента">
     {colors.map(({id,label})=><label key={id}>{label} <input aria-label={label} type="color" value={p[id]} onChange={e=>{const value=e.target.value;setP(v=>({...v,[id]:value}));}}/> <output>{p[id]}</output></label>)}
     <label className="lab-slider"><span>Specular Power <output>{p.power}</output></span><input aria-label="Specular Power" type="range" min="4" max="128" step="4" value={p.power} onChange={e=>{const value=e.target.valueAsNumber;setP(v=>({...v,power:value}));}}/></label>
     <label className="lab-slider"><span>Alpha <output>{p.alpha.toFixed(2)}</output></span><input aria-label="Alpha" type="range" min="0" max="1" step=".05" value={p.alpha} onChange={e=>{const value=e.target.valueAsNumber;setP(v=>({...v,alpha:value}));}}/></label>

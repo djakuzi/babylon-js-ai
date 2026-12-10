@@ -1,3 +1,4 @@
+import LabIdentity from '../../components/laboratory/LabIdentity';
 import { useEffect, useRef, useState } from 'react';
 import SceneCanvas from '../../components/laboratory/SceneCanvas';
 import { bounds, changeAxis, codeFor, defaults, initialField, matchesTarget, scaledDimensions, type TransformFocus, type VectorField } from '../../generated/labs/transform/parameters';
@@ -55,7 +56,7 @@ export default function TransformLab({focus='combined'}:{focus?:TransformFocus})
   }
 
   return (
-    <section ref={root} className="academy-lab" aria-label="Transform Studio">
+    <section ref={root} className="academy-lab" aria-label="Transform Studio" data-lab-kind="webgl"><LabIdentity kind="webgl" />
       <div className="lab-heading">
         <div><p className="academy-kicker">LAB 01 / TRANSFORM STUDIO</p><h2>Управление объектом</h2></div>
         <div className="lab-actions">
@@ -69,10 +70,10 @@ export default function TransformLab({focus='combined'}:{focus?:TransformFocus})
       <div className="lab-layout">
         <div>
           {active ? <SceneCanvas parameters={parameters} loadScene={loadScene} resetVersion={resetVersion} label="Трёхмерная сцена с управляемым объектом" /> :
-            <div className="lab-viewport lab-preview"><div><strong>3D-лаборатория</strong><p>Запустите сцену для визуального эксперимента. До запуска GPU не используется.</p></div></div>}
+            <div className="lab-viewport lab-preview" data-viewport-state="stopped"><div><strong>3D-лаборатория</strong><p>Запустите сцену для визуального эксперимента. До запуска GPU не используется.</p></div></div>}
           <div className="lab-axis-legend" aria-label="Мировые оси"><span>X — красная</span><span>Y — зелёная</span><span>Z — синяя</span></div>
         </div>
-        <div className="lab-controls">
+        <div className="lab-controls" role="group" aria-label="Параметры эксперимента">
           <div className="lab-tabs" role="group" aria-label="Тип трансформации">
             {fields.map((item) => <button key={item.id} type="button" aria-pressed={field === item.id} onClick={() => setField(item.id)}>{item.label}</button>)}
           </div>
