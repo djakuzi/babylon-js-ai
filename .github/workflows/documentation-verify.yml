@@ -21,7 +21,33 @@ concurrency:
   group: docs-verify-${{ github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 jobs:
+  intent:
+    runs-on: ubuntu-24.04
+    outputs:
+      automatic: ${{ steps.plan.outputs.automatic }}
+      publish: ${{ steps.plan.outputs.publish }}
+      visuals: ${{ steps.plan.outputs.visuals }}
+      version: ${{ steps.plan.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - id: plan
+        run: node apps/documentation/scripts/release-publication.mjs plan
+      - name: Check release curriculum and explicit authorization
+        if: steps.plan.outputs.publish == 'true'
+        run: node apps/documentation/scripts/release-gate.mjs
+      - name: Check current main and immutable version
+        if: steps.plan.outputs.publish == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node apps/documentation/scripts/release-publication.mjs preflight
+
   verify:
+    needs: intent
     runs-on: ubuntu-24.04
     defaults:
       run:
@@ -193,8 +219,8 @@ jobs:
           if-no-files-found: warn
 
   visuals:
-    needs: verify
-    if: (github.event_name == 'workflow_dispatch' && (inputs.visual_audit == true || inputs.publish == true)) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[visual-audit]'))
+    needs: [verify, intent]
+    if: needs.intent.outputs.visuals == 'true'
     strategy:
       fail-fast: false
       matrix:
@@ -230,7 +256,7 @@ jobs:
           if-no-files-found: warn
 
   security:
-    needs: browser
+    needs: [browser, intent]
     if: always() && !cancelled()
     runs-on: ubuntu-24.04
     steps:
@@ -253,7 +279,7 @@ jobs:
       - name: Review concrete advisory identities
         env:
           SECURITY_DIR: ${{ runner.temp }}/academy-security
-          REQUIRE_RELEASE_REVIEW: ${{ github.event_name == 'workflow_dispatch' && inputs.publish == true }}
+          REQUIRE_RELEASE_REVIEW: ${{ needs.intent.outputs.publish == 'true' }}
         run: node apps/documentation/scripts/release-advisory-review.cjs
       - name: Save security evidence
         if: always()
@@ -264,8 +290,8 @@ jobs:
           if-no-files-found: warn
 
   deploy:
-    needs: [verify, browser, routes, laboratories, visuals, security]
-    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.publish == true
+    needs: [intent, verify, browser, routes, laboratories, visuals, security]
+    if: github.ref == 'refs/heads/main' && needs.intent.outputs.publish == 'true'
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -302,6 +328,10 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ${{ runner.temp }}/academy-release
+      - name: Recheck current main and immutable version before deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node apps/documentation/scripts/release-publication.mjs preflight
       - name: Deploy exact verified artifact
         id: deployment
         uses: actions/deploy-pages@v4
@@ -339,3 +369,23 @@ jobs:
           name: documentation-public-smoke
           path: ${{ runner.temp }}/academy-public-qa
           if-no-files-found: warn
+
+  release:
+    needs: [intent, public-check]
+    if: github.ref == 'refs/heads/main' && needs.intent.outputs.automatic == 'true'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check release curriculum
+        run: node apps/documentation/scripts/release-gate.mjs
+      - name: Publish stable release of publicly verified SHA
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node apps/documentation/scripts/release-publication.mjs publish

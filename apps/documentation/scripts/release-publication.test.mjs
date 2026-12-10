@@ -1,0 +1,39 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {planRelease,validateRequest,assertHead,inspectVersion} from './release-publication.mjs';
+const main='refs/heads/main',sha='a'.repeat(40),other='b'.repeat(40);
+const request={schemaVersion:1,version:'v2.0.0',title:'Foundation 2.0',notes:'Fixture'};
+const read=()=>request,forbidden=()=>{throw Error('Request must not be read');};
+const push=message=>({head_commit:{message}});
+test('automatic publication requires exact marker on main push',()=>{
+ assert.deepEqual(planRelease('push',main,push('release\n\n[publish-release]'),read),{automatic:true,publish:true,visuals:true,version:'v2.0.0'});
+ for(const [event,ref,message] of [['push',main,'ordinary commit'],['push',main,'mentions [publish-release] here'],['push',main,'[PUBLISH-RELEASE]'],['push','refs/heads/development','[publish-release]'],['pull_request',main,'[publish-release]']]){
+  assert.equal(planRelease(event,ref,push(message),forbidden).publish,false);
+ }
+ assert.equal(planRelease('push',main,push('test [visual-audit]'),forbidden).visuals,true);
+});
+test('manual publication and visual-only requests retain independent gates',()=>{
+ for(const value of [true,'true'])assert.deepEqual(planRelease('workflow_dispatch',main,{inputs:{publish:value}},forbidden),{automatic:false,publish:true,visuals:true,version:''});
+ assert.equal(planRelease('workflow_dispatch',main,{inputs:{publish:'false',visual_audit:'true'}},forbidden).publish,false);
+ assert.equal(planRelease('workflow_dispatch',main,{inputs:{visual_audit:true}},forbidden).visuals,true);
+ assert.throws(()=>planRelease('workflow_dispatch','refs/heads/development',{inputs:{publish:true}},forbidden),/requires main/);
+});
+test('invalid request fails closed',()=>{
+ for(const version of ['2.0.0','v02.0.0','v2.0.0-rc.1','v2.0.0\n','v2.0.0/extra',null])assert.throws(()=>validateRequest({...request,version}));
+ assert.throws(()=>validateRequest({...request,notes:''}));
+ assert.throws(()=>planRelease('push',main,push('[publish-release]'),()=>null));
+});
+test('current main identity and immutable tag state',()=>{
+ const head={ref:main,object:{type:'commit',sha}};
+ assertHead(head,sha);assert.throws(()=>assertHead(head,other));assert.throws(()=>assertHead({...head,ref:'refs/heads/development'},sha));
+ const tag={ref:'refs/tags/v2.0.0',object:{type:'commit',sha}};
+ const release={tag_name:'v2.0.0',draft:false,prerelease:false,html_url:'https://example.test/release'};
+ assert.deepEqual(inspectVersion([],[],'v2.0.0',sha),{tagged:false,released:false,url:null});
+ assert.equal(inspectVersion([tag],[],'v2.0.0',sha).tagged,true);
+ assert.equal(inspectVersion([tag],[release],'v2.0.0',sha).released,true);
+ assert.throws(()=>inspectVersion([tag],[],'v2.0.0',other),/refusing/);
+ assert.throws(()=>inspectVersion([{...tag,object:{type:'tag',sha}}],[],'v2.0.0',sha));
+ assert.throws(()=>inspectVersion([],[release],'v2.0.0',sha));
+ assert.throws(()=>inspectVersion([tag],[{...release,draft:true}],'v2.0.0',sha));
+ assert.throws(()=>inspectVersion([tag],[{...release,prerelease:true}],'v2.0.0',sha));
+});
