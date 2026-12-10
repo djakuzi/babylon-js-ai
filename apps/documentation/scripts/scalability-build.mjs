@@ -8,7 +8,7 @@ import {createHash} from 'node:crypto';
 import {performance} from 'node:perf_hooks';
 import {createScalabilityFixture} from './scalability-fixture.mjs';
 import {loadRouteManifest, availableSearchIds} from './route-manifest.mjs';
-import {inspectBuildRoutes} from './check-build-routes.mjs';
+import {inspectBuildRoutes,assertNoProjectAssets} from './check-build-routes.mjs';
 import {loadCurriculum} from '../../../curriculum/load.mjs';
 import {createCatalog} from '../../../curriculum/core.mjs';
 import {publicationErrors, releasePolicy} from './release-gate.mjs';
@@ -58,6 +58,7 @@ function buildAndMeasure(expectedLessons,expectedLevels) {
   assert.equal(catalog.readyIds.size,expectedLessons);
   assert.equal(manifest.levels.filter(l=>l.status==='available').length,expectedLevels);
   const routes=loadRouteManifest();
+  assertNoProjectAssets(build);
   const checked=inspectBuildRoutes(build,routes);
   assert.deepEqual(checked,{missing:[],unexpected:[],count:routes.length});
   const indexPath=join(build,'search-index.json');

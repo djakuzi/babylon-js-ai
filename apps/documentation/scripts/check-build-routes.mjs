@@ -2,7 +2,6 @@ import {readdirSync,existsSync} from 'node:fs';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {join,relative,sep} from 'node:path';
 import {loadRouteManifest} from './route-manifest.mjs';
-import {checkLearningNavigation} from './check-learning-navigation.mjs';
 
 export function inspectBuildRoutes(root,routes){
  const expected=new Set(routes.map(r=>r.url));
@@ -32,6 +31,7 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
  if(result.missing.length||result.unexpected.length){console.error(JSON.stringify(result,null,2));process.exitCode=1;}
  else {
   console.log('Build route manifest: '+result.count+' routes verified.');
+  const {checkLearningNavigation}=await import('./check-learning-navigation.mjs');
   console.log('Learning navigation: '+checkLearningNavigation()+' rendered lesson sidebars and previous/next links verified.');
  }
 }
