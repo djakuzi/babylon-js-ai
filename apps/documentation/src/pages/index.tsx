@@ -1,12 +1,17 @@
 import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
-import { lessons, modules, availableLessons, readyLessons } from '../curriculum/catalog';
+import { lessons, modules, availableLessons, readyLessons, lessonUrl } from '../curriculum/catalog';
+import { useProgress } from '../curriculum/useProgress';
+import { learningResume } from '../curriculum/learningResume';
+import OutpostPreview from '../components/education/OutpostPreview';
 import LearningVersion from '../components/education/LearningVersion';
 
 export default function Home() {
+  const {progress,loaded,storageAvailable}=useProgress();
+  const resume=learningResume(readyLessons,progress);
   return (
     <Layout title="Академия 3D-графики" description="Изучайте компьютерную графику через Babylon.js">
-      <main className="academy-shell">
+      <main className="academy-shell academy-home">
         <section className="academy-hero">
           <div>
             <p className="academy-kicker">3D ENGINEERING / LEARNING LAB</p>
@@ -17,8 +22,7 @@ export default function Home() {
               <Link className="button button--primary button--lg" to="/beginner/">Программа Beginner</Link>
               <Link className="button button--outline button--secondary button--lg" to="/roadmap/">Все уровни</Link>
             </div>
-            <p><Link to="/labs/transform/">Попробовать Transform Studio →</Link></p>
-            <p className="academy-note">{availableLessons.length} из {lessons.length} уроков доступны для чтения. {readyLessons.length===lessons.length?'Первый уровень готов.':'Материалы проходят проверку перед релизом.'}</p>
+            <p className="academy-note">Для веб-разработчиков со знанием JavaScript и TypeScript. Опыт 3D не требуется.</p>
           </div>
           <figure className="academy-hero-art">
             <svg viewBox="0 0 400 320" role="img" aria-labelledby="hero-title">
@@ -35,6 +39,34 @@ export default function Home() {
             <figcaption>Схема, не рендер Babylon.js. В уроках уже доступны интерактивные эксперименты на Babylon.js.</figcaption>
           </figure>
         </section>
+        <section className="academy-home-overview" aria-label="Учебная программа">
+          <div className="academy-home-facts">
+            <div><strong>{modules.length}</strong><span>модулей Beginner</span></div>
+            <div><strong>{availableLessons.length}/{lessons.length}</strong><span>доступных уроков</span></div>
+            <div><strong>{readyLessons.length}</strong><span>проверенных уроков</span></div>
+          </div>
+          <div className="academy-home-resume" data-loaded={loaded}>
+            <p className="academy-kicker">ВАШЕ ОБУЧЕНИЕ</p>
+            <h2>{!loaded?'Начните с основ':resume.next?resume.started?'Продолжите обучение':'Начните с первого урока':resume.total?'Самостоятельные задачи отмечены':'Материалы на проверке'}</h2>
+            <p>{!loaded?'Локальный прогресс загружается в браузере.':resume.next?resume.next.title:resume.total?'Повторите темы или проверьте итоговый проект по рубрике.':'Проверенные задания появятся после приёмки.'}</p>
+            <p className="academy-note" aria-live="polite">{loaded?resume.applied:'—'}/{resume.total} самостоятельных задач отмечено</p>
+            <progress className="academy-progress" max={Math.max(1,resume.total)} value={resume.applied} aria-label="Практический прогресс Beginner"/>
+            <Link className="button button--primary" to={loaded&&resume.next?lessonUrl(resume.next.id):'/beginner/'}>{loaded&&resume.next?(resume.started?'Продолжить обучение':'Начать обучение'):'Открыть программу'}</Link>
+            {!storageAvailable&&<p role="status">Локальное хранилище недоступно; прогресс может не сохраниться после перезагрузки.</p>}
+          </div>
+        </section>
+        <section className="academy-home-labs" aria-labelledby="home-labs">
+          <p className="academy-kicker">LEARN BY EXPERIMENT</p>
+          <h2 id="home-labs">Проверьте принцип на практике</h2>
+          <div className="academy-home-lab-grid">
+            {[
+              ['01','Учебная 2D-модель','Растеризация','Сравните непрерывную форму с дискретной сеткой пикселей.','beginner-introduction-graphics'],
+              ['02','3D / WebGL','Scene Builder','Включайте Mesh и Light, исследуйте первую сцену.','beginner-getting-started-first-scene'],
+              ['03','3D / WebGL','Transform Studio','Изменяйте позицию, поворот и масштаб объекта.',''],
+            ].map(([n,kind,title,description,id])=><article key={n}><p className="academy-kicker">{n} / {kind}</p><h3>{title}</h3><p>{description}</p><Link to={id?lessonUrl(id):'/labs/transform/'}>{title==='Transform Studio'?'Попробовать Transform Studio →':'Открыть эксперимент →'}</Link></article>)}
+          </div>
+          <p className="academy-note">Главная страница не запускает WebGL. 3D-сцены включаются по вашему запросу в соответствующей лаборатории.</p>
+        </section>
         <section className="academy-home-method">
           <p className="academy-kicker">LEARNING METHOD</p>
           <h2>От понимания к самостоятельной реализации</h2>
@@ -46,7 +78,7 @@ export default function Home() {
               ['04', 'Диагностировать', 'Найти причину ошибки и объяснить решение.'],
             ].map(([number,title,description]) => <article key={number}><span className="academy-kicker">{number}</span><h3>{title}</h3><p>{description}</p></article>)}
           </div>
-          <section className="academy-capstone"><p className="academy-kicker">CAPSTONE / LUNAR OUTPOST</p><h2>Постройте собственную лунную станцию</h2><p>Beginner: {modules.length} модулей, от первой сцены до самостоятельного TypeScript-приложения. Итоговый проект объединяет геометрию, камеру, свет, материалы и управление ресурсами.</p><Link className="button button--primary" to="/learn/beginner/beginner-final-project-brief/">Посмотреть итоговый проект</Link></section>
+          <section className="academy-capstone academy-home-capstone"><div><p className="academy-kicker">CAPSTONE / LUNAR OUTPOST</p><h2>Постройте собственную лунную станцию</h2><p>Самостоятельное TypeScript-приложение: геометрия, камера, освещение, материалы и жизненный цикл сцены.</p><ul><li>Интерактивный просмотр, день и ночь, шлюз и wireframe.</li><li>Исходный код, production-сборка и доказательства результата.</li><li>Самооценка по критериям проекта, не автоматический сертификат.</li></ul><div className="academy-actions"><Link className="button button--primary" to={lessonUrl('beginner-final-project-brief')}>Посмотреть итоговый проект</Link><Link className="button button--secondary button--outline" to={lessonUrl('beginner-final-project-review')}>Критерии приёмки</Link></div></div><OutpostPreview/></section>
         </section>
       </main>
     </Layout>
