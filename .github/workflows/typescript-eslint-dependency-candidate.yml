@@ -1,0 +1,105 @@
+name: Dependency / TypeScript ESLint candidate
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/typescript-eslint-dependency-candidate.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  candidate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Resolve isolated upstream upgrade
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$(mktemp -d "$RUNNER_TEMP/eslint-candidate.XXXXXX")"
+          evidence="$RUNNER_TEMP/eslint-candidate-evidence"
+          mkdir -p "$evidence"
+          git clone --quiet --local --no-hardlinks --no-checkout "$GITHUB_WORKSPACE" "$root"
+          git -C "$root" checkout --quiet --detach "$GITHUB_SHA"
+          git -C "$root" remote remove origin
+          test "$(git -C "$root" rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git -C "$root" status --porcelain --untracked-files=all)"
+          echo "CANDIDATE_DIR=$root" >> "$GITHUB_ENV"
+          echo "EVIDENCE_DIR=$evidence" >> "$GITHUB_ENV"
+          cd "$root/apps/documentation"
+          node -e 'if(require("./release/manifest.json").publicationApproved!==false)throw Error("Expected blocked publication")'
+          cp package.json "$evidence/original-package.json"
+          sha256sum package.json package-lock.json > "$evidence/original-sha256.txt"
+          npm view typescript-eslint@8.73.0 version dependencies peerDependencies engines --json > "$evidence/typescript-eslint-registry.json"
+          npm view @typescript-eslint/typescript-estree@8.73.0 version dependencies peerDependencies engines --json > "$evidence/typescript-estree-registry.json"
+          npm install --package-lock-only --save-dev --save-exact --ignore-scripts --no-audit typescript-eslint@8.73.0
+          node - "$evidence" <<'NODE'
+          const fs=require('node:fs'),assert=require('node:assert/strict');
+          const dir=process.argv[2],before=JSON.parse(fs.readFileSync(dir+'/original-package.json')),after=require('./package.json'),lock=require('./package-lock.json');
+          assert.equal(before.devDependencies['typescript-eslint'],'8.46.3');
+          assert.deepEqual(after,{...before,devDependencies:{...before.devDependencies,'typescript-eslint':'8.73.0'}});
+          require('./scripts/security-audit.cjs').lockedManifest(lock,after);
+          const entries=Object.entries(lock.packages).filter(([p])=>/(?:^|\/)node_modules\/minimatch$/.test(p));
+          assert.ok(entries.length);
+          for(const [p,v] of entries){
+            assert.match(v.version,/^\d+\.\d+\.\d+$/,p);
+            const [major,minor,patch]=v.version.split('.').map(Number);
+            assert.ok(major<7||major>11||(major===11&&(minor>0||patch>=8)),p+' '+v.version);
+          }
+          const estree=lock.packages['node_modules/@typescript-eslint/typescript-estree'];
+          assert.equal(estree.version,'8.73.0');
+          assert.match(estree.dependencies.minimatch,/^\^11\./);
+          fs.writeFileSync(dir+'/identity.json',JSON.stringify({sha:process.env.GITHUB_SHA,node:process.version,entries,estreeRange:estree.dependencies.minimatch},null,2));
+          NODE
+          cp package.json package-lock.json "$evidence/"
+          sha256sum package.json package-lock.json > "$evidence/candidate-sha256.txt"
+      - name: Audit locked candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$CANDIDATE_DIR/apps/documentation"
+          for scope in all production; do
+            args=()
+            if [ "$scope" = production ]; then args+=(--omit=dev); fi
+            code=0
+            npm audit --package-lock-only --ignore-scripts --json --audit-level=high "${args[@]}" > "$EVIDENCE_DIR/audit-$scope.json" || code=$?
+            node - "$scope" "$code" <<'NODE'
+          const fs=require('node:fs'),assert=require('node:assert/strict');
+          const [scope,code]=process.argv.slice(2);
+          const payload=JSON.parse(fs.readFileSync(process.env.EVIDENCE_DIR+'/audit-'+scope+'.json'));
+          assert.ok(require('./scripts/security-audit.cjs').interpret(payload,Number(code)).passed);
+          const roots=require('./scripts/release-advisory-review.cjs').rootFindings(payload);
+          assert.ok(!roots.some(r=>r.package==='minimatch'||r.dependency==='minimatch'),'minimatch advisory remains');
+          console.log(scope,JSON.stringify(roots));
+          NODE
+          done
+      - name: Install and verify candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$CANDIDATE_DIR/apps/documentation"
+          npm ci
+          npm explain minimatch --json > "$EVIDENCE_DIR/npm-explain.json"
+          export RELEASE_GRAPH_DIR="$EVIDENCE_DIR"
+          npm run verify 2>&1 | tee "$EVIDENCE_DIR/verify.log"
+          node -e 'require("node:fs").writeFileSync("build/release-info.json",JSON.stringify({sha:process.env.GITHUB_SHA}))'
+          node scripts/release-artifact-evidence.cjs capture build "$EVIDENCE_DIR"
+          sha256sum -c "$EVIDENCE_DIR/candidate-sha256.txt"
+      - name: Confirm canonical checkout unchanged
+        if: always()
+        run: |
+          test -z "$(git status --porcelain --untracked-files=all)"
+          node -e 'if(require("./apps/documentation/release/manifest.json").publicationApproved!==false)throw Error("Expected blocked publication")'
+      - name: Save candidate evidence, never a Pages artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: typescript-eslint-dependency-candidate
+          path: ${{ runner.temp }}/eslint-candidate-evidence
+          if-no-files-found: error
