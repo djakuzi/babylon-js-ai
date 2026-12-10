@@ -57,6 +57,8 @@ async function auditUiNavigation(browser,address,output){
    const ready=require('../../../curriculum/beginner/registry.json').modules.flatMap(m=>m.lessons).filter(l=>l.status==='ready');
    assert.ok((await resume.locator('a').getAttribute('href')).endsWith('/'+ready[0].id+'/'));
    assert.equal(await page.locator('.academy-home-lab-grid article').count(),3);
+   assert.equal(await page.locator('.navbar').getByText('Документация проекта',{exact:true}).count(),0);
+   assert.equal(await page.locator('.navbar a[href*="/docs/"]').count(),0);
    await capture('home');
    await page.evaluate(id=>localStorage.setItem('babylon-academy:progress:v1',JSON.stringify({[id]:'applied'})),ready[0].id);
    await go('');
@@ -146,54 +148,6 @@ async function auditUiNavigation(browser,address,output){
    assert.equal(await unfinished.isChecked(),false);row.catalogDisclosure.unfinishedFilter=true;
    await page.setViewportSize({width:320,height:844});await capture('catalog-320',filter);
    await page.setViewportSize({width:mode.width,height:mode.height});
-   await page.route('**/project-search.json',failIndex);
-   await go('docs/search/');
-   const search=page.getByRole('searchbox',{name:'Поиск по проектной документации'});
-   await page.getByRole('alert').filter({hasText:'Не удалось загрузить индекс.'}).waitFor();
-   assert.equal(await search.isDisabled(),true);await capture('search-failed');
-   await page.unroute('**/project-search.json',failIndex);
-   const retry=page.getByRole('button',{name:'Повторить',exact:true});
-   // Hold a second failing response so loading and focus can be observed
-   // independently of network timing. The retry button must stay mounted.
-   let releaseRetry;
-   const pendingRetry=new Promise(resolve=>{releaseRetry=resolve;});
-   let retryRequests=0;
-   const failRetry=async route=>{retryRequests++;await pendingRetry;await failIndex(route);};
-   await page.route('**/project-search.json',failRetry);
-   try{
-    await retry.focus();await retry.press('Enter');
-    await page.waitForFunction(()=>document.activeElement?.getAttribute('aria-disabled')==='true'&&document.activeElement?.textContent==='Повторить');
-    await page.getByRole('status').filter({hasText:'Загрузка индекса…'}).waitFor();
-    assert.equal(await search.isDisabled(),true);
-    await retry.press('Enter');
-    assert.equal(await retry.evaluate(el=>el===document.activeElement),true);
-   }finally{releaseRetry();}
-   await page.getByRole('alert').filter({hasText:'Не удалось загрузить индекс.'}).waitFor();
-   assert.equal(await retry.getAttribute('aria-disabled'),'false');
-   assert.equal(await retry.evaluate(el=>el===document.activeElement),true);
-   assert.equal(retryRequests,1,'Retry while loading must not start another request');
-   await page.unroute('**/project-search.json',failRetry);
-   await retry.press('Enter');
-   const results=page.getByRole('region',{name:'Результаты поиска'});
-   await results.waitFor();assert.equal(await search.isEnabled(),true);
-   await page.waitForFunction(()=>document.activeElement?.id==='project-query');
-   assert.equal(await retry.count(),0);
-   row.searchRetryFocus={loading:true,repeatedFailure:true,recovery:true,requests:retryRequests};
-   await capture('search-recovered');
-   await search.fill('LocalStorage');await results.locator('a[href*="/docs/"]').first().waitFor();
-   assert.equal(await results.locator('a[href*="/learn/"]').count(),0);assert.ok(await results.locator('mark').count()>0);
-   await capture('search-english');
-   await search.fill('генерируемых исходников');
-   await results.locator('a[href*="/docs/apps/documentation/rules/generated-sources/"]').first().waitFor();
-   await capture('search-russian');
-   await search.fill('xyzzy-unfindable-789');await page.getByText('Ничего не найдено.',{exact:true}).waitFor();
-   assert.equal(await results.locator('li').count(),0);await capture('search-empty');
-   await search.fill('Черновик итоговой рубрики');
-   const section=results.locator('a[href*="/docs/apps/documentation/progress/#"]').first();
-   await section.waitFor();row.sectionLink=await section.getAttribute('href');
-   await keyLink(section);await page.waitForURL('**/docs/apps/documentation/progress/#*');
-   await page.waitForFunction(()=>Boolean(document.getElementById(decodeURIComponent(location.hash.slice(1)))));
-   await capture('search-section');
    assert.deepEqual(errors,[]);row.success=true;
   }catch(error){
    row.failed=true;row.error=error.stack||String(error);console.error(mode.name+' navigation audit:',row.error);
@@ -203,6 +157,6 @@ async function auditUiNavigation(browser,address,output){
    await fs.writeFile(path.join(output,'ui-navigation.json'),JSON.stringify(report,null,2));
   }
  }
- assert.equal(report.rows.filter(r=>r.success&&r.states.length===14).length,4,'Four UI navigation scenarios with all 14 states required');
+ assert.equal(report.rows.filter(r=>r.success&&r.states.length===8).length,4,'Four UI navigation scenarios with all 8 states required');
 }
 module.exports={auditUiNavigation};

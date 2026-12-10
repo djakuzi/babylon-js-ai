@@ -15,16 +15,14 @@
     "test": "node --experimental-strip-types --test scripts/*.test.mjs",
     "validate:curriculum": "node scripts/validate-curriculum.mjs",
     "verify": "npm run validate:curriculum && npm run test && npm run lint && npm run typecheck && npm run build",
-    "predev": "npm run generate:project-search && npm run generate:project-sources && npm run generate:labs && npm run generate:references && npm run generate:curriculum && node scripts/search-index.mjs",
-    "prebuild": "npm run generate:project-sources && npm run generate:labs && npm run generate:references && npm run generate:curriculum && node scripts/search-index.mjs",
+    "predev": "node scripts/clean-project-public-assets.mjs && npm run generate:labs && npm run generate:references && npm run generate:curriculum && node scripts/search-index.mjs",
+    "prebuild": "node scripts/clean-project-public-assets.mjs && npm run generate:labs && npm run generate:references && npm run generate:curriculum && node scripts/search-index.mjs",
     "generate:curriculum": "node scripts/generate-curriculum.mjs",
-    "pretypecheck": "npm run generate:project-sources && npm run generate:labs && npm run generate:references && npm run generate:curriculum",
-    "postbuild": "node scripts/check-build-routes.mjs && node scripts/project-search-index.mjs --build",
+    "pretypecheck": "npm run generate:labs && npm run generate:references && npm run generate:curriculum",
+    "postbuild": "node scripts/check-build-routes.mjs",
     "generate:references": "node scripts/generate-references.mjs",
     "pretest": "npm run generate:labs && npm run generate:references",
-    "generate:labs": "node scripts/generate-lab-models.mjs",
-    "generate:project-sources": "node scripts/generate-project-sources.mjs",
-    "generate:project-search": "node scripts/project-search-index.mjs --dev"
+    "generate:labs": "node scripts/generate-lab-models.mjs"
   },
   "dependencies": {
     "@babylonjs/core": "9.39.0",

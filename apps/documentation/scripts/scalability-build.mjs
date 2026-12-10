@@ -82,7 +82,7 @@ function buildAndMeasure(expectedLessons,expectedLevels) {
     fileCount:files.length,buildBytes:files.reduce((sum,p)=>sum+statSync(p).size,0),
     javascript:{files:scripts.length,bytes:scripts.reduce((sum,p)=>sum+statSync(p).size,0),
       gzipBytes:scripts.reduce((sum,p)=>sum+gzipSync(readFileSync(p)).length,0)},
-    learnerSearch:measureFile(indexPath),projectSearch:measureFile(join(build,'project-search.json')),
+    learnerSearch:measureFile(indexPath),
     catalogSnapshot:measureFile(join(app,'src/curriculum/generated/academy.json'))};
 }
 let fixture;

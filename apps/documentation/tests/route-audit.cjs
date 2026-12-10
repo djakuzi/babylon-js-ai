@@ -10,16 +10,13 @@ async function auditRoutes(browser,address,output){
  const {loadRouteManifest}=await import('../scripts/route-manifest.mjs');
  const routes=loadRouteManifest();
  const report=[];
- const projectIndex=JSON.parse(await fs.readFile(path.join(process.env.PREVIEW_DIR||path.join(__dirname,'../build'),'project-search.json'),'utf8'));
- assert.equal(projectIndex.version,1);assert.equal(projectIndex.mode,'build');
- assert.deepEqual([...new Set(projectIndex.entries.map(e=>e.url))].sort(),routes.filter(r=>r.scope==='project').map(r=>r.url).sort());
  const screenshots=new Set([
   'beginner-introduction-graphics','beginner-getting-started-first-scene',
   'beginner-engine-scene-render-loop','beginner-mathematics-vector-add',
   'beginner-geometry-meshbuilder','beginner-transformations-pivot',
   'beginner-cameras-perspective','beginner-lighting-light-combination',
   'beginner-materials-alpha','beginner-debugging-invisible-scene',
-  'beginner-practice-reproduce','beginner-final-project-brief','project-doc:index.md','project-doc:project/architecture/index.md'
+  'beginner-practice-reproduce','beginner-final-project-brief'
  ]);
  await fs.mkdir(output,{recursive:true});
  for(const mode of [{name:'desktop-dark',theme:'dark',width:1440,height:1000},{name:'mobile-light',theme:'light',width:390,height:844}]){
@@ -41,6 +38,7 @@ async function auditRoutes(browser,address,output){
      row.theme=await page.locator('html').getAttribute('data-theme');
      row.overflow=await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth+1);
      if(row.overflow)row.overflowElements=await page.evaluate(()=>Array.from(document.querySelectorAll('main *')).filter(el=>{const r=el.getBoundingClientRect();return r.width>0&&r.right>window.innerWidth+1;}).slice(0,12).map(el=>({tag:el.tagName,className:typeof el.className==='string'?el.className:'',right:Math.round(el.getBoundingClientRect().right)})));
+     assert.equal(await page.locator('.navbar a[href*="/docs/"]').count(),0,'Project docs in learner navigation');
      row.canvasCount=await page.locator('.lab-canvas').count();
      if(route.id==='home'||route.id==='versions'||route.id==='beginner-introduction-graphics'||route.id==='transform-lab'){
       const tokenState=await page.evaluate(()=>{
@@ -60,30 +58,9 @@ async function auditRoutes(browser,address,output){
      if(route.source){
       const edit=page.locator('a.theme-edit-this-page');
       row.editHref=await edit.getAttribute('href',{timeout:10000});
-      row.editValid=row.editHref==='https://github.com/djakuzi/babylon-js-ai/edit/main/'+(route.scope==='project'?'docs/':'curriculum/')+route.source;
+      row.editValid=row.editHref==='https://github.com/djakuzi/babylon-js-ai/edit/main/'+'curriculum/'+route.source;
      }
      if(route.id.startsWith('beginner-')&&route.source?.endsWith('.mdx'))row.lessonNavigation=await auditLessonLinks(page,route.id,address);
-     if(route.scope==='project'){
-      const panel=page.getByRole('region',{name:'Исходный документ'});
-      await panel.waitFor({state:'visible',timeout:10000});
-      const raw=panel.getByRole('link',{name:'Скачать Markdown'});
-      const href=await raw.getAttribute('href');
-      assert.ok(href?.endsWith('/project-sources/'+route.source));
-      const response=await page.request.get(new URL(href,address).href);
-      assert.equal(response.status(),200);
-      const expected=await fs.readFile(path.join(__dirname,'../../../docs',route.source));
-      assert.deepEqual(await response.body(),expected);
-      row.sourceValid=true;
-      if(route.id==='project-doc:project/architecture/index.md'){
-       assert.ok(await page.locator('.pagination-nav a').count()>0,'Project documentation retains native pagination');
-       row.nativePaginator=true;
-      }
-      const anchors=projectIndex.entries.filter(e=>e.url===route.url&&e.anchor).map(e=>e.anchor);
-      const actual=await page.locator('.theme-doc-markdown :is(h2,h3,h4,h5,h6)[id]').evaluateAll(nodes=>nodes.map(node=>node.id));
-      assert.deepEqual([...new Set(anchors)].sort(),[...new Set(actual)].sort());
-      assert.equal(new Set(anchors).size,anchors.length,'Duplicate indexed heading');
-      row.searchAnchors=anchors.length;
-     }
      row.errors=[...errors];
      if(screenshots.has(route.id)||row.overflow||row.errors.length||row.http!==200){
       if(screenshots.has(route.id)){const experiment=page.locator('.academy-lab,.academy-experiment').first();if(await experiment.count())await experiment.scrollIntoViewIfNeeded();}

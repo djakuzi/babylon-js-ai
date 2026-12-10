@@ -1,6 +1,6 @@
 import {loadRouteManifest,availableSearchIds} from './route-manifest.mjs';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {listProjectDocs} from './project-doc-routes.mjs';
 const base=new URL(process.env.PUBLIC_URL||'https://djakuzi.github.io/babylon-js-ai/');
 const sha=process.env.EXPECTED_SHA;
 assert.match(sha??'',/^[a-f0-9]{40}$/);
@@ -31,14 +31,13 @@ for(let start=0;start<routes.length;start+=6){
   assert.match(html,/babylon-js-ai\//,route+' missing project base path');
  }));
 }
-for(const route of manifest.filter(r=>r.scope==='project')){
- const raw=await get('project-sources/'+route.source);
- assert.deepEqual(Buffer.from(await raw.arrayBuffer()),readFileSync(new URL('../../../docs/'+route.source,import.meta.url)),'Source snapshot mismatch: '+route.source);
+// Old public project routes and downloadable sources must no longer exist.
+const retired=['docs/search/','project-search.json',...listProjectDocs().flatMap(r=>[r.url,'project-sources/'+r.source])];
+for(let start=0;start<retired.length;start+=6){
+ await Promise.all(retired.slice(start,start+6).map(async route=>{
+  const url=new URL(route,base);url.searchParams.set('sha',sha);
+  const response=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(20000)});
+  assert.equal(response.status,404,'Retired project resource still public: '+route);
+ }));
 }
-const projectIndex=await (await get('project-search.json')).json();
-assert.equal(projectIndex.version,1);
-assert.equal(projectIndex.mode,'build');
-const projectRoutes=manifest.filter(r=>r.scope==='project').map(r=>r.url).sort();
-assert.deepEqual([...new Set(projectIndex.entries.map(e=>e.url))].sort(),projectRoutes);
-assert.ok(projectIndex.entries.every(e=>typeof e.title==='string'&&typeof e.text==='string'&&typeof e.heading==='string'&&typeof e.anchor==='string'));
 console.log('Public release verified: '+sha+', '+routes.length+' routes, search index.');

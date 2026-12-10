@@ -22,17 +22,6 @@ const config: Config = {
   plugins: [
     './plugins/curriculum-routes.cjs',
     ...(process.env.RELEASE_GRAPH_DIR ? ['./scripts/selector-dependency-triage.cjs'] : []),
-    ['@docusaurus/plugin-content-docs', {
-      id: 'project',
-      path: '../../docs',
-      routeBasePath: 'docs',
-      include: ['**/*.md'],
-      exclude: ['**/AGENTS.md'],
-      sidebarPath: './sidebars.project.cjs',
-      sidebarCollapsible: true,
-      sidebarCollapsed: true,
-      editUrl: ({docPath}: {docPath: string}) => `https://github.com/djakuzi/babylon-js-ai/edit/main/docs/${docPath}`,
-    }],
   ],
   presets: [
     [
@@ -61,10 +50,6 @@ const config: Config = {
         { to: '/beginner/', label: 'Beginner', position: 'left' },
         { to: '/learn/', label: 'Уроки', position: 'left' },
         { to: '/roadmap/', label: 'Дорожная карта', position: 'left' },
-        { type: 'dropdown', label: 'Документация проекта', position: 'left', items: [
-          { to: '/docs/', label: 'Обзор проекта' },
-          { to: '/docs/search/', label: 'Поиск по документации' },
-        ] },
         { to: '/versions/', label: 'Babylon.js ' + versions.babylon, position: 'right', className: 'academy-navbar-version' },
         { href: 'https://github.com/djakuzi/babylon-js-ai', label: 'GitHub', position: 'right' },
       ],

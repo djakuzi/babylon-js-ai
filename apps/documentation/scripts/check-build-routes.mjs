@@ -21,7 +21,13 @@ export function inspectBuildRoutes(root,routes){
  visit(root);
  return {missing:[...expected].filter(r=>!found.has(r)),unexpected:[...found].filter(r=>!expected.has(r)),count:found.size};
 }
+export function assertNoProjectAssets(root){
+ for(const name of ['docs','project-sources','project-search.json']){
+  if(existsSync(join(root,name)))throw Error('Project documentation in learner build: '+name);
+ }
+}
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
+ assertNoProjectAssets(fileURLToPath(new URL('../build/',import.meta.url)));
  const result=inspectBuildRoutes(fileURLToPath(new URL('../build/',import.meta.url)),loadRouteManifest());
  if(result.missing.length||result.unexpected.length){console.error(JSON.stringify(result,null,2));process.exitCode=1;}
  else {

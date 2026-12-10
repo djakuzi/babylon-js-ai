@@ -106,12 +106,22 @@ async function auditPublicSmoke(browser,address,output,expectedSha) {
       await goto('learn/beginner/'+last.id+'/');
       await verify(modules.length-1);
     });
-    await check('project-search',async()=>{
-      await goto('docs/search/');
-      await page.getByRole('searchbox',{name:'Поиск по проектной документации'}).fill('генерируемых исходников');
-      const result=page.getByRole('region',{name:'Результаты поиска'});
-      await result.locator('a[href*="/docs/apps/documentation/rules/generated-sources/"]').first().waitFor();
-      assert.equal(await result.locator('a[href*="/learn/"]').count(),0);
+    await check('project-docs-excluded',async()=>{
+      await goto('');
+      assert.equal(await page.locator('.navbar').getByText('Документация проекта',{exact:true}).count(),0);
+      assert.equal(await page.locator('.navbar a[href*="/docs/"]').count(),0);
+      await page.setViewportSize({width:390,height:844});
+      await page.locator('.navbar__toggle').click();
+      const drawer=page.locator('.navbar-sidebar--show .navbar-sidebar');
+      await drawer.waitFor({state:'visible'});
+      assert.equal(await drawer.getByText('Документация проекта',{exact:true}).count(),0);
+      assert.equal(await drawer.locator('a[href*="/docs/"]').count(),0);
+      await page.locator('.navbar-sidebar__close').click();
+      await page.setViewportSize({width:1440,height:1000});
+      for(const route of ['docs/','docs/search/','project-search.json','project-sources/index.md']){
+        const response=await context.request.get(new URL(route,base).href);
+        assert.equal(response.status(),404,'Project resource still public: '+route);
+      }
     });
     await check('first-scene-webgl',async()=>{
       await goto('learn/beginner/beginner-getting-started-first-scene/');
