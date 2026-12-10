@@ -35,6 +35,16 @@ export function inspectVersion(refs,releases,version,sha){
  if(release)assert.ok(tag&&release.draft===false&&release.prerelease===false,'Existing release is not an immutable stable release of this SHA');
  return {tagged:!!tag,released:!!release,url:release?.html_url??null};
 }
+// Retry visibility only, never creation or a conflicting immutable state.
+export async function awaitVersionState(read,accept,{attempts=8,pause=()=>new Promise(resolve=>setTimeout(resolve,2000))}={}){
+ assert.ok(Number.isSafeInteger(attempts)&&attempts>0&&attempts<=30,'Invalid visibility retry bound');
+ for(let i=0;i<attempts;i++){
+  const state=read();
+  if(accept(state))return state;
+  if(i+1<attempts)await pause();
+ }
+ throw Error('Expected immutable release state not visible within retry bound');
+}
 function mainContext(){
  const {GITHUB_EVENT_NAME:eventName,GITHUB_REF:ref,GITHUB_EVENT_PATH:eventPath,GITHUB_SHA:sha,GITHUB_REPOSITORY:repo}=process.env;
  const event=JSON.parse(readFileSync(eventPath,'utf8'));
@@ -78,13 +88,11 @@ async function main(){
  if(state.released){console.log('Stable release already exists: '+state.url);return;}
  currentHead(repo,sha);
  if(!state.tagged)api('repos/'+repo+'/git/refs','--method','POST','-f','ref=refs/tags/'+request.version,'-f','sha='+sha);
- state=versionState(repo,request.version,sha);
- assert.ok(state.tagged,'Exact release tag missing');
+ state=await awaitVersionState(()=>versionState(repo,request.version,sha),s=>s.tagged);
  currentHead(repo,sha);
  await publicHead(sha);
  if(!state.released)execFileSync('gh',['release','create',request.version,'--repo',repo,'--verify-tag','--title',request.title,'--notes',request.notes+'\n\nVerified commit: '+sha+'\nCI: https://github.com/'+repo+'/actions/runs/'+process.env.GITHUB_RUN_ID+'\nSite: https://djakuzi.github.io/babylon-js-ai/','--latest'],{stdio:'inherit'});
- state=versionState(repo,request.version,sha);
- assert.ok(state.released,'Stable release was not published');
+ state=await awaitVersionState(()=>versionState(repo,request.version,sha),s=>s.released);
  console.log('Stable release: '+state.url);
 }
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url)await main();

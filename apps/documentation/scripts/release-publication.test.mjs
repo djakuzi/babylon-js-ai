@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {planRelease,validateRequest,assertHead,inspectVersion} from './release-publication.mjs';
+import {planRelease,validateRequest,assertHead,inspectVersion,awaitVersionState} from './release-publication.mjs';
 const main='refs/heads/main',sha='a'.repeat(40),other='b'.repeat(40);
 const request={schemaVersion:1,version:'v2.0.0',title:'Foundation 2.0',notes:'Fixture'};
 const read=()=>request,forbidden=()=>{throw Error('Request must not be read');};
@@ -36,4 +36,19 @@ test('current main identity and immutable tag state',()=>{
  assert.throws(()=>inspectVersion([],[release],'v2.0.0',sha));
  assert.throws(()=>inspectVersion([tag],[{...release,draft:true}],'v2.0.0',sha));
  assert.throws(()=>inspectVersion([tag],[{...release,prerelease:true}],'v2.0.0',sha));
+});
+
+test('release visibility retry accepts a delayed immutable state without repeating writes',async()=>{
+ const absent={tagged:true,released:false,url:null},present={tagged:true,released:true,url:'https://example.test/release'};
+ let reads=0,pauses=0;
+ const actual=await awaitVersionState(()=>++reads===3?present:absent,s=>s.released,{attempts:4,pause:async()=>{pauses++;}});
+ assert.deepEqual(actual,present);assert.equal(reads,3);assert.equal(pauses,2);
+});
+test('release visibility retry is bounded and fails immediately on a conflict',async()=>{
+ let reads=0,pauses=0;
+ await assert.rejects(awaitVersionState(()=>{reads++;return {tagged:false,released:false};},s=>s.tagged,{attempts:3,pause:async()=>{pauses++;}}),/retry bound/);
+ assert.equal(reads,3);assert.equal(pauses,2);
+ reads=0;pauses=0;
+ await assert.rejects(awaitVersionState(()=>{reads++;throw Error('Existing tag differs from release SHA');},s=>s.released,{attempts:8,pause:async()=>{pauses++;}}),/Existing tag differs/);
+ assert.equal(reads,1);assert.equal(pauses,0);
 });
