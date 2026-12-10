@@ -40,42 +40,8 @@ async function main() {
     await fs.mkdir(qaDir,{recursive:true});
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
-    // Exercise copying without depending on the host clipboard permissions.
-    await page.addInitScript(()=>{
-      Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>{window.__copiedMarkdown=text;}}});
-    });
-    await page.goto(address+'docs/');
-    const sourceInfo=page.getByRole('region',{name:'Исходный документ'});
-    await sourceInfo.getByRole('button',{name:'Копировать Markdown'}).click();
-    await sourceInfo.getByRole('status').filter({hasText:'Markdown скопирован.'}).waitFor();
-    assert.equal(await page.evaluate(()=>window.__copiedMarkdown),await fs.readFile(path.join(__dirname,'../../../docs/index.md'),'utf8'));
-    await page.goto(address+'docs/search/');
-    const projectSearch=page.getByRole('searchbox',{name:'Поиск по проектной документации'});
-    const result=page.getByRole('region',{name:'Результаты поиска'});
-    try {
-      await result.waitFor({state:'visible'});
-      const index=await (await page.request.get(address+'project-search.json')).json();
-      assert.ok(index.entries.some(e=>e.url==='docs/apps/documentation/rules/generated-sources/'&&e.title.toLowerCase().includes('генерируемых исходников')),'Expected source is missing from index');
-      await projectSearch.fill('генерируемых исходников');
-      await result.locator('a[href*="/docs/apps/documentation/rules/generated-sources/"]').first().waitFor();
-    } catch (error) {
-      console.error('Project search diagnostic:',await page.locator('main').innerText(),errors);
-      await page.screenshot({path:path.join(qaDir,'project-search-error.png')});
-      throw error;
-    }
-    await projectSearch.fill('LocalStorage');
-    await result.locator('a[href*="/docs/"]').first().waitFor();
-    assert.equal(await result.locator('a[href*="/learn/"]').count(),0);
-    await projectSearch.fill('xyzzy-unfindable-789');
-    await page.getByText('Ничего не найдено.').waitFor();
-    await projectSearch.fill('Черновик итоговой рубрики');
-    const section=result.locator('a[href*="/docs/apps/documentation/progress/#"]').first();
-    await section.waitFor();
-    const href=await section.getAttribute('href');
-    assert.ok(href?.includes('#'));
-    await section.click();
-    await page.waitForURL(url=>url.pathname.endsWith('/docs/apps/documentation/progress/')&&url.hash.length>1);
-    await page.waitForFunction(()=>document.getElementById(decodeURIComponent(location.hash.slice(1)))!==null);
+    // The learner smoke above explicitly verifies that project routes return 404.
+    // Continue with the unchanged course, progress and WebGL checks.
     await page.goto(address + 'beginner/');
     await page.getByRole('heading', { name: 'Beginner', exact: true }).waitFor();
     await page.getByText('LEVEL 01 / FOUNDATION',{exact:true}).waitFor();
