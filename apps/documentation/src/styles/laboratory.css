@@ -65,3 +65,16 @@
   .lab-controls { padding:var(--academy-space-3); }
   .lab-controls input[type=color] { min-height:var(--academy-touch-target); }
 }
+
+/* On narrow screens all controls sit below the viewport; the canvas keeps
+   native Babylon pointer gestures while the surrounding document scrolls. */
+@media (max-width:760px) {
+  .lab-layout { grid-template-columns:minmax(0,1fr); }
+  .lab-controls .button,.lab-actions .button,.lab-code .button,.lab-tabs button { min-height:var(--academy-touch-target); max-width:100%; white-space:normal; touch-action:manipulation; }
+  .lab-controls input[type=range],.academy-experiment[data-lab-kind] input[type=range] { min-height:var(--academy-touch-target); margin:0; }
+  .lab-controls label:has(> input[type=checkbox]),.intro-controls label:has(> input[type=checkbox]) { min-height:var(--academy-touch-target); align-items:center; }
+  .lab-controls label:has(> input[type=checkbox]) input { margin-top:0; }
+  .lab-controls select,.academy-experiment[data-lab-kind] select { min-height:var(--academy-touch-target); }
+  .lab-code pre,.academy-experiment[data-lab-kind] pre { max-width:100%; overscroll-behavior-x:contain; }
+  .lab-canvas { scroll-margin-block:calc(var(--ifm-navbar-height) + .5rem) .5rem; }
+}
