@@ -20,6 +20,7 @@ const config: Config = {
   themes: ['@docusaurus/theme-mermaid'],
   plugins: [
     './plugins/curriculum-routes.cjs',
+    ...(process.env.RELEASE_GRAPH_DIR ? ['./scripts/selector-dependency-triage.cjs'] : []),
     ['@docusaurus/plugin-content-docs', {
       id: 'project',
       path: '../../docs',

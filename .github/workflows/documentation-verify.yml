@@ -39,6 +39,8 @@ jobs:
       - name: Install locked dependencies
         run: npm ci
       - name: Verify
+        env:
+          RELEASE_GRAPH_DIR: ${{ runner.temp }}/academy-release-evidence
         run: npm run verify
       - name: Build standalone first-scene example
         run: |
@@ -62,6 +64,13 @@ jobs:
           if-no-files-found: error
       - name: Write build identity
         run: node -e 'require("node:fs").writeFileSync("build/release-info.json", JSON.stringify({sha:process.env.GITHUB_SHA}))'
+      - name: Bind exact preview to client graph
+        run: node scripts/release-artifact-evidence.cjs capture build "$RUNNER_TEMP/academy-release-evidence"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: documentation-release-evidence
+          path: ${{ runner.temp }}/academy-release-evidence
+          if-no-files-found: error
       - name: Save preview
         uses: actions/upload-artifact@v4
         with:
@@ -241,6 +250,11 @@ jobs:
           INSPECTOR_QA_DIR: ${{ runner.temp }}/academy-security-qa
           SECURITY_DIR: ${{ runner.temp }}/academy-security
         run: node apps/documentation/scripts/security-audit.cjs
+      - name: Review concrete advisory identities
+        env:
+          SECURITY_DIR: ${{ runner.temp }}/academy-security
+          REQUIRE_RELEASE_REVIEW: ${{ github.event_name == 'workflow_dispatch' && inputs.publish == true }}
+        run: node apps/documentation/scripts/release-advisory-review.cjs
       - name: Save security evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -279,6 +293,12 @@ jobs:
         env:
           ARTIFACT_DIR: ${{ runner.temp }}/academy-release
         run: node -e 'const m=require(process.env.ARTIFACT_DIR+"/release-info.json");if(m.sha!==process.env.GITHUB_SHA)throw Error("Artifact SHA mismatch")'
+      - uses: actions/download-artifact@v4
+        with:
+          name: documentation-release-evidence
+          path: ${{ runner.temp }}/academy-release-evidence
+      - name: Verify exact release artifact and client graph
+        run: node apps/documentation/scripts/release-artifact-evidence.cjs verify "$RUNNER_TEMP/academy-release" "$RUNNER_TEMP/academy-release-evidence"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ${{ runner.temp }}/academy-release

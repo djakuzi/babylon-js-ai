@@ -1,4 +1,4 @@
-// Diagnostic plugin, enabled only in the isolated selector triage export.
+// Client graph capture, enabled by CI or the isolated selector triage export.
 const fs=require('node:fs');
 const path=require('node:path');
 const assert=require('node:assert/strict');
@@ -34,7 +34,7 @@ function collectClientChunks(compilation){
 }
 
 module.exports=function selectorDependencyTriage(){
- const output=process.env.SELECTOR_TRIAGE_DIR;
+ const output=process.env.RELEASE_GRAPH_DIR||process.env.SELECTOR_TRIAGE_DIR;
  assert.ok(output,'Diagnostic plugin requires SELECTOR_TRIAGE_DIR');
  return {
   name:'selector-dependency-triage',
@@ -44,10 +44,13 @@ module.exports=function selectorDependencyTriage(){
     compiler.hooks.done.tap('SelectorDependencyTriage',stats=>{
      assert.ok(!stats.hasErrors(),'Client compilation failed');
      const chunks=collectClientChunks(stats.compilation);
+     const {hash,safeRelative}=require('./release-artifact-evidence.cjs');
+     const files=[...new Set(chunks.flatMap(c=>c.files.filter(f=>/\.m?js$/.test(f))))].sort((a,b)=>a.localeCompare(b,'en'));
+     const assetHashes=files.map(file=>({file:safeRelative(file),sha256:hash(fs.readFileSync(path.join(stats.compilation.outputOptions.path,file)))}));
      const matched=chunks.filter(chunk=>chunk.selectorPackages.length).map(({id,files,selectorPackages})=>({id,files,selectorPackages}));
      fs.mkdirSync(output,{recursive:true});
      fs.writeFileSync(path.join(output,'client-modules.json'),JSON.stringify({
-      sha:process.env.GITHUB_SHA,chunkCount:chunks.length,matched,chunks
+      sha:process.env.GITHUB_SHA,chunkCount:chunks.length,matched,chunks,assetHashes
      },null,2)+'\n');
     });
    }}]};
