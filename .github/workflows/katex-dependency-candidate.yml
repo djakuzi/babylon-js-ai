@@ -25,7 +25,11 @@ jobs:
           root="$(mktemp -d "$RUNNER_TEMP/katex-candidate.XXXXXX")"
           evidence="$RUNNER_TEMP/katex-evidence"
           mkdir -p "$evidence"
-          git archive HEAD | tar -xf - -C "$root"
+          git clone --quiet --local --no-hardlinks --no-checkout "$GITHUB_WORKSPACE" "$root"
+          git -C "$root" checkout --quiet --detach "$GITHUB_SHA"
+          git -C "$root" remote remove origin
+          test "$(git -C "$root" rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git -C "$root" status --porcelain --untracked-files=all)"
           echo "CANDIDATE_DIR=$root" >> "$GITHUB_ENV"
           echo "EVIDENCE_DIR=$evidence" >> "$GITHUB_ENV"
           cd "$root/apps/documentation"
