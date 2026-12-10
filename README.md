@@ -21,7 +21,7 @@ npm run verify
 
 Снимок учебных данных генерируется автоматически перед dev/build/typecheck. После изменения реестров перезапустите dev-сервер.
 
-Учебные материалы: [curriculum](curriculum). План и критерии первого релиза: [release-plan](docs/project/workflow/release-plan.md). Стабильный [v2.0.1 Beginner](https://github.com/djakuzi/babylon-js-ai/releases/tag/v2.0.1) опубликован: [начать обучение](https://djakuzi.github.io/babylon-js-ai/). 12 модулей, 72 урока, 25 лабораторий. Следующие уровни остаются дорожной картой. Дополнительная авторизованная приёмка AI-инструментария — [Issue #3](https://github.com/djakuzi/babylon-js-ai/issues/3).
+Учебные материалы: [curriculum](curriculum). План и критерии первого релиза: [release-plan](docs/project/workflow/release-plan.md). [Актуальный стабильный релиз Beginner](https://github.com/djakuzi/babylon-js-ai/releases/latest): [начать обучение](https://djakuzi.github.io/babylon-js-ai/). 12 модулей, 72 урока, 25 лабораторий. Следующие уровни остаются дорожной картой. Дополнительная авторизованная приёмка AI-инструментария — [Issue #3](https://github.com/djakuzi/babylon-js-ai/issues/3).
 
 Самостоятельные примеры: [First Scene](examples/first-scene/README.md) и [Lunar Outpost](examples/lunar-outpost/README.md). Каждый имеет собственный package.json и lock-файл; сайт генерирует копии канонических сцен перед dev/build/test/typecheck.
 

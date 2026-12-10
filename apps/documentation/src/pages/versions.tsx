@@ -29,10 +29,10 @@ export default function Versions() {
             {versions.history.map(entry=><li key={entry.release}>
               <strong>Babylon.js {entry.babylon} · {entry.scope}</strong>
               <p>{entry.date} · <a href={'https://github.com/djakuzi/babylon-js-ai/releases/tag/'+entry.release}>{entry.release}</a> · <a href={entry.evidence}>Релизные проверки</a></p>
-              <small>SHA: <code>{entry.sha}</code></small>
+              <small>SHA проверенной базы: <code>{entry.sha}</code></small>
             </li>)}
           </ol>
-          <p>История фиксирует проверенные базовые версии. Новая версия попадает в историю только после отдельной приёмки.</p>
+          <p>История фиксирует проверенные базовые версии. SHA базы относится к указанному CI; точный SHA опубликованного релиза указан в GitHub Release. Новая версия попадает в историю только после отдельной приёмки.</p>
         </section>
         <Link className="button button--primary" to="/beginner/">К программе Beginner</Link>
       </main>

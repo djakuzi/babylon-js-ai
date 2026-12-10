@@ -91,18 +91,18 @@ Foundation 2.0 принят в [Issue #6](https://github.com/djakuzi/babylon-js-
 
 | Этап | Задача | Состояние |
 | --- | --- | --- |
-| V01 | Дизайн-токены и общие UI-компоненты | Базовые токены и миграция CSS реализованы, CI ожидается |
-| V02 | Боковое меню, активная тема, прогресс | Реализация, CI ожидается |
-| V03 | Компактный каталог и прогресс модулей | Реализация, CI ожидается |
-| V04 | Единая визуальная структура урока | Реализация, CI ожидается |
-| V05 | Лаборатории: viewport, inspector, управление | Реализация, CI ожидается |
-| V06 | Мобильный интерфейс и клавиатура | Реализация, CI ожидается |
-| V07 | Главная и итоговый проект | Реализация, CI ожидается |
-| V08 | Дорожная карта навыков | Реализация, CI ожидается |
-| V09 | Версии обучения, совместимость и история | Реализация, CI ожидается |
-| V10 | Обновление Babylon.js после отдельной проверки | Принят на CI №359 |
-| V11 | Полный визуальный аудит и регрессия | CI №359 пройден; повторная проверка approval/release automation |
-| V12 | Публикация Foundation 2.1 | Запланирован |
+| V01 | Дизайн-токены и общие UI-компоненты | Реализован и проверен на CI №359 |
+| V02 | Боковое меню, активная тема, прогресс | Реализован и проверен на CI №359 |
+| V03 | Компактный каталог и прогресс модулей | Реализован и проверен на CI №359 |
+| V04 | Единая визуальная структура урока | Реализован и проверен на CI №359 |
+| V05 | Лаборатории: viewport, inspector, управление | Реализован и проверен на CI №359 |
+| V06 | Мобильный интерфейс и клавиатура | Реализован и проверен на CI №359 |
+| V07 | Главная и итоговый проект | Реализован и проверен на CI №359 |
+| V08 | Дорожная карта навыков | Реализован и проверен на CI №359 |
+| V09 | Версии обучения, совместимость и история | Реализован и проверен на CI №359 |
+| V10 | Обновление Babylon.js после отдельной проверки | Реализован и проверен на CI №359 |
+| V11 | Полный визуальный аудит и регрессия | Приёмка на CI №359; повторная проверка №360 перед отправкой запроса |
+| V12 | Публикация Foundation 2.1 | Запрос v2.1.0: публикация только после полного CI/CD |
 
 V09: одна политика learning-versions.json, точные версии в трёх манифестах и lock-файлах, Inspector использует ту же версию, метаданные видны на главной, каталоге, каждом уроке и в navbar. /versions/ объясняет границы совместимости и содержит историю с доказательствами. Не путать целевую версию с проверенной; не заявлять индивидуальную компиляцию всех фрагментов. При смене версии не копировать прежнюю приёмку на новый движок. V10 требует отдельно проверить API и примеры, лаборатории, Inspector, advisory review и визуальные материалы; новую запись истории добавлять только после доказательной приёмки.
 
@@ -133,3 +133,5 @@ V10 candidate #2 (48571857956): exact registry integrity and all three lockfiles
 V10 candidate #3: https://github.com/djakuzi/babylon-js-ai/actions/runs/48572884356, SHA 8976389333bfbb4655cf13d5e47a133c1b8ec346, artifact 16416924468. Success, 328/328 unit tests, 114 built routes, 72 sidebar/next/prev, both standalone builds successful. ZIP CRC and 13 manifest/lock/policy SHA256 independently checked; exact npm-generated candidate bytes reconstructed for transport and verified against Git blob SHA before updating main. Only core and root lock entries changed. New documentation lock SHA256 d7c73576d2d1e3fac1ecebd16b4dce5852e8bac2988b2435e6eb33cffc0883c7; prior advisory approvals deliberately retained without changing fingerprints until actual audit. Installation snippets and pinned Inspector source updated; historical 9.38.1 negative example preserved. Official 9.39.0 source confirms InspectorToken.dispose(): Promise<void>. History not extended until real regression acceptance. Full [visual-audit] mandatory, publication remains false.
 
 V11 evidence: canonical candidate 242d7b4de8ba2b024726db38ed3bdf047103a7d2, CI #359 https://github.com/djakuzi/babylon-js-ai/actions/runs/48578949214. All ten verification jobs successful (publication jobs skipped by design). 328/328 tests, 228/228 direct route checks, 72 canonical lesson sidebars/links, 50/50 lab checks. Downloaded route evidence 16420937717 and reviewed ui-mobile (320 light, 390 dark, real CDP touch orbit, preserved world, navigation and disposal), ui-navigation/lessons/labs four modes, ui-sidebar two themes. Selected actual screenshot contact sheets reviewed: home, catalog, roadmap, started Transform Studio, sidebar progress in both themes; mobile drawer/orbit/landscape. This is representative manual review, not pixel-by-pixel inspection of every screenshot; all four automated visual jobs pass. Physical devices and Safari not tested. Security evidence 16423915844: all eight scopes pass High/Critical gate, six known root fingerprints identical to prior review apart from documentation lock digest. Reviewed actual candidate lock (only root/core changed); existing css-what consumers do not admit 8.1.0. Downloaded exact preview 16420589409 and graph evidence 16422252015: independently matched 494 file SHA256, 279 JS SHA256 and canonical graph digest, zero matched selector modules. Scope-specific approvals added, evidence https://github.com/djakuzi/babylon-js-ai/issues/4#issuecomment-7592477623; upstream risk not remediated, issue remains open. Release automation: bounded read-after-write visibility retry for tag/release, no write retry, conflict or API exception fails immediately, added tests. Earlier v2.0.1 creation succeeded but immediate list lookup failed, eventual visibility is plausible not proven. Publication still false; rerun exact candidate and verify advisory-review.passed before V12.
+
+V12: подготовленный запрос v2.1.0 содержит новую запись истории с SHA проверенной базы CI №359, а не самоотсылку на SHA релизного коммита. Точный SHA релиза определяется GitHub Release и публичным маркером. Продвижение этого коммита в main допускается только после успешного CI №360 и подтверждения advisory-review.passed. Повторный полный CI релизного SHA, проверка артефакта, Pages, public smoke и неизменяемый тег обязательны. До завершения этих проверок выпуск не считать опубликованным.

@@ -9,6 +9,17 @@
   },
   "history": [
     {
+      "babylon": "9.39.0",
+      "release": "v2.1.0",
+      "sha": "242d7b4de8ba2b024726db38ed3bdf047103a7d2",
+      "date": "2026-12-10",
+      "scope": "Beginner Foundation 2.1",
+      "levels": [
+        "beginner"
+      ],
+      "evidence": "https://github.com/djakuzi/babylon-js-ai/actions/runs/48578949214"
+    },
+    {
       "babylon": "9.38.1",
       "release": "v2.0.1",
       "sha": "52919192bbbf14f4286cb441aad96e8a39be5118",
