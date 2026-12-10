@@ -66,14 +66,14 @@ jobs:
             code=0
             npm audit --package-lock-only --ignore-scripts --json --audit-level=high "${args[@]}" > "$EVIDENCE_DIR/audit-$scope.json" || code=$?
             node - "$scope" "$code" <<'NODE'
-            const fs=require('node:fs'),assert=require('node:assert/strict');
-            const [scope,code]=process.argv.slice(2);
-            const payload=JSON.parse(fs.readFileSync(process.env.EVIDENCE_DIR+'/audit-'+scope+'.json'));
-            assert.ok(require('./scripts/security-audit.cjs').interpret(payload,Number(code)).passed);
-            const roots=require('./scripts/release-advisory-review.cjs').rootFindings(payload);
-            assert.ok(!roots.some(r=>r.package==='katex'||r.dependency==='katex'),'KaTeX advisory remains');
-            console.log(scope,JSON.stringify(roots));
-            NODE
+          const fs=require('node:fs'),assert=require('node:assert/strict');
+          const [scope,code]=process.argv.slice(2);
+          const payload=JSON.parse(fs.readFileSync(process.env.EVIDENCE_DIR+'/audit-'+scope+'.json'));
+          assert.ok(require('./scripts/security-audit.cjs').interpret(payload,Number(code)).passed);
+          const roots=require('./scripts/release-advisory-review.cjs').rootFindings(payload);
+          assert.ok(!roots.some(r=>r.package==='katex'||r.dependency==='katex'),'KaTeX advisory remains');
+          console.log(scope,JSON.stringify(roots));
+          NODE
           done
       - name: Verify candidate build and exact browser artifact
         shell: bash
