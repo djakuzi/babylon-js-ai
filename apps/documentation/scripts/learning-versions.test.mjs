@@ -8,7 +8,7 @@ test('all learning projects match explicit exact target and locks',()=>{
 });
 test('drift in manifests, lock roots, resolved versions and duplicate core copies fails closed',()=>{
  for(const [path,mutate] of [
-  ['apps/documentation/package.json',x=>x.dependencies['@babylonjs/core']='^9.38.1'],
+  ['apps/documentation/package.json',x=>x.dependencies['@babylonjs/core']='^'+learningVersions.babylon],
   ['examples/first-scene/package-lock.json',x=>x.packages[''].dependencies['@babylonjs/core']='9.0.0'],
   ['examples/lunar-outpost/package-lock.json',x=>x.packages['node_modules/@babylonjs/core'].version='9.0.0'],
   ['apps/documentation/package-lock.json',x=>x.packages['node_modules/other/node_modules/@babylonjs/core']={version:'9.0.0'}],
@@ -20,7 +20,7 @@ test('drift in manifests, lock roots, resolved versions and duplicate core copie
 });
 test('version history cannot silently claim a duplicate release or nonexact target',()=>{
  for(const policy of [
-  {...learningVersions,babylon:'^9.38.1'},
+  {...learningVersions,babylon:'^'+learningVersions.babylon},
   {...learningVersions,history:[...learningVersions.history,...learningVersions.history]},
   {...learningVersions,history:[]},
  ])assert.throws(()=>validateLearningVersions(policy,read));

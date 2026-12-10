@@ -56,7 +56,7 @@ import KnowledgeCheck from '@site/src/components/education/KnowledgeCheck';
 В standalone first-scene установите Inspector V2 той же версии, что и Babylon.js Core:
 
 ```bash
-npm install --save-exact @babylonjs/inspector@9.38.1
+npm install --save-exact @babylonjs/inspector@9.39.0
 ```
 
 Добавьте импорт в начало main.ts, а вызов ShowInspector — после получения scene из world:
@@ -67,7 +67,7 @@ import { ShowInspector } from '@babylonjs/inspector';
 const inspector = ShowInspector(scene, { layoutMode: 'overlay' });
 ```
 
-В версии 9.38.1 `InspectorToken.dispose()` возвращает Promise. Недостаточно просто вызвать его перед `scene.dispose()`: освобождение React-интерфейса и контейнеров сервисов продолжается асинхронно. При явном завершении приложения дождитесь освобождения Inspector.
+В версии 9.39.0 `InspectorToken.dispose()` возвращает Promise. Недостаточно просто вызвать его перед `scene.dispose()`: освобождение React-интерфейса и контейнеров сервисов продолжается асинхронно. При явном завершении приложения дождитесь освобождения Inspector.
 
 Ниже замена функции `dispose` из first-scene. Существующие переменные canvas, engine, scene, disposed, render, resize и onPageHide сохраняются. Остановка render loop и снятие подписок происходят сразу; повторные вызовы возвращают один Promise.
 
@@ -96,7 +96,7 @@ function dispose(): Promise<void> {
 
 Обновите места вызова в main.ts: в pagehide и HMR запускайте dispose с обработкой ошибок; обработчик pagehide не может гарантировать, что браузер дождётся завершения асинхронной очистки. В синхронном catch запуска приложения сохраните исходное исключение, а ошибку асинхронной очистки залогируйте отдельно. Для гарантированного завершения Inspector используйте явное действие до ухода со страницы. Не считайте `isDisposed` true сразу после вызова без await.
 
-Контролируемый негативный пример: отсутствие await в 9.38.1 привело в браузерном CI к ошибке `ModularBridgeContainer` и незавершённому освобождению Scene. Не подавляйте это исключение и не заменяйте проверку таймером.
+Исторический негативный пример из проверки 9.38.1: отсутствие await привело в браузерном CI к ошибке `ModularBridgeContainer` и незавершённому освобождению Scene. Не подавляйте это исключение и не заменяйте проверку таймером.
 
 Не вызывайте ShowInspector в render callback. Для нового кода V2 предоставляет токен владения; прежние Inspector.Show и debugLayer.show поддерживаются совместимым слоем, но в этом курсе используем новый API. В рабочем приложении подключайте диагностический инструмент по необходимости, а не в каждый пользовательский просмотрщик.
 
@@ -116,7 +116,7 @@ function dispose(): Promise<void> {
 
 - [Inspector V2](https://doc.babylonjs.com/toolsAndResources/inspectorv2/)
 - [Inspector V2: ShowInspector и InspectorToken](https://doc.babylonjs.com/toolsAndResources/inspectorv2/extensibilityAPI)
-- [Контракт InspectorToken в исходниках 9.38.1](https://github.com/BabylonJS/Babylon.js/blob/9.38.1/packages/dev/inspector-v2/src/inspector.common.ts)
+- [Контракт InspectorToken в исходниках 9.39.0](https://github.com/BabylonJS/Babylon.js/blob/9.39.0/packages/dev/inspector-v2/src/inspector.common.ts)
 
 
 <LessonProgress id="beginner-debugging-inspector" />

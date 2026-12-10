@@ -27,7 +27,7 @@
     "generate:project-search": "node scripts/project-search-index.mjs --dev"
   },
   "dependencies": {
-    "@babylonjs/core": "9.38.1",
+    "@babylonjs/core": "9.39.0",
     "@docusaurus/core": "3.10.2",
     "@docusaurus/preset-classic": "3.10.2",
     "@docusaurus/theme-mermaid": "3.10.2",

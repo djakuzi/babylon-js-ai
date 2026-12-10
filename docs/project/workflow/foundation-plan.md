@@ -100,7 +100,7 @@ Foundation 2.0 принят в [Issue #6](https://github.com/djakuzi/babylon-js-
 | V07 | Главная и итоговый проект | Реализация, CI ожидается |
 | V08 | Дорожная карта навыков | Реализация, CI ожидается |
 | V09 | Версии обучения, совместимость и история | Реализация, CI ожидается |
-| V10 | Обновление Babylon.js после отдельной проверки | Изолированный кандидат 9.39.0, CI ожидается |
+| V10 | Обновление Babylon.js после отдельной проверки | Кандидат собран, интеграция 9.39.0, полная регрессия ожидается |
 | V11 | Полный визуальный аудит и регрессия | Запланирован |
 | V12 | Публикация Foundation 2.1 | Запланирован |
 
@@ -129,3 +129,5 @@ V10: на 10.12.2026 официальный стабильный релиз Baby
 V10 candidate #1 (48571189549): npm resolution completed in all three projects, but same-step EVIDENCE_DIR was undefined because GITHUB_ENV only affects subsequent steps. Failed artifact is not accepted. Export both environment variables within the resolution step and rerun unchanged validation/build requirements.
 
 V10 candidate #2 (48571857956): exact registry integrity and all three lockfiles passed, 328/328 unit tests passed on 9.39.0. Typecheck failed in V08 roadmap.tsx(32,155) TS2532 (previous indexed level could be undefined under noUncheckedIndexedAccess). Fixed using checked previous reference without assertions or compiler relaxation. Candidate checkout now uses full history and verifies clean detached worktree before resolution. Failed candidate #2 is not accepted; rerun full candidate build. Publication remains blocked.
+
+V10 candidate #3: https://github.com/djakuzi/babylon-js-ai/actions/runs/48572884356, SHA 8976389333bfbb4655cf13d5e47a133c1b8ec346, artifact 16416924468. Success, 328/328 unit tests, 114 built routes, 72 sidebar/next/prev, both standalone builds successful. ZIP CRC and 13 manifest/lock/policy SHA256 independently checked; exact npm-generated candidate bytes reconstructed for transport and verified against Git blob SHA before updating main. Only core and root lock entries changed. New documentation lock SHA256 d7c73576d2d1e3fac1ecebd16b4dce5852e8bac2988b2435e6eb33cffc0883c7; prior advisory approvals deliberately retained without changing fingerprints until actual audit. Installation snippets and pinned Inspector source updated; historical 9.38.1 negative example preserved. Official 9.39.0 source confirms InspectorToken.dispose(): Promise<void>. History not extended until real regression acceptance. Full [visual-audit] mandatory, publication remains false.
