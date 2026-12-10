@@ -1,0 +1,29 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createCatalog } from '../../../curriculum/core.mjs';
+import { loadCurriculum } from '../../../curriculum/load.mjs';
+import { verifyLearningPage } from './check-learning-navigation.mjs';
+
+const {manifest,registries} = loadCurriculum();
+const catalog = createCatalog(manifest,registries);
+const level = catalog.levels.get('beginner');
+const first = level.availableLessons[0];
+const href = lesson => '/babylon-js-ai/learn/beginner/' + lesson.id + '/';
+const category = (depth,label,children='') => '<li class="theme-doc-sidebar-item-category-level-'+depth+'"><div class="menu__list-item-collapsible"><a>'+label+'</a></div>'+children+'</li>';
+function fixture({reverseModules=false,reverseLessons=false,badNext=false,badActive=false}={}) {
+ const modules = level.modules.map((module,i)=>{
+  let lessons = module.lessons.map((lesson,j)=>'<li><a href="'+href(lesson)+'"'+(j===0&&!badActive?' aria-current="page"':'')+'>'+lesson.title+'</a></li>');
+  if(reverseLessons)lessons.reverse();
+  return category(2,String(i+1).padStart(2,'0')+' / '+module.title,i===0?'<ul>'+lessons.join('')+'</ul>':'');
+ });
+ if(reverseModules)modules.reverse();
+ return '<ul class="theme-doc-sidebar-menu">'+category(1,level.title,'<ul>'+modules.join('')+'</ul>')+'</ul>'
+   +'<div class="academy-lesson-nav-grid"><a href="/babylon-js-ai/beginner/">Catalog</a><a href="'+href(level.availableLessons[badNext?2:1])+'">Next</a></div>';
+}
+test('rendered learning navigation accepts canonical order and rejects alphabetic, reversed or incorrect links',()=>{
+ verifyLearningPage(fixture(),catalog,first);
+ assert.throws(()=>verifyLearningPage(fixture({reverseModules:true}),catalog,first),/Module order/);
+ assert.throws(()=>verifyLearningPage(fixture({reverseLessons:true}),catalog,first),/Lesson order/);
+ assert.throws(()=>verifyLearningPage(fixture({badActive:true}),catalog,first),/Active lesson/);
+ assert.throws(()=>verifyLearningPage(fixture({badNext:true}),catalog,first),/Previous\/next order/);
+});

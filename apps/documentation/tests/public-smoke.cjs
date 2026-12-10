@@ -62,6 +62,36 @@ async function auditPublicSmoke(browser,address,output,expectedSha) {
       await page.reload({waitUntil:'load'});
       await page.waitForFunction(()=>{const el=document.querySelector('#progress-beginner-transformations-pivot');return el&&!el.disabled&&el.value==='';});
     });
+    await check('learning-sidebar-order',async()=>{
+      const registry=require('../../../curriculum/beginner/registry.json');
+      const modules=registry.modules.filter(module=>module.lessons.some(lesson=>lesson.status!=='planned'));
+      const route=lesson=>new URL('learn/beginner/'+lesson.id+'/',base).href;
+      const labels=registry.modules.map((module,i)=>String(i+1).padStart(2,'0')+' / '+module.title);
+      const verify=async(index)=>{
+        const lessons=modules[index].lessons.filter(lesson=>lesson.status!=='planned');
+        const items=page.locator('.theme-doc-sidebar-menu').first().locator('.theme-doc-sidebar-item-category-level-2');
+        await items.first().waitFor({state:'visible'});
+        assert.deepEqual(await items.locator(':scope > .menu__list-item-collapsible > a').allTextContents(),labels);
+        const links=items.nth(index).locator(':scope > ul > li > a');
+        assert.deepEqual(await links.evaluateAll(nodes=>nodes.map(a=>a.href)),lessons.map(route));
+        return items;
+      };
+      await goto('learn/beginner/'+modules[0].lessons[0].id+'/');
+      const items=await verify(0);
+      await page.screenshot({path:path.join(output,'learning-sidebar.png')});
+      const second=items.nth(1);
+      const toggle=second.locator(':scope > .menu__list-item-collapsible > a');
+      if(await toggle.getAttribute('aria-expanded')!=='true')await toggle.click();
+      const link=second.locator(':scope > ul > li > a').first();
+      await link.waitFor({state:'visible'});
+      await link.click();
+      await page.waitForURL(route(modules[1].lessons[0]));
+      await page.locator('.academy-lesson-nav').getByText(modules[1].lessons[1].title,{exact:true}).waitFor();
+      await verify(1);
+      const last=modules.at(-1).lessons.at(-1);
+      await goto('learn/beginner/'+last.id+'/');
+      await verify(modules.length-1);
+    });
     await check('project-search',async()=>{
       await goto('docs/search/');
       await page.getByRole('searchbox',{name:'Поиск по проектной документации'}).fill('генерируемых исходников');
