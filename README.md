@@ -10,7 +10,7 @@
 
 ## Локальный запуск
 
-Node.js 22.12+ (ветка 22).
+Node.js 22.13+ (ветка 22).
 
 ```bash
 cd apps/documentation
