@@ -145,6 +145,8 @@ async function auditUiLessons(browser,address,output){
    await result.filter({hasText:'Результат: 1 из 2'}).waitFor();
    await page.waitForFunction(()=>document.activeElement?.textContent?.includes('Результат: 1 из 2'));
    assert.equal(await quiz.locator('input[type=radio]:disabled').count(),6);
+   assert.equal(await quiz.locator('.academy-quiz-feedback[data-correct=true]').count(),1);
+   assert.equal(await quiz.locator('.academy-quiz-feedback[data-correct=false]').count(),1);
    assert.equal(await groups.nth(0).getByRole('status').innerText().then(s=>s.startsWith('Неверно.')),true);
    assert.equal(await groups.nth(1).getByRole('status').innerText().then(s=>s.startsWith('Верно.')),true);
    row.contrast.push(await measure(result,'quiz result'));
@@ -162,6 +164,7 @@ async function auditUiLessons(browser,address,output){
    await page.evaluate(({k,id})=>localStorage.setItem(k,JSON.stringify({[id]:'unknown','unknown-lesson':'applied'})),{k:key,id:first.id});
    await page.reload();await value(page,'');
    await select(page).selectOption('studied');assert.deepEqual(await read(page),{[first.id]:'studied'});
+   assert.match(await page.locator('.academy-milestone-track li[aria-current=step]').innerText(),/Изучена теория/);
    await capture(page,'progress-studied',select(page));
    const other=await context.newPage();other.on('pageerror',e=>errors.push(e.message));
    await other.goto(address+'beginner/');await progress(other).waitFor();await applied(other,0);

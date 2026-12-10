@@ -472,11 +472,16 @@ async function main() {
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth), false, 'Mobile overflow');
     // The full first lesson title must remain visible after activating ready progress.
     await page.goto(address + 'beginner/');
-    const resume=page.getByRole('link',{name:/^Продолжить:/});
+    const resumeCard=page.locator('.academy-catalog-resume');
+    const resume=resumeCard.getByRole('link',{name:'Продолжить обучение',exact:true});
     await resume.waitFor({state:'visible'});
+    const title=resumeCard.getByRole('heading',{level:2});
+    assert.ok((await title.innerText()).trim(),'Missing next lesson title');
     for(const width of [320,390]){
       await page.setViewportSize({width,height:844});
       await page.evaluate(()=>document.fonts.ready);
+      const headingBox=await title.boundingBox();
+      assert.ok(headingBox&&headingBox.x>=0&&headingBox.x+headingBox.width<=width+1,'Resume title exceeds viewport at '+width);
       const box=await resume.boundingBox();
       assert.ok(box&&box.x>=0&&box.x+box.width<=width+1,'Resume link exceeds viewport at '+width);
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth+1),false,'Catalog overflow at '+width);

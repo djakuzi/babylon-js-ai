@@ -18,7 +18,7 @@ function fixture({reverseModules=false,reverseLessons=false,badNext=false,badAct
   return category(2,String(i+1).padStart(2,'0')+' / '+module.title,i===0?'<ul>'+lessons.join('')+'</ul>':'');
  });
  if(reverseModules)modules.reverse();
- return '<div class="academy-learning-version" data-babylon-version="'+learningVersions.babylon+'"></div><ul class="theme-doc-sidebar-menu">'+category(1,level.title,'<ul>'+modules.join('')+'</ul>')+'</ul>'
+ return '<div class="academy-lesson-context" data-lesson-id="'+first.id+'" data-module-index="1" data-lesson-index="1" data-lesson-total="'+level.lessons.length+'"></div><div class="academy-learning-version" data-babylon-version="'+learningVersions.babylon+'"></div><ul class="theme-doc-sidebar-menu">'+category(1,level.title,'<ul>'+modules.join('')+'</ul>')+'</ul>'
    +'<div class="academy-lesson-nav-grid"><a href="/babylon-js-ai/beginner/">Catalog</a><a href="'+href(level.availableLessons[badNext?2:1])+'">Next</a></div>';
 }
 test('rendered learning navigation accepts canonical order and rejects alphabetic, reversed or incorrect links',()=>{

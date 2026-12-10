@@ -11,6 +11,12 @@ export default function LessonProgress({ id }: { id: string }) {
     <section className="academy-progress-control" aria-label="Прогресс урока">
       <h2>Зафиксировать результат</h2>
       <p>Оценивайте фактический результат, а не только чтение страницы. Это самооценка, не сертификат.</p>
+      <ol className="academy-milestone-track" aria-label="Этапы самостоятельной работы">
+        {milestones.map((milestone,index) => {
+          const selected = loaded && progress[id] === milestone;
+          return <li key={milestone} aria-current={selected ? 'step' : undefined}><span aria-hidden="true">{String(index+1).padStart(2,'0')}</span>{labels[milestone]}</li>;
+        })}
+      </ol>
       <label htmlFor={'progress-' + id}>Ваш результат</label>
       <select id={'progress-' + id} disabled={!loaded} value={progress[id] ?? ''} onChange={(event) => {
         const value = event.currentTarget.value;

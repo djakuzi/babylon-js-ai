@@ -207,6 +207,15 @@ async function main(){
     await page.waitForFunction(()=>typeof window.__qaReadScene==='function',undefined,{timeout:60000});
     const read=()=>page.evaluate(()=>window.__qaReadScene());
     if(c.id!=='no-loop')await page.waitForFunction(()=>window.__qaReadScene().frames>=2,undefined,{timeout:60000});
+    // A completed render loop can still contain only clearColor while its
+    // material effects compile. CI #348 captured that state in materials-emissive.
+    // Wait for actual scene readiness and subsequent frames, not a pixel-based retry.
+    if(c.id==='materials-emissive'){
+     await page.waitForFunction(()=>window.__qaReadScene().ready===true,undefined,{timeout:60000});
+     const readyFrame=(await read()).frames;
+     await page.waitForFunction(frame=>window.__qaReadScene().ready===true&&window.__qaReadScene().frames>=frame+3,readyFrame,{timeout:60000});
+     row.readiness={readyFrame,after:(await read()).frames};
+    }
     const state=await read();row.state=state;row.title=await page.title();row.browser=await page.evaluate(()=>navigator.userAgent);
     assert.equal(state.camera,'camera');assert.ok(state.css.every(v=>v>0)&&state.buffer.every(v=>v>0));
     const canvas=page.locator('#renderCanvas');

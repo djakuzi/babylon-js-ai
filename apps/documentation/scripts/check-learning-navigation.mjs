@@ -24,6 +24,12 @@ export function verifyLearningPage(html, catalog, lesson) {
   const levelIndex = levels.findIndex(level => level.id === lesson.level);
   assert.ok(levelIndex >= 0, 'Unknown available lesson: ' + lesson.id);
   const level = levels[levelIndex], modules = modulesOf(level);
+  const context = $('.academy-lesson-context');
+  assert.equal(context.length, 1, 'Missing lesson context: ' + lesson.id);
+  assert.equal(context.attr('data-lesson-id'), lesson.id);
+  assert.equal(context.attr('data-module-index'), String(level.modules.findIndex(module => module.id === lesson.module)+1));
+  assert.equal(context.attr('data-lesson-index'), String(level.lessons.findIndex(item => item.id === lesson.id)+1));
+  assert.equal(context.attr('data-lesson-total'), String(level.lessons.length));
   const moduleIndex = modules.findIndex(module => module.lessons.some(item => item.id === lesson.id));
   assert.ok(moduleIndex >= 0, 'Missing module: ' + lesson.id);
   const menu = $('.theme-doc-sidebar-menu').first();

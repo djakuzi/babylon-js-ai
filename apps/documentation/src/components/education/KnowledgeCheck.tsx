@@ -22,7 +22,7 @@ export default function KnowledgeCheck({ questions }: { questions: Question[] })
       pendingFocus.current=null;
     }
   },[checked,attempt]);
-  return <section ref={sectionRef} className="academy-experiment" aria-label="Самопроверка">
+  return <section ref={sectionRef} className="academy-experiment academy-knowledge-check" aria-label="Самопроверка">
     <p className="academy-kicker">CHECK / UNDERSTAND</p>
     <h2>Проверка понимания</h2>
     <p>Ответы относятся только к текущей попытке и не сохраняют учебный прогресс. Результат самостоятельной работы отметьте отдельно в конце урока.</p>
@@ -31,10 +31,10 @@ export default function KnowledgeCheck({ questions }: { questions: Question[] })
       {optionOrder(q.prompt,q.options.length,attempt).map(j => <label className="academy-option" key={j}>
         <input type="radio" name={id+'-'+i} checked={answers[i]===j} disabled={checked} onChange={()=>setAnswers(previous=>({...previous,[i]:j}))} /> {q.options[j]}
       </label>)}
-      {checked && <p role="status"><strong>{answers[i]===q.answer?'Верно. ':'Неверно. '}</strong>{q.explanation}</p>}
+      {checked && <p className="academy-quiz-feedback" data-correct={answers[i]===q.answer} role="status"><strong>{answers[i]===q.answer?'Верно. ':'Неверно. '}</strong>{q.explanation}</p>}
     </fieldset>)}
     <button className="button button--primary" disabled={Object.keys(answers).length!==questions.length || checked} onClick={()=>{pendingFocus.current='result';setChecked(true);}}>Проверить ответы</button>{' '}
     <button className="button button--secondary" onClick={()=>{pendingFocus.current='first-question';setAnswers({});setChecked(false);setAttempt(n=>n+1);}}>Заново</button>
-    {checked && <p ref={resultRef} tabIndex={-1} role="status">Результат: {score} из {questions.length}. Объясните каждый ответ своими словами.</p>}
+    {checked && <p className="academy-quiz-result" ref={resultRef} tabIndex={-1} role="status">Результат: {score} из {questions.length}. Объясните каждый ответ своими словами.</p>}
   </section>;
 }

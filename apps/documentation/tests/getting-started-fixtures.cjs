@@ -59,7 +59,7 @@ async function variants(){
   'scene.onAfterRenderObservable.add(() => { qaFrames++; });',
   'Object.assign(window, { __qaReadScene: () => {',
   ' const c = scene.activeCamera as unknown as {name:string;alpha:number;beta:number;radius:number};',
-  ' return { frames: qaFrames, camera: c?.name, orbit: [c?.alpha,c?.beta,c?.radius],',
+  ' return { frames: qaFrames, ready: scene.isReady(), camera: c?.name, orbit: [c?.alpha,c?.beta,c?.radius],',
   ' engine: {webGL: engine.webGLVersion, renderWidth: engine.getRenderWidth(), renderHeight: engine.getRenderHeight(), antialias: (canvas.getContext(engine.webGLVersion===2?"webgl2":"webgl") as WebGLRenderingContext | WebGL2RenderingContext | null)?.getContextAttributes()?.antialias ?? null, scenes: engine.scenes.length},',
   ' clear: scene.clearColor.asArray(), lights: scene.lights.map(l=>({name:l.name,enabled:l.isEnabled()})),',
   ' css: [canvas.clientWidth,canvas.clientHeight], buffer: [canvas.width,canvas.height],',

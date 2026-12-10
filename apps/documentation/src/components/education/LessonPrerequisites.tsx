@@ -1,12 +1,21 @@
 import Link from '@docusaurus/Link';
-import { byId, lessonUrl } from '../../curriculum/catalog';
+import { academy, byId, lessonUrl } from '../../curriculum/catalog';
 import LearningVersion from './LearningVersion';
 
 export default function LessonPrerequisites({ id }: { id: string }) {
   const lesson = byId.get(id);
-  if (!lesson) return null;
+  const level = lesson && academy.levels.get(lesson.level);
+  const moduleIndex = level?.modules.findIndex(module => module.id === lesson?.module) ?? -1;
+  const module = level?.modules[moduleIndex];
+  if (!lesson || !level || !module) return null;
+  const index = level.lessons.findIndex(item => item.id === id) + 1;
+  const withinModule = module.lessons.findIndex(item => item.id === id) + 1;
   return (
     <section className="academy-prerequisites" aria-label="Результаты и зависимости">
+      <div className="academy-lesson-context" data-lesson-id={id} data-module-index={moduleIndex + 1} data-lesson-index={index} data-lesson-total={level.lessons.length}>
+        <p className="academy-kicker">{level.title.toUpperCase()} / {String(moduleIndex+1).padStart(2,'0')} · {module.title}</p>
+        <p className="academy-lesson-position">Урок {index} из {level.lessons.length} <span>· Тема {withinModule} из {module.lessons.length} в модуле</span></p>
+      </div>
       <LearningVersion levelId={lesson.level} />
       <h2>Результат обучения</h2>
       <ul>{lesson.outcomes.map((outcome) => <li key={outcome}>{outcome}</li>)}</ul>
