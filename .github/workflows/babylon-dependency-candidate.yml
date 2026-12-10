@@ -29,6 +29,7 @@ jobs:
           mkdir -p "$evidence"
           echo "CANDIDATE_DIR=$root" >> "$GITHUB_ENV"
           echo "EVIDENCE_DIR=$evidence" >> "$GITHUB_ENV"
+          export CANDIDATE_DIR="$root" EVIDENCE_DIR="$evidence"
           git clone --quiet --local --no-hardlinks --no-checkout "$GITHUB_WORKSPACE" "$root"
           git -C "$root" checkout --quiet --detach "$GITHUB_SHA"
           git -C "$root" remote remove origin
