@@ -40,6 +40,21 @@ async function auditRoutes(browser,address,output){
      row.overflow=await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth+1);
      if(row.overflow)row.overflowElements=await page.evaluate(()=>Array.from(document.querySelectorAll('main *')).filter(el=>{const r=el.getBoundingClientRect();return r.width>0&&r.right>window.innerWidth+1;}).slice(0,12).map(el=>({tag:el.tagName,className:typeof el.className==='string'?el.className:'',right:Math.round(el.getBoundingClientRect().right)})));
      row.canvasCount=await page.locator('.lab-canvas').count();
+     if(route.id==='home'||route.id==='versions'||route.id==='beginner-introduction-graphics'||route.id==='transform-lab'){
+      const tokenState=await page.evaluate(()=>{
+       const root=getComputedStyle(document.documentElement);
+       const probe=document.createElement('span');probe.style.display='none';document.body.append(probe);
+       const resolve=(name)=>{probe.style.color='var('+name+')';return getComputedStyle(probe).color;};
+       const result={accent:resolve('--academy-accent'),subtle:resolve('--academy-accent-subtle'),viewport:resolve('--academy-viewport'),touch:root.getPropertyValue('--academy-touch-target').trim(),radius:root.getPropertyValue('--academy-radius-panel').trim()};
+       probe.remove();return result;
+      });
+      assert.equal(tokenState.accent,mode.theme==='dark'?'rgb(108, 217, 180)':'rgb(33, 109, 89)');
+      assert.equal(tokenState.subtle,mode.theme==='dark'?'rgb(32, 58, 55)':'rgb(230, 243, 239)');
+      assert.equal(tokenState.viewport,'rgb(14, 23, 33)');
+      assert.equal(tokenState.touch,'44px');
+      assert.equal(tokenState.radius,'.75rem');
+      row.designTokens=tokenState;
+     }
      if(route.source){
       const edit=page.locator('a.theme-edit-this-page');
       row.editHref=await edit.getAttribute('href',{timeout:10000});

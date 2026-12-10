@@ -1,0 +1,54 @@
+/* Academy semantic tokens. The viewport palette is intentionally independent
+   from the reading theme; geometry/axis colors are not decorative statuses. */
+:root {
+  --ifm-color-primary: #216d59;
+  --ifm-color-primary-dark: #1d6250;
+  --ifm-color-primary-darker: #1b5d4c;
+  --ifm-color-primary-darkest: #164c3e;
+  --ifm-color-primary-light: #257862;
+  --ifm-color-primary-lighter: #278066;
+  --ifm-color-primary-lightest: #2e9579;
+  --ifm-font-family-base: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --ifm-code-font-size: 92%;
+}
+[data-theme='dark'] {
+  --ifm-background-color: #111820;
+  --ifm-navbar-background-color: #151e28;
+  --ifm-color-primary: #6cd9b4;
+  --ifm-color-primary-dark: #4bd1a2;
+  --ifm-color-primary-darker: #3bcc98;
+  --ifm-color-primary-darkest: #28ab80;
+  --ifm-color-primary-light: #8de1c6;
+  --ifm-color-primary-lighter: #9de5d0;
+  --ifm-color-primary-lightest: #cef2e5;
+}
+:root {
+  --academy-surface: var(--ifm-background-surface-color);
+  --academy-canvas: var(--ifm-background-color);
+  --academy-text: var(--ifm-font-color-base);
+  --academy-muted: var(--ifm-color-emphasis-700);
+  --academy-border: var(--ifm-color-emphasis-300);
+  --academy-control-border: var(--ifm-color-emphasis-400);
+  --academy-accent: var(--ifm-color-primary);
+  --academy-accent-subtle: #e6f3ef;
+  --academy-radius-control: .5rem;
+  --academy-radius-panel: .75rem;
+  --academy-radius-feature: 1rem;
+  --academy-space-1: .25rem;
+  --academy-space-2: .5rem;
+  --academy-space-3: .75rem;
+  --academy-space-4: 1rem;
+  --academy-space-6: 1.5rem;
+  --academy-space-8: 2rem;
+  --academy-touch-target: 44px;
+  --academy-focus-width: 2px;
+  --academy-viewport: #0e1721;
+  --academy-viewport-text: #e7edf5;
+  --academy-viewport-overlay: #101a25ed;
+  --academy-axis-x: #ff6b61;
+  --academy-axis-y: #61eb91;
+  --academy-axis-z: #5ca3ff;
+}
+[data-theme='dark'] {
+  --academy-accent-subtle: #203a37;
+}

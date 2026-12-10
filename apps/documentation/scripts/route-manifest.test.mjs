@@ -5,7 +5,7 @@ import {buildRouteManifest,availableSearchIds} from './route-manifest.mjs';
 const load=()=>loadCurriculum();
 test('all 79 existing routes, including Transform Studio, are represented',()=>{
  const {manifest,registries}=load();const routes=buildRouteManifest(manifest,registries);
- assert.equal(routes.length,79);assert.equal(new Set(routes.map(r=>r.url)).size,78);
+ assert.equal(routes.length,79);assert.equal(new Set(routes.map(r=>r.url)).size,79);
  for(const url of ['', 'beginner/','roadmap/','versions/','learn/','labs/transform/','docs/search/'])assert.ok(routes.some(r=>r.url===url));
  assert.equal(availableSearchIds(routes).length,72);
  for(const r of registries)for(const m of r.modules)for(const l of m.lessons){
