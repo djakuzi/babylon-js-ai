@@ -6,6 +6,7 @@ import { academy, byId, lessonUrl, matchesLesson } from '../../curriculum/catalo
 import type { LevelCatalog as LevelData } from '../../../../../curriculum/core.mjs';
 import { isApplied, labels } from '../../curriculum/progress';
 import { useProgress } from '../../curriculum/useProgress';
+import LearningVersion from './LearningVersion';
 
 export default function LevelCatalogPage({ levelId }: { levelId: string }) {
   const level = academy.levels.get(levelId);
@@ -48,6 +49,7 @@ function LevelCatalog({ level }: { level: LevelData }) {
       <main className="academy-shell academy-catalog">
         <p className="academy-kicker">LEVEL {String(order).padStart(2, "0")} / {level.id === "beginner" ? "FOUNDATION" : level.title.toUpperCase()}</p>
         <h1>{level.title}</h1>
+        <LearningVersion levelId={level.id} />
         <p className="academy-intro">{level.id === 'beginner' ? 'Научитесь создавать сцены, понимать пространство и диагностировать ошибки. Не требуется опыт 3D, но требуется знание JavaScript и TypeScript.' : level.description}</p>
         <div className="academy-stat-grid">
           <div><strong>{modules.length}</strong><span>модулей</span></div>

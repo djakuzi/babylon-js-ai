@@ -26,7 +26,7 @@ test('F10 isolated 572-topic fixture preserves Beginner and blocks publication',
   assert.deepEqual(loadCurriculum(), original);
   const originalIds = new Set(createCatalog(original.manifest,original.registries).readyIds);
   const routes = buildRouteManifest(loaded.manifest, loaded.registries);
-  assert.equal(routes.length, 583); // 5 fixed routes + 6 catalogs + 572 lessons; no project docs passed here.
+  assert.equal(routes.length, 584); // 6 fixed routes + 6 catalogs + 572 lessons; no project docs passed here.
   assert.deepEqual(availableSearchIds(routes), [...catalog.readyIds].sort());
   for (const lesson of catalog.lessons) {
     const source = readFileSync(join(fixture.root, lessonSource(lesson)), 'utf8');

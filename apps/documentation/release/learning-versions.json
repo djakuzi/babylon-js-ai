@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "babylon": "9.38.1",
+  "typescript": "5.9.3",
+  "vite": "7.3.8",
+  "documentation": {
+    "mode": "rolling",
+    "url": "https://doc.babylonjs.com/"
+  },
+  "history": [
+    {
+      "babylon": "9.38.1",
+      "release": "v2.0.1",
+      "sha": "52919192bbbf14f4286cb441aad96e8a39be5118",
+      "date": "2026-12-10",
+      "scope": "Beginner Foundation",
+      "levels": [
+        "beginner"
+      ],
+      "evidence": "https://github.com/djakuzi/babylon-js-ai/actions/runs/48548713512"
+    }
+  ]
+}

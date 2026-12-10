@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { validateAcademy, lessonSlug, lessonSource } from '../../../curriculum/core.mjs';
 import { curriculumRoot, loadCurriculum } from '../../../curriculum/load.mjs';
+import { checkLearningVersions } from './learning-versions.mjs';
 
 // Single-registry compatibility helper for existing unit tests.
 export function validateCurriculum(registry) {
@@ -13,6 +14,8 @@ export function validateCurriculum(registry) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
+    const versions = checkLearningVersions();
+    console.log('Learning target: Babylon.js '+versions.babylon+'; all locked projects agree.');
     const { registries } = loadCurriculum();
     const errors = [];
     let count = 0;

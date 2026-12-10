@@ -8,6 +8,7 @@ export function buildRouteManifest(manifest,registries,projectDocs=[]){
  const routes=[
   {id:'home',url:''},
   {id:'roadmap',url:'roadmap/'},
+  {id:'versions',url:'versions/'},
   {id:'transform-lab',url:'labs/transform/'},
   {id:'learning',url:'learn/',source:'index.md'},
   {id:'project-search',url:'docs/search/'},

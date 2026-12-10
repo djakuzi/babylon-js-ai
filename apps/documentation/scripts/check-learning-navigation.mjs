@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { load } from 'cheerio';
 import { createCatalog, lessonRoute } from '../../../curriculum/core.mjs';
 import { loadCurriculum } from '../../../curriculum/load.mjs';
+import { learningVersions } from './learning-versions.mjs';
 
 const base = '/babylon-js-ai';
 const moduleLabel = (module, index) => String(index + 1).padStart(2, '0') + ' / ' + module.title;
@@ -16,6 +17,9 @@ const href = lesson => base + lessonRoute(lesson);
 // categories' children from SSR, so inspect the active module on every lesson.
 export function verifyLearningPage(html, catalog, lesson) {
   const $ = load(html);
+  const version = $('.academy-learning-version');
+  assert.equal(version.length, 1, 'Missing learning version: ' + lesson.id);
+  assert.equal(version.attr('data-babylon-version'), learningVersions.babylon, 'Learning version mismatch: ' + lesson.id);
   const levels = levelsOf(catalog);
   const levelIndex = levels.findIndex(level => level.id === lesson.level);
   assert.ok(levelIndex >= 0, 'Unknown available lesson: ' + lesson.id);

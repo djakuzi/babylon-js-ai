@@ -1,6 +1,7 @@
 import type { Config } from '@docusaurus/types';
 import type { Options, ThemeConfig } from '@docusaurus/preset-classic';
 import { themes } from 'prism-react-renderer';
+import versions from './release/learning-versions.json';
 
 const config: Config = {
   title: 'Babylon.js AI',
@@ -64,6 +65,7 @@ const config: Config = {
           { to: '/docs/', label: 'Обзор проекта' },
           { to: '/docs/search/', label: 'Поиск по документации' },
         ] },
+        { to: '/versions/', label: 'Babylon.js ' + versions.babylon, position: 'right', className: 'academy-navbar-version' },
         { href: 'https://github.com/djakuzi/babylon-js-ai', label: 'GitHub', position: 'right' },
       ],
     },

@@ -42,6 +42,19 @@ async function auditPublicSmoke(browser,address,output,expectedSha) {
       await page.waitForURL(new URL('beginner/',base).href);
       await page.getByRole('heading',{name:'Beginner',exact:true}).waitFor();
     });
+    await check('learning-version',async()=>{
+      const versions=require('../release/learning-versions.json');
+      const marker=page.locator('.academy-learning-version');
+      assert.equal(await marker.getAttribute('data-babylon-version'),versions.babylon);
+      await marker.getByRole('link',{name:'Babylon.js '+versions.babylon,exact:true}).click();
+      await page.waitForURL(new URL('versions/',base).href);
+      await page.getByRole('heading',{name:'Версии обучения',exact:true}).waitFor();
+      await page.getByRole('heading',{name:'История проверенных версий',exact:true}).waitFor();
+      assert.equal(await page.locator('.academy-learning-version').getAttribute('data-babylon-version'),versions.babylon);
+      await goto('learn/beginner/beginner-introduction-graphics/');
+      assert.equal(await page.locator('.academy-learning-version').getAttribute('data-babylon-version'),versions.babylon);
+      await goto('beginner/');
+    });
     await check('learner-full-text-search',async()=>{
       await page.getByRole('checkbox',{name:'Искать в содержимом уроков и примерах кода'}).check();
       await page.getByText('Поиск по тексту активен.',{exact:true}).waitFor();

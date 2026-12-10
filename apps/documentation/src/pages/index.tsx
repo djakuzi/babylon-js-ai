@@ -1,6 +1,7 @@
 import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
 import { lessons, modules, availableLessons, readyLessons } from '../curriculum/catalog';
+import LearningVersion from '../components/education/LearningVersion';
 
 export default function Home() {
   return (
@@ -11,6 +12,7 @@ export default function Home() {
             <p className="academy-kicker">3D ENGINEERING / LEARNING LAB</p>
             <h1>Понимать 3D.<br />Не просто использовать API.</h1>
             <p className="academy-intro">Интерактивная академия для веб-разработчиков: от первой сцены до графического конвейера и устройства GPU.</p>
+            <LearningVersion levelId="beginner" />
             <div className="academy-actions">
               <Link className="button button--primary button--lg" to="/beginner/">Программа Beginner</Link>
               <Link className="button button--outline button--secondary button--lg" to="/roadmap/">Все уровни</Link>

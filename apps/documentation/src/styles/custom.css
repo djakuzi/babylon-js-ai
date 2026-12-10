@@ -105,3 +105,15 @@
 .metrics-samples-scroll th,.metrics-samples-scroll td {white-space:nowrap;overflow-wrap:normal;word-break:normal;font-variant-numeric:tabular-nums;}
 .debug-depth-grid {grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));}
 .debug-depth-grid strong {font-size:clamp(1rem,2vw,1.35rem);line-height:1.35;overflow-wrap:normal;word-break:normal;}
+
+/* Learning version metadata: one compact hierarchy, both themes, no decorative status colours. */
+.academy-learning-version { display:flex; flex-wrap:wrap; align-items:center; gap:.4rem .8rem; margin:.6rem 0 1rem; font-size:.82rem; color:var(--ifm-color-emphasis-700); }
+.academy-version-link { border:1px solid var(--ifm-color-emphasis-300); border-radius:.4rem; padding:.2rem .55rem; font-family:var(--ifm-font-family-monospace); font-weight:600; }
+.academy-navbar-version { font-size:.85rem; font-weight:600; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.academy-version-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr)); gap:1rem; margin:1.5rem 0 2rem; }
+.academy-version-grid > div,.academy-version-history > li { padding:1rem; border:1px solid var(--ifm-color-emphasis-300); border-radius:.7rem; background:var(--ifm-background-surface-color); min-width:0; }
+.academy-version-grid dd { margin:.4rem 0 0; font-size:1.5rem; font-weight:600; font-variant-numeric:tabular-nums; }
+.academy-versions section { margin:2rem 0; max-width:76ch; }
+.academy-version-history { list-style:none; padding:0; display:grid; gap:.7rem; }
+.academy-version-history p { margin:.35rem 0; }
+.academy-version-history code { overflow-wrap:anywhere; }
