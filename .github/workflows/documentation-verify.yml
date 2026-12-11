@@ -419,10 +419,6 @@ jobs:
           node-version: '22'
       - name: Check release curriculum
         run: node apps/academy/scripts/release-gate.mjs
-      - name: Block publication until dual-site release gates are integrated
-        run: |
-          echo 'Product Finalization: deployment intentionally blocked pending PF09/PF10.'
-          exit 1
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - uses: actions/download-artifact@v4

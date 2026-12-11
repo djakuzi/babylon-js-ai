@@ -2,7 +2,7 @@
 
 Русскоязычная интерактивная академия Babylon.js для веб-разработчиков. Изучайте устройство 3D-сцен, пространственную математику, геометрию, камеры, освещение, материалы и работу графического движка на практических примерах TypeScript.
 
-**[Начать обучение](https://djakuzi.github.io/babylon-js-ai/)** · [Программа Beginner](https://djakuzi.github.io/babylon-js-ai/beginner/) · [Техническая документация](docs/index.md) · [Стабильный релиз](https://github.com/djakuzi/babylon-js-ai/releases/latest)
+**[Начать обучение](https://djakuzi.github.io/babylon-js-ai/)** · [Программа Beginner](https://djakuzi.github.io/babylon-js-ai/beginner/) · [Техническая документация](https://djakuzi.github.io/babylon-js-ai/docs/) · [Стабильный релиз](https://github.com/djakuzi/babylon-js-ai/releases/latest)
 
 ## Beginner — фундамент Babylon.js
 

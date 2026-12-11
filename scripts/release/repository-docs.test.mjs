@@ -11,13 +11,13 @@ const root=new URL('../../',import.meta.url),base='https://djakuzi.github.io/bab
 const read=name=>readFileSync(new URL(name,root),'utf8');
 // These entry documents intentionally use simple inline Markdown links.
 const links=text=>[...text.matchAll(/(?<!!)\[[^\]\n]+\]\(([^)\s]+)\)/g)].map(m=>m[1]);
-test('README and CONTRIBUTING navigate to real repository files and current learner routes',()=>{
- const allowed=new Set(loadRouteManifest().map(r=>new URL(r.url,base).href));
+test('README and CONTRIBUTING navigate to real repository files and current public routes',()=>{
+ const allowed=new Set([...loadRouteManifest(),...listProjectDocs(),{url:'docs/search/'}].map(r=>new URL(r.url,base).href));
  for(const name of ['README.md','CONTRIBUTING.md']){
   const targets=links(read(name));
   assert.ok(targets.length>=10,name+' missing navigation');
   for(const target of targets){
-   if(target.startsWith(base)){assert.ok(allowed.has(new URL(target).href),name+' invalid learner route: '+target);continue;}
+   if(target.startsWith(base)){assert.ok(allowed.has(new URL(target).href),name+' invalid public route: '+target);continue;}
    if(/^[a-z][a-z0-9+.-]*:/i.test(target)||target.startsWith('#'))continue;
    const file=new URL(target,new URL(name,root));
    const rel=relative(fileURLToPath(root),fileURLToPath(file));
@@ -29,6 +29,7 @@ test('README and CONTRIBUTING navigate to real repository files and current lear
   assert.ok(targets.includes('docs/apps/technical-documentation/index.md'),name+' missing Documentation setup');
  }
  assert.ok(links(read('README.md')).includes('CONTRIBUTING.md'));
+ assert.ok(links(read('README.md')).includes(new URL('docs/',base).href),'README must navigate to independent Documentation site');
  assert.doesNotMatch(read('README.md'),/npm (?:ci|run |install)|product-finalization\.md/);
 });
 test('technical catalog contains permanent documents but not the temporary working plan',()=>{
