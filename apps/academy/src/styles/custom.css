@@ -414,3 +414,8 @@
 .academy-pwa-panel summary { cursor:pointer; color:var(--academy-accent); min-height:var(--academy-touch-target); }
 .academy-pwa-notice { padding:.65rem 1rem; text-align:center; background:var(--academy-accent-subtle); border-bottom:1px solid var(--academy-border); color:var(--academy-text); overflow-wrap:anywhere; }
 @media(max-width:760px){.academy-pwa-panel{grid-template-columns:1fr;}.academy-pwa-download{border-inline-start:0;padding-inline-start:0;border-top:1px solid var(--academy-border);padding-top:var(--academy-space-4);}}
+
+/* Home illustrations keep their intrinsic projection and fit their grid cells. */
+.academy-hero-art,.academy-outpost-preview { min-width:0; width:100%; max-width:100%; }
+.academy-hero-art svg,.academy-outpost-preview svg { max-width:100%; height:auto; font-family:var(--ifm-font-family-base); }
+@media(max-width:760px){.academy-hero-art,.academy-outpost-preview{max-width:34rem; justify-self:center;}}

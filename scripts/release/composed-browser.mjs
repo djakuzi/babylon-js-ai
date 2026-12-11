@@ -83,6 +83,23 @@ try{
   assert.equal(await drawer.locator('a[href*="/docs/"]').count(),0);
   await page.setViewportSize({width:1440,height:1000});
  });
+ await check('home-isometric-diagrams',async()=>{
+  for(const width of [320,390,768,1440]){
+   await page.setViewportSize({width,height:900});await goto('');
+   await page.evaluate(()=>document.fonts.ready);
+   for(const name of ['world-space','lunar-outpost']){
+    const svg=page.locator('svg[data-diagram="'+name+'"]');
+    const info=await svg.evaluate(el=>{
+     const r=el.getBoundingClientRect(),v=el.viewBox.baseVal;
+     return {width:r.width,height:r.height,ratio:v.width/v.height,left:r.left,right:r.right,viewport:innerWidth};
+    });
+    assert.ok(info.width>0&&Math.abs(info.width/info.height-info.ratio)<.02,name+' aspect ratio');
+    assert.ok(info.left>=-1&&info.right<=info.viewport+1,name+' clipped by viewport');
+    await svg.screenshot({path:join(output,'home-'+name+'-'+width+'.png')});
+   }
+  }
+  await page.setViewportSize({width:1440,height:1000});
+ });
  await check('documentation-home-and-sidebar',async()=>{
   await goto('docs/');
   assert.ok((await page.locator('.navbar').innerText()).includes('Документация'));

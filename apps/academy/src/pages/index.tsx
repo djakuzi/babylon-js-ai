@@ -4,6 +4,7 @@ import { modules, availableLessons, readyLessons, lessonUrl } from '../curriculu
 import { useProgress } from '../curriculum/useProgress';
 import { learningResume } from '../curriculum/learningResume';
 import OutpostPreview from '../components/education/OutpostPreview';
+import WorldSpacePreview from '../components/education/WorldSpacePreview';
 import LearningVersion from '../components/education/LearningVersion';
 import InstallApplication from '../components/education/InstallApplication';
 
@@ -25,20 +26,7 @@ export default function Home() {
             </div>
             <p className="academy-note">Перед началом: знание JavaScript и TypeScript. Опыт работы с 3D и Babylon.js не требуется.</p>
           </div>
-          <figure className="academy-hero-art">
-            <svg viewBox="0 0 400 320" role="img" aria-labelledby="hero-title">
-              <title id="hero-title">Изометрическая схема объекта, координатных осей и геометрической сетки</title>
-              <defs><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#718aa0" strokeOpacity=".16" /></pattern></defs>
-              <rect width="400" height="320" rx="16" fill="#111e2a" /><rect width="400" height="320" rx="16" fill="url(#grid)" />
-              <g fill="none" stroke="#526d80" strokeWidth="1.2"><path d="M36 232L206 147L364 226L194 311Z" /><path d="M70 215L228 294M104 198L262 277M138 181L296 260M172 164L330 243M68 248L238 163M99 264L269 179M131 280L301 195M162 295L332 211" /></g>
-              <g fill="none" strokeWidth="2"><path d="M194 230V42" stroke="#6cd9b4" /><path d="M194 230L355 281" stroke="#f59b83" /><path d="M194 230L42 280" stroke="#8bbaf5" /></g>
-              <g fontSize="12" fontFamily="monospace" fontWeight="bold"><text x="202" y="46" fill="#6cd9b4">Y</text><text x="357" y="287" fill="#f59b83">X</text><text x="29" y="291" fill="#8bbaf5">Z</text></g>
-              <g stroke="#a9e5d6" strokeWidth="1.4" strokeLinejoin="round"><path d="M112 103L205 57L288 100L195 148Z" fill="#a9e5d6" /><path d="M112 103L195 148V245L112 199Z" fill="#327c78" /><path d="M195 148L288 100V196L195 245Z" fill="#255358" /><path d="M112 103L288 196M195 148L205 57M112 199L195 148" fill="none" stroke="#e0f6f1" strokeOpacity=".6" strokeDasharray="4 4" /></g>
-              <g fill="#e0f6f1">{[[112,103],[205,57],[288,100],[195,148],[112,199],[195,245],[288,196]].map(([x,y],i) => <circle key={i} cx={x} cy={y} r="3" />)}</g>
-              <text x="18" y="26" fill="#b9c9d6" fontSize="10" fontFamily="monospace">OBJECT / WORLD SPACE</text>
-            </svg>
-            <figcaption>Схема, не рендер Babylon.js. В интерактивных лабораториях вы управляете настоящими сценами Babylon.js.</figcaption>
-          </figure>
+          <WorldSpacePreview />
         </section>
         <section className="academy-home-overview" aria-label="Учебная программа">
           <div className="academy-home-facts">
