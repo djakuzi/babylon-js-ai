@@ -152,6 +152,11 @@ jobs:
           retired_workflows = [".github/workflows/babylon-dependency-candidate.yml",".github/workflows/combined-dependency-candidate.yml",".github/workflows/dependency-candidate.yml",".github/workflows/documentation-dependency-candidate.yml",".github/workflows/katex-dependency-candidate.yml",".github/workflows/selector-dependency-triage.yml",".github/workflows/typescript-eslint-dependency-candidate.yml",".github/workflows/technical-documentation-cleanup.yml"]
           for name in retired_workflows:
               assert name not in paths, 'Retired experiment still tracked: ' + name
+          # Regression: dependency-candidate.yml is not a suffix match for another workflow.
+          example = r'(?<![A-Za-z0-9_.-])dependency-candidate\.yml(?![A-Za-z0-9_.-])'
+          assert re.search(example, '.github/workflows/dependency-candidate.yml')
+          assert not re.search(example, '.github/workflows/babylon-dependency-candidate.yml')
+          assert not re.search(example, '.github/workflows/dependency-candidate.yml.bak')
           workflow_refs = []
           workflow_archive = 'https://github.com/djakuzi/babylon-js-ai/blob/8a2cdc6d8d794b01e70691411bec269a91f9a827/'
           for name in paths:
@@ -159,9 +164,11 @@ jobs:
                   continue
               for line_no,line in enumerate((root / name).read_text(encoding='utf-8').splitlines(),1):
                   for target in retired_workflows:
-                      if target not in line and pathlib.PurePosixPath(target).name not in line:
-                          continue
-                      if name == 'docs/project/workflow/release-history.md' and workflow_archive+target in line:
+                      # Strip only the exact immutable archive URL, then check a complete filename.
+                      candidate_line = line.replace(workflow_archive+target, '') if name == 'docs/project/workflow/release-history.md' else line
+                      basename = pathlib.PurePosixPath(target).name
+                      pattern = r'(?<![A-Za-z0-9_.-])' + re.escape(basename) + r'(?![A-Za-z0-9_.-])'
+                      if not re.search(pattern,candidate_line):
                           continue
                       workflow_refs.append({'path':name,'line':line_no,'target':target,'text':line})
           (output / 'retired-workflow-consumers.json').write_text(json.dumps({'sha':sha,'retired':retired_workflows,'references':workflow_refs},ensure_ascii=False,indent=2)+'\n')
@@ -180,3 +187,102 @@ jobs:
           path: ${{ runner.temp }}/pf01-inventory/
           retention-days: 7
           if-no-files-found: error
+
+  documentation-tooling-candidate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Resolve minimal technical development toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/docs-tooling-candidate"
+          evidence="$RUNNER_TEMP/docs-tooling-evidence"
+          mkdir -p "$root" "$evidence"
+          git archive HEAD | tar -xf - -C "$root"
+          echo "CANDIDATE_ROOT=$root" >> "$GITHUB_ENV"
+          echo "EVIDENCE_DIR=$evidence" >> "$GITHUB_ENV"
+          export EVIDENCE_DIR="$evidence"
+          cd "$root/apps/documentation"
+          cp package.json "$evidence/before-package.json"
+          cp package-lock.json "$evidence/before-package-lock.json"
+          npm uninstall eslint prettier typescript-eslint --package-lock-only --ignore-scripts --no-audit
+          node <<'NODE'
+          const fs=require('node:fs'),assert=require('node:assert/strict');
+          const {createHash}=require('node:crypto');
+          const out=process.env.EVIDENCE_DIR;
+          const read=p=>JSON.parse(fs.readFileSync(p,'utf8'));
+          const hash=p=>createHash('sha256').update(fs.readFileSync(p)).digest('hex');
+          const before=read(out+'/before-package.json'),after=read('package.json');
+          const removedDirect=['eslint','prettier','typescript-eslint'];
+          for(const name of removedDirect){assert.ok(before.devDependencies[name]);delete before.devDependencies[name];}
+          assert.deepEqual(after,before,'Unexpected manifest change');
+          const old=read(out+'/before-package-lock.json'),next=read('package-lock.json');
+          for(const group of ['dependencies','devDependencies'])assert.deepEqual(next.packages[''][group],after[group]);
+          const removed=Object.keys(old.packages).filter(p=>!Object.hasOwn(next.packages,p));
+          const added=Object.keys(next.packages).filter(p=>!Object.hasOwn(old.packages,p));
+          assert.deepEqual(added,[],'Unexpected added packages');
+          const changed=[];
+          for(const [name,entry] of Object.entries(next.packages)){
+           if(!name)continue;
+           const prev=old.packages[name];
+           for(const key of ['version','resolved','integrity'])assert.equal(entry[key],prev[key],name+' '+key+' changed');
+           if(JSON.stringify(entry)!==JSON.stringify(prev))changed.push(name);
+          }
+          const report={sha:process.env.GITHUB_SHA,removedDirect,beforeCount:Object.keys(old.packages).length-1,afterCount:Object.keys(next.packages).length-1,removed,added,changedRetainedEntries:changed,beforeLock:hash(out+'/before-package-lock.json'),afterLock:hash('package-lock.json'),afterManifest:hash('package.json')};
+          fs.writeFileSync(out+'/candidate.json',JSON.stringify(report,null,2)+'\n');
+          console.log(JSON.stringify(report,null,2));
+          NODE
+          cp package.json "$evidence/package.json"
+          cp package-lock.json "$evidence/package-lock.json"
+      - name: Verify candidate independent build and client graph
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$CANDIDATE_ROOT/apps/documentation"
+          npm ci
+          DOCS_GRAPH_DIR="$EVIDENCE_DIR/graph" npm run verify
+          node -e 'require("node:fs").writeFileSync("build/release-info.json",JSON.stringify({sha:process.env.GITHUB_SHA}))'
+          node scripts/client-graph.cjs build "$EVIDENCE_DIR/graph/client-modules.json"
+          cmp package.json "$EVIDENCE_DIR/package.json"
+          cmp package-lock.json "$EVIDENCE_DIR/package-lock.json"
+      - name: Capture actual locked audit findings
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f "$EVIDENCE_DIR/candidate.json"
+          cd "$CANDIDATE_ROOT/apps/documentation"
+          for scope in all production; do
+            flags=()
+            if [ "$scope" = production ]; then flags+=(--omit=dev); fi
+            code=0
+            npm audit --package-lock-only --ignore-scripts --json --audit-level=high "${flags[@]}" > "$EVIDENCE_DIR/audit-$scope.json" || code=$?
+            node - "$EVIDENCE_DIR/audit-$scope.json" "$code" <<'NODE'
+          const fs=require('node:fs'),assert=require('node:assert/strict');
+          const payload=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));
+          assert.equal(payload.auditReportVersion,2);
+          assert.ok(!payload.error);
+          const counts=payload.metadata.vulnerabilities;
+          const roots=Object.entries(payload.vulnerabilities).flatMap(([name,v])=>v.via.filter(a=>typeof a==='object').map(a=>({package:name,source:a.source,severity:a.severity,url:a.url,range:a.range,nodes:v.nodes})));
+          console.log(JSON.stringify({counts,roots},null,2));
+          assert.equal(counts.high+counts.critical,0);
+          assert.equal(Number(process.argv[3]),0);
+          NODE
+          done
+      - name: Confirm canonical checkout unchanged
+        if: always()
+        run: test -z "$(git status --porcelain --untracked-files=all)"
+      - name: Save isolated npm-generated candidate, never publish
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: documentation-tooling-candidate
+          path: ${{ runner.temp }}/docs-tooling-evidence
+          if-no-files-found: warn
