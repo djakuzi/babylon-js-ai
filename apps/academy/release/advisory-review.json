@@ -204,6 +204,108 @@
       ],
       "rationale": "Serializer stack exhaustion: no visitor-facing selector serializer in the verified static client. Crafted repository inputs may exhaust build resources. CI #359 actual raw findings equal prior six fingerprints apart from the lock digest; only root/core changed in npm candidate lock. All four existing selector consumers require css-what 6.x, excluding patched 8.1.0. Independently verified exact preview 494 file hashes, 279 emitted JS hashes, graph digest and zero selector modules. Read-only checkout without persisted credentials; separate gated deployment. Residual risk accepted only for this exact lock and scope; upstream remediation remains open.",
       "evidence": "https://github.com/djakuzi/babylon-js-ai/issues/4#issuecomment-7592477623"
+    },
+    {
+      "tree": "technical-documentation",
+      "scope": "all",
+      "lockSha256": "1ae89246dc0a31a9e7c944a70ebee757dc12c06ea548efcd8acc38a81a4f3f6d",
+      "package": "css-what",
+      "source": 1252497,
+      "name": "css-what",
+      "dependency": "css-what",
+      "url": "https://github.com/advisories/GHSA-4x64-245j-54h4",
+      "severity": "moderate",
+      "range": ">=3.0.0 <8.1.0",
+      "nodes": [
+        "node_modules/css-what"
+      ],
+      "rationale": "Selector scope escape: independent Documentation lock review. Canonical CI #390 exactly reproduced the six technical roots from the isolated npm candidate, with zero High/Critical. css-what 6.2.2 remains constrained by four consumers requiring 6.x; patched 8.1.0 is outside their ranges. Technical search uses fixed selectors on repository-generated HTML at build time; visitor search operates on static JSON text. The verified 109 emitted JS assets exclude selector-family modules. Other build consumers retain residual crafted-input risk; build checkout is read-only without persisted credentials and deployment is separately gated. Acceptance applies only to this exact lock, tree, scope and advisory fingerprint; repeat canonical audit and client graph at release. Upstream remediation remains open.",
+      "evidence": "https://github.com/djakuzi/babylon-js-ai/issues/4#issuecomment-7623003079"
+    },
+    {
+      "tree": "technical-documentation",
+      "scope": "all",
+      "lockSha256": "1ae89246dc0a31a9e7c944a70ebee757dc12c06ea548efcd8acc38a81a4f3f6d",
+      "package": "css-what",
+      "source": 1252498,
+      "name": "css-what",
+      "dependency": "css-what",
+      "url": "https://github.com/advisories/GHSA-2xp8-p559-r942",
+      "severity": "moderate",
+      "range": ">=2.0.0 <8.1.0",
+      "nodes": [
+        "node_modules/css-what"
+      ],
+      "rationale": "Parser stack exhaustion: independent Documentation lock review. Canonical CI #390 exactly reproduced the six technical roots from the isolated npm candidate, with zero High/Critical. css-what 6.2.2 remains constrained by four consumers requiring 6.x; patched 8.1.0 is outside their ranges. Technical search uses fixed selectors on repository-generated HTML at build time; visitor search operates on static JSON text. The verified 109 emitted JS assets exclude selector-family modules. Other build consumers retain residual crafted-input risk; build checkout is read-only without persisted credentials and deployment is separately gated. Acceptance applies only to this exact lock, tree, scope and advisory fingerprint; repeat canonical audit and client graph at release. Upstream remediation remains open.",
+      "evidence": "https://github.com/djakuzi/babylon-js-ai/issues/4#issuecomment-7623003079"
+    },
+    {
+      "tree": "technical-documentation",
+      "scope": "all",
+      "lockSha256": "1ae89246dc0a31a9e7c944a70ebee757dc12c06ea548efcd8acc38a81a4f3f6d",
+      "package": "css-what",
+      "source": 1252499,
+      "name": "css-what",
+      "dependency": "css-what",
+      "url": "https://github.com/advisories/GHSA-9j36-46c5-8qff",
+      "severity": "moderate",
+      "range": ">=3.0.0 <8.1.0",
+      "nodes": [
+        "node_modules/css-what"
+      ],
+      "rationale": "Serializer stack exhaustion: independent Documentation lock review. Canonical CI #390 exactly reproduced the six technical roots from the isolated npm candidate, with zero High/Critical. css-what 6.2.2 remains constrained by four consumers requiring 6.x; patched 8.1.0 is outside their ranges. Technical search uses fixed selectors on repository-generated HTML at build time; visitor search operates on static JSON text. The verified 109 emitted JS assets exclude selector-family modules. Other build consumers retain residual crafted-input risk; build checkout is read-only without persisted credentials and deployment is separately gated. Acceptance applies only to this exact lock, tree, scope and advisory fingerprint; repeat canonical audit and client graph at release. Upstream remediation remains open.",
+      "evidence": "https://github.com/djakuzi/babylon-js-ai/issues/4#issuecomment-7623003079"
+    },
+    {
+      "tree": "technical-documentation",
+      "scope": "production",
+      "lockSha256": "1ae89246dc0a31a9e7c944a70ebee757dc12c06ea548efcd8acc38a81a4f3f6d",
+      "package": "css-what",
+      "source": 1252497,
+      "name": "css-what",
+      "dependency": "css-what",
+      "url": "https://github.com/advisories/GHSA-4x64-245j-54h4",
+      "severity": "moderate",
+      "range": ">=3.0.0 <8.1.0",
+      "nodes": [
+        "node_modules/css-what"
+      ],
+      "rationale": "Selector scope escape: independent Documentation lock review. Canonical CI #390 exactly reproduced the six technical roots from the isolated npm candidate, with zero High/Critical. css-what 6.2.2 remains constrained by four consumers requiring 6.x; patched 8.1.0 is outside their ranges. Technical search uses fixed selectors on repository-generated HTML at build time; visitor search operates on static JSON text. The verified 109 emitted JS assets exclude selector-family modules. Other build consumers retain residual crafted-input risk; build checkout is read-only without persisted credentials and deployment is separately gated. Acceptance applies only to this exact lock, tree, scope and advisory fingerprint; repeat canonical audit and client graph at release. Upstream remediation remains open.",
+      "evidence": "https://github.com/djakuzi/babylon-js-ai/issues/4#issuecomment-7623003079"
+    },
+    {
+      "tree": "technical-documentation",
+      "scope": "production",
+      "lockSha256": "1ae89246dc0a31a9e7c944a70ebee757dc12c06ea548efcd8acc38a81a4f3f6d",
+      "package": "css-what",
+      "source": 1252498,
+      "name": "css-what",
+      "dependency": "css-what",
+      "url": "https://github.com/advisories/GHSA-2xp8-p559-r942",
+      "severity": "moderate",
+      "range": ">=2.0.0 <8.1.0",
+      "nodes": [
+        "node_modules/css-what"
+      ],
+      "rationale": "Parser stack exhaustion: independent Documentation lock review. Canonical CI #390 exactly reproduced the six technical roots from the isolated npm candidate, with zero High/Critical. css-what 6.2.2 remains constrained by four consumers requiring 6.x; patched 8.1.0 is outside their ranges. Technical search uses fixed selectors on repository-generated HTML at build time; visitor search operates on static JSON text. The verified 109 emitted JS assets exclude selector-family modules. Other build consumers retain residual crafted-input risk; build checkout is read-only without persisted credentials and deployment is separately gated. Acceptance applies only to this exact lock, tree, scope and advisory fingerprint; repeat canonical audit and client graph at release. Upstream remediation remains open.",
+      "evidence": "https://github.com/djakuzi/babylon-js-ai/issues/4#issuecomment-7623003079"
+    },
+    {
+      "tree": "technical-documentation",
+      "scope": "production",
+      "lockSha256": "1ae89246dc0a31a9e7c944a70ebee757dc12c06ea548efcd8acc38a81a4f3f6d",
+      "package": "css-what",
+      "source": 1252499,
+      "name": "css-what",
+      "dependency": "css-what",
+      "url": "https://github.com/advisories/GHSA-9j36-46c5-8qff",
+      "severity": "moderate",
+      "range": ">=3.0.0 <8.1.0",
+      "nodes": [
+        "node_modules/css-what"
+      ],
+      "rationale": "Serializer stack exhaustion: independent Documentation lock review. Canonical CI #390 exactly reproduced the six technical roots from the isolated npm candidate, with zero High/Critical. css-what 6.2.2 remains constrained by four consumers requiring 6.x; patched 8.1.0 is outside their ranges. Technical search uses fixed selectors on repository-generated HTML at build time; visitor search operates on static JSON text. The verified 109 emitted JS assets exclude selector-family modules. Other build consumers retain residual crafted-input risk; build checkout is read-only without persisted credentials and deployment is separately gated. Acceptance applies only to this exact lock, tree, scope and advisory fingerprint; repeat canonical audit and client graph at release. Upstream remediation remains open.",
+      "evidence": "https://github.com/djakuzi/babylon-js-ai/issues/4#issuecomment-7623003079"
     }
   ]
 }
