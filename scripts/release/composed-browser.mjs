@@ -1,0 +1,131 @@
+// Browser checks of the combined preview, not of either standalone build.
+import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
+import {readFile,mkdir,stat,writeFile} from 'node:fs/promises';
+import {resolve,join,extname,sep} from 'node:path';
+import {createRequire} from 'node:module';
+import {listProjectDocs} from '../../apps/documentation/scripts/project-doc-routes.mjs';
+const {chromium}=createRequire(import.meta.url)('playwright');
+const root=resolve(process.env.PREVIEW_DIR||'');
+const output=resolve(process.env.QA_DIR||'');
+const sha=process.env.GITHUB_SHA;
+assert.ok(process.env.PREVIEW_DIR&&process.env.QA_DIR);
+assert.match(sha??'',/^[a-f0-9]{40}$/);
+const basePath='/babylon-js-ai/';
+const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.woff2':'font/woff2','.woff':'font/woff','.ico':'image/x-icon'};
+const server=createServer(async(req,res)=>{
+ try{
+  const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
+  if(!pathname.startsWith(basePath)){res.writeHead(404).end();return;}
+  let file=resolve(root,pathname.slice(basePath.length));
+  if(file!==root&&!file.startsWith(root+sep)){res.writeHead(403).end();return;}
+  if((await stat(file)).isDirectory())file=join(file,'index.html');
+  res.writeHead(200,{'Content-Type':mime[extname(file)]||'application/octet-stream'}).end(await readFile(file));
+ }catch{if(!res.headersSent)res.writeHead(404);res.end();}
+});
+await mkdir(output,{recursive:true});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const base=new URL('http://127.0.0.1:'+server.address().port+basePath);
+const url=route=>new URL(route,base).href;
+const report={schemaVersion:1,sha,checks:[],errors:[],success:false};
+let browser;
+try{
+ browser=await chromium.launch();
+ const context=await browser.newContext({viewport:{width:1440,height:1000}});
+ const page=await context.newPage();
+ page.setDefaultTimeout(20000);
+ page.on('pageerror',e=>report.errors.push(e.message));
+ page.on('response',r=>{if(r.url().startsWith(base.href)&&r.status()>=400)report.errors.push('HTTP '+r.status()+' '+r.url());});
+ const check=async(id,fn)=>{
+  const row={id,success:false};report.checks.push(row);
+  try{await fn();row.success=true;}catch(e){row.error=String(e);throw e;}
+ };
+ const goto=async route=>{
+  const response=await page.goto(url(route),{waitUntil:'load',timeout:60000});
+  assert.equal(response?.status(),200,route);
+  await page.locator('h1').first().waitFor({state:'visible'});
+ };
+ const get=async route=>{
+  const r=await context.request.get(url(route));assert.equal(r.status(),200,route);return r;
+ };
+ let index;
+ await check('same-sha-and-separated-indexes',async()=>{
+  for(const path of ['release-info.json','docs/release-info.json'])assert.equal((await(await get(path)).json()).sha,sha);
+  index=await(await get('docs/project-search.json')).json();
+  assert.equal(index.mode,'build');
+  const expected=listProjectDocs().map(r=>r.url).sort();
+  assert.deepEqual([...new Set(index.entries.map(e=>e.url))].sort(),expected);
+  const learner=await(await get('search-index.json')).json();
+  assert.ok(Object.keys(learner.lessons).length>0);
+  for(const path of ['project-search.json','project-sources/index.md','docs/search-index.json','docs/learn/','docs/docs/']){
+   assert.equal((await context.request.get(url(path))).status(),404,path);
+  }
+ });
+ await check('academy-navigation-remains-learner-only',async()=>{
+  await goto('');
+  assert.equal(await page.locator('.navbar a[href*="/docs/"]').count(),0);
+  await page.setViewportSize({width:390,height:844});
+  await page.locator('.navbar__toggle').click();
+  const drawer=page.locator('.navbar-sidebar--show .navbar-sidebar');
+  await drawer.waitFor({state:'visible'});
+  assert.equal(await drawer.locator('a[href*="/docs/"]').count(),0);
+  await page.setViewportSize({width:1440,height:1000});
+ });
+ await check('documentation-home-and-sidebar',async()=>{
+  await goto('docs/');
+  assert.ok((await page.locator('.navbar').innerText()).includes('Документация'));
+  await page.locator('.theme-doc-sidebar-menu').first().waitFor({state:'visible'});
+  await page.screenshot({path:join(output,'documentation-home.png')});
+ });
+ await check('all-documentation-routes-and-search-anchors',async()=>{
+  for(const route of listProjectDocs()){
+   const response=await get(route.url);
+   const html=await response.text();
+   // Parse real rendered markup in a browser, without loading every page bundle.
+   const anchors=index.entries.filter(e=>e.url===route.url&&e.anchor).map(e=>e.anchor);
+   const missing=await page.evaluate(({html,anchors})=>{
+    const doc=new DOMParser().parseFromString(html,'text/html');
+    return anchors.filter(id=>!doc.getElementById(id));
+   },{html,anchors});
+   assert.deepEqual(missing,[],route.url+' missing anchors');
+  }
+ });
+ await check('technical-search-navigation',async()=>{
+  await page.locator('.navbar').getByRole('link',{name:'Поиск',exact:true}).click();
+  await page.waitForURL(url('docs/search/'));
+  const box=page.getByRole('searchbox');
+  await page.getByText('Введите запрос.',{exact:true}).waitFor();
+  await box.fill('LocalStorage');
+  const results=page.getByRole('region',{name:'Результаты поиска'});
+  const link=results.locator('a[href*="#"]').first();
+  await link.waitFor({state:'visible'});
+  assert.ok((await link.getAttribute('href')).startsWith(basePath+'docs/'));
+  await link.click();
+  await page.waitForURL(u=>u.pathname.startsWith(basePath+'docs/')&&!!u.hash);
+  assert.ok(await page.evaluate(()=>!!document.getElementById(decodeURIComponent(location.hash.slice(1)))));
+  await goto('docs/search/');
+  await page.getByText('Введите запрос.',{exact:true}).waitFor();
+  await box.fill('xyzzy-unfindable-789');
+  await page.getByText('Ничего не найдено.',{exact:true}).waitFor();
+ });
+ await check('mobile-documentation',async()=>{
+  await page.setViewportSize({width:390,height:844});
+  await goto('docs/');
+  await page.evaluate(()=>document.fonts.ready);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Horizontal page overflow');
+  await page.locator('.navbar__toggle').click();
+  const drawer=page.locator('.navbar-sidebar--show .navbar-sidebar');
+  await drawer.waitFor({state:'visible'});
+  await drawer.getByRole('link',{name:'Поиск',exact:true}).click();
+  await page.waitForURL(url('docs/search/'));
+  await page.getByText('Введите запрос.',{exact:true}).waitFor();
+  await page.screenshot({path:join(output,'documentation-mobile-search.png')});
+ });
+ await check('no-browser-errors',async()=>assert.deepEqual(report.errors,[]));
+ report.success=true;
+ console.log('Combined site: '+report.checks.length+' browser checks passed.');
+}finally{
+ if(browser)await browser.close();
+ await new Promise(r=>server.close(r));
+ await writeFile(join(output,'composed-browser.json'),JSON.stringify(report,null,2)+'\n');
+}
