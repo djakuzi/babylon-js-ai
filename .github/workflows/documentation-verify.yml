@@ -32,6 +32,7 @@ jobs:
       automatic: ${{ steps.plan.outputs.automatic }}
       publish: ${{ steps.plan.outputs.publish }}
       visuals: ${{ steps.plan.outputs.visuals }}
+      scalability: ${{ steps.plan.outputs.scalability }}
       version: ${{ steps.plan.outputs.version }}
     steps:
       - uses: actions/checkout@v4
@@ -117,7 +118,7 @@ jobs:
 
   scalability:
     needs: intent
-    if: needs.intent.outputs.publish == 'true' || (github.event_name == 'workflow_dispatch' && inputs.scalability_audit == true)
+    if: needs.intent.outputs.scalability == 'true'
     uses: ./.github/workflows/foundation-scalability.yml
 
   compose-preview:

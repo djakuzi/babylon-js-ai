@@ -20,7 +20,8 @@ export function planRelease(eventName,ref,event,readRequest){
  assert.ok(!manual||main,'Publication requires main');
  const publish=automatic||manual;
  const visuals=publish||(eventName==='workflow_dispatch'&&yes(event?.inputs?.visual_audit))||(eventName==='push'&&main&&message.includes('[visual-audit]'));
- return {automatic,publish,visuals,version:automatic?validateRequest(readRequest()).version:''};
+ const scalability=publish||(eventName==='workflow_dispatch'&&yes(event?.inputs?.scalability_audit))||(eventName==='push'&&main&&message.split(/\r?\n/).includes('[scalability-audit]'));
+ return {automatic,publish,visuals,scalability,version:automatic?validateRequest(readRequest()).version:''};
 }
 export function assertHead(ref,sha){
  assert.ok(shaPattern.test(sha)&&ref?.ref==='refs/heads/main'&&ref.object?.type==='commit'&&ref.object.sha===sha,'Release SHA is not current main');

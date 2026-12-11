@@ -6,17 +6,28 @@ const request={schemaVersion:1,version:'v2.0.0',title:'Foundation 2.0',notes:'Fi
 const read=()=>request,forbidden=()=>{throw Error('Request must not be read');};
 const push=message=>({head_commit:{message}});
 test('automatic publication requires exact marker on main push',()=>{
- assert.deepEqual(planRelease('push',main,push('release\n\n[publish-release]'),read),{automatic:true,publish:true,visuals:true,version:'v2.0.0'});
+ assert.deepEqual(planRelease('push',main,push('release\n\n[publish-release]'),read),{automatic:true,publish:true,visuals:true,scalability:true,version:'v2.0.0'});
  for(const [event,ref,message] of [['push',main,'ordinary commit'],['push',main,'mentions [publish-release] here'],['push',main,'[PUBLISH-RELEASE]'],['push','refs/heads/development','[publish-release]'],['pull_request',main,'[publish-release]']]){
   assert.equal(planRelease(event,ref,push(message),forbidden).publish,false);
  }
  assert.equal(planRelease('push',main,push('test [visual-audit]'),forbidden).visuals,true);
 });
 test('manual publication and visual-only requests retain independent gates',()=>{
- for(const value of [true,'true'])assert.deepEqual(planRelease('workflow_dispatch',main,{inputs:{publish:value}},forbidden),{automatic:false,publish:true,visuals:true,version:''});
+ for(const value of [true,'true'])assert.deepEqual(planRelease('workflow_dispatch',main,{inputs:{publish:value}},forbidden),{automatic:false,publish:true,visuals:true,scalability:true,version:''});
  assert.equal(planRelease('workflow_dispatch',main,{inputs:{publish:'false',visual_audit:'true'}},forbidden).publish,false);
  assert.equal(planRelease('workflow_dispatch',main,{inputs:{visual_audit:true}},forbidden).visuals,true);
  assert.throws(()=>planRelease('workflow_dispatch','refs/heads/development',{inputs:{publish:true}},forbidden),/requires main/);
+});
+test('scalability-only audit never authorizes publication or reads release request',()=>{
+ const expected={automatic:false,publish:false,visuals:false,scalability:true,version:''};
+ assert.deepEqual(planRelease('push',main,push('test\n\n[scalability-audit]'),forbidden),expected);
+ assert.deepEqual(planRelease('push',main,push('test\r\n[scalability-audit]'),forbidden),expected);
+ assert.deepEqual(planRelease('push',main,push('test\n[scalability-audit]\n[visual-audit]'),forbidden),{...expected,visuals:true});
+ for(const value of [true,'true'])assert.deepEqual(planRelease('workflow_dispatch',main,{inputs:{publish:'false',scalability_audit:value}},forbidden),expected);
+ for(const [event,ref,message] of [['push',main,'ordinary commit'],['push',main,'mentions [scalability-audit] here'],['push',main,'[SCALABILITY-AUDIT]'],['push','refs/heads/development','[scalability-audit]'],['pull_request',main,'[scalability-audit]']]){
+  assert.deepEqual(planRelease(event,ref,push(message),forbidden),{...expected,scalability:false});
+ }
+ assert.deepEqual(planRelease('workflow_dispatch',main,{inputs:{publish:'false',scalability_audit:'false'}},forbidden),{...expected,scalability:false});
 });
 test('invalid request fails closed',()=>{
  for(const version of ['2.0.0','v02.0.0','v2.0.0-rc.1','v2.0.0\n','v2.0.0/extra',null])assert.throws(()=>validateRequest({...request,version}));
