@@ -184,10 +184,12 @@ export async function auditInteractionStates(browser,base,output){
     assert.notEqual(hovered.color,before.color,'Lab tab hover border');
     assert.deepEqual(hovered.size,before.size);
     await page.mouse.down();
-    const active=await style(tab);
-    assert.notEqual(active.background,hovered.background,'Lab tab active background');
-    assert.deepEqual(active.size,before.size);
-    await page.mouse.up();
+    let active;
+    try{
+     active=await style(tab);
+     assert.notEqual(active.background,hovered.background,'Lab tab active background');
+     assert.deepEqual(active.size,before.size);
+    }finally{await page.mouse.up();}
     assert.equal(await tab.getAttribute('aria-pressed'),'true');
     rows.push({id:'lab-tab-hover-active',before,hovered,active});
    }else{
