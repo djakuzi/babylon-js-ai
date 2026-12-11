@@ -56,3 +56,18 @@ sidebar_position: 3
 | technical-documentation-cleanup | [Сценарий](https://github.com/djakuzi/babylon-js-ai/blob/8a2cdc6d8d794b01e70691411bec269a91f9a827/.github/workflows/technical-documentation-cleanup.yml) |
 
 Текущая процедура — [изменение дерева зависимостей](../code/rules/dependencies.md#изменение-дерева-зависимостей). Остаточные selector advisory не закрыты удалением диагностического workflow: сборки сохраняют проверки фактических графов, а [Issue #4](https://github.com/djakuzi/babylon-js-ai/issues/4) остаётся источником открытых ограничений.
+
+## Архив разделения приложений
+
+Временный [Reference inventory workflow](https://github.com/djakuzi/babylon-js-ai/blob/038aa72e14484655b77ad8a8a6f6186acf7f2a17/.github/workflows/product-finalization-inventory.yml) завершил исследования структуры и зависимостей. Он не является частью текущего release gate. Неизменяемые доказательства:
+
+| Проверка | Источник |
+| --- | --- |
+| Исходная инвентаризация всех tracked файлов | [Inventory #1](https://github.com/djakuzi/babylon-js-ai/actions/runs/48772406995) |
+| Очистка исторических документов | [Inventory #3](https://github.com/djakuzi/babylon-js-ai/actions/runs/48779078813) |
+| Отсутствие прямых потребителей устаревших файлов Academy | [Inventory #4](https://github.com/djakuzi/babylon-js-ai/actions/runs/48781095140) |
+| Проверка архивных ссылок и npm-кандидат Documentation | [Inventory #6](https://github.com/djakuzi/babylon-js-ai/actions/runs/48781875254) |
+| Базовая регрессия разделённых приложений | [CI #390](https://github.com/djakuzi/babylon-js-ai/actions/runs/48794756601) |
+| Проверка масштабируемости и 127 бюджетных критериев | [F10 #10](https://github.com/djakuzi/babylon-js-ai/actions/runs/48795232246) |
+
+Эти свидетельства относятся к конкретным историческим SHA, не к будущему выпуску. Действующие проверки маршрутов, границ приложений, генерации, client graphs, безопасности и масштабируемости остаются в штатном CI.
