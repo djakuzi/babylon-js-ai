@@ -48,7 +48,11 @@ export default function Root({children}:{children:ReactNode}){
     let disposed=false,reg:ServiceWorkerRegistration|undefined;
     let hadController=Boolean(serviceWorker?.controller);
     const onController=()=>{if(hadController){window.location.reload();return;}hadController=true;refresh();};
-    const onVisibility=()=>{if(document.visibilityState==='visible'&&navigator.onLine)void reg?.update().catch(()=>{});};
+    const onVisibility=()=>{
+      if(document.visibilityState!=='visible')return;
+      if(reg?.active)refresh();
+      if(navigator.onLine)void reg?.update().catch(()=>{});
+    };
     const watch=()=>{
       if(!reg||disposed)return;
       if(reg.waiting&&serviceWorker.controller)setWaiting(reg.waiting);

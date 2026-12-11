@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {runInNewContext} from 'node:vm';
 import assert from 'node:assert/strict';
 import {mkdtempSync,mkdirSync,writeFileSync,readFileSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
@@ -36,4 +37,34 @@ test('release evidence verifies generated worker separately without exempting ar
   writeFileSync(join(outDir,'unexpected.js'),'not in graph');
   await plugin({baseUrl:'/course/'}).postBuild({outDir});
   assert.throws(()=>evidence.capture(outDir,graph,sha),/graph does not cover/);
+});
+
+test('live service worker rechecks explicit status after browser cache eviction',async()=>{
+ const scope='https://example.test/course/',name='babylon-academy-offline-v1:/course/:test',marker=scope+'pwa/offline-complete';
+ const listeners=new Map();
+ const makeEntries=()=>new Map([[scope,{}],[scope+'lesson/',{}],[marker,{}]]);
+ const storage=new Map([[name,makeEntries()]]);
+ const caches={
+  has:async key=>storage.has(key),
+  open:async key=>{
+   if(!storage.has(key))storage.set(key,new Map());
+   const entries=storage.get(key);
+   return {match:async url=>entries.get(url),keys:async()=>[...entries.keys()]};
+  }
+ };
+ const self={registration:{scope},addEventListener:(type,fn)=>listeners.set(type,fn)};
+ const RELEASE={version:'test',entries:[{route:''},{route:'lesson/'}],files:2,bytes:8};
+ runInNewContext(readFileSync(new URL('../plugins/academy-worker.js',import.meta.url),'utf8'),{RELEASE,self,caches,URL});
+ async function status(){
+  let pending,reply;
+  listeners.get('message')({data:{type:'STATUS'},ports:[{postMessage:value=>{reply=value;}}],waitUntil:promise=>{pending=promise;}});
+  await pending;return reply.ready;
+ }
+ assert.equal(await status(),true);
+ storage.get(name).delete(scope+'lesson/');
+ assert.equal(await status(),false,'partial eviction must invalidate cached ready status');
+ storage.set(name,makeEntries());
+ assert.equal(await status(),true,'a complete restored snapshot is detected');
+ storage.delete(name);
+ assert.equal(await status(),false,'whole cache eviction must invalidate cached ready status');
 });

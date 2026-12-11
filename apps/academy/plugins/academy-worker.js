@@ -54,6 +54,9 @@ self.addEventListener('message',event=>{
   const type=event.data?.type,port=event.ports[0];
   if(type==='ACTIVATE_UPDATE'){event.waitUntil(self.skipWaiting());return;}
   if(!port)return;
+  // Revalidate on explicit status requests: Cache Storage may be evicted
+  // while this worker remains alive. Do not scan on each resource fetch.
+  if(type==='STATUS'&&!downloading)completePromise=undefined;
   if(type==='STATUS')event.waitUntil(complete().then(ready=>port.postMessage({type:'status',ready,files:RELEASE.files,bytes:RELEASE.bytes,version:RELEASE.version})));
   if(type==='DOWNLOAD')event.waitUntil(download(port));
   if(type==='REMOVE')event.waitUntil((async()=>{
