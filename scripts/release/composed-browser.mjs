@@ -99,10 +99,21 @@ try{
   const results=page.getByRole('region',{name:'Результаты поиска'});
   const link=results.locator('a[href*="#"]').first();
   await link.waitFor({state:'visible'});
-  assert.ok((await link.getAttribute('href')).startsWith(basePath+'docs/'));
+  const target=new URL(await link.getAttribute('href'),base);
+  assert.equal(target.origin,base.origin);
+  assert.ok(target.pathname.startsWith(basePath+'docs/')&&target.hash,'Expected indexed documentation section');
+  const anchor=decodeURIComponent(target.hash.slice(1));
+  assert.ok(index.entries.some(entry=>url(entry.url)===target.origin+target.pathname&&entry.anchor===anchor),'Search result does not match the production index');
   await link.click();
-  await page.waitForURL(u=>u.pathname.startsWith(basePath+'docs/')&&!!u.hash);
-  assert.ok(await page.evaluate(()=>!!document.getElementById(decodeURIComponent(location.hash.slice(1)))));
+  // Docusaurus commits the history URL before the lazy destination chunk mounts.
+  // Wait for the exact document and actual indexed heading, not just a changed URL.
+  await page.waitForURL(target.href);
+  await page.waitForFunction(id=>{
+   const element=document.getElementById(id);
+   return element!==null&&element.matches('h1,h2,h3,h4,h5,h6')&&!!element.closest('.theme-doc-markdown')&&element.getClientRects().length>0;
+  },anchor,{timeout:20000});
+  assert.equal(decodeURIComponent(new URL(page.url()).hash.slice(1)),anchor);
+  await page.screenshot({path:join(output,'documentation-search-result.png')});
   await goto('docs/search/');
   await page.getByText('Введите запрос.',{exact:true}).waitFor();
   await box.fill('xyzzy-unfindable-789');
