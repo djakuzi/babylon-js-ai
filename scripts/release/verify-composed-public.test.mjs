@@ -19,7 +19,7 @@ function fixture(){
 }
 test('both applications, exact HTML and indexes pass with retired resources absent',async()=>{
  const {options}=fixture();
- assert.deepEqual(await verifyPublic(options),{sha,learnerRoutes:2,technicalRoutes:3,searchEntries:2,retired:9});
+ assert.deepEqual(await verifyPublic(options),{sha,learnerRoutes:2,technicalRoutes:3,searchEntries:2,retired:12});
 });
 test('stale documentation marker or changed HTML fails closed',async()=>{
  const {data,options}=fixture();
@@ -34,5 +34,11 @@ test('published learner/technical index isolation and route coverage are mandato
  await assert.rejects(verifyPublic(options),/unexpected HTTP status/);
  data.delete('project-search.json');
  data.delete('docs/search/index.html');
+ await assert.rejects(verifyPublic(options),/unexpected HTTP status/);
+});
+
+test('temporary working plan must not be a public route',async()=>{
+ const {data,options}=fixture();
+ data.set('docs/project/workflow/product-finalization/index.html','<h1>Working plan</h1>');
  await assert.rejects(verifyPublic(options),/unexpected HTTP status/);
 });

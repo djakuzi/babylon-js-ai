@@ -192,7 +192,7 @@ jobs:
           name: composed-pages-integrity
           path: ${{ runner.temp }}/composed-preview-evidence
       - name: Test combined public contract
-        run: node --test scripts/release/verify-composed-public.test.mjs
+        run: node --test scripts/release/verify-composed-public.test.mjs scripts/release/repository-docs.test.mjs
       - name: Verify the exact composed artifact
         run: node scripts/release/compose-pages.mjs verify "$RUNNER_TEMP/composed-preview" "$RUNNER_TEMP/composed-preview-evidence/composed-integrity.json"
       - name: Install browser test tools

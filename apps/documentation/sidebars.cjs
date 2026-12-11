@@ -14,7 +14,6 @@ module.exports={
   {type:'doc',id:'examples/index',label:'Самостоятельные примеры'},
   {type:'category',label:'Разработка и приёмка',items:[
     'project/workflow/index',
-    'project/workflow/product-finalization',
     section('Правила','project/workflow/rules'),
     'project/workflow/release-history',
   ]},

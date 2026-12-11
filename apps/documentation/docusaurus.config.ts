@@ -20,7 +20,7 @@ const config: Config = {
       path: '../../docs',
       routeBasePath: '/',
       include: ['**/*.md'],
-      exclude: ['**/AGENTS.md'],
+      exclude: ['**/AGENTS.md', 'project/workflow/product-finalization.md'],
       sidebarPath: './sidebars.cjs',
       sidebarCollapsible: true,
       sidebarCollapsed: true,

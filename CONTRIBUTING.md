@@ -10,6 +10,7 @@
 | Установка, локальная разработка и сборка Academy | [Запуск Academy](docs/apps/documentation/sections/setup.md) |
 | Технический сайт, его конфигурация и поиск | [Documentation](docs/apps/technical-documentation/index.md) |
 | TypeScript, React, зависимости и проверки | [Правила кода](docs/project/code/index.md) |
+| CSS, темы, доступность и интерактивные состояния | [CSS и интерактивность](docs/project/code/rules/css-and-interaction.md) |
 | Git, CI, release gate и Pages | [Git и публикация](docs/project/workflow/rules/git-and-release.md) |
 | Создание и организация технических материалов | [Правила документации](docs/project/workflow/rules/documentation.md) |
 
