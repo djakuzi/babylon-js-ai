@@ -1,0 +1,88 @@
+name: Product Finalization / Migration inventory
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/product-finalization-inventory.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Inventory every tracked text file
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import collections, json, os, pathlib, re, subprocess
+          root = pathlib.Path.cwd()
+          sha = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+          assert sha == os.environ['GITHUB_SHA']
+          paths = subprocess.check_output(['git', 'ls-files', '-z']).decode('utf-8').split('\0')
+          paths = [p for p in paths if p]
+          assert len(paths) == len(set(paths))
+          patterns = {
+              'old_app_path': r"""apps(?:/|\\|['"\s,]+)documentation\b""",
+              'package_identity': r'babylon-js-ai-documentation',
+              'documentation_identity': r'\bdocumentation\b',
+              'ci_artifact': r'\bdocumentation-(?:preview|qa|release-evidence|route-audit|lab-audit|visual-audit|security-audit|public-smoke)\b',
+              'project_routes_assets': r'(?i)(?:/docs/|project-search|project-sources|project-doc-routes|project-docs)',
+              'release_contract': r'release-info\.json|release/manifest\.json|release/request\.json|publicationApproved|\[publish-release\]',
+              'public_base': r'/babylon-js-ai/',
+              'historical_test_data': r'foundation-(?:visual-inventory|curriculum-audit|quality-acceptance|laboratory-acceptance|visual-acceptance|ui-acceptance)|qa-audit\.md|release-plan\.md'
+          }
+          patterns = {key: re.compile(value) for key, value in patterns.items()}
+          files = []
+          skipped = []
+          counts = collections.Counter()
+          for name in paths:
+              path = root / name
+              assert not path.is_symlink() and path.is_file(), name
+              data = path.read_bytes()
+              if b'\0' in data:
+                  skipped.append({'path': name, 'reason': 'binary'})
+                  continue
+              # Fail on unexpected encodings rather than silently dropping a source.
+              text = data.decode('utf-8')
+              hits = []
+              for number, line in enumerate(text.splitlines(), 1):
+                  keys = [key for key, pattern in patterns.items() if pattern.search(line)]
+                  if keys:
+                      hits.append({'line': number, 'categories': keys, 'text': line})
+                      counts.update(keys)
+              if hits:
+                  files.append({'path': name, 'hits': hits})
+          report = {'sha': sha, 'tracked': len(paths), 'textFiles': len(paths)-len(skipped),
+                    'skipped': skipped, 'matchedFiles': len(files), 'counts': dict(counts), 'files': files}
+          output = pathlib.Path(os.environ['RUNNER_TEMP']) / 'pf01-inventory'
+          output.mkdir()
+          (output / 'references.json').write_text(json.dumps(report, ensure_ascii=False, indent=2)+'\n')
+          with (output / 'summary.txt').open('w') as stream:
+              stream.write(f"SHA {sha}\nTracked {len(paths)}; text {report['textFiles']}; matched {len(files)}; binary {len(skipped)}\n")
+              for category, count in sorted(counts.items()):
+                  stream.write(f"{category}: {count} lines\n")
+              for item in files:
+                  category_counts = collections.Counter(k for h in item['hits'] for k in h['categories'])
+                  stream.write(item['path'] + ': ' + ', '.join(f'{k}={v}' for k,v in sorted(category_counts.items()))+'\n')
+          print((output / 'summary.txt').read_text())
+          print('--- Literal old-path, package and CI-artifact references ---')
+          for item in files:
+              for hit in item['hits']:
+                  if set(hit['categories']) & {'old_app_path','package_identity','ci_artifact'}:
+                      print(f"{item['path']}:{hit['line']}: {hit['text'][:320]}")
+          assert len(paths) == report['textFiles'] + len(skipped)
+          assert subprocess.check_output(['git','status','--porcelain','--untracked-files=all'], text=True) == ''
+          PY
+      - name: Save migration evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: pf01-migration-inventory
+          path: ${{ runner.temp }}/pf01-inventory/
+          retention-days: 7
+          if-no-files-found: error
