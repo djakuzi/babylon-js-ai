@@ -12,15 +12,20 @@ test-results/
 *.log
 .DS_Store
 
-/apps/documentation/static/search-index.json
+/apps/academy/static/search-index.json
 
-/apps/documentation/src/curriculum/generated/
+/apps/academy/src/curriculum/generated/
 
-/apps/documentation/src/generated/reference/
+/apps/academy/src/generated/reference/
 
-/apps/documentation/src/generated/labs/
+/apps/academy/src/generated/labs/
 
-/apps/documentation/src/generated/project-docs/
+/apps/academy/src/generated/project-docs/
+/apps/academy/static/project-sources/
+
+/apps/academy/static/project-search.json
+
+# Independent technical documentation generated files
+/apps/documentation/src/generated/
 /apps/documentation/static/project-sources/
-
 /apps/documentation/static/project-search.json

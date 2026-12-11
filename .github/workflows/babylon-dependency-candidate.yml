@@ -37,10 +37,10 @@ jobs:
           test "$(git -C "$root" rev-parse HEAD)" = "$GITHUB_SHA"
           test -z "$(git -C "$root" status --porcelain --untracked-files=all)"
           cd "$root"
-          node -e 'if(require("./apps/documentation/release/manifest.json").publicationApproved!==false)throw Error("Expected blocked publication")'
+          node -e 'if(require("./apps/academy/release/manifest.json").publicationApproved!==false)throw Error("Expected blocked publication")'
           npm view "@babylonjs/core@$TARGET_BABYLON" version dist dependencies peerDependencies engines --json > "$evidence/core-registry.json"
           npm view "@babylonjs/inspector@$TARGET_BABYLON" version dist dependencies peerDependencies engines --json > "$evidence/inspector-registry.json"
-          for project in apps/documentation examples/first-scene examples/lunar-outpost; do
+          for project in apps/academy examples/first-scene examples/lunar-outpost; do
             mkdir -p "$evidence/original/$project" "$evidence/candidate/$project"
             cp "$project/package.json" "$project/package-lock.json" "$evidence/original/$project/"
             npm --prefix "$project" install --package-lock-only --save-exact --ignore-scripts --no-audit "@babylonjs/core@$TARGET_BABYLON"
@@ -56,7 +56,7 @@ jobs:
           const metadata=json(dir+'/core-registry.json');
           assert.equal(metadata.version,target);
           assert.equal(json(dir+'/inspector-registry.json').version,target);
-          const projects=['apps/documentation','examples/first-scene','examples/lunar-outpost'];
+          const projects=['apps/academy','examples/first-scene','examples/lunar-outpost'];
           const rows=[];
           for(const project of projects){
             const original=dir+'/original/'+project,candidate=dir+'/candidate/'+project;
@@ -78,7 +78,7 @@ jobs:
             }
             rows.push({project,changed,original:{manifest:hash(original+'/package.json'),lock:hash(original+'/package-lock.json')},candidate:{manifest:hash(candidate+'/package.json'),lock:hash(candidate+'/package-lock.json')}});
           }
-          const policyPath='apps/documentation/release/learning-versions.json';
+          const policyPath='apps/academy/release/learning-versions.json';
           const policy=json(policyPath);
           assert.equal(policy.babylon,'9.38.1');
           policy.babylon=target;
@@ -86,15 +86,15 @@ jobs:
           fs.copyFileSync(policyPath,dir+'/learning-versions.json');
           fs.writeFileSync(dir+'/identity.json',JSON.stringify({sha:process.env.GITHUB_SHA,target,node:process.version,projects:rows,policySha256:hash(policyPath)},null,2)+'\n');
           NODE
-          node apps/documentation/scripts/learning-versions.mjs
-          git grep -n -F '9.38.1' -- curriculum docs examples apps/documentation ':!**/package-lock.json' ':!**/package.json' > "$evidence/previous-version-references.txt" || test "$?" -eq 1
+          node apps/academy/scripts/learning-versions.mjs
+          git grep -n -F '9.38.1' -- curriculum docs examples apps/academy ':!**/package-lock.json' ':!**/package.json' > "$evidence/previous-version-references.txt" || test "$?" -eq 1
       - name: Verify resolved candidate without publication
         shell: bash
         run: |
           set -euo pipefail
           cd "$CANDIDATE_DIR"
-          npm --prefix apps/documentation ci
-          RELEASE_GRAPH_DIR="$EVIDENCE_DIR/client-graph" npm --prefix apps/documentation run verify 2>&1 | tee "$EVIDENCE_DIR/verify.log"
+          npm --prefix apps/academy ci
+          RELEASE_GRAPH_DIR="$EVIDENCE_DIR/client-graph" npm --prefix apps/academy run verify 2>&1 | tee "$EVIDENCE_DIR/verify.log"
           for project in examples/first-scene examples/lunar-outpost; do
             npm --prefix "$project" ci
             npm --prefix "$project" run build
@@ -109,14 +109,14 @@ jobs:
             assert.equal(hash(row.project+'/package.json'),row.candidate.manifest);
             assert.equal(hash(row.project+'/package-lock.json'),row.candidate.lock);
           }
-          assert.equal(hash('apps/documentation/release/learning-versions.json'),identity.policySha256);
+          assert.equal(hash('apps/academy/release/learning-versions.json'),identity.policySha256);
           fs.writeFileSync(process.env.EVIDENCE_DIR+'/build-status.txt','success\n');
           NODE
       - name: Confirm canonical checkout unchanged
         if: always()
         run: |
           test -z "$(git status --porcelain --untracked-files=all)"
-          node -e 'if(require("./apps/documentation/release/manifest.json").publicationApproved!==false)throw Error("Expected blocked publication")'
+          node -e 'if(require("./apps/academy/release/manifest.json").publicationApproved!==false)throw Error("Expected blocked publication")'
       - name: Save candidate files and evidence, never deploy
         if: always()
         uses: actions/upload-artifact@v4

@@ -4,7 +4,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/selector-dependency-triage.yml'
-      - 'apps/documentation/scripts/selector-dependency-triage*'
+      - 'apps/academy/scripts/selector-dependency-triage*'
   workflow_dispatch:
 permissions:
   contents: read
@@ -29,7 +29,7 @@ jobs:
           git archive HEAD | tar -xf - -C "$root"
           echo "SELECTOR_TRIAGE_ROOT=$root" >> "$GITHUB_ENV"
           echo "SELECTOR_TRIAGE_DIR=$evidence" >> "$GITHUB_ENV"
-          cd "$root/apps/documentation"
+          cd "$root/apps/academy"
           node -e 'if(require("./release/manifest.json").publicationApproved!==false)throw Error("Expected blocked publication")'
           sha256sum package.json package-lock.json > "$evidence/locked-sha256.txt"
           node -e 'require("node:fs").writeFileSync(process.argv[1],JSON.stringify({sha:process.env.GITHUB_SHA,node:process.version},null,2))' "$evidence/identity.json"
@@ -37,7 +37,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          cd "$SELECTOR_TRIAGE_ROOT/apps/documentation"
+          cd "$SELECTOR_TRIAGE_ROOT/apps/academy"
           specs=(
             'css-what@8.1.0' 'css-what@latest' 'css-what@^6.0.1' 'css-what@^6.1.0'
             'css-select@4.3.0' 'css-select@5.2.2' 'css-select@latest'
@@ -61,7 +61,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          cd "$SELECTOR_TRIAGE_ROOT/apps/documentation"
+          cd "$SELECTOR_TRIAGE_ROOT/apps/academy"
           npm ci
           npm explain css-what --json > "$SELECTOR_TRIAGE_DIR/npm-explain.json"
           node --test scripts/selector-dependency-triage.test.mjs
@@ -70,7 +70,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          cd "$SELECTOR_TRIAGE_ROOT/apps/documentation"
+          cd "$SELECTOR_TRIAGE_ROOT/apps/academy"
           test -d node_modules
           node - <<'NODE'
           const fs=require('node:fs'),assert=require('node:assert/strict');
@@ -86,9 +86,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          (cd "$SELECTOR_TRIAGE_ROOT/apps/documentation" && sha256sum -c "$SELECTOR_TRIAGE_DIR/locked-sha256.txt")
+          (cd "$SELECTOR_TRIAGE_ROOT/apps/academy" && sha256sum -c "$SELECTOR_TRIAGE_DIR/locked-sha256.txt")
           test -z "$(git status --porcelain --untracked-files=all)"
-          node -e 'if(require("./apps/documentation/release/manifest.json").publicationApproved!==false)throw Error("Expected blocked publication")'
+          node -e 'if(require("./apps/academy/release/manifest.json").publicationApproved!==false)throw Error("Expected blocked publication")'
       - name: Save diagnostic evidence, never a Pages artifact
         if: always()
         uses: actions/upload-artifact@v4

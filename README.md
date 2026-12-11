@@ -13,7 +13,7 @@
 Node.js 22.13+ (ветка 22).
 
 ```bash
-cd apps/documentation
+cd apps/academy
 npm ci
 npm run dev
 npm run verify
@@ -27,4 +27,4 @@ npm run verify
 
 Чистые модели лабораторий: [labs/](labs/AGENTS.md). Сборка сайта автоматически генерирует их копии; изменения вносить в канонические файлы.
 
-Проектная документация: [docs/](docs/index.md). Проектная документация читается в GitHub; в учебный сайт не включаются её страницы, поиск и копии Markdown. Версии обучения задаются в [learning-versions.json](apps/documentation/release/learning-versions.json), проверяются против трёх lock-файлов и показываются в интерфейсе. Официальная документация обновляется независимо.
+Проектная документация: [docs/](docs/index.md). Проектная документация читается в GitHub; в учебный сайт не включаются её страницы, поиск и копии Markdown. Версии обучения задаются в [learning-versions.json](apps/academy/release/learning-versions.json), проверяются против трёх lock-файлов и показываются в интерфейсе. Официальная документация обновляется независимо.

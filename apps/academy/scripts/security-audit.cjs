@@ -95,7 +95,7 @@ function main(){
  const output=path.resolve(process.env.SECURITY_DIR||path.join(root,'security-evidence'));
  fs.mkdirSync(output,{recursive:true});
  const sha=process.env.GITHUB_SHA||spawnSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).stdout?.trim()||null;
- const scopes=[['documentation','apps/documentation'],['first-scene','examples/first-scene'],['lunar-outpost','examples/lunar-outpost']].map(([name,dir])=>({name,lockPath:path.join(root,dir,'package-lock.json'),manifestPath:path.join(root,dir,'package.json'),output}));
+ const scopes=[['documentation','apps/academy'],['first-scene','examples/first-scene'],['lunar-outpost','examples/lunar-outpost']].map(([name,dir])=>({name,lockPath:path.join(root,dir,'package-lock.json'),manifestPath:path.join(root,dir,'package.json'),output}));
  const qa=process.env.INSPECTOR_QA_DIR;
  // Require exact provenance, not a freshly resolved substitute dependency tree.
  const inspector={name:'inspector',passed:false,checks:[]};

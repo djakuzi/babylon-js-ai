@@ -72,7 +72,7 @@ jobs:
           printf '{"all":%s,"production":%s}\n' "$all_status" "$production_status" > "$EVIDENCE_DIR/audit-exit.json"
           node - <<'NODE'
           const fs=require('node:fs'),assert=require('node:assert/strict');
-          const {interpret,knownViteFindings}=require(process.env.GITHUB_WORKSPACE+'/apps/documentation/scripts/security-audit.cjs');
+          const {interpret,knownViteFindings}=require(process.env.GITHUB_WORKSPACE+'/apps/academy/scripts/security-audit.cjs');
           const dir=process.env.EVIDENCE_DIR;
           const status=JSON.parse(fs.readFileSync(dir+'/audit-exit.json'));
           assert.deepEqual(knownViteFindings(JSON.parse(fs.readFileSync('package-lock.json'))),[]);

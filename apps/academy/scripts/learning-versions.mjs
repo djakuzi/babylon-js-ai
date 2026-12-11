@@ -4,9 +4,9 @@ import {pathToFileURL} from 'node:url';
 
 const root = new URL('../../../', import.meta.url);
 const read = (path, base=root) => JSON.parse(readFileSync(new URL(path,base),'utf8'));
-export const learningVersions = read('apps/documentation/release/learning-versions.json');
+export const learningVersions = read('apps/academy/release/learning-versions.json');
 const exact = /^\d+\.\d+\.\d+$/;
-export const projectPaths = ['apps/documentation','examples/first-scene','examples/lunar-outpost'];
+export const projectPaths = ['apps/academy','examples/first-scene','examples/lunar-outpost'];
 
 export function validateLearningVersions(policy, readJson) {
   assert.equal(policy.schemaVersion,1);

@@ -4,8 +4,8 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/foundation-scalability.yml'
-      - 'apps/documentation/scripts/scalability-*.mjs'
-      - 'apps/documentation/tests/scalability-browser.cjs'
+      - 'apps/academy/scripts/scalability-*.mjs'
+      - 'apps/academy/tests/scalability-browser.cjs'
   workflow_dispatch:
 permissions:
   contents: read
@@ -33,7 +33,7 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/academy-f10-browser" --no-save --package-lock=false playwright@1.58.2
           "$RUNNER_TEMP/academy-f10-browser/node_modules/.bin/playwright" install --with-deps chromium
       - name: Compare Beginner and six-level production builds
-        run: NODE_PATH="$RUNNER_TEMP/academy-f10-browser/node_modules" node "$F10_ISOLATED_ROOT/apps/documentation/scripts/scalability-build.mjs"
+        run: NODE_PATH="$RUNNER_TEMP/academy-f10-browser/node_modules" node "$F10_ISOLATED_ROOT/apps/academy/scripts/scalability-build.mjs"
       - name: Save measurement evidence (never a Pages artifact)
         if: always()
         uses: actions/upload-artifact@v4
@@ -45,5 +45,5 @@ jobs:
         if: always()
         run: |
           test -z "$(git status --porcelain --untracked-files=all)"
-          git show HEAD:apps/documentation/release/manifest.json | cmp - apps/documentation/release/manifest.json
-          node -e 'const p=require("./apps/documentation/release/manifest.json");if(typeof p.publicationApproved!=="boolean")throw Error("Invalid publication flag")'
+          git show HEAD:apps/academy/release/manifest.json | cmp - apps/academy/release/manifest.json
+          node -e 'const p=require("./apps/academy/release/manifest.json");if(typeof p.publicationApproved!=="boolean")throw Error("Invalid publication flag")'

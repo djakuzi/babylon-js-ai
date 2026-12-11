@@ -25,7 +25,7 @@ jobs:
           export CANDIDATE_DIR="$RUNNER_TEMP/doc-candidate" EVIDENCE_DIR="$RUNNER_TEMP/doc-evidence"
           mkdir -p "$CANDIDATE_DIR" "$EVIDENCE_DIR"
           cp -a "$GITHUB_WORKSPACE/." "$CANDIDATE_DIR/"
-          cd "$CANDIDATE_DIR/apps/documentation"
+          cd "$CANDIDATE_DIR/apps/academy"
           sha256sum package.json package-lock.json > "$EVIDENCE_DIR/original-sha256.txt"
           cp package.json "$EVIDENCE_DIR/original-package.json"
           node - <<'NODE'
@@ -67,7 +67,7 @@ jobs:
         shell: bash
         run: |
           test -f "$EVIDENCE_DIR/identity.json"
-          cd "$CANDIDATE_DIR/apps/documentation"
+          cd "$CANDIDATE_DIR/apps/academy"
           all_status=0
           production_status=0
           npm audit --package-lock-only --ignore-scripts --json --audit-level=high > "$EVIDENCE_DIR/audit-all.json" || all_status=$?
@@ -88,7 +88,7 @@ jobs:
         shell: bash
         run: |
           test -f "$EVIDENCE_DIR/identity.json"
-          cd "$CANDIDATE_DIR/apps/documentation"
+          cd "$CANDIDATE_DIR/apps/academy"
           npm ci
           npm run verify 2>&1 | tee "$EVIDENCE_DIR/verify.log"
           sha256sum -c "$EVIDENCE_DIR/candidate-sha256.txt"
@@ -98,7 +98,7 @@ jobs:
         shell: bash
         run: |
           test -f "$EVIDENCE_DIR/verify-status.txt"
-          cd "$CANDIDATE_DIR/apps/documentation"
+          cd "$CANDIDATE_DIR/apps/academy"
           npm run dev -- --host 127.0.0.1 --port 4179 > "$EVIDENCE_DIR/dev.log" 2>&1 &
           pid=$!
           trap 'kill "$pid" 2>/dev/null || true' EXIT

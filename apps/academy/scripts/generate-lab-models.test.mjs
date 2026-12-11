@@ -18,7 +18,7 @@ test('canonical lab model inventory is nonempty and generated sources are identi
 test('canonical pure models have no framework or engine imports',()=>{
  for(const file of listModels(root)){
   const source=readFileSync(new URL(file,root),'utf8');
-  assert.doesNotMatch(source,/\b(?:from\s*|import\s*(?:\(\s*)?)[\x27\x22](?:react(?:\/|[\x27\x22])|@docusaurus\/|@babylonjs\/|@site\/|[^\x27\x22]*apps\/documentation)/,file);
+  assert.doesNotMatch(source,/\b(?:from\s*|import\s*(?:\(\s*)?)[\x27\x22](?:react(?:\/|[\x27\x22])|@docusaurus\/|@babylonjs\/|@site\/|[^\x27\x22]*apps\/(?:academy|documentation))/,file);
  }
 });
 

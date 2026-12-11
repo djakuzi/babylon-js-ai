@@ -15,7 +15,7 @@ import {publicationErrors, releasePolicy} from './release-gate.mjs';
 import {evaluateBudgets} from './scalability-budgets.mjs';
 
 const repo = realpathSync(fileURLToPath(new URL('../../../', import.meta.url)));
-const app = join(repo,'apps/documentation');
+const app = join(repo,'apps/academy');
 const build = join(app,'build');
 const runnerTemp = realpathSync(process.env.RUNNER_TEMP || '/');
 const sub = relative(runnerTemp,repo);

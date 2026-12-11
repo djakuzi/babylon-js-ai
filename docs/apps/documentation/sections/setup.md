@@ -10,13 +10,13 @@ Node.js 22 (не ниже 22.13), npm, Docusaurus 3.10.2, React 19.2.0, Babylon.
 Из корня репозитория:
 
 ```bash
-cd apps/documentation
+cd apps/academy
 npm ci
 npm run dev
 npm run verify
 ```
 
-npm run preview обслуживает production build. Базовый путь /babylon-js-ai/ одинаков в development и production. Публикация только из main после release gate и явного запроса релиза либо workflow_dispatch с publish=true. Стабильный v2.0.1 использует 9.38.1; Foundation 2.1 проходит приёмку.
+npm run preview обслуживает production build. Базовый путь /babylon-js-ai/ одинаков в development и production. Публикация только из main после release gate и явного запроса релиза либо workflow_dispatch с publish=true. Стабильный v2.1.1 использует 9.39.0; Product Finalization выполняется без промежуточной публикации.
 
 Источники: https://docusaurus.io/docs/installation и https://www.npmjs.com/package/@babylonjs/core. Совместимость подтверждается только реальной установкой и сборкой.
 

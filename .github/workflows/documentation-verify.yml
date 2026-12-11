@@ -36,22 +36,22 @@ jobs:
         with:
           node-version: '22'
       - id: plan
-        run: node apps/documentation/scripts/release-publication.mjs plan
+        run: node apps/academy/scripts/release-publication.mjs plan
       - name: Check release curriculum and explicit authorization
         if: steps.plan.outputs.publish == 'true'
-        run: node apps/documentation/scripts/release-gate.mjs
+        run: node apps/academy/scripts/release-gate.mjs
       - name: Check current main and immutable version
         if: steps.plan.outputs.publish == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node apps/documentation/scripts/release-publication.mjs preflight
+        run: node apps/academy/scripts/release-publication.mjs preflight
 
   verify:
     needs: intent
     runs-on: ubuntu-24.04
     defaults:
       run:
-        working-directory: apps/documentation
+        working-directory: apps/academy
     steps:
       - uses: actions/checkout@v4
         with:
@@ -101,7 +101,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: documentation-preview
-          path: apps/documentation/build
+          path: apps/academy/build
           if-no-files-found: error
 
   browser:
@@ -126,7 +126,7 @@ jobs:
         env:
           PREVIEW_DIR: ${{ runner.temp }}/academy-preview
           QA_DIR: ${{ runner.temp }}/academy-qa
-        run: NODE_PATH="$RUNNER_TEMP/academy-browser/node_modules" node apps/documentation/tests/browser.cjs
+        run: NODE_PATH="$RUNNER_TEMP/academy-browser/node_modules" node apps/academy/tests/browser.cjs
       - uses: actions/download-artifact@v4
         with:
           name: standalone-preview
@@ -135,19 +135,19 @@ jobs:
         env:
           STANDALONE_DIR: ${{ runner.temp }}/standalone-preview
           QA_DIR: ${{ runner.temp }}/academy-qa
-        run: NODE_PATH="$RUNNER_TEMP/academy-browser/node_modules" node apps/documentation/tests/standalone-audit.cjs
+        run: NODE_PATH="$RUNNER_TEMP/academy-browser/node_modules" node apps/academy/tests/standalone-audit.cjs
       - name: Install standalone lesson dependencies
         run: npm --prefix examples/first-scene ci
       - name: Getting Started independent exercise verification
         env:
           STANDALONE_DIR: ${{ runner.temp }}/standalone-preview
           QA_DIR: ${{ runner.temp }}/academy-qa
-        run: NODE_PATH="$RUNNER_TEMP/academy-browser/node_modules" node apps/documentation/tests/getting-started-audit.cjs
+        run: NODE_PATH="$RUNNER_TEMP/academy-browser/node_modules" node apps/academy/tests/getting-started-audit.cjs
       - name: Official Inspector V2 independent verification
         if: success() || failure()
         env:
           QA_DIR: ${{ runner.temp }}/academy-qa
-        run: NODE_PATH="$RUNNER_TEMP/academy-browser/node_modules" node apps/documentation/tests/inspector-audit.cjs
+        run: NODE_PATH="$RUNNER_TEMP/academy-browser/node_modules" node apps/academy/tests/inspector-audit.cjs
       - name: Save browser audit evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -178,7 +178,7 @@ jobs:
         env:
           PREVIEW_DIR: ${{ runner.temp }}/academy-preview
           QA_DIR: ${{ runner.temp }}/academy-qa
-        run: NODE_PATH="$RUNNER_TEMP/academy-browser/node_modules" node apps/documentation/tests/browser.cjs --routes-only
+        run: NODE_PATH="$RUNNER_TEMP/academy-browser/node_modules" node apps/academy/tests/browser.cjs --routes-only
       - name: Save browser audit evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -209,7 +209,7 @@ jobs:
         env:
           PREVIEW_DIR: ${{ runner.temp }}/academy-preview
           QA_DIR: ${{ runner.temp }}/academy-qa
-        run: NODE_PATH="$RUNNER_TEMP/academy-browser/node_modules" node apps/documentation/tests/browser.cjs --labs-only
+        run: NODE_PATH="$RUNNER_TEMP/academy-browser/node_modules" node apps/academy/tests/browser.cjs --labs-only
       - name: Save browser audit evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -246,7 +246,7 @@ jobs:
           PREVIEW_DIR: ${{ runner.temp }}/academy-preview
           VISUAL_MODE: ${{ matrix.mode }}
           QA_DIR: ${{ runner.temp }}/academy-qa
-        run: NODE_PATH="$RUNNER_TEMP/academy-browser/node_modules" node apps/documentation/tests/browser.cjs --visuals-only
+        run: NODE_PATH="$RUNNER_TEMP/academy-browser/node_modules" node apps/academy/tests/browser.cjs --visuals-only
       - name: Save browser audit evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -275,12 +275,12 @@ jobs:
         env:
           INSPECTOR_QA_DIR: ${{ runner.temp }}/academy-security-qa
           SECURITY_DIR: ${{ runner.temp }}/academy-security
-        run: node apps/documentation/scripts/security-audit.cjs
+        run: node apps/academy/scripts/security-audit.cjs
       - name: Review concrete advisory identities
         env:
           SECURITY_DIR: ${{ runner.temp }}/academy-security
           REQUIRE_RELEASE_REVIEW: ${{ needs.intent.outputs.publish == 'true' }}
-        run: node apps/documentation/scripts/release-advisory-review.cjs
+        run: node apps/academy/scripts/release-advisory-review.cjs
       - name: Save security evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -308,7 +308,7 @@ jobs:
         with:
           node-version: '22'
       - name: Check release curriculum
-        run: node apps/documentation/scripts/release-gate.mjs
+        run: node apps/academy/scripts/release-gate.mjs
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - uses: actions/download-artifact@v4
@@ -324,14 +324,14 @@ jobs:
           name: documentation-release-evidence
           path: ${{ runner.temp }}/academy-release-evidence
       - name: Verify exact release artifact and client graph
-        run: node apps/documentation/scripts/release-artifact-evidence.cjs verify "$RUNNER_TEMP/academy-release" "$RUNNER_TEMP/academy-release-evidence"
+        run: node apps/academy/scripts/release-artifact-evidence.cjs verify "$RUNNER_TEMP/academy-release" "$RUNNER_TEMP/academy-release-evidence"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ${{ runner.temp }}/academy-release
       - name: Recheck current main and immutable version before deployment
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node apps/documentation/scripts/release-publication.mjs preflight
+        run: node apps/academy/scripts/release-publication.mjs preflight
       - name: Deploy exact verified artifact
         id: deployment
         uses: actions/deploy-pages@v4
@@ -350,7 +350,7 @@ jobs:
         env:
           EXPECTED_SHA: ${{ github.sha }}
           PUBLIC_URL: https://djakuzi.github.io/babylon-js-ai/
-        run: node apps/documentation/scripts/verify-public.mjs
+        run: node apps/academy/scripts/verify-public.mjs
 
       - name: Install public browser test tools
         run: |
@@ -361,7 +361,7 @@ jobs:
           EXPECTED_SHA: ${{ github.sha }}
           PUBLIC_URL: https://djakuzi.github.io/babylon-js-ai/
           QA_DIR: ${{ runner.temp }}/academy-public-qa
-        run: NODE_PATH="$RUNNER_TEMP/academy-public-browser/node_modules" node apps/documentation/tests/public-smoke.cjs
+        run: NODE_PATH="$RUNNER_TEMP/academy-public-browser/node_modules" node apps/academy/tests/public-smoke.cjs
       - name: Save public browser evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -384,8 +384,8 @@ jobs:
         with:
           node-version: '22'
       - name: Check release curriculum
-        run: node apps/documentation/scripts/release-gate.mjs
+        run: node apps/academy/scripts/release-gate.mjs
       - name: Publish stable release of publicly verified SHA
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node apps/documentation/scripts/release-publication.mjs publish
+        run: node apps/academy/scripts/release-publication.mjs publish

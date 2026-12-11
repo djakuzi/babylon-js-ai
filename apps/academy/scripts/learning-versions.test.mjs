@@ -8,10 +8,10 @@ test('all learning projects match explicit exact target and locks',()=>{
 });
 test('drift in manifests, lock roots, resolved versions and duplicate core copies fails closed',()=>{
  for(const [path,mutate] of [
-  ['apps/documentation/package.json',x=>x.dependencies['@babylonjs/core']='^'+learningVersions.babylon],
+  ['apps/academy/package.json',x=>x.dependencies['@babylonjs/core']='^'+learningVersions.babylon],
   ['examples/first-scene/package-lock.json',x=>x.packages[''].dependencies['@babylonjs/core']='9.0.0'],
   ['examples/lunar-outpost/package-lock.json',x=>x.packages['node_modules/@babylonjs/core'].version='9.0.0'],
-  ['apps/documentation/package-lock.json',x=>x.packages['node_modules/other/node_modules/@babylonjs/core']={version:'9.0.0'}],
+  ['apps/academy/package-lock.json',x=>x.packages['node_modules/other/node_modules/@babylonjs/core']={version:'9.0.0'}],
   ['examples/first-scene/package.json',x=>x.devDependencies.typescript='5.0.0'],
   ['examples/lunar-outpost/package.json',x=>x.devDependencies.vite='7.0.0'],
  ]){

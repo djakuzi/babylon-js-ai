@@ -32,7 +32,7 @@ jobs:
           test -z "$(git -C "$root" status --porcelain --untracked-files=all)"
           echo "CANDIDATE_DIR=$root" >> "$GITHUB_ENV"
           echo "EVIDENCE_DIR=$evidence" >> "$GITHUB_ENV"
-          cd "$root/apps/documentation"
+          cd "$root/apps/academy"
           node -e 'if(require("./release/manifest.json").publicationApproved!==false)throw Error("Expected blocked publication")'
           cp package.json "$evidence/original-package.json"
           sha256sum package.json package-lock.json > "$evidence/original-sha256.txt"
@@ -63,7 +63,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          cd "$CANDIDATE_DIR/apps/documentation"
+          cd "$CANDIDATE_DIR/apps/academy"
           for scope in all production; do
             args=()
             if [ "$scope" = production ]; then args+=(--omit=dev); fi
@@ -83,7 +83,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          cd "$CANDIDATE_DIR/apps/documentation"
+          cd "$CANDIDATE_DIR/apps/academy"
           npm ci
           export RELEASE_GRAPH_DIR="$EVIDENCE_DIR"
           npm run verify 2>&1 | tee "$EVIDENCE_DIR/verify.log"
@@ -99,17 +99,17 @@ jobs:
         run: |
           set -euo pipefail
           cd "$CANDIDATE_DIR"
-          export NODE_PATH="$RUNNER_TEMP/katex-browser/node_modules" PREVIEW_DIR="$CANDIDATE_DIR/apps/documentation/build"
+          export NODE_PATH="$RUNNER_TEMP/katex-browser/node_modules" PREVIEW_DIR="$CANDIDATE_DIR/apps/academy/build"
           export QA_DIR="$EVIDENCE_DIR/browser"
-          node apps/documentation/tests/browser.cjs
+          node apps/academy/tests/browser.cjs
           for mode in desktop-light desktop-dark mobile-light mobile-dark; do
-            VISUAL_MODE="$mode" QA_DIR="$EVIDENCE_DIR/$mode" node apps/documentation/tests/browser.cjs --visuals-only
+            VISUAL_MODE="$mode" QA_DIR="$EVIDENCE_DIR/$mode" node apps/academy/tests/browser.cjs --visuals-only
           done
       - name: Confirm canonical checkout unchanged
         if: always()
         run: |
           test -z "$(git status --porcelain --untracked-files=all)"
-          node -e 'if(require("./apps/documentation/release/manifest.json").publicationApproved!==false)throw Error("Expected blocked publication")'
+          node -e 'if(require("./apps/academy/release/manifest.json").publicationApproved!==false)throw Error("Expected blocked publication")'
       - name: Save candidate evidence, never a Pages artifact
         if: always()
         uses: actions/upload-artifact@v4

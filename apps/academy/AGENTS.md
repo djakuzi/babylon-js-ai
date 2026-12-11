@@ -1,5 +1,5 @@
-# Сайт документации
-Перед задачей прочитать ../../AGENTS.md и ../../docs/project/architecture/index.md. Команды выполнять в apps/documentation. Текст уроков хранится только в curriculum; проектные материалы — в docs/project. Использовать клиентскую границу для Babylon.js, не инициализировать GPU в SSR. TypeScript strict, доступный UI, CSS Modules для локальных компонентов. Проверять npm run verify и браузерные сценарии. Не считать каркас сайта готовым релизом.
+# Образовательная платформа Academy
+Перед задачей прочитать ../../AGENTS.md и ../../docs/project/architecture/index.md. Команды выполнять в apps/academy. Текст уроков хранится только в curriculum; проектные материалы — в docs/project. Использовать клиентскую границу для Babylon.js, не инициализировать GPU в SSR. TypeScript strict, доступный UI, CSS Modules для локальных компонентов. Проверять npm run verify и браузерные сценарии. Не считать каркас сайта готовым релизом.
 
 Снимок `src/curriculum/generated/academy.json` генерируется командой `npm run generate:curriculum`, автоматически перед dev/build/typecheck; не редактировать и не коммитить. При изменении реестров во время dev перезапускать npm run dev. Каталоги доступных уровней регистрирует `plugins/curriculum-routes.cjs`.
 
@@ -7,7 +7,7 @@
 
 `src/generated/labs/` создаётся из `labs/` перед dev/build/test/typecheck. Не редактировать generated; при изменении модели перезапустить dev. Unit-тесты импортируют канонические модели напрямую.
 
-Проектные знания остаются в корневом docs/ и читаются в GitHub, не подключаются к учебному сайту. Не регистрировать отдельный docs plugin, страницы /docs/, пункт меню, поисковый индекс или копии Markdown. Postbuild и public-check запрещают их появление.
+Проектные знания остаются в корневом docs/ и читаются в GitHub, не подключаются к учебному сайту. Не регистрировать в Academy отдельный project docs plugin, страницы /docs/, пункт меню, проектный поисковый индекс или копии Markdown. Независимое приложение Documentation размещается отдельно и не импортирует Academy. Postbuild и standalone browser checks запрещают их появление в Academy. При объединённой публикации проверять отдельно техническое приложение.
 
 Каноническая документация приложения: [обзор](../../docs/apps/documentation/index.md), [генерируемые исходники](../../docs/apps/documentation/rules/generated-sources.md), [проверки](../../docs/apps/documentation/sections/verification.md). Новые правила и описания помещать в соответствующие rules/sections.
 
