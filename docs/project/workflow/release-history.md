@@ -71,3 +71,23 @@ sidebar_position: 3
 | Проверка масштабируемости и 127 бюджетных критериев | [F10 #10](https://github.com/djakuzi/babylon-js-ai/actions/runs/48795232246) |
 
 Эти свидетельства относятся к конкретным историческим SHA, не к будущему выпуску. Действующие проверки маршрутов, границ приложений, генерации, client graphs, безопасности и масштабируемости остаются в штатном CI.
+
+## Приёмка кандидата 3.0.0
+
+Рабочий план Product Finalization завершил роль активного документа; его [полный неизменяемый архив](https://github.com/djakuzi/babylon-js-ai/blob/b0bbaed79b8afd1dfb24ebbced0dbe15df835bbc/docs/project/workflow/product-finalization.md) сохранён. Исторический [журнал разработки до очистки](https://github.com/djakuzi/babylon-js-ai/blob/b0bbaed79b8afd1dfb24ebbced0dbe15df835bbc/CHANGELOG.md) также сохранён без потери записей. Действующие правила находятся в профильных разделах, не в архиве.
+
+[CI №403](https://github.com/djakuzi/babylon-js-ai/actions/runs/48806850195), SHA b0bbaed79b8afd1dfb24ebbced0dbe15df835bbc: все 14 verification jobs success; публикация не запрашивалась. Это проверенный кандидат, не опубликованный релиз.
+
+| Критерий | Доказательство |
+| --- | --- |
+| Academy: 325/325 unit, 78 routes, оба standalone examples | [Verify](https://github.com/djakuzi/babylon-js-ai/actions/runs/48806850195/job/150071875864) |
+| Documentation: 14/14 unit, 27 routes и metadata, 94 search sections, 108 JS assets без запрещённых модулей | [Independent verify](https://github.com/djakuzi/babylon-js-ai/actions/runs/48806850195/job/150071684610) |
+| Совпадение SHA и целостность 472 файлов | [Compose](https://github.com/djakuzi/babylon-js-ai/actions/runs/48806850195/job/150076547042) |
+| Девять combined browser checks, включая все четыре режима интерактивных состояний, видимость фокуса, поиск, retry, forced-colors и мобильное меню | [Browser](https://github.com/djakuzi/babylon-js-ai/actions/runs/48806850195/job/150076770396) · [Evidence](https://github.com/djakuzi/babylon-js-ai/actions/runs/48806850195/artifacts/16535867953) |
+| Getting Started, Official Inspector V2, standalone browser | [Browser](https://github.com/djakuzi/babylon-js-ai/actions/runs/48806850195/job/150076547025) |
+| Лаборатории и маршруты | [Laboratories](https://github.com/djakuzi/babylon-js-ai/actions/runs/48806850195/job/150076547054) · [Routes](https://github.com/djakuzi/babylon-js-ai/actions/runs/48806850195/job/150076546985) |
+| Четыре визуальных режима, 74 placement | [CI №403](https://github.com/djakuzi/babylon-js-ai/actions/runs/48806850195) |
+| F10: 72 actual / 572 synthetic lessons, 78 / 583 routes, 127/127 budgets, исходный manifest неизменён | [F10](https://github.com/djakuzi/babylon-js-ai/actions/runs/48806850195/job/150071876157) · [Evidence](https://github.com/djakuzi/babylon-js-ai/actions/runs/48806850195/artifacts/16536797514) |
+| Security: 12 fingerprints, unreviewed=[], passed:true, High/Critical=0 | [Security](https://github.com/djakuzi/babylon-js-ai/actions/runs/48806850195/job/150085083099) · [Evidence](https://github.com/djakuzi/babylon-js-ai/actions/runs/48806850195/artifacts/16538195199) |
+
+Независимая регрессия [CI №389](https://github.com/djakuzi/babylon-js-ai/actions/runs/48782233873) и [CI №396](https://github.com/djakuzi/babylon-js-ai/actions/runs/48798328434): сопоставлено 3830 PNG (2807 идентичны; 1023 с различиями), один случай изменения высоты обусловлен динамическим статусом измерения FPS. Просмотр репрезентативных кадров и наиболее заметных различий не выявил существенной регрессии. Это не индивидуальная оценка каждого кадра; подтверждение математических моделей и учебных материалов опирается на неизменность источников и актуальные тесты. 72 урока, модели лабораторий и оба standalone examples сохранены относительно v2.1.1; изменения в curriculum/levels.json ограничены позиционированием. Ограничения физических устройств, Safari, авторизованных AI-сценариев (#3), согласованных Moderate advisory (#4) сохраняются. Окончательный выпуск требует нового полного CI после очистки, отдельного разрешения публикации и public-check точного выпущенного SHA.
