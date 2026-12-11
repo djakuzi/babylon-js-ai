@@ -24,13 +24,12 @@ test('new available level adds catalog and available lessons only',()=>{
  assert.equal(availableSearchIds(routes).length,74);
 });
 
-test('project documents cannot enter the public route manifest',async()=>{
- const {listProjectDocs}=await import('./project-doc-routes.mjs');
+test('learner route and search manifests contain no project resources',()=>{
  const {manifest,registries}=load();
- const docs=listProjectDocs();
- assert.ok(docs.length>=16);
- const routes=buildRouteManifest(manifest,registries,docs);
+ const routes=buildRouteManifest(manifest,registries);
  assert.equal(routes.length,78);
  assert.ok(routes.every(r=>!r.url.startsWith('docs/')&&r.scope!=='project'));
+ assert.ok(routes.every(r=>!r.url.startsWith('project-sources/')&&r.url!=='project-search.json'));
  assert.equal(availableSearchIds(routes).length,72);
+ assert.ok(availableSearchIds(routes).every(id=>!id.startsWith('project-doc:')));
 });

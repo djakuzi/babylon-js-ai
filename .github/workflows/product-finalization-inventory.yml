@@ -125,6 +125,28 @@ jobs:
           assert not unexpected, 'Remaining live historical references: ' + repr(unexpected)
           print('All historical targets retired; no remaining live literal references.')
 
+
+          # PF06: retired Academy implementation must not have live references.
+          obsolete = ["apps/academy/scripts/generate-project-sources.mjs","apps/academy/scripts/generate-project-sources.test.mjs","apps/academy/scripts/project-doc-routes.mjs","apps/academy/scripts/project-doc-routes.test.mjs","apps/academy/scripts/project-search-index.mjs","apps/academy/scripts/project-search-index.test.mjs","apps/academy/scripts/verify-public.mjs","apps/academy/src/components/documentation/projectSearch.ts"]
+          for name in obsolete:
+              assert name not in paths, 'Obsolete Academy source remains: ' + name
+          # Identical technical module names are valid only in their actual owner.
+          shared_stems = re.compile(r'(?<![A-Za-z0-9_-])(?:project-doc-routes|project-search-index|projectSearch|listProjectDocs|extractRenderedSections|extractSourceDocument|searchProject|parseProjectIndex)(?![A-Za-z0-9_-])')
+          removed_stems = re.compile(r'(?<![A-Za-z0-9_-])(?:generate-project-sources|generateProjectSources|verify-public)(?![A-Za-z0-9_-])')
+          obsolete_refs = []
+          for name in paths:
+              if name in [x['path'] for x in skipped] or name in {'.github/workflows/product-finalization-inventory.yml','docs/project/workflow/product-finalization.md'}:
+                  continue
+              for line_no, line in enumerate((root / name).read_text(encoding='utf-8').splitlines(),1):
+                  absolute_old = any(target in line for target in obsolete)
+                  if absolute_old or removed_stems.search(line) or (name.startswith('apps/academy/') and shared_stems.search(line)):
+                      obsolete_refs.append({'path':name,'line':line_no,'text':line})
+          (output / 'obsolete-academy-consumers.json').write_text(json.dumps({'sha':sha,'retired':obsolete,'references':obsolete_refs},ensure_ascii=False,indent=2)+'\n')
+          for ref in obsolete_refs:
+              print(ref)
+          assert not obsolete_refs, 'Remaining obsolete implementation consumers'
+          print(f'Retired {len(obsolete)} obsolete Academy files: zero live literal consumers.')
+
           assert len(paths) == report['textFiles'] + len(skipped)
           assert subprocess.check_output(['git','status','--porcelain','--untracked-files=all'], text=True) == ''
           PY
