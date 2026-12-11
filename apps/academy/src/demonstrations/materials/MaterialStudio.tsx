@@ -1,7 +1,7 @@
 import LabIdentity from '../../components/laboratory/LabIdentity';
 import { useState } from 'react';
 import SceneCanvas from '../../components/laboratory/SceneCanvas';
-import { defaults,code,channels,diffuseChannels,specularProfile,type Mode } from '../../generated/labs/materials/materialModel';
+import { defaults,code,channels,diffuseChannels,specularPlotPoint,type Mode } from '../../generated/labs/materials/materialModel';
 const loadScene=()=>import('./materialScene').then(m=>m.createMaterialScene);
 const colors=[{id:'diffuse',label:'Diffuse Color'},{id:'specular',label:'Specular Color'},{id:'emissive',label:'Emissive Color'},{id:'lightColor',label:'Цвет источника'},{id:'background',label:'Цвет фона'}] as const;
 const experiments:Record<Mode,{title:string;task:string}>={
@@ -39,9 +39,9 @@ export default function MaterialStudio({mode='material'}:{mode?:Mode}){
       <h3>Модель концентрации блика</h3>
       <svg viewBox="0 0 300 150" role="img" aria-label="Профиль степени косинуса угла">
         <path d="M34 14V118H282" stroke="currentColor" fill="none"/>
-        {[4,p.power].map((power,i)=><polyline key={i} points={Array.from({length:91},(_,a)=>(34+248*a/90)+','+(118-100*specularProfile(a,power))).join(' ')} stroke={i===0?'#6c9fae':'#d99a43'} strokeWidth={i===0?1.5:2.5} strokeDasharray={i===0?'4 3':undefined} fill="none"/>)}
+        {[p.power,4].map((power,i)=><polyline key={i} data-specular-curve={i===0?'selected':'reference'} points={Array.from({length:91},(_,a)=>specularPlotPoint(a,power).join(',')).join(' ')} stroke={i===0?'#d99a43':'#6c9fae'} strokeWidth={i===0?3:1.5} strokeDasharray={i===0?undefined:'4 3'} fill="none"/> )}
         <g fill="currentColor" fontSize="11"><text x="11" y="22">1</text><text x="18" y="121">0</text><text x="32" y="136">0°</text><text x="150" y="136">45°</text><text x="265" y="136">90°</text></g>
-      </svg><p className="academy-note">Пунктир: степень 4. Сплошная линия: {p.power}. Это max(0, cos θ) в выбранной степени, математическая аналогия, не полный шейдер Babylon.js.</p>
+      </svg><p className="academy-note">Пунктир: степень 4. Сплошная линия: {p.power}. {p.power===4?'Кривые совпадают. ':''}Это max(0, cos θ) в выбранной степени, математическая аналогия, не полный шейдер Babylon.js.</p>
     </div>}
     <div className="lab-code"><strong>TypeScript · настройки материала</strong><pre><code>{code(p)}</code></pre><p>Фрагмент предполагает импорты и созданные scene, sphere, box, light и referenceMaterial. В лаборатории материал не пересоздаётся при изменении свойств.</p></div>
     <div className="lab-challenge"><h3>Контрольный эксперимент</h3><p>{experiments[mode].task}</p></div>

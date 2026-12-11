@@ -8,7 +8,7 @@ test('alpha mode and wireframe presets',()=>{assert.equal(defaults('alpha').alph
 test('shared assignment is represented in code',()=>assert.match(code({...defaults(),shared:true}),/box.material = material;/));
 test('emissive preset disables light and keeps emission',()=>{const p=defaults('emissive');assert.equal(p.light,false);assert.notEqual(p.emissive,'#000000');assert.match(code(p),/light.setEnabled\(false\)/);});
 
-import {alphaSamples,layerRegions,diffuseChannels,specularProfile,twoLayers} from '../../../labs/materials/materialModel.ts';
+import {alphaSamples,layerRegions,diffuseChannels,specularProfile,specularPlotPoint,twoLayers} from '../../../labs/materials/materialModel.ts';
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-10,a+' != '+b);
 test('overlap illustration uses the same composition as numeric output',()=>{
  const {orange,blue,background}=alphaSamples;
@@ -39,3 +39,17 @@ test('cosine power concentrates the illustrative specular profile',()=>{
 });
 
 test('wireframe preset adds an explicit constant emissive contribution for line contrast',()=>{const p=defaults('wireframe');assert.equal(p.emissive,'#608090');assert.equal(defaults('material').emissive,'#000000');assert.ok(code(p).includes('material.emissiveColor = Color3.FromHexString("#608090");'));assert.ok(code({...p,wireframe:false}).includes('material.emissiveColor = Color3.FromHexString("#608090");'));});
+
+test('specular chart shares axes and reference curve across all slider states',()=>{
+ for(let power=4;power<=128;power+=4){
+  assert.deepEqual(specularPlotPoint(0,power),[34,18]);
+  let previous=18;
+  for(let angle=0;angle<=90;angle++){
+   const [x,y]=specularPlotPoint(angle,power);
+   assert.ok(x>=34&&x<=282&&y>=18&&y<=118);
+   assert.ok(y>=previous-1e-10);previous=y;
+   assert.ok(y>=specularPlotPoint(angle,4)[1]-1e-10);
+  }
+  close(specularPlotPoint(90,power)[1],118);
+ }
+});

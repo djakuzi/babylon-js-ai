@@ -15,7 +15,7 @@ test('rubric drafts round-trip and reject invalid ratings',()=>{const draft={rat
 test('rubric report records evidence and numerical score',()=>{const report=reportFor({ratings:{geometry:2},evidence:'proof'});assert.match(report,/Баллы: 20\/100/);assert.match(report,/Доказательства: proof/);});
 test('solar panel lies on platform and is separated from habitat footprint',()=>{assert.ok(Math.abs(layout.solar.x)+layout.solar.width/2<=layout.platform.width/2);assert.ok(Math.abs(layout.solar.z)+layout.solar.depth/2<=layout.platform.depth/2);assert.ok(gap(layout.solar.z,layout.solar.depth,layout.habitat.z,layout.habitat.depth)>0);});
 
-import {outpostFootprints} from '../src/generated/reference/lunar-outpost/outpostModel.ts';
+import {outpostFootprints,outpostPlanPoint} from '../src/generated/reference/lunar-outpost/outpostModel.ts';
 test('capstone footprint plan preserves platform bounds and connecting gap',()=>{
  const footprints=outpostFootprints(),platform=footprints.find(x=>x.id==='platform');
  for(const item of footprints){
@@ -151,4 +151,15 @@ test('rubric export explicitly separates numerical score from technical acceptan
  const ratings=Object.fromEntries(rubric.filter(c=>c.critical).map(c=>[c.id,2]));
  assert.equal(evaluate(ratings).score,80);
  assert.match(reportFor({ratings,evidence:''}),/числовой порог не подтверждает завершение проекта/);
+});
+
+test('plan projects actual centers and footprints at equal X/Z scale',()=>{
+ assert.deepEqual(outpostPlanPoint(0,0),[160,112]);
+ assert.deepEqual(outpostPlanPoint(1,0),[174,112]);
+ assert.deepEqual(outpostPlanPoint(0,1),[160,98]);
+ for(const b of outpostFootprints()){
+  const [x,y]=outpostPlanPoint(b.x,b.z);
+  assert.ok(x-b.width*7>=0&&x+b.width*7<=320);
+  assert.ok(y-b.depth*7>=0&&y+b.depth*7<=236);
+ }
 });

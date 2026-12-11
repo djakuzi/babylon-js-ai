@@ -60,3 +60,6 @@ export function reportFor(draft:RubricDraft):string{
  const result=evaluate(draft.ratings);
  return ['Lunar Outpost — самооценка',...rubric.map(c=>c.label+': '+(draft.ratings[c.id]??0)+'/2'),'Баллы: '+result.score+'/100','Критические пробелы: '+(result.missing.join(', ')||'нет'),'Результат самооценки: '+(result.pass?'порог достигнут':'требуется доработка'),'Техническая приёмка и доказательства: проверяются отдельно; числовой порог не подтверждает завершение проекта.','Доказательства: '+draft.evidence].join('\n');
 }
+
+// Orthographic plan: one scale for both axes, with +Z pointing upwards.
+export function outpostPlanPoint(x:number,z:number):[number,number]{return [160+x*14,112-z*14];}

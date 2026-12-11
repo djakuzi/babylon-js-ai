@@ -46,3 +46,8 @@ export function diffuseChannels(material:string,light:string):RGB{
 export function specularProfile(degrees:number,power:number){
  return Math.pow(Math.max(0,Math.cos(degrees*Math.PI/180)),power);
 }
+
+// Fixed plot coordinates shared by both curves and axis ticks.
+export function specularPlotPoint(degrees:number,power:number):[number,number]{
+ return [34+248*degrees/90,118-100*specularProfile(degrees,power)];
+}
