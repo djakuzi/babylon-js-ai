@@ -5,7 +5,7 @@ import versions from './release/learning-versions.json';
 
 const config: Config = {
   title: 'Babylon.js AI',
-  tagline: 'Компьютерная графика — от первого объекта до устройства GPU',
+  tagline: 'Интерактивный курс Babylon.js для веб-разработчиков',
   url: 'https://djakuzi.github.io',
   baseUrl: '/babylon-js-ai/',
   organizationName: 'djakuzi',

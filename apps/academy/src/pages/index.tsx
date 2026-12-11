@@ -1,6 +1,6 @@
 import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
-import { lessons, modules, availableLessons, readyLessons, lessonUrl } from '../curriculum/catalog';
+import { modules, availableLessons, readyLessons, lessonUrl } from '../curriculum/catalog';
 import { useProgress } from '../curriculum/useProgress';
 import { learningResume } from '../curriculum/learningResume';
 import OutpostPreview from '../components/education/OutpostPreview';
@@ -10,19 +10,19 @@ export default function Home() {
   const {progress,loaded,storageAvailable}=useProgress();
   const resume=learningResume(readyLessons,progress);
   return (
-    <Layout title="Академия 3D-графики" description="Изучайте компьютерную графику через Babylon.js">
+    <Layout title="Интерактивный курс Babylon.js" description="Изучайте Babylon.js на TypeScript: 3D-сцены, геометрия, камеры, освещение, материалы, интерактивные лаборатории и самостоятельный проект Beginner.">
       <main className="academy-shell academy-home">
         <section className="academy-hero">
           <div>
-            <p className="academy-kicker">3D ENGINEERING / LEARNING LAB</p>
-            <h1>Понимать 3D.<br />Не просто использовать API.</h1>
-            <p className="academy-intro">Интерактивная академия для веб-разработчиков: от первой сцены до графического конвейера и устройства GPU.</p>
+            <p className="academy-kicker">BABYLON.JS / BEGINNER</p>
+            <h1>Изучайте Babylon.js.<br />Понимайте, как работает 3D.</h1>
+            <p className="academy-intro">Практический курс для веб-разработчиков: создавайте 3D-сцены на TypeScript, исследуйте принципы графики и разработайте собственное приложение Babylon.js.</p>
             <LearningVersion levelId="beginner" />
             <div className="academy-actions">
               <Link className="button button--primary button--lg" to="/beginner/">Программа Beginner</Link>
               <Link className="button button--outline button--secondary button--lg" to="/roadmap/">Все уровни</Link>
             </div>
-            <p className="academy-note">Для веб-разработчиков со знанием JavaScript и TypeScript. Опыт 3D не требуется.</p>
+            <p className="academy-note">Перед началом: знание JavaScript и TypeScript. Опыт работы с 3D и Babylon.js не требуется.</p>
           </div>
           <figure className="academy-hero-art">
             <svg viewBox="0 0 400 320" role="img" aria-labelledby="hero-title">
@@ -36,14 +36,14 @@ export default function Home() {
               <g fill="#e0f6f1">{[[112,103],[205,57],[288,100],[195,148],[112,199],[195,245],[288,196]].map(([x,y],i) => <circle key={i} cx={x} cy={y} r="3" />)}</g>
               <text x="18" y="26" fill="#b9c9d6" fontSize="10" fontFamily="monospace">OBJECT / WORLD SPACE</text>
             </svg>
-            <figcaption>Схема, не рендер Babylon.js. В уроках уже доступны интерактивные эксперименты на Babylon.js.</figcaption>
+            <figcaption>Схема, не рендер Babylon.js. В интерактивных лабораториях вы управляете настоящими сценами Babylon.js.</figcaption>
           </figure>
         </section>
         <section className="academy-home-overview" aria-label="Учебная программа">
           <div className="academy-home-facts">
             <div><strong>{modules.length}</strong><span>модулей Beginner</span></div>
-            <div><strong>{availableLessons.length}/{lessons.length}</strong><span>доступных уроков</span></div>
-            <div><strong>{readyLessons.length}</strong><span>проверенных уроков</span></div>
+            <div><strong>{availableLessons.length}</strong><span>доступных уроков</span></div>
+            <div><strong>{readyLessons.length}</strong><span>уроков с учётом прогресса</span></div>
           </div>
           <div className="academy-home-resume" data-loaded={loaded}>
             <p className="academy-kicker">ВАШЕ ОБУЧЕНИЕ</p>
@@ -57,11 +57,11 @@ export default function Home() {
         </section>
         <section className="academy-home-labs" aria-labelledby="home-labs">
           <p className="academy-kicker">LEARN BY EXPERIMENT</p>
-          <h2 id="home-labs">Проверьте принцип на практике</h2>
+          <h2 id="home-labs">Исследуйте принципы Babylon.js на практике</h2>
           <div className="academy-home-lab-grid">
             {[
               ['01','Учебная 2D-модель','Растеризация','Сравните непрерывную форму с дискретной сеткой пикселей.','beginner-introduction-graphics'],
-              ['02','3D / WebGL','Scene Builder','Включайте Mesh и Light, исследуйте первую сцену.','beginner-getting-started-first-scene'],
+              ['02','3D / WebGL','Scene Builder','Добавляйте Mesh и Light, исследуйте первую сцену Babylon.js.','beginner-getting-started-first-scene'],
               ['03','3D / WebGL','Transform Studio','Изменяйте позицию, поворот и масштаб объекта.',''],
             ].map(([n,kind,title,description,id])=><article key={n}><p className="academy-kicker">{n} / {kind}</p><h3>{title}</h3><p>{description}</p><Link to={id?lessonUrl(id):'/labs/transform/'}>{title==='Transform Studio'?'Попробовать Transform Studio →':'Открыть эксперимент →'}</Link></article>)}
           </div>
@@ -78,7 +78,7 @@ export default function Home() {
               ['04', 'Диагностировать', 'Найти причину ошибки и объяснить решение.'],
             ].map(([number,title,description]) => <article key={number}><span className="academy-kicker">{number}</span><h3>{title}</h3><p>{description}</p></article>)}
           </div>
-          <section className="academy-capstone academy-home-capstone"><div><p className="academy-kicker">CAPSTONE / LUNAR OUTPOST</p><h2>Постройте собственную лунную станцию</h2><p>Самостоятельное TypeScript-приложение: геометрия, камера, освещение, материалы и жизненный цикл сцены.</p><ul><li>Интерактивный просмотр, день и ночь, шлюз и wireframe.</li><li>Исходный код, production-сборка и доказательства результата.</li><li>Самооценка по критериям проекта, не автоматический сертификат.</li></ul><div className="academy-actions"><Link className="button button--primary" to={lessonUrl('beginner-final-project-brief')}>Посмотреть итоговый проект</Link><Link className="button button--secondary button--outline" to={lessonUrl('beginner-final-project-review')}>Критерии приёмки</Link></div></div><OutpostPreview/></section>
+          <section className="academy-capstone academy-home-capstone"><div><p className="academy-kicker">CAPSTONE / LUNAR OUTPOST</p><h2>Постройте собственную лунную станцию</h2><p>Итог Beginner — самостоятельное приложение Babylon.js на TypeScript: геометрия, камера, освещение, материалы и жизненный цикл сцены.</p><ul><li>Интерактивный просмотр, день и ночь, шлюз и wireframe.</li><li>Исходный код, production-сборка и доказательства результата.</li><li>Самооценка по критериям проекта, не автоматический сертификат.</li></ul><div className="academy-actions"><Link className="button button--primary" to={lessonUrl('beginner-final-project-brief')}>Посмотреть итоговый проект</Link><Link className="button button--secondary button--outline" to={lessonUrl('beginner-final-project-review')}>Критерии приёмки</Link></div></div><OutpostPreview/></section>
         </section>
       </main>
     </Layout>

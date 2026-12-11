@@ -6,12 +6,12 @@ import LearningVersion from '../components/education/LearningVersion';
 export default function Versions() {
   const verified = versions.history.filter(entry => entry.babylon === versions.babylon);
   return (
-    <Layout title="Версии обучения" description="Проверенные версии движка и инструментов курса">
+    <Layout title="Версии Babylon.js и инструментов" description="Точная версия Babylon.js для курса, TypeScript, Vite, Inspector и совместимость с официальной документацией">
       <main className="academy-shell academy-versions">
         <p className="academy-kicker">LEARNING STACK / COMPATIBILITY</p>
         <h1>Версии обучения</h1>
         <LearningVersion levelId="beginner" />
-        <p className="academy-intro">Курс привязан к точным версиям инструментов, а не к меняющейся версии внешней документации.</p>
+        <p className="academy-intro">Курс использует конкретную проверенную версию Babylon.js. Эта версия определяет API лабораторий и самостоятельных проектов, а не дату обновления внешней документации.</p>
         <dl className="academy-version-grid">
           <div><dt>Babylon.js / Core и Inspector</dt><dd>{versions.babylon}</dd></div>
           <div><dt>TypeScript</dt><dd>{versions.typescript}</dd></div>

@@ -55,16 +55,17 @@ function LevelCatalog({ level }: { level: LevelData }) {
   })).filter((module) => module.lessons.length > 0);
   const setAll = (open: boolean) => setOverrides(previous => ({...previous, ...Object.fromEntries(filtered.map(module => [module.id,open]))}));
   return (
-    <Layout title={level.title + " — учебная программа"} description={level.description + ": программа, поиск, зависимости и прогресс"}>
+    <Layout title={"Babylon.js — " + level.title} description={level.description + ": учебная программа Babylon.js, поиск, предварительные знания и прогресс"}>
       <main className="academy-shell academy-catalog">
         <p className="academy-kicker">LEVEL {String(order).padStart(2, "0")} / {level.id === "beginner" ? "FOUNDATION" : level.title.toUpperCase()}</p>
         <h1>{level.title}</h1>
         <LearningVersion levelId={level.id} />
-        <p className="academy-intro">{level.id === 'beginner' ? 'Научитесь создавать сцены, понимать пространство и диагностировать ошибки. Не требуется опыт 3D, но требуется знание JavaScript и TypeScript.' : level.description}</p>
+        <p className="academy-intro">{level.id === 'beginner' ? 'Базовый курс Babylon.js: создавайте сцены на TypeScript, изучайте пространство, геометрию, камеры, освещение и материалы. Итог — собственное 3D-приложение Lunar Outpost.' : level.description}</p>
+        {level.id === 'beginner' && <p className="academy-note">Перед началом: знание JavaScript и TypeScript. Опыт 3D и Babylon.js не требуется.</p>}
         <div className="academy-stat-grid academy-catalog-stats">
           <div><strong>{modules.length}</strong><span>модулей</span></div>
-          <div><strong>{availableLessons.length}/{lessons.length}</strong><span>уроков доступны для чтения</span></div>
-          <div><strong>{loaded ? applied : '—'}/{readyLessons.length}</strong><span>самостоятельных задач решено</span></div>
+          <div><strong>{availableLessons.length}</strong><span>доступных уроков</span></div>
+          <div><strong>{loaded ? applied : '—'}/{readyLessons.length}</strong><span>самостоятельных задач отмечено</span></div>
         </div>
         {readyLessons.length<lessons.length&&<p className="academy-note">Проверено и доступно для учёта прогресса: {readyLessons.length}/{lessons.length}. Остальные материалы открыты для чтения в статусе «На проверке».</p>}
         <progress className="academy-progress" max={Math.max(1, readyLessons.length)} value={applied} aria-label={"Практический прогресс " + level.title} />

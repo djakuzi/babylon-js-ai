@@ -4,37 +4,37 @@
     {
       "id": "beginner",
       "title": "Beginner",
-      "description": "Основы сцены, пространства и материалов",
+      "description": "Основы Babylon.js: сцена, пространство, геометрия, камеры, свет и материалы",
       "status": "available"
     },
     {
       "id": "junior",
       "title": "Junior",
-      "description": "Интерактивные системы",
+      "description": "Интерактивные системы Babylon.js: ввод, анимация, импорт и UI",
       "status": "planned"
     },
     {
       "id": "middle",
       "title": "Middle",
-      "description": "Архитектура 3D-приложений",
+      "description": "Архитектура приложений Babylon.js: граф сцены, физика и ресурсы",
       "status": "planned"
     },
     {
       "id": "senior",
       "title": "Senior",
-      "description": "Графический конвейер и шейдеры",
+      "description": "Графический конвейер Babylon.js, шейдеры и эффекты",
       "status": "planned"
     },
     {
       "id": "expert",
       "title": "Expert",
-      "description": "Измерение и оптимизация",
+      "description": "Профилирование и оптимизация сцен Babylon.js",
       "status": "planned"
     },
     {
       "id": "boss",
       "title": "Boss",
-      "description": "Внутреннее устройство движка",
+      "description": "Внутреннее устройство Babylon.js и низкоуровневые GPU API",
       "status": "planned"
     }
   ]
