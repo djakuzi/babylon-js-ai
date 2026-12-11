@@ -47,10 +47,10 @@ async function commonAxis(row,controls,id){
 }
 export async function auditControlAlignment(browser,base,output){
  const report=[];
- for(const theme of ['light','dark'])for(const width of [320,390,1440]){
+ for(const theme of ['light','dark'])for(const width of [320,390,480,481,768,996,997,1440]){
   const mode=width+'-'+theme,rows=[],errors=[];
   const record={mode,rows,errors};report.push(record);
-  const context=await browser.newContext({viewport:{width,height:844},isMobile:width<500,hasTouch:width<500,colorScheme:theme,reducedMotion:'reduce'});
+  const context=await browser.newContext({viewport:{width,height:844},isMobile:width<=480,hasTouch:width<=996,colorScheme:theme,reducedMotion:'reduce'});
   await context.addInitScript(theme=>localStorage.setItem('theme',theme),theme);
   const page=await context.newPage();page.setDefaultTimeout(20000);
   page.on('pageerror',e=>errors.push(e.message));
@@ -67,9 +67,11 @@ export async function auditControlAlignment(browser,base,output){
    const brand=await brandGeometry(bar.locator('.navbar__inner .navbar__brand'),scope+'-navbar-brand');
    rows.push(brand);
    const toggle=bar.locator('.navbar__toggle');
-   if(width>=500){
+   if(width>996){
     assert.equal(await toggle.isVisible(),false,scope+' desktop menu toggle');
-    await commonAxis(bar,[brand],scope+'-desktop-navbar');return;
+    await commonAxis(bar,[brand],scope+'-desktop-navbar');
+    await bar.screenshot({path:join(output,'alignment-'+mode+'-'+scope+'-navbar.png'),animations:'disabled'});
+    return;
    }
    const hamburger=await measureCenteredControl(toggle,scope+'-hamburger',{icon:true,min:44});
    rows.push(hamburger);
@@ -94,7 +96,7 @@ export async function auditControlAlignment(browser,base,output){
   try{
    await open('');
    const actions=page.locator('.academy-home-capstone .academy-actions');
-   const min=width<500?44:0;
+   const min=width<=480?44:0;
    rows.push(await measureCenteredControl(actions.getByRole('link',{name:'Посмотреть итоговый проект',exact:true}),'capstone-primary',{min}));
    rows.push(await measureCenteredControl(actions.getByRole('link',{name:'Критерии приёмки',exact:true}),'capstone-outline',{min}));
    await actions.screenshot({path:join(output,'alignment-'+mode+'-capstone.png'),animations:'disabled'});

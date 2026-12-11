@@ -149,7 +149,7 @@ try{
   await box.fill('xyzzy-unfindable-789');
   await page.getByText('Ничего не найдено.',{exact:true}).waitFor();
  });
- await check('control-alignment-six-modes',async()=>{
+ await check('control-alignment-responsive-matrix',async()=>{
   try{report.alignment=await auditControlAlignment(browser,base,output);}
   catch(error){report.alignment=error.alignmentReport;throw error;}
  });
