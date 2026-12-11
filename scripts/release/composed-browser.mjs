@@ -36,7 +36,7 @@ const url=route=>new URL(route,base).href;
 const report={schemaVersion:1,sha,base:base.href,public:publicMode,checks:[],errors:[],success:false};
 let browser,page;
 try{
- browser=await chromium.launch();
+ browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  const context=await browser.newContext({viewport:{width:1440,height:1000}});
  page=await context.newPage();
  page.setDefaultTimeout(20000);

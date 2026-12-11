@@ -3,9 +3,11 @@ import assert from 'node:assert/strict';
 import {join} from 'node:path';
 const modes=[['desktop-light',1440,1000,'light'],['desktop-dark',1440,1000,'dark'],['mobile-light',390,844,'light'],['mobile-dark',390,844,'dark']];
 async function style(locator){
- return locator.evaluate(el=>{
+ return locator.evaluate(async el=>{
+  // Wait for finite CSS transitions rather than measuring an intermediate color.
+  await Promise.all(el.getAnimations().filter(a=>Number.isFinite(a.effect?.getComputedTiming().endTime)).map(a=>a.finished.catch(()=>{})));
   const s=getComputedStyle(el),r=el.getBoundingClientRect();
-  return {size:[r.width,r.height],border:[s.borderTopWidth,s.borderRightWidth,s.borderBottomWidth,s.borderLeftWidth],color:s.borderTopColor,outline:s.outlineStyle,outlineWidth:s.outlineWidth,offset:s.outlineOffset,shadow:s.boxShadow,focused:el.matches(':focus-visible'),cursor:s.cursor};
+  return {size:[r.width,r.height],border:[s.borderTopWidth,s.borderRightWidth,s.borderBottomWidth,s.borderLeftWidth],color:s.borderTopColor,background:s.backgroundColor,outline:s.outlineStyle,outlineWidth:s.outlineWidth,offset:s.outlineOffset,shadow:s.boxShadow,focused:el.matches(':focus-visible'),cursor:s.cursor};
  });
 }
 async function focus(page,locator,id,bordered,rows){
@@ -29,6 +31,16 @@ async function focus(page,locator,id,bordered,rows){
   assert.ok(parseFloat(after.outlineWidth)>=2&&parseFloat(after.offset)<=0,id+' outline geometry');
  }
  rows.push({id,before,after});
+}
+async function focusSystem(page,locator,id,rows){
+ await locator.waitFor({state:'visible'});
+ await page.keyboard.press('Tab');
+ await locator.evaluate(el=>{el.blur();el.focus({preventScroll:true});});
+ const after=await style(locator);
+ assert.equal(after.focused,true,id);
+ assert.notEqual(after.outline,'none',id+' missing forced-colors outline');
+ assert.ok(parseFloat(after.outlineWidth)>=2&&parseFloat(after.offset)<=0,id+' outline geometry');
+ rows.push({id,after});
 }
 export async function auditInteractionStates(browser,base,output){
  const report=[];
@@ -69,19 +81,90 @@ export async function auditInteractionStates(browser,base,output){
    await progress.waitFor();await page.waitForFunction(()=>!document.querySelector('.academy-progress-control select').disabled);
    await focus(page,progress,'progress-select',true,rows);
    await focus(page,page.locator('.academy-lesson-nav-grid a').first(),'lesson-navigation',true,rows);
+   const quiz=page.getByRole('region',{name:'Самопроверка'});
+   const radio=quiz.getByRole('radio',{name:'Количество образцов изображения',exact:true});
+   const radioCard=quiz.locator('label').filter({has:radio});
+   await focus(page,radio,'quiz-radio',false,rows);
+   const focusedCard=await style(radioCard);
+   assert.ok(focusedCard.shadow.includes('inset'),'Quiz focus card indicator missing');
+   await page.keyboard.press('Space');
+   assert.equal(await radio.isChecked(),true);
+   assert.ok((await style(radioCard)).shadow.includes('inset'),'Selected quiz focus missing');
+   const second=quiz.getByRole('radio',{name:'Описания трёх точек',exact:true});
+   await focus(page,second,'quiz-second-radio',false,rows);
+   await page.keyboard.press('Space');
+   const submit=quiz.getByRole('button',{name:'Проверить ответы',exact:true});
+   await focus(page,submit,'quiz-submit',true,rows);
+   await page.keyboard.press('Enter');
+   const result=quiz.locator('.academy-quiz-result');
+   await result.waitFor();
+   await page.waitForFunction(()=>document.activeElement?.classList.contains('academy-quiz-result'));
+   assert.equal(await submit.isDisabled(),true);
+   assert.equal(await radio.isDisabled(),true);
+   await quiz.getByRole('button',{name:'Заново',exact:true}).press('Enter');
+   await page.waitForFunction(()=>document.activeElement?.matches('.academy-knowledge-check input[type=radio]')&&!document.activeElement.disabled);
+   assert.equal(await result.count(),0);
+   rows.push({id:'quiz-disabled-and-focus-restoration',success:true});
    await open('labs/transform/');
    const selected=page.locator('.lab-tabs button[aria-pressed=true]');
    await focus(page,selected,'selected-lab-tab',true,rows);
    await page.screenshot({path:join(output,'focus-'+mode+'-lab.png')});
-   const tab=page.locator('.lab-tabs button[aria-pressed=false]').first();
-   await focus(page,tab,'lab-tab',true,rows);
-   await page.keyboard.press('Space');assert.equal(await tab.getAttribute('aria-pressed'),'true');
+   // Resolve the tab once by its label. A selector containing aria-pressed=false
+   // changes its target after activation and cannot prove the same tab was selected.
+   const tabName=await page.locator('.lab-tabs button[aria-pressed=false]').first().innerText();
+   const tab=page.locator('.lab-tabs').getByRole('button',{name:tabName,exact:true});
+   if(width>=500){
+    await page.mouse.move(0,0);
+    const before=await style(tab);
+    await tab.hover();
+    const hovered=await style(tab);
+    assert.notEqual(hovered.color,before.color,'Lab tab hover border');
+    assert.deepEqual(hovered.size,before.size);
+    await page.mouse.down();
+    const active=await style(tab);
+    assert.notEqual(active.background,hovered.background,'Lab tab active background');
+    assert.deepEqual(active.size,before.size);
+    await page.mouse.up();
+    assert.equal(await tab.getAttribute('aria-pressed'),'true');
+    rows.push({id:'lab-tab-hover-active',before,hovered,active});
+   }else{
+    await focus(page,tab,'lab-tab',true,rows);
+    await page.keyboard.press('Space');
+    assert.equal(await tab.getAttribute('aria-pressed'),'true');
+   }
+   await focus(page,tab,'lab-tab-selected-after-action',true,rows);
    await focus(page,page.locator('.lab-slider input[type=range]').first(),'range',false,rows);
+   const start=page.getByRole('button',{name:'Запустить 3D',exact:true});
+   await start.click();
+   const canvas=page.locator('.lab-viewport[data-viewport-state=ready] canvas');
+   await canvas.waitFor({timeout:60000});
+   await focus(page,canvas,'webgl-canvas',false,rows);
+   await page.screenshot({path:join(output,'focus-'+mode+'-canvas.png')});
+   await page.getByRole('button',{name:'Остановить 3D',exact:true}).click();
+   await page.locator('.lab-canvas').waitFor({state:'detached'});
+   // Simulate only an unavailable index, not artificial UI controls.
+   const indexUrl=new URL('docs/project-search.json',base).href;
+   await page.route(indexUrl,route=>route.fulfill({status:503,body:'Unavailable'}));
    await open('docs/search/');
+   await page.getByRole('alert').filter({hasText:'Не удалось загрузить индекс.'}).waitFor();
+   const input=page.getByRole('searchbox');
+   assert.equal(await input.isDisabled(),true);
+   const retry=page.getByRole('button',{name:'Повторить',exact:true});
+   await focus(page,retry,'technical-retry',true,rows);
+   await page.unroute(indexUrl);
+   await page.keyboard.press('Enter');
    await page.getByText('Введите запрос.',{exact:true}).waitFor();
-   await focus(page,page.getByRole('searchbox'),'technical-search',true,rows);
+   await page.waitForFunction(()=>document.activeElement?.id==='project-query');
+   assert.equal(await input.isDisabled(),false);
+   rows.push({id:'technical-index-failure-and-recovery',success:true});
+   await focus(page,input,'technical-search',true,rows);
    await page.screenshot({path:join(output,'focus-'+mode+'-docs.png')});
    assert.deepEqual(errors,[]);
+   // System high contrast suppresses author box shadows: a real outline must survive.
+   await page.emulateMedia({forcedColors:'active'});
+   await focusSystem(page,input,'technical-search-forced-colors',rows);
+   await open('beginner/');
+   await focusSystem(page,page.getByRole('searchbox',{name:'Поиск по программе'}),'learner-search-forced-colors',rows);
    record.success=true;
   }catch(error){
    record.error=String(error.stack||error);
