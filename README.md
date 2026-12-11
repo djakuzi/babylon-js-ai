@@ -1,30 +1,52 @@
 # Babylon.js AI
 
-Интерактивная образовательная энциклопедия 3D-графики для веб-разработчиков.
+Русскоязычная интерактивная академия Babylon.js для веб-разработчиков. Изучайте устройство 3D-сцен, пространственную математику, геометрию, камеры, освещение, материалы и работу графического движка на практических примерах TypeScript.
 
-Цель — понимать 3D-разработку через Babylon.js, а не запоминать API.
+**[Начать обучение](https://djakuzi.github.io/babylon-js-ai/)** · [Программа Beginner](https://djakuzi.github.io/babylon-js-ai/beginner/) · [Техническая документация](docs/index.md) · [Стабильный релиз](https://github.com/djakuzi/babylon-js-ai/releases/latest)
 
-Шесть уровней: Beginner → Junior → Middle → Senior → Expert → Boss.
+## Beginner — фундамент Babylon.js
 
-Разработка ведётся непосредственно в `main`. Опубликованный сайт обновляется только после явного запроса релиза и полного CI/CD. Текущая цель — [Beginner Foundation 2.1](docs/project/workflow/foundation-plan.md): масштабируемая архитектура, отдельная проектная документация в GitHub и независимый аудит всех учебных материалов.
+Законченный базовый курс для разработчиков, знакомых с JavaScript и TypeScript. Предыдущий опыт разработки 3D не требуется.
 
-## Локальный запуск
+| Программа | Содержание |
+| --- | --- |
+| 12 модулей | От первой сцены до самостоятельного проекта |
+| 72 урока | Теория, примеры кода, иллюстрации и задания |
+| 25 интерактивных лабораторий | Исследование поведения сцены и параметров движка |
+| 2 самостоятельных примера | First Scene и Lunar Outpost |
 
-Node.js 22.13+ (ветка 22).
+Учебные эксперименты показывают причинно-следственные связи между кодом и изображением. Состояние обучения сохраняется локально в браузере; итоговая рубрика предназначена для самостоятельной оценки, не для выдачи сертификата.
 
-```bash
-cd apps/academy
-npm ci
-npm run dev
-npm run verify
-```
+Программа организована по шести уровням владения 3D: Beginner → Junior → Middle → Senior → Expert → Boss. Beginner доступен как самостоятельный курс; следующие уровни описаны в [учебной архитектуре](docs/project/curriculum/index.md).
 
-Снимок учебных данных генерируется автоматически перед dev/build/typecheck. После изменения реестров перезапустите dev-сервер.
+## Технологии
 
-Учебные материалы: [curriculum](curriculum). План и критерии первого релиза: [release-plan](docs/project/workflow/release-plan.md). [Актуальный стабильный релиз Beginner](https://github.com/djakuzi/babylon-js-ai/releases/latest): [начать обучение](https://djakuzi.github.io/babylon-js-ai/). 12 модулей, 72 урока, 25 лабораторий. Следующие уровни остаются дорожной картой. Дополнительная авторизованная приёмка AI-инструментария — [Issue #3](https://github.com/djakuzi/babylon-js-ai/issues/3).
+| Область | Стек |
+| --- | --- |
+| Движок курса | Babylon.js 9.39.0, WebGL |
+| Код | TypeScript 5.9.3 |
+| Интерфейс | Docusaurus 3.10.2, React 19.2.0, MDX |
+| Самостоятельные примеры | Vite 7.3.8 |
+| Проверки и публикация | Node.js 22, GitHub Actions, GitHub Pages |
 
-Самостоятельные примеры: [First Scene](examples/first-scene/README.md) и [Lunar Outpost](examples/lunar-outpost/README.md). Каждый имеет собственный package.json и lock-файл; сайт генерирует копии канонических сцен перед dev/build/test/typecheck.
+Соответствие версии движка учебным материалам: [версии обучения](https://djakuzi.github.io/babylon-js-ai/versions/). Официальный справочник Babylon.js развивается независимо от курса.
 
-Чистые модели лабораторий: [labs/](labs/AGENTS.md). Сборка сайта автоматически генерирует их копии; изменения вносить в канонические файлы.
+## Репозиторий
 
-Проектная документация: [docs/](docs/index.md). Проектная документация читается в GitHub; в учебный сайт не включаются её страницы, поиск и копии Markdown. Версии обучения задаются в [learning-versions.json](apps/academy/release/learning-versions.json), проверяются против трёх lock-файлов и показываются в интерфейсе. Официальная документация обновляется независимо.
+| Каталог | Назначение |
+| --- | --- |
+| [apps/academy](apps/academy) | Учебное приложение |
+| [apps/documentation](apps/documentation) | Независимый технический сайт |
+| [curriculum](curriculum) | Каноническая учебная программа и уроки |
+| [labs](labs) | Чистые модели лабораторий |
+| [examples](examples) | [First Scene](examples/first-scene/README.md) и [Lunar Outpost](examples/lunar-outpost/README.md) |
+| [docs](docs/index.md) | Архитектура, разработка и сопровождение |
+| [.ai-core](.ai-core) | Канонические Skills для AI-инструментов |
+
+Приложения устанавливаются и собираются независимо. Учебная программа не содержит проектных правил; техническая документация не использует runtime Babylon.js.
+
+## Разработка
+
+[Запуск Academy](docs/apps/documentation/sections/setup.md) · [Запуск Documentation](docs/apps/technical-documentation/index.md) · [CONTRIBUTING](CONTRIBUTING.md) · [AGENTS](AGENTS.md) · [CHANGELOG](CHANGELOG.md)
+
+[Официальная документация Babylon.js](https://doc.babylonjs.com/) · [Исходники движка](https://github.com/BabylonJS/Babylon.js)

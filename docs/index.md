@@ -20,10 +20,10 @@ sidebar_position: 1
 | [AI-агенты и Skills](project/agents/index.md) | Канонические инструкции и подключение инструментов |
 | [Образовательная платформа Academy](apps/documentation/index.md) | Сборка, лаборатории, runtime, учебный поиск |
 | [Техническое приложение Documentation](apps/technical-documentation/index.md) | Конфигурация, маршруты, технический поиск и сборка |
-| [Разработка и приёмка](project/workflow/index.md) | Текущий план, аудиты и история релизов |
+| [Разработка и приёмка](project/workflow/index.md) | Правила разработки, выпуска и история релизов |
 
 ## Исходники
 
-Документы хранятся непосредственно в каталоге docs в репозитории. Источник и история изменений доступны в GitHub. История v1.0.0 сохраняется как свидетельство прежнего состояния, а не как действующая инструкция.
+Документы хранятся непосредственно в каталоге docs в репозитории. Источник и история изменений доступны в GitHub. [История релизов и доказательства](project/workflow/release-history.md) ссылается на неизменяемые снимки Git; исторические отчёты не входят в актуальную документацию.
 
 [Репозиторий](https://github.com/djakuzi/babylon-js-ai) · [README](https://github.com/djakuzi/babylon-js-ai/blob/main/README.md) · [CONTRIBUTING](https://github.com/djakuzi/babylon-js-ai/blob/main/CONTRIBUTING.md) · [CHANGELOG](https://github.com/djakuzi/babylon-js-ai/blob/main/CHANGELOG.md)

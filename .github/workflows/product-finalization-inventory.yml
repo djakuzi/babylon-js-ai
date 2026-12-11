@@ -82,7 +82,7 @@ jobs:
           candidate_names = {pathlib.PurePosixPath(name).stem: name for name in candidates}
           candidate_patterns = {key: re.compile(r'(?<![A-Za-z0-9_-])' + re.escape(key) + r'(?![A-Za-z0-9_-])') for key in candidate_names}
           for candidate in candidates:
-              assert candidate in paths, candidate
+              assert candidate not in paths, 'Retired historical document still tracked: ' + candidate
           references = {name: [] for name in candidates}
           for name in paths:
               if name in [x['path'] for x in skipped]:
@@ -104,17 +104,26 @@ jobs:
                           references[candidate_names[stem]].append({'path': name, 'line': number, 'category': category, 'text': line})
           cleanup = {'sha': sha, 'tracked': len(paths), 'skipped': skipped, 'targets': []}
           for name in candidates:
-              data = (root / name).read_bytes()
               refs = references[name]
-              cleanup['targets'].append({'path': name, 'bytes': len(data), 'blob': subprocess.check_output(['git', 'hash-object', name], text=True).strip(), 'counts': dict(collections.Counter(r['category'] for r in refs)), 'references': refs})
+              cleanup['targets'].append({'path': name, 'retired': True, 'counts': dict(collections.Counter(r['category'] for r in refs)), 'references': refs})
           (output / 'historical-consumers.json').write_text(json.dumps(cleanup, ensure_ascii=False, indent=2)+'\n')
           print('--- PF04/PF06 historical document consumers ---')
           for item in cleanup['targets']:
-              print(f"{item['path']} ({item['bytes']} bytes; blob {item['blob']}): {json.dumps(item['counts'], ensure_ascii=False)}")
+              print(f"{item['path']} (retired): {json.dumps(item['counts'], ensure_ascii=False)}")
               for ref in item['references']:
                   if ref['category'] not in {'historical-candidate', 'temporary-finalization'}:
                       print(f"  {ref['category']} {ref['path']}:{ref['line']}: {ref['text'][:600]}")
-          print('End historical consumers; tracked tree unchanged.')
+          archive_prefix = 'https://github.com/djakuzi/babylon-js-ai/blob/23d1adac7af801bee23e49a6f569a538606e875f/'
+          unexpected = []
+          for item in cleanup['targets']:
+              for ref in item['references']:
+                  if ref['category'] == 'temporary-finalization':
+                      continue
+                  if ref['path'] == 'docs/project/workflow/release-history.md' and archive_prefix + item['path'] in ref['text']:
+                      continue
+                  unexpected.append((item['path'], ref['path'], ref['line']))
+          assert not unexpected, 'Remaining live historical references: ' + repr(unexpected)
+          print('All historical targets retired; no remaining live literal references.')
 
           assert len(paths) == report['textFiles'] + len(skipped)
           assert subprocess.check_output(['git','status','--porcelain','--untracked-files=all'], text=True) == ''

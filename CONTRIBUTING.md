@@ -1,9 +1,36 @@
-# Работа над проектом
+# Работа над Babylon.js AI
 
-Начните с [AGENTS.md](AGENTS.md), [плана Foundation](docs/project/workflow/foundation-plan.md) и правил затронутой области. Общие требования: [правила кода](docs/project/code/index.md), [организация документации](docs/project/workflow/rules/documentation.md), [Git и публикация](docs/project/workflow/rules/git-and-release.md).
+Этот документ — навигатор по постоянным правилам разработки. Перед изменениями прочитайте [AGENTS.md](AGENTS.md), определите затронутую область и её канонические источники.
 
-Разработка идёт непосредственно в main. Development и QA-ветки не изменяются. Коммиты — небольшие целостные изменения с понятным сообщением. Перед коммитом проверить diff, отсутствие случайных файлов и доступные проверки; после — CI. Публиковать только после release gate через ручной запуск Documentation / Verify с publish=true. При изменении публичной архитектуры, программы или стандартов обновить соответствующий источник истины.
+## Начало работы
 
-Новый урок: зарегистрировать тему и её зависимости, определить результат обучения, написать оригинальную теорию, создать и проверить пример, упражнение и визуальное объяснение, пройти [стандарт качества](docs/project/content/lesson-standard.md). Не отмечать урок готовым при наличии заглушек.
+| Задача | Документ |
+| --- | --- |
+| Устройство репозитория и границы приложений | [Архитектура](docs/project/architecture/index.md) |
+| Установка, локальная разработка и сборка Academy | [Запуск Academy](docs/apps/documentation/sections/setup.md) |
+| Технический сайт, его конфигурация и поиск | [Documentation](docs/apps/technical-documentation/index.md) |
+| TypeScript, React, зависимости и проверки | [Правила кода](docs/project/code/index.md) |
+| Git, CI, release gate и Pages | [Git и публикация](docs/project/workflow/rules/git-and-release.md) |
+| Создание и организация технических материалов | [Правила документации](docs/project/workflow/rules/documentation.md) |
 
-Локальные команды установки и запуска — в [README](README.md). Не считать проверку выполненной без фактического результата.
+## Учебные материалы и интерактивность
+
+| Задача | Документ |
+| --- | --- |
+| Новая тема, уровень или prerequisite | [Учебная архитектура](docs/project/curriculum/index.md) |
+| Написание и независимая оценка урока | [Стандарт урока](docs/project/content/lesson-standard.md) |
+| Модель, сцена и жизненный цикл лаборатории | [Runtime](docs/apps/documentation/sections/runtime.md), [лаборатории](docs/apps/documentation/sections/laboratories.md) |
+| Самостоятельные примеры | [First Scene](examples/first-scene/README.md), [Lunar Outpost](examples/lunar-outpost/README.md) |
+| Генерация данных и канонические источники | [Правила генерации](docs/apps/documentation/rules/generated-sources.md) |
+| Поиск, навигация и прогресс | [Навигация](docs/apps/documentation/sections/navigation.md), [поиск и прогресс](docs/apps/documentation/sections/progress.md) |
+| AI-агенты и подключение Skills | [AI-инструменты](docs/project/agents/index.md), [настройка](docs/project/agents/setup.md) |
+
+## Порядок изменения
+
+1. Определить источник истины, прочитать правила области и проверить текущий HEAD.
+2. Выполнить целостное изменение вместе с потребителями, тестами и документацией.
+3. Провести применимые локальные проверки и изучить diff.
+4. Зафиксировать изменение в main в соответствии с [правилами Git](docs/project/workflow/rules/git-and-release.md), подтвердить результаты CI.
+5. Зафиксировать проверенный SHA, доказательства и ограничения по [стандарту проверок](docs/project/code/rules/verification.md).
+
+Публикация не является следствием обычного коммита: необходимы явный запрос и все критерии выпуска. Исторические результаты доступны в [истории релизов](docs/project/workflow/release-history.md) и [CHANGELOG](CHANGELOG.md).

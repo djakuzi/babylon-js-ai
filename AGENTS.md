@@ -16,7 +16,7 @@
 - [Правила кода](docs/project/code/index.md).
 - [Проверки и доказательства](docs/project/code/rules/verification.md).
 - [Текущий план Product Finalization](docs/project/workflow/product-finalization.md).
-- [История и доказательства Foundation](docs/project/workflow/foundation-plan.md).
+- [История релизов и доказательства](docs/project/workflow/release-history.md).
 - [Организация документации](docs/project/workflow/rules/documentation.md).
 - [Git, CI и публикация](docs/project/workflow/rules/git-and-release.md).
 

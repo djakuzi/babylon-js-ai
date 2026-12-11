@@ -5,7 +5,7 @@ description: Настраивает и проверяет CI и статичес
 
 # github-pages-deployment
 
-Применяй при задаче, соответствующей description. Перед работой прочитай AGENTS.md и канонический документ `docs/project/workflow/foundation-plan.md` от корня репозитория.
+Применяй при задаче, соответствующей description. Перед работой прочитай AGENTS.md и канонический документ `docs/project/workflow/rules/git-and-release.md` от корня репозитория.
 
 ## Порядок
 Проверь workflow и права; запусти production build и браузерные проверки; проверь baseUrl, прямые маршруты и фактический публичный URL.
