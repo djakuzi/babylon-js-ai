@@ -136,6 +136,12 @@ jobs:
         with:
           name: technical-documentation-integrity
           path: ${{ runner.temp }}/technical-preview-evidence
+      - uses: actions/download-artifact@v4
+        with:
+          name: technical-documentation-client-graph
+          path: ${{ runner.temp }}/technical-preview-graph
+      - name: Verify the original Documentation client graph
+        run: node apps/documentation/scripts/client-graph.cjs "$RUNNER_TEMP/technical-preview" "$RUNNER_TEMP/technical-preview-graph/client-modules.json"
       - name: Verify the original Academy client graph
         run: node apps/academy/scripts/release-artifact-evidence.cjs verify "$RUNNER_TEMP/academy-preview" "$RUNNER_TEMP/academy-preview-evidence"
       - name: Compose verified independent builds without deployment

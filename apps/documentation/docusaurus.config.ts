@@ -14,6 +14,7 @@ const config: Config = {
   i18n: { defaultLocale: 'ru', locales: ['ru'] },
   markdown: {format: 'detect', mermaid: true, hooks: {onBrokenMarkdownLinks: 'throw'}},
   themes: ['@docusaurus/theme-mermaid'],
+  plugins: process.env.DOCS_GRAPH_DIR ? ['./scripts/client-graph.cjs'] : [],
   presets: [['classic', {
     docs: {
       path: '../../docs',

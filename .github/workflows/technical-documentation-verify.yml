@@ -23,6 +23,8 @@ jobs:
         run: node --test scripts/release/compose-pages.test.mjs
       - run: npm ci
       - name: Independent documentation verification
+        env:
+          DOCS_GRAPH_DIR: ${{ runner.temp }}/technical-docs-graph
         run: npm run verify
       - name: Locked dependency audit
         run: |
@@ -30,6 +32,8 @@ jobs:
           npm audit --package-lock-only --ignore-scripts --audit-level=high --omit=dev
       - name: Write documentation build identity
         run: node -e 'require("node:fs").writeFileSync("build/release-info.json", JSON.stringify({sha:process.env.GITHUB_SHA}))'
+      - name: Verify exact technical client graph
+        run: node scripts/client-graph.cjs build "$RUNNER_TEMP/technical-docs-graph/client-modules.json"
       - name: Capture independent documentation artifact
         run: node ../../scripts/release/compose-pages.mjs capture documentation build "$RUNNER_TEMP/technical-documentation-integrity.json"
       - name: Save independent build
@@ -44,4 +48,10 @@ jobs:
         with:
           name: technical-documentation-integrity
           path: ${{ runner.temp }}/technical-documentation-integrity.json
+          if-no-files-found: error
+      - name: Save independent client graph evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: technical-documentation-client-graph
+          path: ${{ runner.temp }}/technical-docs-graph/client-modules.json
           if-no-files-found: error
