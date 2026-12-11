@@ -15,6 +15,11 @@ on:
         type: boolean
         default: false
         required: false
+      scalability_audit:
+        description: 'Run isolated six-level scalability audit without requiring publication'
+        type: boolean
+        default: false
+        required: false
 permissions:
   contents: read
 concurrency:
@@ -109,6 +114,11 @@ jobs:
 
   technical-documentation:
     uses: ./.github/workflows/technical-documentation-verify.yml
+
+  scalability:
+    needs: intent
+    if: needs.intent.outputs.publish == 'true' || (github.event_name == 'workflow_dispatch' && inputs.scalability_audit == true)
+    uses: ./.github/workflows/foundation-scalability.yml
 
   compose-preview:
     needs: [verify, technical-documentation]
@@ -389,8 +399,8 @@ jobs:
           if-no-files-found: warn
 
   deploy:
-    needs: [intent, verify, browser, routes, laboratories, visuals, security, compose-preview, composed-browser]
-    if: github.ref == 'refs/heads/main' && needs.intent.outputs.publish == 'true'
+    needs: [intent, verify, browser, routes, laboratories, visuals, security, compose-preview, composed-browser, scalability]
+    if: github.ref == 'refs/heads/main' && needs.intent.outputs.publish == 'true' && needs.scalability.result == 'success'
     runs-on: ubuntu-24.04
     permissions:
       contents: read
