@@ -1,0 +1,81 @@
+/* Generated release metadata above this template. Academy only. */
+/* global RELEASE */
+const scope=new URL(self.registration.scope);
+const prefix='babylon-academy-offline-v1:'+scope.pathname+':';
+const cacheName=prefix+RELEASE.version;
+const marker=new URL('pwa/offline-complete',scope).href;
+const urls=new Map(RELEASE.entries.map(entry=>[new URL(entry.route,scope).href,entry]));
+let downloading=false;
+let completePromise;
+const complete=()=>completePromise??=(async()=>{
+  if(!await caches.has(cacheName))return false;
+  const cache=await caches.open(cacheName);
+  return Boolean(await cache.match(marker))&&(await cache.keys()).length===urls.size+1;
+})().catch(()=>false);
+const inside=url=>url.origin===scope.origin&&url.pathname.startsWith(scope.pathname)&&!url.pathname.startsWith(scope.pathname+'docs/');
+self.addEventListener('install',()=>{}); // updates wait until approved or all old clients close
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+  for(const key of await caches.keys())if(key.startsWith(prefix)&&key!==cacheName)await caches.delete(key);
+  await self.clients.claim();
+})()));
+async function download(port){
+  if(downloading){port.postMessage({type:'error',message:'Загрузка уже запущена в другом окне.'});return;}
+  downloading=true;
+  try{
+    if(await complete()){port.postMessage({type:'complete'});return;}
+    await caches.delete(cacheName);
+    const cache=await caches.open(cacheName);
+    let count=0;
+    const entries=[...urls];
+    // Small batches limit parallel requests and memory. Verify each response against the build.
+    for(let i=0;i<entries.length;i+=4){
+      const batch=await Promise.allSettled(entries.slice(i,i+4).map(async([url,entry])=>{
+        const response=await fetch(url,{cache:'no-store',redirect:'error'});
+        if(!response.ok)throw Error('HTTP '+response.status);
+        const bytes=await response.clone().arrayBuffer();
+        const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+        if(digest!==entry.hash)throw Error('Версия сайта изменилась во время загрузки.');
+        await cache.put(url,response);
+        port.postMessage({type:'progress',done:++count,total:urls.size});
+      }));
+      const failed=batch.find(result=>result.status==='rejected');
+      if(failed)throw failed.reason;
+    }
+    await cache.put(marker,new Response('complete'));
+    completePromise=Promise.resolve(true);
+    port.postMessage({type:'complete'});
+  }catch(error){
+    completePromise=undefined;
+    await caches.delete(cacheName).catch(()=>{});
+    port.postMessage({type:'error',message:error?.message||'Не удалось сохранить курс.'});
+  }finally{downloading=false;}
+}
+self.addEventListener('message',event=>{
+  const type=event.data?.type,port=event.ports[0];
+  if(type==='ACTIVATE_UPDATE'){event.waitUntil(self.skipWaiting());return;}
+  if(!port)return;
+  if(type==='STATUS')event.waitUntil(complete().then(ready=>port.postMessage({type:'status',ready,files:RELEASE.files,bytes:RELEASE.bytes,version:RELEASE.version})));
+  if(type==='DOWNLOAD')event.waitUntil(download(port));
+  if(type==='REMOVE')event.waitUntil((async()=>{
+    if(downloading){port.postMessage({type:'error',message:'Дождитесь окончания загрузки.'});return;}
+    await caches.delete(cacheName);completePromise=undefined;port.postMessage({type:'removed'});
+  })());
+});
+self.addEventListener('fetch',event=>{
+  const request=event.request,url=new URL(request.url);
+  // Never intercept technical docs, other origins, query/version checks or non-GET traffic.
+  if(request.method!=='GET'||!inside(url)||url.search||url.pathname===scope.pathname+'release-info.json'||url.pathname===scope.pathname+'academy-sw.js'||url.pathname===scope.pathname+'pwa/inventory.json')return;
+  const key=url.href;
+  if(!urls.has(key)&&request.mode!=='navigate')return;
+  event.respondWith((async()=>{
+    if(urls.has(key)&&await complete()){
+      const cached=await (await caches.open(cacheName)).match(key);
+      if(cached)return cached;
+    }
+    try{return await fetch(request);}
+    catch(error){
+      if(request.mode!=='navigate')throw error;
+      return new Response('<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Нет соединения</title><body style="font:1rem system-ui;background:#111820;color:#e7edf5;padding:2rem"><h1>Нет подключения к интернету</h1><p>Эта страница не сохранена. Подключитесь к сети и загрузите курс для офлайн-работы на главной странице.</p><a style="color:#6cd9b4" href="'+scope.pathname+'">На главную</a></body></html>',{status:503,headers:{'Content-Type':'text/html; charset=utf-8'}});
+    }
+  })());
+});

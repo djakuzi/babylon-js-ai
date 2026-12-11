@@ -1,0 +1,100 @@
+import {createContext, useContext, useEffect, useRef, useState, type ReactNode} from 'react';
+import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
+
+type InstallPrompt = Event & {prompt(): Promise<void>; userChoice: Promise<{outcome:string}>};
+type OfflineStatus = {ready:boolean; bytes:number; files:number; version:string};
+type Reply = {type:string; ready?:boolean; bytes?:number; files?:number; version?:string; done?:number; total?:number; message?:string};
+type PwaState = {
+  installed:boolean; canInstall:boolean; online:boolean; supported:boolean;
+  status:OfflineStatus|null; busy:boolean; progress:string; error:string;
+  install:()=>Promise<void>; download:()=>void; remove:()=>void;
+};
+const PwaContext=createContext<PwaState|null>(null);
+export const useAcademyPwa=()=>useContext(PwaContext);
+
+export default function Root({children}:{children:ReactNode}){
+  const {siteConfig:{baseUrl}}=useDocusaurusContext();
+  const [installed,setInstalled]=useState(false),[online,setOnline]=useState(true),[supported,setSupported]=useState(false);
+  const [prompt,setPrompt]=useState<InstallPrompt|null>(null),[status,setStatus]=useState<OfflineStatus|null>(null);
+  const [waiting,setWaiting]=useState<ServiceWorker|null>(null),[busy,setBusy]=useState(false);
+  const [progress,setProgress]=useState(''),[error,setError]=useState('');
+  const registration=useRef<ServiceWorkerRegistration|null>(null);
+  const channels=useRef(new Set<MessagePort>());
+  const send=(type:string,receive:(reply:Reply)=>void)=>{
+    const worker=registration.current?.active;
+    if(!worker){setError('Офлайн-режим ещё не готов.');return false;}
+    const channel=new MessageChannel();channels.current.add(channel.port1);
+    channel.port1.onmessage=(event:MessageEvent<Reply>)=>{
+      receive(event.data);
+      if(event.data.type!=='progress'){channel.port1.close();channels.current.delete(channel.port1);}
+    };
+    worker.postMessage({type},[channel.port2]);return true;
+  };
+  const refresh=()=>send('STATUS',reply=>{
+    if(reply.type==='status')setStatus({ready:Boolean(reply.ready),bytes:reply.bytes??0,files:reply.files??0,version:reply.version??''});
+  });
+  useEffect(()=>{
+    const mode=window.matchMedia('(display-mode: standalone)');
+    const syncMode=()=>setInstalled(mode.matches||Boolean((navigator as Navigator & {standalone?:boolean}).standalone));
+    const syncOnline=()=>setOnline(navigator.onLine);
+    const onPrompt=(event:Event)=>{event.preventDefault();setPrompt(event as InstallPrompt);};
+    const onInstalled=()=>{setPrompt(null);setInstalled(true);};
+    syncMode();syncOnline();
+    mode.addEventListener('change',syncMode);
+    window.addEventListener('online',syncOnline);window.addEventListener('offline',syncOnline);
+    window.addEventListener('beforeinstallprompt',onPrompt);window.addEventListener('appinstalled',onInstalled);
+    const serviceWorker=navigator.serviceWorker;
+    let disposed=false,reg:ServiceWorkerRegistration|undefined;
+    let hadController=Boolean(serviceWorker?.controller);
+    const onController=()=>{if(hadController){window.location.reload();return;}hadController=true;refresh();};
+    const onVisibility=()=>{if(document.visibilityState==='visible'&&navigator.onLine)void reg?.update().catch(()=>{});};
+    const watch=()=>{
+      if(!reg||disposed)return;
+      if(reg.waiting&&serviceWorker.controller)setWaiting(reg.waiting);
+      const candidate=reg.installing;
+      candidate?.addEventListener('statechange',()=>{if(!disposed&&candidate.state==='installed'&&serviceWorker.controller)setWaiting(candidate);});
+    };
+    if(process.env.NODE_ENV==='production'&&serviceWorker&&window.isSecureContext){
+      setSupported(true);
+      serviceWorker.addEventListener('controllerchange',onController);
+      document.addEventListener('visibilitychange',onVisibility);
+      void serviceWorker.register(baseUrl+'academy-sw.js',{scope:baseUrl,updateViaCache:'none'}).then(async result=>{
+        if(disposed)return;reg=result;registration.current=result;
+        reg.addEventListener('updatefound',watch);watch();
+        await serviceWorker.ready;
+        if(!disposed)refresh();
+      }).catch(()=>{if(!disposed)setError('Не удалось запустить офлайн-режим. Проверьте настройки браузера.');});
+    }
+    return ()=>{
+      disposed=true;mode.removeEventListener('change',syncMode);
+      window.removeEventListener('online',syncOnline);window.removeEventListener('offline',syncOnline);
+      window.removeEventListener('beforeinstallprompt',onPrompt);window.removeEventListener('appinstalled',onInstalled);
+      serviceWorker?.removeEventListener('controllerchange',onController);
+      document.removeEventListener('visibilitychange',onVisibility);reg?.removeEventListener('updatefound',watch);
+      for(const port of channels.current)port.close();channels.current.clear();
+    };
+  // baseUrl is fixed for the lifetime of this application.
+  },[baseUrl]);
+  const install=async()=>{
+    if(!prompt)return;
+    try{await prompt.prompt();const choice=await prompt.userChoice;if(choice.outcome==='accepted')setInstalled(true);}
+    catch{setError('Откройте меню браузера, чтобы установить приложение.');}
+    finally{setPrompt(null);}
+  };
+  const action=(type:'DOWNLOAD'|'REMOVE')=>{
+    setError('');setBusy(true);setProgress(type==='DOWNLOAD'?'Подготовка загрузки…':'Удаление…');
+    if(!send(type,reply=>{
+      if(reply.type==='progress'){setProgress('Сохранено '+reply.done+' / '+reply.total+' файлов');return;}
+      setBusy(false);setProgress('');
+      if(reply.type==='error')setError(reply.message??'Операция не завершена.');
+      refresh();
+    })){setBusy(false);setProgress('');}
+  };
+  return <PwaContext.Provider value={{installed,online,canInstall:!!prompt,supported,status,busy,progress,error,install,download:()=>action('DOWNLOAD'),remove:()=>action('REMOVE')}}>
+    {(!online||waiting)&&<aside className="academy-pwa-notice" aria-label="Состояние приложения">
+      {!online&&<span role="status">Нет соединения. {status?.ready?'Сохранённая версия курса доступна.':'Доступны только уже открытые материалы в этом окне.'}</span>}
+      {waiting&&<div><span>Доступна новая версия. После обновления офлайн-курс нужно загрузить заново.</span> <button type="button" className="button button--primary button--sm" disabled={busy} onClick={()=>waiting.postMessage({type:'ACTIVATE_UPDATE'})}>Обновить приложение</button></div>}
+    </aside>}
+    {children}
+  </PwaContext.Provider>;
+}

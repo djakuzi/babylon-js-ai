@@ -9,6 +9,7 @@ import {loadRouteManifest} from '../../apps/academy/scripts/route-manifest.mjs';
 import {verifyPublic} from './verify-composed-public.mjs';
 import {auditInteractionStates} from './interaction-states.mjs';
 import {auditControlAlignment} from './control-alignment.mjs';
+import {auditPwa} from './pwa-browser.mjs';
 const {chromium}=createRequire(import.meta.url)('playwright');
 const root=resolve(process.env.PREVIEW_DIR||'');
 const output=resolve(process.env.QA_DIR||'');
@@ -18,7 +19,7 @@ assert.ok(process.env.QA_DIR&&process.env.COMPOSED_EVIDENCE);
 assert.ok(publicMode?!process.env.PREVIEW_DIR:process.env.PREVIEW_DIR,'Choose public or local preview');
 assert.match(sha??'',/^[a-f0-9]{40}$/);
 const basePath='/babylon-js-ai/';
-const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.woff2':'font/woff2','.woff':'font/woff','.ico':'image/x-icon'};
+const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.woff2':'font/woff2','.woff':'font/woff','.ico':'image/x-icon','.webmanifest':'application/manifest+json','.ttf':'font/ttf','.wasm':'application/wasm'};
 const server=createServer(async(req,res)=>{
  try{
   const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
@@ -187,6 +188,7 @@ try{
   await page.getByText('Введите запрос.',{exact:true}).waitFor();
   await page.screenshot({path:join(output,'documentation-mobile-search.png')});
  });
+ await check('academy-pwa-offline',async()=>{report.pwa=await auditPwa(browser,base,output);});
  await check('no-browser-errors',async()=>assert.deepEqual(report.errors,[]));
  report.success=true;
  console.log('Combined site: '+report.checks.length+' browser checks passed.');

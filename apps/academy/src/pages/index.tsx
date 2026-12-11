@@ -5,6 +5,7 @@ import { useProgress } from '../curriculum/useProgress';
 import { learningResume } from '../curriculum/learningResume';
 import OutpostPreview from '../components/education/OutpostPreview';
 import LearningVersion from '../components/education/LearningVersion';
+import InstallApplication from '../components/education/InstallApplication';
 
 export default function Home() {
   const {progress,loaded,storageAvailable}=useProgress();
@@ -55,6 +56,7 @@ export default function Home() {
             {!storageAvailable&&<p role="status">Локальное хранилище недоступно; прогресс может не сохраниться после перезагрузки.</p>}
           </div>
         </section>
+        <InstallApplication />
         <section className="academy-home-labs" aria-labelledby="home-labs">
           <p className="academy-kicker">LEARN BY EXPERIMENT</p>
           <h2 id="home-labs">Исследуйте принципы Babylon.js на практике</h2>
