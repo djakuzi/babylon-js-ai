@@ -5,7 +5,7 @@ sidebar_position: 3
 
 # Проверки и доказательства
 
-Базовая проверка сайта — npm run verify из apps/academy. Она включает валидацию curriculum, unit-тесты, lint, TypeScript, production build и проверку состава маршрутов. Полный CI дополнительно выполняет самостоятельные сборки, browser, routes и laboratories. После изменения примеров проверить оба их потребителя; после изменения моделей — числовые тесты и соответствующую визуализацию.
+Базовая проверка сайта — npm run verify из apps/academy. Она включает валидацию curriculum, unit-тесты, lint, TypeScript, production build и проверку состава маршрутов. Documentation проверяется собственной командой npm run verify в apps/documentation: unit, TypeScript, production build, индекс и маршруты. Полный CI дополнительно выполняет самостоятельные сборки, browser, routes и laboratories, независимый Documentation job и проверку composed-preview. После изменения примеров проверить оба их потребителя; после изменения моделей — числовые тесты и соответствующую визуализацию.
 
 | Изменение | Минимальная дополнительная проверка |
 | --- | --- |
@@ -17,10 +17,10 @@ sidebar_position: 3
 
 Статический анализ, unit, smoke и независимая визуальная приёмка — разные виды доказательств. Фиксировать проверенный SHA, команду или run, конкретный результат и ограничения. Отменённый или ещё работающий CI не считается успешным. Снимок схемы из чата не является кадром опубликованного сайта.
 
-Критерии полного выпуска Foundation определяет [мастер-план](../../workflow/foundation-plan.md).
+Исторические критерии Foundation зафиксированы в [мастер-плане](../../workflow/foundation-plan.md). Текущий план разделения приложений и выпуска — [Product Finalization](../../workflow/product-finalization.md).
 
 
-CI security отдельно фиксирует полное и production-дерево всех трёх lock-файлов и точного Inspector QA lock; проверяет SHA и хеш последнего. При ошибке реестра, отсутствующем артефакте или High/Critical публикация блокируется. Успешный security gate не заменяет проверку кода, ручной triage и подтверждение F05–F09.
+Действующий Academy security job отдельно фиксирует полное и production-дерево Academy, first-scene, lunar-outpost и точного Inspector QA lock; проверяет SHA и хеш последнего. Documentation проходит самостоятельный locked audit. Перед общим выпуском необходимо включить четвёртый канонический lock в единый security report и провести отдельный advisory review Documentation. При ошибке реестра, отсутствующем артефакте или High/Critical публикация блокируется. Успешный security gate не заменяет проверку кода, ручной triage и подтверждение F05–F09.
 
 
 ## Протокол индивидуальной приёмки

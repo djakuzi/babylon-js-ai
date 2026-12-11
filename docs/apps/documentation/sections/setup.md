@@ -3,9 +3,20 @@ slug: /apps/documentation/setup
 sidebar_position: 1
 ---
 
-# Запуск и сборка
+# Запуск и сборка Academy
 
-Node.js 22 (не ниже 22.13), npm, Docusaurus 3.10.2, React 19.2.0, Babylon.js 9.39.0 (целевая версия; статус приёмки — на [странице версий](https://djakuzi.github.io/babylon-js-ai/versions/)). Точные версии прямых зависимостей в package.json; lock-файл создаётся npm, не вручную. Все три lock-файла существуют; использовать npm ci.
+Требуется Node.js 22, не ниже 22.13.0 и ниже 23, и npm. Точные версии определяются package.json и package-lock.json; устанавливать зависимости через npm ci.
+
+| Компонент | Закреплённая версия |
+| --- | --- |
+| Babylon.js Core | 9.39.0 |
+| Docusaurus | 3.10.2 |
+| React | 19.2.0 |
+| TypeScript | 5.9.3 |
+
+Версии курса и статус их проверки описаны на [странице версий Academy](https://djakuzi.github.io/babylon-js-ai/versions/). Стабильный релиз v2.1.1 использует Babylon.js 9.39.0.
+
+## Локальная разработка
 
 Из корня репозитория:
 
@@ -13,15 +24,34 @@ Node.js 22 (не ниже 22.13), npm, Docusaurus 3.10.2, React 19.2.0, Babylon.
 cd apps/academy
 npm ci
 npm run dev
-npm run verify
 ```
 
-npm run preview обслуживает production build. Базовый путь /babylon-js-ai/ одинаков в development и production. Публикация только из main после release gate и явного запроса релиза либо workflow_dispatch с publish=true. Стабильный v2.1.1 использует 9.39.0; Product Finalization выполняется без промежуточной публикации.
+Открыть URL из терминала с базовым путём /babylon-js-ai/. Для отдельной production-проверки остановить dev-сервер и выполнить:
 
-Источники: https://docusaurus.io/docs/installation и https://www.npmjs.com/package/@babylonjs/core. Совместимость подтверждается только реальной установкой и сборкой.
+```bash
+npm run verify
+npm run preview
+```
 
-
+verify выполняет проверку учебных данных, unit-тесты, lint, TypeScript и production build. preview обслуживает уже собранный build. Перед dev/build генерируются модели, реестры, копии канонических сцен и учебный индекс; эти производные файлы не редактировать вручную.
 
 ## Самостоятельные примеры
 
-examples/first-scene — отдельный Vite + TypeScript проект. Его канонический src/world.ts копируется в генерируемые исходники сайта и используется лабораторией Scene Builder. CI отдельно устанавливает и собирает пример. Учебная оболочка изменяет существующие mesh и light; самостоятельное приложение не зависит от React или Docusaurus.
+First Scene и Lunar Outpost находятся в examples/first-scene и examples/lunar-outpost. Каждый имеет собственные package.json, package-lock.json и независимую Vite-сборку с Babylon.js 9.39.0, TypeScript 5.9.3 и Vite 7.3.8. Для каждого из этих каталогов команды одинаковы:
+
+```bash
+npm ci
+npm run dev
+```
+
+Для production-проверки: npm run build, затем npm run preview. Node.js для примеров — версия 22, не ниже 22.12.0. Примеры не требуют установки Academy или Documentation.
+
+First Scene: src/main.ts отвечает за canvas, Engine, render loop и освобождение ресурсов; src/world.ts — каноническая фабрика сцены, которую использует учебная лаборатория.
+
+Lunar Outpost: src/main.ts владеет Engine, ResizeObserver и подписками; src/outpostWorld.ts создаёт сцену, src/outpostModel.ts содержит размеры, пресеты и чистую модель оценки. Сцена не моделирует физику или оборудованный интерьер. Это эталон для сравнения после самостоятельной работы, а не обязательный шаблон.
+
+Правила копирования канонического кода в Academy — в [генерируемых данных](../rules/generated-sources.md). Технический сайт запускается отдельно: [Documentation](../../technical-documentation/index.md).
+
+## Публикация
+
+Локальный build не является разрешением на публикацию. Проверки CI, критерии допуска и явный запрос релиза описаны в [правилах Git и выпуска](../../../project/workflow/rules/git-and-release.md). Во время Product Finalization деплой заблокирован.
