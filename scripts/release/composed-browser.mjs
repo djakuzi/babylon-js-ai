@@ -33,11 +33,11 @@ const base=new URL(publicMode?process.env.PUBLIC_URL:'http://127.0.0.1:'+server.
 if(publicMode)assert.equal(base.href,'https://djakuzi.github.io/babylon-js-ai/');
 const url=route=>new URL(route,base).href;
 const report={schemaVersion:1,sha,base:base.href,public:publicMode,checks:[],errors:[],success:false};
-let browser;
+let browser,page;
 try{
  browser=await chromium.launch();
  const context=await browser.newContext({viewport:{width:1440,height:1000}});
- const page=await context.newPage();
+ page=await context.newPage();
  page.setDefaultTimeout(20000);
  page.on('pageerror',e=>report.errors.push(e.message));
  page.on('response',r=>{if(r.url().startsWith(base.href)&&r.status()>=400)report.errors.push('HTTP '+r.status()+' '+r.url());});
@@ -136,7 +136,24 @@ try{
   await page.locator('.navbar__toggle').click();
   const drawer=page.locator('.navbar-sidebar--show .navbar-sidebar');
   await drawer.waitFor({state:'visible'});
-  await drawer.getByRole('link',{name:'Поиск',exact:true}).click();
+  // A documentation page opens the secondary document sidebar by default.
+  // Return to the primary navbar before trying its links; hidden off-canvas
+  // primary links can still be present in the accessibility tree.
+  const secondary=drawer.locator('.navbar-sidebar__items--show-secondary');
+  const primarySearch=drawer.getByRole('link',{name:'Поиск',exact:true});
+  await page.waitForFunction(()=>{
+   const menu=document.querySelector('.navbar-sidebar--show .navbar-sidebar__items');
+   if(!menu)return false;
+   if(menu.classList.contains('navbar-sidebar__items--show-secondary'))return !!menu.querySelector('.navbar-sidebar__back');
+   const link=Array.from(menu.querySelectorAll('a')).find(a=>a.textContent.trim()==='Поиск');
+   const rect=link?.getBoundingClientRect();
+   return rect&&rect.left>=0&&rect.right<=innerWidth+1&&rect.width>0;
+  });
+  if(await secondary.count()){
+   await secondary.locator('.navbar-sidebar__back').click();
+   await secondary.waitFor({state:'detached'});
+  }
+  await primarySearch.click();
   await page.waitForURL(url('docs/search/'));
   await page.getByText('Введите запрос.',{exact:true}).waitFor();
   await page.screenshot({path:join(output,'documentation-mobile-search.png')});
@@ -144,6 +161,10 @@ try{
  await check('no-browser-errors',async()=>assert.deepEqual(report.errors,[]));
  report.success=true;
  console.log('Combined site: '+report.checks.length+' browser checks passed.');
+}catch(error){
+ report.error=String(error.stack||error);
+ if(page)try{await page.screenshot({path:join(output,'combined-failure.png')});}catch{}
+ throw error;
 }finally{
  if(browser)await browser.close();
  if(server.listening)await new Promise(r=>server.close(r));

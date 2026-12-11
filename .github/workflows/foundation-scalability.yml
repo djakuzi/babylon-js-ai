@@ -6,6 +6,13 @@ on:
       - '.github/workflows/foundation-scalability.yml'
       - 'apps/academy/scripts/scalability-*.mjs'
       - 'apps/academy/tests/scalability-browser.cjs'
+      - 'apps/academy/package.json'
+      - 'apps/academy/package-lock.json'
+      - 'apps/academy/plugins/curriculum-routes.cjs'
+      - 'apps/academy/sidebars.ts'
+      - 'curriculum/core.mjs'
+      - 'curriculum/load.mjs'
+      - 'curriculum/levels.json'
   workflow_dispatch:
 permissions:
   contents: read
