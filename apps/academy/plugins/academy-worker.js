@@ -71,6 +71,10 @@ self.addEventListener('fetch',event=>{
     if(urls.has(key)&&await complete()){
       const cached=await (await caches.open(cacheName)).match(key);
       if(cached)return cached;
+      // A browser may evict resources after the snapshot was marked complete.
+      // Never keep reporting a missing snapshot as fully available.
+      completePromise=undefined;
+      await (await caches.open(cacheName)).delete(marker);
     }
     try{return await fetch(request);}
     catch(error){

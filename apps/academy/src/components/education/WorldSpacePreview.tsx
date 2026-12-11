@@ -8,7 +8,7 @@ export default function WorldSpacePreview(){
   <svg viewBox="0 0 480 360" role="img" aria-labelledby="hero-title" data-diagram="world-space">
    <title id="hero-title">Куб и мировые оси Babylon.js в изометрической проекции</title>
    <rect width="480" height="360" rx="16" fill="#111e2a"/>
-   <text x="24" y="30" fill="#b9c9d6" fontSize="12" fontWeight="600" letterSpacing="1.5">OBJECT / WORLD SPACE</text>
+   <text x="24" y="30" fill="#b9c9d6" fontSize="16" fontWeight="600" letterSpacing=".8">OBJECT / WORLD SPACE</text>
    <polygon points={polygon(p,[[-3,0,-3],[3,0,-3],[3,0,3],[-3,0,3]])} fill="#172936" stroke="#526d80" strokeWidth="1"/>
    <Grid p={p} x0={-3} x1={3} z0={-3} z1={3} y={0}/>
    <Axis p={p} end={[3.7,0,0]} label="X" color="#ff6b61"/>
@@ -16,7 +16,6 @@ export default function WorldSpacePreview(){
    <Axis p={p} end={[0,0,3.7]} label="Z" color="#8bbaf5"/>
    <Solid p={p} bounds={heroCube}/>
    {corners.map((point,i)=>{const [cx,cy]=p(point);return <circle key={i} cx={cx} cy={cy} r="2.6" fill="#e0f6f1"/>;})}
-   <g fontSize="11" fill="#b9c9d6"><text x="24" y="339">X / Y / Z</text><text x="456" y="339" textAnchor="end">ORTHOGRAPHIC · ISOMETRIC</text></g>
   </svg>
   <figcaption>Изометрическая схема мирового пространства. В лабораториях вы управляете настоящими сценами Babylon.js.</figcaption>
  </figure>;

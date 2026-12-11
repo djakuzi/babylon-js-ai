@@ -419,3 +419,10 @@
 .academy-hero-art,.academy-outpost-preview { min-width:0; width:100%; max-width:100%; }
 .academy-hero-art svg,.academy-outpost-preview svg { max-width:100%; height:auto; font-family:var(--ifm-font-family-base); }
 @media(max-width:760px){.academy-hero-art,.academy-outpost-preview{max-width:34rem; justify-self:center;}}
+
+/* Legends are document text, not tiny labels scaled with an SVG. */
+.academy-diagram-legend { list-style:none; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.4rem .8rem; margin:.65rem 0 0; padding:0; color:var(--academy-text); }
+.academy-diagram-legend li { display:flex; align-items:baseline; gap:.45rem; margin:0; min-width:0; overflow-wrap:anywhere; }
+.academy-diagram-legend li span { color:var(--academy-accent); font-variant-numeric:tabular-nums; flex-shrink:0; font-weight:700; }
+@media(max-width:480px){.academy-diagram-legend{grid-template-columns:1fr;font-size:.875rem;}}
+.academy-pwa-download progress { display:block; width:100%; height:.55rem; margin:.65rem 0; accent-color:var(--academy-accent); }

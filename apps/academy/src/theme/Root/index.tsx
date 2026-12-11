@@ -6,7 +6,7 @@ type OfflineStatus = {ready:boolean; bytes:number; files:number; version:string}
 type Reply = {type:string; ready?:boolean; bytes?:number; files?:number; version?:string; done?:number; total?:number; message?:string};
 type PwaState = {
   installed:boolean; canInstall:boolean; online:boolean; supported:boolean;
-  status:OfflineStatus|null; busy:boolean; progress:string; error:string;
+  status:OfflineStatus|null; busy:boolean; progress:string; downloaded:{done:number;total:number}|null; error:string;
   install:()=>Promise<void>; download:()=>void; remove:()=>void;
 };
 const PwaContext=createContext<PwaState|null>(null);
@@ -18,6 +18,7 @@ export default function Root({children}:{children:ReactNode}){
   const [prompt,setPrompt]=useState<InstallPrompt|null>(null),[status,setStatus]=useState<OfflineStatus|null>(null);
   const [waiting,setWaiting]=useState<ServiceWorker|null>(null),[busy,setBusy]=useState(false);
   const [progress,setProgress]=useState(''),[error,setError]=useState('');
+  const [downloaded,setDownloaded]=useState<{done:number;total:number}|null>(null);
   const registration=useRef<ServiceWorkerRegistration|null>(null);
   const channels=useRef(new Set<MessagePort>());
   const send=(type:string,receive:(reply:Reply)=>void)=>{
@@ -89,15 +90,15 @@ export default function Root({children}:{children:ReactNode}){
     finally{setPrompt(null);}
   };
   const action=(type:'DOWNLOAD'|'REMOVE')=>{
-    setError('');setBusy(true);setProgress(type==='DOWNLOAD'?'Подготовка загрузки…':'Удаление…');
+    setError('');setDownloaded(null);setBusy(true);setProgress(type==='DOWNLOAD'?'Подготовка загрузки…':'Удаление…');
     if(!send(type,reply=>{
-      if(reply.type==='progress'){setProgress('Сохранено '+reply.done+' / '+reply.total+' файлов');return;}
-      setBusy(false);setProgress('');
+      if(reply.type==='progress'){setProgress('Сохранено '+reply.done+' / '+reply.total+' файлов');setDownloaded({done:reply.done??0,total:reply.total??1});return;}
+      setBusy(false);setProgress('');setDownloaded(null);
       if(reply.type==='error')setError(reply.message??'Операция не завершена.');
       refresh();
     })){setBusy(false);setProgress('');}
   };
-  return <PwaContext.Provider value={{installed,online,canInstall:!!prompt,supported,status,busy,progress,error,install,download:()=>action('DOWNLOAD'),remove:()=>action('REMOVE')}}>
+  return <PwaContext.Provider value={{installed,online,canInstall:!!prompt,supported,status,busy,progress,downloaded,error,install,download:()=>action('DOWNLOAD'),remove:()=>action('REMOVE')}}>
     {(!online||waiting)&&<aside className="academy-pwa-notice" aria-label="Состояние приложения">
       {!online&&<span role="status">Нет соединения. {status?.ready?'Сохранённая версия курса доступна.':'Доступны только уже открытые материалы в этом окне.'}</span>}
       {waiting&&<div><span>Доступна новая версия. После обновления офлайн-курс нужно загрузить заново.</span> <button type="button" className="button button--primary button--sm" disabled={busy} onClick={()=>waiting.postMessage({type:'ACTIVATE_UPDATE'})}>Обновить приложение</button></div>}

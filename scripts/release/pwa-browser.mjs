@@ -13,6 +13,11 @@ export async function auditPwa(browser,base,output){
   assert.equal(new URL(manifest.scope,url('pwa/manifest.webmanifest')).href,base.href);
   await page.waitForFunction(()=>navigator.serviceWorker.controller?.scriptURL.endsWith('/academy-sw.js'));
   const download=page.getByRole('button',{name:'Скачать курс для офлайн-работы'});
+  await download.waitFor();
+  const metadata=await(await context.request.get(url('pwa/inventory.json'))).json();
+  assert.ok(metadata.files>0&&metadata.bytes>0&&metadata.bytes<=150*1024*1024,'Offline package exceeds build budget');
+  assert.deepEqual(await page.evaluate(async()=> (await caches.keys()).filter(key=>key.startsWith('babylon-academy-offline-v1:'))),[],'No unsolicited offline download');
+  assert.equal(await page.locator('.lab-canvas').count(),0,'Home must not start WebGL');
   await download.click();
   await page.getByRole('button',{name:'Удалить офлайн-копию'}).waitFor({timeout:240000});
   await page.screenshot({path:join(output,'academy-pwa-ready.png'),fullPage:true});
@@ -24,6 +29,10 @@ export async function auditPwa(browser,base,output){
   const lesson=await page.goto(url('learn/beginner/beginner-introduction-graphics/'),{waitUntil:'load'});
   assert.equal(lesson.status(),200);assert.equal(lesson.fromServiceWorker(),true);
   await page.locator('h1').first().waitFor();
+  const result=page.getByLabel('Ваш результат',{exact:true});
+  await result.selectOption('applied');
+  await page.reload({waitUntil:'load'});
+  await page.waitForFunction(()=>document.querySelector('[id^="progress-beginner-"]')?.value==='applied');
   await page.getByText('Нет соединения.',{exact:false}).first().waitFor();
   await page.goto(url('labs/transform/'),{waitUntil:'load'});
   await page.getByRole('button',{name:'Запустить 3D',exact:true}).click();
@@ -32,7 +41,12 @@ export async function auditPwa(browser,base,output){
   await page.goto(url(''),{waitUntil:'load'});
   await page.getByRole('button',{name:'Удалить офлайн-копию'}).click();
   await page.getByRole('button',{name:'Скачать курс для офлайн-работы'}).waitFor();
+  const fallback=await page.goto(url('learn/beginner/beginner-introduction-graphics/'),{waitUntil:'load'});
+  assert.equal(fallback.status(),503);
+  await page.getByRole('heading',{name:'Нет подключения к интернету'}).waitFor();
   await context.setOffline(false);
-  return {standaloneManifest:true,technicalBypass:true,offlineLesson:true,offlineWebGL:true,removeOffline:true};
+  await page.goto(url('learn/beginner/beginner-introduction-graphics/'),{waitUntil:'load'});
+  await page.waitForFunction(()=>document.querySelector('[id^="progress-beginner-"]')?.value==='applied');
+  return {standaloneManifest:true,technicalBypass:true,offlineLesson:true,offlineWebGL:true,removeOffline:true,offlineFallback:true,progressPreserved:true,noAutomaticDownload:true,packageBytes:metadata.bytes,packageFiles:metadata.files};
  }finally{await context.close();}
 }

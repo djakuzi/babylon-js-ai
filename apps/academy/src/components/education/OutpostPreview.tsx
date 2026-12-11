@@ -10,7 +10,7 @@ export default function OutpostPreview(){
   <svg viewBox="0 0 480 330" role="img" aria-labelledby="outpost-preview-title" data-diagram="lunar-outpost">
    <title id="outpost-preview-title">Изометрическая схема лунной станции: жилой модуль, лаборатория, соединение, шлюз, солнечная панель, антенна и транспорт</title>
    <rect width="480" height="330" rx="16" fill="#111e2a"/>
-   <text x="24" y="29" fill="#b9c9d6" fontSize="12" fontWeight="600" letterSpacing="1.4">LUNAR OUTPOST / CONCEPT</text>
+   <text x="24" y="29" fill="#b9c9d6" fontSize="16" fontWeight="600" letterSpacing=".8">LUNAR OUTPOST / CONCEPT</text>
    <Solid p={p} bounds={station.platform} colors={['#263e4d','#192c39','#1c3240']} edge="#718aa0"/>
    <Grid p={p} x0={-9} x1={9} z0={-6} z1={6} y={.4} step={2}/>
    <Solid p={p} bounds={station.habitat}/>
@@ -32,11 +32,13 @@ export default function OutpostPreview(){
    {[3.3,4.7].flatMap(x=>[-4.5,-3.5].map(z=><Solid key={x+':'+z} p={p} bounds={at(x,.4,z,.45,.55,.42)} colors={['#627581','#394c59','#283943']} edge="#718aa0"/>))}
    <Solid p={p} bounds={at(4,.85,-4,2,.65,1.2)} colors={['#e1bd83','#b28650','#805e39']} edge="#f2d5a5"/>
    <Solid p={p} bounds={at(2.8,3,.65,.22,.35,.22)} colors={['#ffe2a0','#ffc16b','#b87834']} edge="#ffe2a0"/>
-   <g fontSize="10" fontWeight="600" fill="#d7e8ef">
-    {([{at:[-3,3,0],label:'01',dx:-23,dy:-21},{at:[2,3,0],label:'02',dx:7,dy:-23},{at:[6,4.4,3],label:'03',dx:16,dy:-13},{at:[-5,1.3,-3.7],label:'04',dx:-22,dy:24}] as const).map(item=>{const [x,y]=p(item.at);return <g key={item.label}><path d={'M'+x+' '+y+' L'+(x+item.dx)+' '+(y+item.dy)} stroke="#9eb4c2" strokeWidth=".8" fill="none"/><circle cx={x+item.dx} cy={y+item.dy} r="10" fill="#172936" stroke="#718aa0"/><text x={x+item.dx} y={y+item.dy} textAnchor="middle" dominantBaseline="central">{item.label}</text></g>;})}
+   <g fontSize="13" fontWeight="700" fill="#d7e8ef">
+    {([{at:[-3,3,0],label:'01',dx:-23,dy:-21},{at:[2,3,0],label:'02',dx:7,dy:-23},{at:[6,4.4,3],label:'03',dx:16,dy:-13},{at:[-5,1.3,-3.7],label:'04',dx:-22,dy:24}] as const).map(item=>{const [x,y]=p(item.at);return <g key={item.label}><path d={'M'+x+' '+y+' L'+(x+item.dx)+' '+(y+item.dy)} stroke="#9eb4c2" strokeWidth=".8" fill="none"/><circle cx={x+item.dx} cy={y+item.dy} r="12" fill="#172936" stroke="#718aa0"/><text x={x+item.dx} y={y+item.dy} textAnchor="middle" dominantBaseline="central">{item.label}</text></g>;})}
    </g>
-   <g fontSize="10" fill="#b9c9d6"><text x="24" y="315">01 ЖИЛОЙ МОДУЛЬ</text><text x="149" y="315">02 ЛАБОРАТОРИЯ</text><text x="276" y="315">03 АНТЕННА</text><text x="456" y="315" textAnchor="end">04 ПАНЕЛЬ</text></g>
   </svg>
-  <figcaption>Изометрическая схема задания Lunar Outpost. Не рендер эталона и не готовое решение.</figcaption>
+  <figcaption>
+   <span>Изометрическая схема задания Lunar Outpost. Не рендер эталона и не готовое решение.</span>
+   <ol className="academy-diagram-legend">{['Жилой модуль','Лаборатория','Антенна','Солнечная панель'].map((name,i)=><li key={name}><span aria-hidden="true">{String(i+1).padStart(2,'0')}</span>{name}</li>)}</ol>
+  </figcaption>
  </figure>;
 }
