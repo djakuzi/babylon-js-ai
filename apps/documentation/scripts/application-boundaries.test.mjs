@@ -1,0 +1,103 @@
+// Repository-level source contract, runnable with Documentation dependencies only.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync,readdirSync,lstatSync,existsSync,realpathSync} from 'node:fs';
+import {resolve,dirname,relative,isAbsolute,sep} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import ts from 'typescript';
+
+const root=fileURLToPath(new URL('../../../',import.meta.url));
+const appRoot=kind=>resolve(root,'apps',kind);
+const within=(base,path)=>{const r=relative(base,path);return !isAbsolute(r)&&r!=='..'&&!r.startsWith('..'+sep);};
+const ignored=new Set(['node_modules','build','dist','.docusaurus','.cache','coverage','generated','test-results','playwright-report']);
+function sources(dir){
+ const result=[];
+ for(const entry of readdirSync(dir,{withFileTypes:true})){
+  if(ignored.has(entry.name)||entry.name.startsWith('.'))continue;
+  const file=resolve(dir,entry.name);
+  assert.ok(!entry.isSymbolicLink(),'Unexpected symlink in application: '+file);
+  if(entry.isDirectory())result.push(...sources(file));
+  else if(entry.isFile()&&/\.(?:[cm]?[jt]s|[jt]sx|css)$/.test(file))result.push(file);
+ }
+ return result;
+}
+function edges(source,file,{strict=false}={}){
+ if(file.endsWith('.css'))return [...source.matchAll(/@import\s+(?:url\(\s*)?["']([^"']+)["']/g)].map(m=>m[1]);
+ const ast=ts.createSourceFile(file,source,ts.ScriptTarget.Latest,true);
+ assert.equal(ast.parseDiagnostics.length,0,file+' parse error');
+ const result=[];
+ function add(node){
+  if(node&&ts.isStringLiteralLike(node))result.push(node.text);
+  else if(strict)assert.fail(file+' nonliteral runtime module specifier');
+ }
+ function walk(node){
+  if(ts.isImportDeclaration(node)||ts.isExportDeclaration(node)){
+   if(node.moduleSpecifier)add(node.moduleSpecifier);
+  }else if(ts.isImportEqualsDeclaration(node)&&ts.isExternalModuleReference(node.moduleReference))add(node.moduleReference.expression);
+  else if(ts.isImportTypeNode(node)&&ts.isLiteralTypeNode(node.argument))add(node.argument.literal);
+  else if(ts.isCallExpression(node)){
+   const fn=node.expression;
+   if(fn.kind===ts.SyntaxKind.ImportKeyword||(ts.isIdentifier(fn)&&fn.text==='require')||
+    (ts.isPropertyAccessExpression(fn)&&ts.isIdentifier(fn.expression)&&fn.expression.text==='require'&&fn.name.text==='resolve'))add(node.arguments[0]);
+  }
+  ts.forEachChild(node,walk);
+ }
+ walk(ast);
+ return result;
+}
+function checkEdge(kind,file,spec){
+ const own=appRoot(kind),other=appRoot(kind==='academy'?'documentation':'academy');
+ assert.ok(!/^babylon-js-ai-(?:academy|documentation)(?:\/|$)/.test(spec),file+' application package import: '+spec);
+ assert.ok(!/^apps\/(?:academy|documentation)(?:\/|$)/.test(spec),file+' repository application alias: '+spec);
+ if(kind==='documentation')assert.ok(!/^@babylonjs\//.test(spec),file+' Babylon runtime import: '+spec);
+ const local=spec.startsWith('.')?resolve(dirname(file),spec):spec.startsWith('@site/')?resolve(own,spec.slice(6)):isAbsolute(spec)?resolve(spec):null;
+ if(!local)return;
+ assert.ok(!within(other,local),file+' cross-application import: '+spec);
+ if(kind==='documentation')assert.ok(within(own,local),file+' Documentation module escapes application: '+spec);
+ if(existsSync(local))assert.ok(!within(other,realpathSync(local)),file+' resolved cross-application import: '+spec);
+}
+function json(file){return JSON.parse(readFileSync(file,'utf8'));}
+test('applications own their manifests, lockfiles, configs and static module graphs',()=>{
+ for(const kind of ['academy','documentation']){
+  const dir=appRoot(kind);
+  for(const name of ['package.json','package-lock.json','docusaurus.config.ts','tsconfig.json'])assert.ok(lstatSync(resolve(dir,name)).isFile(),kind+' missing '+name);
+  const pkg=json(resolve(dir,'package.json')),lock=json(resolve(dir,'package-lock.json'));
+  assert.equal(pkg.private,true);assert.equal(lock.lockfileVersion,3);
+  assert.equal(lock.name,pkg.name);
+  for(const group of ['dependencies','devDependencies']){
+   assert.deepEqual(lock.packages[''][group]??{},pkg[group]??{},kind+' manifest/lock mismatch');
+   for(const [name,version] of Object.entries(pkg[group]??{})){
+    assert.match(version,/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/,kind+' unpinned or local dependency: '+name);
+    assert.ok(!/^babylon-js-ai-(?:academy|documentation)$/.test(name),'Application package dependency');
+   }
+  }
+  for(const [name,entry] of Object.entries(lock.packages)){
+   if(!name)continue;
+   assert.ok(!entry.link&&typeof entry.integrity==='string'&&entry.integrity.length,kind+' non-registry lock entry '+name);
+   if(kind==='documentation')assert.ok(!/(?:^|\/)node_modules\/@babylonjs\//.test(name),'Babylon package in Documentation lock: '+name);
+  }
+  const config=readFileSync(resolve(dir,'docusaurus.config.ts'),'utf8');
+  assert.match(config,kind==='academy'?/baseUrl:\s*['"]\/babylon-js-ai\/['"]/:/baseUrl:\s*['"]\/babylon-js-ai\/docs\/['"]/);
+  assert.match(config,kind==='academy'?/path:\s*['"]\.\.\/\.\.\/curriculum['"]/:/path:\s*['"]\.\.\/\.\.\/docs['"]/);
+  assert.doesNotMatch(config,kind==='academy'?/path:\s*['"]\.\.\/\.\.\/docs['"]/:/path:\s*['"]\.\.\/\.\.\/curriculum['"]/);
+  const files=sources(dir);
+  assert.ok(files.some(f=>within(resolve(dir,'src'),f)),kind+' has no source files');
+  for(const file of files)for(const edge of edges(readFileSync(file,'utf8'),file,{strict:within(resolve(dir,'src'),file)}))checkEdge(kind,file,edge);
+ }
+});
+test('module scanner detects multiline, type-only, re-export, dynamic import and require.resolve',()=>{
+ const source="import type {\n X } from './a'; export {x} from './b'; type Z=import('./c').Z; const d=import('./d'); require('./e'); require.resolve('./f');";
+ assert.deepEqual(edges(source,'fixture.ts',{strict:true}),['./a','./b','./c','./d','./e','./f']);
+ assert.throws(()=>edges('import(variable)','fixture.ts',{strict:true}),/nonliteral/);
+ assert.deepEqual(edges('@import url("../shared.css");','fixture.css'),['../shared.css']);
+});
+test('cross-app paths, aliases and technical runtime dependencies are rejected',()=>{
+ const a=resolve(appRoot('academy'),'src','fixture.ts'),d=resolve(appRoot('documentation'),'src','fixture.ts');
+ assert.throws(()=>checkEdge('academy',a,'../../documentation/src/x'),/cross-application/);
+ assert.throws(()=>checkEdge('documentation',d,'@site/../academy/src/x'),/cross-application/);
+ assert.throws(()=>checkEdge('documentation',d,'../../../labs/x'),/escapes application/);
+ assert.throws(()=>checkEdge('documentation',d,'@babylonjs/core/Meshes/mesh'),/Babylon runtime/);
+ assert.throws(()=>checkEdge('academy',a,'babylon-js-ai-documentation'),/application package import/);
+ assert.doesNotThrow(()=>checkEdge('academy',a,'../../../curriculum/core.mjs'));
+ assert.doesNotThrow(()=>checkEdge('documentation',d,'./local'));
+});
