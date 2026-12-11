@@ -1,12 +1,6 @@
 name: Technical Documentation / Verify
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'apps/documentation/**'
-      - 'docs/**'
-      - 'scripts/release/**'
-      - '.github/workflows/technical-documentation-verify.yml'
+  workflow_call:
   workflow_dispatch:
 permissions:
   contents: read
@@ -34,9 +28,20 @@ jobs:
         run: |
           npm audit --package-lock-only --ignore-scripts --audit-level=high
           npm audit --package-lock-only --ignore-scripts --audit-level=high --omit=dev
+      - name: Write documentation build identity
+        run: node -e 'require("node:fs").writeFileSync("build/release-info.json", JSON.stringify({sha:process.env.GITHUB_SHA}))'
+      - name: Capture independent documentation artifact
+        run: node ../../scripts/release/compose-pages.mjs capture documentation build "$RUNNER_TEMP/technical-documentation-integrity.json"
       - name: Save independent build
         uses: actions/upload-artifact@v4
         with:
           name: technical-documentation-preview
           path: apps/documentation/build
+          include-hidden-files: true
+          if-no-files-found: error
+      - name: Save documentation integrity evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: technical-documentation-integrity
+          path: ${{ runner.temp }}/technical-documentation-integrity.json
           if-no-files-found: error

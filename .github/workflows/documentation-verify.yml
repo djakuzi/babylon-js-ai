@@ -92,6 +92,8 @@ jobs:
         run: node -e 'require("node:fs").writeFileSync("build/release-info.json", JSON.stringify({sha:process.env.GITHUB_SHA}))'
       - name: Bind exact preview to client graph
         run: node scripts/release-artifact-evidence.cjs capture build "$RUNNER_TEMP/academy-release-evidence"
+      - name: Capture independent Academy artifact
+        run: node ../../scripts/release/compose-pages.mjs capture academy build "$RUNNER_TEMP/academy-release-evidence/academy-integrity.json"
       - uses: actions/upload-artifact@v4
         with:
           name: documentation-release-evidence
@@ -102,6 +104,56 @@ jobs:
         with:
           name: documentation-preview
           path: apps/academy/build
+          include-hidden-files: true
+          if-no-files-found: error
+
+  technical-documentation:
+    uses: ./.github/workflows/technical-documentation-verify.yml
+
+  compose-preview:
+    needs: [verify, technical-documentation]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: documentation-preview
+          path: ${{ runner.temp }}/academy-preview
+      - uses: actions/download-artifact@v4
+        with:
+          name: documentation-release-evidence
+          path: ${{ runner.temp }}/academy-preview-evidence
+      - uses: actions/download-artifact@v4
+        with:
+          name: technical-documentation-preview
+          path: ${{ runner.temp }}/technical-preview
+      - uses: actions/download-artifact@v4
+        with:
+          name: technical-documentation-integrity
+          path: ${{ runner.temp }}/technical-preview-evidence
+      - name: Verify the original Academy client graph
+        run: node apps/academy/scripts/release-artifact-evidence.cjs verify "$RUNNER_TEMP/academy-preview" "$RUNNER_TEMP/academy-preview-evidence"
+      - name: Compose verified independent builds without deployment
+        run: |
+          node scripts/release/compose-pages.mjs compose "$RUNNER_TEMP/academy-preview" "$RUNNER_TEMP/technical-preview" "$RUNNER_TEMP/academy-preview-evidence/academy-integrity.json" "$RUNNER_TEMP/technical-preview-evidence/technical-documentation-integrity.json" "$RUNNER_TEMP/composed-preview" "$RUNNER_TEMP/composed-integrity.json"
+          node scripts/release/compose-pages.mjs verify "$RUNNER_TEMP/composed-preview" "$RUNNER_TEMP/composed-integrity.json"
+      - name: Save composed preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: composed-pages-preview
+          path: ${{ runner.temp }}/composed-preview
+          include-hidden-files: true
+          if-no-files-found: error
+      - name: Save composed integrity evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: composed-pages-integrity
+          path: ${{ runner.temp }}/composed-integrity.json
           if-no-files-found: error
 
   browser:
@@ -290,7 +342,7 @@ jobs:
           if-no-files-found: warn
 
   deploy:
-    needs: [intent, verify, browser, routes, laboratories, visuals, security]
+    needs: [intent, verify, browser, routes, laboratories, visuals, security, compose-preview]
     if: github.ref == 'refs/heads/main' && needs.intent.outputs.publish == 'true'
     runs-on: ubuntu-24.04
     permissions:
@@ -309,6 +361,10 @@ jobs:
           node-version: '22'
       - name: Check release curriculum
         run: node apps/academy/scripts/release-gate.mjs
+      - name: Block publication until dual-site release gates are integrated
+        run: |
+          echo 'Product Finalization: deployment intentionally blocked pending PF09/PF10.'
+          exit 1
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - uses: actions/download-artifact@v4
