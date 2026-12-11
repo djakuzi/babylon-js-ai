@@ -27,7 +27,7 @@ const server=createServer(async(req,res)=>{
   let file=resolve(root,pathname.slice(basePath.length));
   if(file!==root&&!file.startsWith(root+sep)){res.writeHead(403).end();return;}
   if((await stat(file)).isDirectory())file=join(file,'index.html');
-  res.writeHead(200,{'Content-Type':mime[extname(file)]||'application/octet-stream'}).end(await readFile(file));
+  res.writeHead(200,{'Content-Type':mime[extname(file)]||'application/octet-stream','Cache-Control':'no-store'}).end(await readFile(file));
  }catch{if(!res.headersSent)res.writeHead(404);res.end();}
 });
 await mkdir(output,{recursive:true});

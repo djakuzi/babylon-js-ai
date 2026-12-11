@@ -34,6 +34,16 @@ export async function auditPwa(browser,base,output){
   await page.reload({waitUntil:'load'});
   await page.waitForFunction(()=>document.querySelector('[id^="progress-beginner-"]')?.value==='applied');
   await page.getByText('Нет соединения.',{exact:false}).first().waitFor();
+  // The actual cached search index must remain available, with the worker enabled.
+  await page.goto(url('beginner/'),{waitUntil:'load'});
+  const query=page.getByRole('searchbox',{name:'Поиск по программе'});
+  await query.fill('getAbsolutePivotPoint');
+  const indexResponse=page.waitForResponse(response=>response.url()===url('search-index.json'));
+  await page.getByRole('checkbox',{name:'Искать в содержимом уроков и примерах кода'}).check();
+  const cachedIndex=await indexResponse;
+  assert.equal(cachedIndex.status(),200);assert.equal(cachedIndex.fromServiceWorker(),true);
+  await page.getByText('Поиск по тексту активен.',{exact:true}).waitFor();
+  await page.locator('a[href$="/beginner-transformations-pivot/"]').first().waitFor({state:'visible'});
   await page.goto(url('labs/transform/'),{waitUntil:'load'});
   await page.getByRole('button',{name:'Запустить 3D',exact:true}).click();
   await page.locator('.lab-viewport[data-viewport-state=ready] canvas').waitFor({timeout:60000});
@@ -47,6 +57,6 @@ export async function auditPwa(browser,base,output){
   await context.setOffline(false);
   await page.goto(url('learn/beginner/beginner-introduction-graphics/'),{waitUntil:'load'});
   await page.waitForFunction(()=>document.querySelector('[id^="progress-beginner-"]')?.value==='applied');
-  return {standaloneManifest:true,technicalBypass:true,offlineLesson:true,offlineWebGL:true,removeOffline:true,offlineFallback:true,progressPreserved:true,noAutomaticDownload:true,packageBytes:metadata.bytes,packageFiles:metadata.files};
+  return {standaloneManifest:true,technicalBypass:true,offlineLesson:true,offlineSearch:true,offlineWebGL:true,removeOffline:true,offlineFallback:true,progressPreserved:true,noAutomaticDownload:true,packageBytes:metadata.bytes,packageFiles:metadata.files};
  }finally{await context.close();}
 }

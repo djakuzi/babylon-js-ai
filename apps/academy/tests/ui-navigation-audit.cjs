@@ -19,7 +19,9 @@ async function auditUiNavigation(browser,address,output){
  const report={sha:identity.sha,browser:browser.version(),rows:[]};
  await fs.mkdir(output,{recursive:true});
  for(const mode of modes){
-  const context=await browser.newContext({viewport:{width:mode.width,height:mode.height},colorScheme:mode.theme});
+  // Playwright routing cannot intercept requests handled by a Service Worker.
+  // Network-fault injection is separate from the real PWA browser audit.
+  const context=await browser.newContext({viewport:{width:mode.width,height:mode.height},colorScheme:mode.theme,serviceWorkers:'block'});
   await context.addInitScript(theme=>localStorage.setItem('theme',theme),mode.theme);
   const page=await context.newPage(),errors=[];
   page.on('pageerror',error=>errors.push(error.message));
@@ -43,7 +45,8 @@ async function auditUiNavigation(browser,address,output){
    await locator.focus();assert.equal(await locator.evaluate(el=>el===document.activeElement),true);
    await locator.press('Enter');
   };
-  const failIndex=route=>route.fulfill({status:503,contentType:'text/plain',body:'QA simulated unavailable index'});
+  let failedIndexRequests=0;
+  const failIndex=route=>{failedIndexRequests++;return route.fulfill({status:503,contentType:'text/plain',body:'QA simulated unavailable index'});};
   try{
    await go('');
    const primary=page.getByRole('link',{name:'Программа Beginner',exact:true});
@@ -126,6 +129,8 @@ async function auditUiNavigation(browser,address,output){
    await query.fill('');await available.check();await count(72);
    await page.route('**/search-index.json',failIndex);
    await full.check();await page.getByText('Индекс не загрузился.',{exact:false}).waitFor();
+   assert.ok(failedIndexRequests>0,'Expected actual intercepted search-index request');
+   row.failedIndexRequests=failedIndexRequests;
    await capture('catalog-index-failed',filter);
    await query.fill('Vector3');await page.getByRole('heading',{name:/Математика 3D/}).waitFor();assert.ok(await lessons.count()>0);
    await full.uncheck();await page.unroute('**/search-index.json',failIndex);
