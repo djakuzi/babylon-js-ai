@@ -98,9 +98,9 @@ function LevelCatalog({ level }: { level: LevelData }) {
                   <span className="academy-module-title">{module.title}<small>{original.lessons.length} уроков{filtering ? ' · найдено '+module.lessons.length : ''}</small></span>
                   <span className="academy-module-count">{loaded ? counts.applied : '—'}/{counts.ready}<small>задач</small></span>
                   <span className="academy-module-chevron" aria-hidden="true"/>
+                  {counts.ready > 0 && <progress className="academy-module-progress" max={counts.ready} value={counts.applied} aria-hidden="true"/>}
                 </button>
               </h2>
-              {counts.ready > 0 && <progress className="academy-module-progress" max={counts.ready} value={counts.applied} aria-label={'Практический прогресс: '+module.title}/>}
               <ol id={panelId} hidden={!open}>
                 {module.lessons.map((lesson) => (
                   <li key={lesson.id}>

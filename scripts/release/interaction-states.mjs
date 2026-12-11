@@ -95,9 +95,9 @@ export async function auditInteractionStates(browser,base,output){
     const cardId=await card.getAttribute('data-module-id');
     await card.scrollIntoViewIfNeeded();
     await page.mouse.move(0,0);
-    const before=await style(card), trackBefore=await bar.evaluate(el=>getComputedStyle(el,'::-webkit-progress-bar').backgroundColor);
+    const before=await style(card), trackBefore=await bar.evaluate(el=>getComputedStyle(el).backgroundColor);
     await toggle.hover();
-    const hovered=await style(card), trackHovered=await bar.evaluate(el=>getComputedStyle(el,'::-webkit-progress-bar').backgroundColor);
+    const hovered=await style(card), trackHovered=await bar.evaluate(el=>getComputedStyle(el).backgroundColor);
     assert.notEqual(hovered.background,before.background,'Whole module hover background');
     assert.notEqual(trackHovered,trackBefore,'Progress track hover contrast');
     assert.equal((await style(toggle)).background,'rgba(0, 0, 0, 0)','Module header must share card fill');
@@ -110,7 +110,10 @@ export async function auditInteractionStates(browser,base,output){
     await page.mouse.up();
     const opened=page.locator('.academy-module[data-module-id="'+cardId+'"] .academy-module-toggle');
     assert.equal(await opened.getAttribute('aria-expanded'),'true');
-    await opened.click();
+    // The thin progress strip must activate the native disclosure, too.
+    const progressBox=await opened.locator('progress').boundingBox();
+    assert.ok(progressBox&&progressBox.width>0&&progressBox.height>0);
+    await page.mouse.click(progressBox.x+progressBox.width/2,progressBox.y+progressBox.height/2);
     assert.equal(await opened.getAttribute('aria-expanded'),'false');
     rows.push({id:'module-whole-card-hover-active',before,hovered,active,trackBefore,trackHovered});
    }

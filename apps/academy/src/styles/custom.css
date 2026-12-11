@@ -147,7 +147,7 @@
 .academy-module-count { text-align:end; font-size:.9rem; font-variant-numeric:tabular-nums; white-space:nowrap; }
 .academy-module-chevron { display:block; width:.5rem; height:.5rem; border-inline-end:2px solid currentColor; border-bottom:2px solid currentColor; transform:rotate(-45deg); margin-inline-end:.2rem; }
 .academy-module-toggle[aria-expanded=true] .academy-module-chevron { transform:rotate(45deg); }
-.academy-module-progress { display:block; width:calc(100% - 2rem); margin:.5rem 1rem; height:.3rem; accent-color:var(--academy-accent); }
+.academy-module-progress { grid-column:1/-1; display:block; width:100%; min-width:0; margin:.1rem 0 0; height:.3rem; accent-color:var(--academy-accent); pointer-events:none; }
 .academy-catalog .academy-module > ol { margin:var(--academy-space-2) var(--academy-space-4) 0; padding:0 0 var(--academy-space-2) 1.5rem; }
 .academy-catalog .academy-module > ol[hidden] { display:none; }
 @media (max-width:480px) {
@@ -336,8 +336,8 @@
   }
 }
 
-/* Whole-card hover and immediate press feedback; the progress is a sibling of
-   the disclosure button and shares the card surface rather than its own strip. */
+/* The full disclosure, including its progress track, is a single native button.
+   Expanded lesson content remains a separate reading and navigation surface. */
 .academy-catalog .academy-module {
   --module-track: var(--academy-control-border);
   transition: background-color var(--academy-interaction-duration) ease, border-color var(--academy-interaction-duration) ease;
@@ -350,30 +350,24 @@
 .academy-module-progress::-webkit-progress-bar { background:var(--module-track); border-radius:999px; }
 .academy-module-progress::-webkit-progress-value { background:var(--academy-accent); border-radius:999px; }
 .academy-module-progress::-moz-progress-bar { background:var(--academy-accent); border-radius:999px; }
-.academy-catalog .academy-module:has(.academy-module-toggle:focus-visible) {
-  background:var(--academy-accent-subtle); border-color:var(--academy-accent);
-  --module-track:var(--academy-progress-hover-track);
-}
-.academy-catalog .academy-module:has(.academy-module-toggle:focus-visible) .academy-module-toggle { background:transparent; }
+.academy-catalog .academy-module:has(.academy-module-toggle:focus-visible) { border-color:var(--academy-accent); }
+.academy-catalog .academy-module:has(.academy-module-toggle[aria-expanded=false]:focus-visible) { background:var(--academy-accent-subtle); }
+.academy-module-toggle:focus-visible { --module-track:var(--academy-progress-hover-track); background:var(--academy-accent-subtle); }
+.academy-module-toggle[aria-expanded=false]:focus-visible { background:transparent; }
 @media (hover:hover) {
-  .academy-catalog .academy-module:has(.academy-module-toggle[aria-expanded=false]):hover,
-  .academy-catalog .academy-module:has(.academy-module-toggle:hover) {
-    background:var(--academy-accent-subtle); border-color:var(--academy-accent);
-    --module-track:var(--academy-progress-hover-track);
-  }
-  .academy-catalog .academy-module:has(.academy-module-toggle[aria-expanded=false]):hover .academy-module-toggle,
-  .academy-catalog .academy-module:has(.academy-module-toggle:hover) .academy-module-toggle { background:transparent; }
+  .academy-catalog .academy-module:has(.academy-module-toggle:hover) { border-color:var(--academy-accent); }
+  .academy-catalog .academy-module:has(.academy-module-toggle[aria-expanded=false]):hover { background:var(--academy-accent-subtle); }
+  .academy-module-toggle:hover { --module-track:var(--academy-progress-hover-track); background:var(--academy-accent-subtle); }
+  .academy-module-toggle[aria-expanded=false]:hover { background:transparent; }
   .academy-home-lab-grid article:has(a:hover),.academy-roadmap-card:has(a:hover) { border-color:var(--academy-accent); background:var(--academy-accent-subtle); }
   .lab-tabs button:not(:disabled):hover { background:var(--academy-accent-subtle); }
   .button.button--outline:not(:disabled):not([aria-disabled=true]):hover { background:var(--academy-accent-subtle); color:var(--academy-accent); border-color:var(--academy-accent); }
   .academy-knowledge-check .academy-option:not(:has(input:disabled)):hover { border-color:var(--academy-accent); background:var(--academy-accent-subtle); }
 }
-.academy-catalog .academy-module:has(.academy-module-toggle:active) {
-  background:var(--academy-accent-pressed); border-color:var(--academy-accent);
-  --module-track:var(--academy-progress-hover-track);
-  transition-duration:0ms;
-}
-.academy-catalog .academy-module:has(.academy-module-toggle:active) .academy-module-toggle { background:transparent; }
+.academy-catalog .academy-module:has(.academy-module-toggle:active) { border-color:var(--academy-accent); transition-duration:0ms; }
+.academy-catalog .academy-module:has(.academy-module-toggle[aria-expanded=false]:active) { background:var(--academy-accent-pressed); }
+.academy-module-toggle:active:not(:disabled) { --module-track:var(--academy-progress-hover-track); background:var(--academy-accent-pressed); transition-duration:0ms; }
+.academy-module-toggle[aria-expanded=false]:active:not(:disabled) { background:transparent; }
 :is(.button,.lab-tabs button,.academy-version-link,.academy-lesson-nav-grid a,.pagination-nav__link,
     .menu__link,.menu__caret,.navbar__link,.navbar__toggle,.navbar-sidebar__close,.navbar-sidebar__back,.navbar button.clean-btn,
     .academy-module-toggle,.academy-knowledge-check .academy-option) {
@@ -426,3 +420,5 @@
 .academy-diagram-legend li span { color:var(--academy-accent); font-variant-numeric:tabular-nums; flex-shrink:0; font-weight:700; }
 @media(max-width:480px){.academy-diagram-legend{grid-template-columns:1fr;font-size:.875rem;}}
 .academy-pwa-download progress { display:block; width:100%; height:.55rem; margin:.65rem 0; accent-color:var(--academy-accent); }
+
+.academy-module-toggle[aria-expanded=true] { border-end-start-radius:0; border-end-end-radius:0; --module-track:var(--academy-progress-hover-track); }
