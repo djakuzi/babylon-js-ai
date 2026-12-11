@@ -1,4 +1,4 @@
-name: Product Finalization / Migration inventory
+name: Product Finalization / Reference inventory
 on:
   push:
     branches: [main]
@@ -76,6 +76,46 @@ jobs:
               for hit in item['hits']:
                   if set(hit['categories']) & {'old_app_path','package_identity','ci_artifact'}:
                       print(f"{item['path']}:{hit['line']}: {hit['text'][:320]}")
+
+          # PF04/PF06: exact historical-document consumers, including non-Markdown test data.
+          candidates = ["docs/project/architecture/foundation-architecture.md","docs/project/workflow/foundation-blind-research.md","docs/project/workflow/foundation-curriculum-acceptance.md","docs/project/workflow/foundation-curriculum-audit.md","docs/project/workflow/foundation-laboratory-acceptance.md","docs/project/workflow/foundation-plan.md","docs/project/workflow/foundation-quality-acceptance.md","docs/project/workflow/foundation-repository-audit.md","docs/project/workflow/foundation-ui-acceptance.md","docs/project/workflow/foundation-visual-acceptance.md","docs/project/workflow/foundation-visual-inventory.md","docs/project/workflow/qa-audit.md","docs/project/workflow/release-plan.md"]
+          candidate_names = {pathlib.PurePosixPath(name).stem: name for name in candidates}
+          candidate_patterns = {key: re.compile(r'(?<![A-Za-z0-9_-])' + re.escape(key) + r'(?![A-Za-z0-9_-])') for key in candidate_names}
+          for candidate in candidates:
+              assert candidate in paths, candidate
+          references = {name: [] for name in candidates}
+          for name in paths:
+              if name in [x['path'] for x in skipped]:
+                  continue
+              source = (root / name).read_text(encoding='utf-8')
+              if name in candidates:
+                  category = 'historical-candidate'
+              elif name == 'docs/project/workflow/product-finalization.md' or name == '.github/workflows/product-finalization-inventory.yml':
+                  category = 'temporary-finalization'
+              elif name.startswith('docs/'):
+                  category = 'permanent-doc'
+              elif name.endswith(('AGENTS.md', 'SKILL.md', 'CLAUDE.md', 'README.md', 'CONTRIBUTING.md')):
+                  category = 'instructions-or-navigation'
+              else:
+                  category = 'code-config-or-content'
+              for number, line in enumerate(source.splitlines(), 1):
+                  for stem, pattern in candidate_patterns.items():
+                      if pattern.search(line):
+                          references[candidate_names[stem]].append({'path': name, 'line': number, 'category': category, 'text': line})
+          cleanup = {'sha': sha, 'tracked': len(paths), 'skipped': skipped, 'targets': []}
+          for name in candidates:
+              data = (root / name).read_bytes()
+              refs = references[name]
+              cleanup['targets'].append({'path': name, 'bytes': len(data), 'blob': subprocess.check_output(['git', 'hash-object', name], text=True).strip(), 'counts': dict(collections.Counter(r['category'] for r in refs)), 'references': refs})
+          (output / 'historical-consumers.json').write_text(json.dumps(cleanup, ensure_ascii=False, indent=2)+'\n')
+          print('--- PF04/PF06 historical document consumers ---')
+          for item in cleanup['targets']:
+              print(f"{item['path']} ({item['bytes']} bytes; blob {item['blob']}): {json.dumps(item['counts'], ensure_ascii=False)}")
+              for ref in item['references']:
+                  if ref['category'] not in {'historical-candidate', 'temporary-finalization'}:
+                      print(f"  {ref['category']} {ref['path']}:{ref['line']}: {ref['text'][:600]}")
+          print('End historical consumers; tracked tree unchanged.')
+
           assert len(paths) == report['textFiles'] + len(skipped)
           assert subprocess.check_output(['git','status','--porcelain','--untracked-files=all'], text=True) == ''
           PY
