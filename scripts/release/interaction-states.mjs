@@ -10,6 +10,24 @@ async function style(locator){
   return {size:[r.width,r.height],border:[s.borderTopWidth,s.borderRightWidth,s.borderBottomWidth,s.borderLeftWidth],color:s.borderTopColor,background:s.backgroundColor,outline:s.outlineStyle,outlineWidth:s.outlineWidth,offset:s.outlineOffset,shadow:s.boxShadow,focused:el.matches(':focus-visible'),cursor:s.cursor};
  });
 }
+// The keyboard modality can be established while Tab scrolls to a different
+// control. Focus with preventScroll alone then leaves the target off screen.
+// Center the actual focused control before capturing computed styles or frames.
+async function visibleFocus(locator,id){
+ const view=await locator.evaluate(el=>{
+  el.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+  const rect=el.getBoundingClientRect();
+  const left=Math.max(0,rect.left),top=Math.max(0,rect.top);
+  const right=Math.min(innerWidth,rect.right),bottom=Math.min(innerHeight,rect.bottom);
+  const intersection=right>left&&bottom>top;
+  const hit=intersection?document.elementFromPoint((left+right)/2,(top+bottom)/2):null;
+  return {active:document.activeElement===el,intersection,unobscured:hit!==null&&(hit===el||el.contains(hit)),rect:[rect.x,rect.y,rect.width,rect.height],viewport:[innerWidth,innerHeight]};
+ });
+ assert.equal(view.active,true,id+' actual activeElement');
+ assert.equal(view.intersection,true,id+' focused control outside viewport');
+ assert.equal(view.unobscured,true,id+' focused control obscured at visible center');
+ return view;
+}
 async function focus(page,locator,id,bordered,rows){
  await locator.waitFor({state:'visible'});
  await locator.scrollIntoViewIfNeeded();
@@ -17,6 +35,7 @@ async function focus(page,locator,id,bordered,rows){
  await locator.evaluate(el=>el.blur());
  const before=await style(locator);
  await locator.evaluate(el=>el.focus({preventScroll:true}));
+ const view=await visibleFocus(locator,id);
  const after=await style(locator);
  assert.equal(after.focused,true,id+' keyboard focus-visible');
  assert.deepEqual(after.size,before.size,id+' focus changes dimensions');
@@ -30,17 +49,18 @@ async function focus(page,locator,id,bordered,rows){
   assert.notEqual(after.outline,'none',id+' missing focus');
   assert.ok(parseFloat(after.outlineWidth)>=2&&parseFloat(after.offset)<=0,id+' outline geometry');
  }
- rows.push({id,before,after});
+ rows.push({id,before,after,view});
 }
 async function focusSystem(page,locator,id,rows){
  await locator.waitFor({state:'visible'});
  await page.keyboard.press('Tab');
  await locator.evaluate(el=>{el.blur();el.focus({preventScroll:true});});
+ const view=await visibleFocus(locator,id);
  const after=await style(locator);
  assert.equal(after.focused,true,id);
  assert.notEqual(after.outline,'none',id+' missing forced-colors outline');
  assert.ok(parseFloat(after.outlineWidth)>=2&&parseFloat(after.offset)<=0,id+' outline geometry');
- rows.push({id,after});
+ rows.push({id,after,view});
 }
 export async function auditInteractionStates(browser,base,output){
  const report=[];
