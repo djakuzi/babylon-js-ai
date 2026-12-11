@@ -1,0 +1,4 @@
+:root { --ifm-color-primary: #325f9c; --ifm-font-family-base: system-ui, sans-serif; --ifm-code-font-size: 92%; }
+[data-theme='dark'] { --ifm-color-primary: #8db9f1; }
+:focus-visible { outline: 2px solid var(--ifm-color-primary); outline-offset: 2px; }
+.markdown { overflow-wrap: anywhere; }
