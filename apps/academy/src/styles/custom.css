@@ -286,7 +286,7 @@
 :is(.academy-filter input[type=search],.academy-progress-control select,.academy-lab select,.academy-experiment select,.academy-experiment textarea,.lab-controls input[type=color]):hover:not(:disabled) {
   border-color:var(--academy-accent);
 }
-:is(.academy-version-link,.academy-lesson-nav-grid a,.pagination-nav__link,.lab-tabs button,.academy-module-toggle):active:not(:disabled):not([aria-disabled=true]) {
+:is(.academy-version-link,.academy-lesson-nav-grid a,.pagination-nav__link,.lab-tabs button):active:not(:disabled):not([aria-disabled=true]) {
   background:var(--academy-accent-subtle);
 }
 .lab-tabs button[aria-pressed=true] {
@@ -365,7 +365,7 @@
   .academy-knowledge-check .academy-option:not(:has(input:disabled)):hover { border-color:var(--academy-accent); background:var(--academy-accent-subtle); }
 }
 .academy-catalog .academy-module:has(.academy-module-toggle:active) { border-color:var(--academy-accent); transition-duration:0ms; }
-.academy-catalog .academy-module:has(.academy-module-toggle[aria-expanded=false]:active) { background:var(--academy-accent-pressed); }
+.academy-catalog .academy-module:has(.academy-module-toggle[aria-expanded=false]:active:not(:disabled)) { background:var(--academy-accent-pressed); }
 .academy-module-toggle:active:not(:disabled) { --module-track:var(--academy-progress-hover-track); background:var(--academy-accent-pressed); transition-duration:0ms; }
 .academy-module-toggle[aria-expanded=false]:active:not(:disabled) { background:transparent; }
 :is(.button,.lab-tabs button,.academy-version-link,.academy-lesson-nav-grid a,.pagination-nav__link,

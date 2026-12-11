@@ -209,8 +209,8 @@ export default function SceneCanvas<P>({ parameters, loadScene, resetVersion, la
     };
     resetScene.current = () => {
       if(cancelled || failed) return;
-      if(contextLost){pendingReset=true;return;}
-      try {lab?.resetView();} catch(error){fail(error);}
+      if(contextLost||!lab){pendingReset=true;return;}
+      try {lab.resetView();} catch(error){fail(error);}
     };
     control.current = (step) => {
       if (mode.current.continuous) pendingStep = false;
@@ -236,7 +236,11 @@ export default function SceneCanvas<P>({ parameters, loadScene, resetVersion, la
         };
         lab = createScene(engine, canvas);
         if(auditing)lab.scene.onDisposeObservable.add(()=>{sceneDisposals++;disposalOrder.push('scene');});
-        if(!contextLost)lab.update(latest.current);
+        if(!contextLost){
+          lab.update(latest.current);
+          if(pendingReset)lab.resetView();
+          pendingReset=false;
+        }
         if (typeof IntersectionObserver !== 'undefined') {
           observer = new IntersectionObserver(entries => {
             intersecting = latestIntersection(entries,intersecting);

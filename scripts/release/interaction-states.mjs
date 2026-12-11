@@ -103,14 +103,21 @@ export async function auditInteractionStates(browser,base,output){
     assert.equal((await style(toggle)).background,'rgba(0, 0, 0, 0)','Module header must share card fill');
     assert.deepEqual(hovered.size,before.size);
     await card.screenshot({path:join(output,'module-hover-'+mode+'.png')});
+    // A screenshot may scroll the target. Re-establish the pointer position
+    // and prove the native button actually receives the press.
+    await toggle.hover();
     await page.mouse.down();
-    const active=await style(card);
-    assert.notEqual(active.background,hovered.background,'Module pressed feedback');
-    assert.deepEqual(active.size,before.size);
-    await page.mouse.up();
+    let active;
+    try{
+     assert.equal(await toggle.evaluate(el=>el.matches(':active')),true,'Module native button receives press');
+     active=await style(card);
+     assert.notEqual(active.background,hovered.background,'Module pressed feedback');
+     assert.deepEqual(active.size,before.size);
+    }finally{await page.mouse.up();}
     const opened=page.locator('.academy-module[data-module-id="'+cardId+'"] .academy-module-toggle');
     assert.equal(await opened.getAttribute('aria-expanded'),'true');
     // The thin progress strip must activate the native disclosure, too.
+    await opened.locator('progress').scrollIntoViewIfNeeded();
     const progressBox=await opened.locator('progress').boundingBox();
     assert.ok(progressBox&&progressBox.width>0&&progressBox.height>0);
     await page.mouse.click(progressBox.x+progressBox.width/2,progressBox.y+progressBox.height/2);

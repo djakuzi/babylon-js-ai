@@ -75,9 +75,29 @@ async function auditUiMobile(browser,address,output){
    cdp=await context.newCDPSession(page);
    await page.evaluate(()=>window.scrollTo(0,0));
    await page.waitForFunction(()=>window.scrollY===0);
-   const x=Math.round(mode.width/2),y=mode.height-160;
-   assert.equal(await page.evaluate(({x,y})=>Boolean(document.elementFromPoint(x,y)?.closest('canvas,input,button,select,textarea,a')), {x,y}),false,'Choose ordinary reading surface for page swipe');
-   await swipe(x,y,0,-200);
+   // Font and content changes move controls. Find a visible, non-interactive
+   // reading surface using hit testing, without changing styles or scroll behavior.
+   const point=await page.evaluate(()=>{
+    const reading=document.querySelector('.theme-doc-markdown');
+    if(!reading)return null;
+    const rect=reading.getBoundingClientRect();
+    for(let y=innerHeight-100;y>=250;y-=12){
+     for(const fraction of [.5,.25,.75,.1,.9]){
+      const x=Math.round(rect.left+rect.width*fraction),hit=document.elementFromPoint(x,y);
+      if(!hit||!reading.contains(hit)||hit.closest('canvas,input,button,select,textarea,a,label,summary,[role=button],[role=link],pre,[contenteditable=true]'))continue;
+      let blocked=false;
+      for(let node=hit;node;node=node.parentElement){
+       const style=getComputedStyle(node);
+       if(style.touchAction==='none'||style.touchAction==='pan-x'||/^(auto|scroll)$/.test(style.overflowY)&&node.scrollHeight>node.clientHeight+1&&node!==document.documentElement&&node!==document.body){blocked=true;break;}
+      }
+      if(!blocked)return {x,y,tag:hit.tagName};
+     }
+    }
+    return null;
+   });
+   assert.ok(point,'No ordinary reading surface available for page swipe');
+   row.pageSwipeStart=point;
+   await swipe(point.x,point.y,0,-200);
    await page.waitForFunction(()=>window.scrollY>50);
    row.pageScroll=await page.evaluate(()=>window.scrollY);
    await go(route('beginner-cameras-camera-controls'));

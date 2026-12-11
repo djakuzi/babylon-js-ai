@@ -50,8 +50,8 @@ async function auditUiNavigation(browser,address,output){
    const all=page.getByRole('link',{name:'Все уровни',exact:true});
    assert.ok((await primary.getAttribute('href')).endsWith('/beginner/'));
    assert.ok((await page.getByRole('link',{name:'Посмотреть итоговый проект',exact:true}).getAttribute('href')).endsWith('/beginner-final-project-brief/'));
-   await page.getByRole('img',{name:'Изометрическая схема объекта, координатных осей и геометрической сетки'}).waitFor();
-   await page.getByRole('img',{name:'Схема лунной станции: жилой модуль, лаборатория, солнечная панель и антенна'}).waitFor();
+   await page.getByRole('img',{name:'Куб и мировые оси Babylon.js в изометрической проекции'}).waitFor();
+   await page.getByRole('img',{name:'Изометрическая схема лунной станции: жилой модуль, лаборатория, соединение, шлюз, солнечная панель, антенна и транспорт'}).waitFor();
    const resume=page.locator('.academy-home-resume');
    await resume.locator('a').filter({hasText:'Начать обучение'}).waitFor();
    const ready=require('../../../curriculum/beginner/registry.json').modules.flatMap(m=>m.lessons).filter(l=>l.status==='ready');
