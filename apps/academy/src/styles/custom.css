@@ -430,3 +430,11 @@
 .intro-raster figure { margin:0; min-width:0; }
 .intro-raster figcaption { margin:0 0 .75rem; font-size:.875rem; color:var(--academy-muted); overflow-wrap:anywhere; }
 @media(forced-colors:active){.academy-angle-preset[aria-pressed=true]{border-color:Highlight; text-decoration:underline;}}
+
+/* Geometry comparison: shape and marker semantics also work without color. */
+.academy-composition-legend { display:flex; flex-wrap:wrap; gap:.4rem 1rem; margin:.5rem 0 1rem; font-size:.875rem; }
+.academy-composition-legend span { display:inline-flex; align-items:center; gap:.4rem; }
+.academy-composition-legend i { width:1.25rem; height:.7rem; border:1.5px solid currentColor; border-radius:2px; flex:none; }
+.academy-composition-legend [data-symbol=source] { border-style:dashed; }
+.academy-composition-legend [data-symbol=result] { background:var(--academy-accent-subtle); border-color:var(--academy-accent); }
+.academy-composition-legend [data-symbol=point] { width:.65rem; height:.65rem; border-radius:50%; background:#ffc16b; border-color:#8b621c; }

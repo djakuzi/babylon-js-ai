@@ -131,16 +131,19 @@ async function captureVariants(lab,item,capture){
  }else if(item.id==='BEG-V028'){
   const scale=lab.getByRole('slider',{name:'Масштаб X',exact:true});
   const angle=lab.getByRole('slider',{name:'Угол композиции',exact:true});
-  const polygon=lab.getByRole('img').locator('polygon');
+  const diagram=lab.getByRole('img');
   const original=[[-1,-.5],[1,-.5],[1,.5],[-1,.5]];
   const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,a+' != '+b);
-  const readPoints=async index=>(await polygon.nth(index).getAttribute('points')).trim().split(/\s+/).map(pair=>pair.split(',').map(Number));
+  const readPoints=async kind=>(await diagram.locator('polygon[data-composition='+kind+']').getAttribute('points')).trim().split(/\s+/).map(pair=>pair.split(',').map(Number));
   const choose=async order=>{const b=lab.getByRole('button',{name:order,exact:true});await b.click();assert.equal(await b.getAttribute('aria-pressed'),'true');};
   const check=async(sx,degrees,order)=>{
    assert.equal(Number(await scale.inputValue()),sx);assert.equal(Number(await angle.inputValue()),degrees);
    const radians=degrees*Math.PI/180,c=Math.cos(radians),s=Math.sin(radians);
    const expected=original.map(([x,y])=>order==='Scale → Rotate'?[sx*x*c-y*s,sx*x*s+y*c]:[sx*(x*c-y*s),x*s+y*c]);
-   const actual=await readPoints(1),source=await readPoints(0);
+   const actual=await readPoints('result'),source=await readPoints('source');
+   const point=await diagram.locator('[data-composition=result-point]').evaluate(el=>[Number(el.getAttribute('cx')),Number(el.getAttribute('cy'))]);
+   near(point[0],actual[2][0]);near(point[1],actual[2][1]);
+   assert.deepEqual(await diagram.locator('polygon').evaluateAll(nodes=>nodes.map(el=>el.dataset.composition)),['result','source'],'Source outline must render above the result');
    assert.equal(actual.length,4);assert.equal(source.length,4);
    for(let i=0;i<4;i++){near(actual[i][0],140+37*expected[i][0]);near(actual[i][1],105-37*expected[i][1]);near(source[i][0],140+37*original[i][0]);near(source[i][1],105-37*original[i][1]);}
    const status=expected[2].map(n=>Math.abs(n)<1e-8?'0':n.toFixed(2)).join('; ');

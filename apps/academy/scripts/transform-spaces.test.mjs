@@ -24,3 +24,13 @@ test('local dimensions share canonical geometry and scale',()=>{
  assert.deepEqual(scaledDimensions([2,.5,1]),[3.2,.6,.9]);
  assert.deepEqual(scaledDimensions([.5,.5,.5]),[.8,.6,.45]);
 });
+
+test('all composition slider states preserve finite vertices inside the drawing',()=>{
+ const vertices=[[-1,-.5],[1,-.5],[1,.5],[-1,.5]];
+ for(const scale of [.5,1,1.5,2])for(let angle=0;angle<=180;angle+=15)for(const order of ['scale-rotate','rotate-scale']){
+  const points=vertices.map(v=>transformPoint(v,scale,angle,order));
+  for(const [x,y] of points){assert.ok(Number.isFinite(x)&&Number.isFinite(y));assert.ok(140+37*x>=10&&140+37*x<=270&&105-37*y>=10&&105-37*y<=200);}
+  const area=Math.abs(points.reduce((sum,p,i)=>{const q=points[(i+1)%points.length];return sum+p[0]*q[1]-p[1]*q[0];},0))/2;
+  assert.ok(Math.abs(area-2*scale)<1e-9,'Both orders have the same area, though orientation and shape may differ');
+ }
+});
