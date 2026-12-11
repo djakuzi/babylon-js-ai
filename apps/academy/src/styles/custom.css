@@ -9,7 +9,6 @@
 .academy-levels { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; }
 .academy-levels li { padding: 1.25rem; border: 1px solid var(--academy-border); border-radius:var(--academy-radius-panel); }
 .academy-levels h2 { margin: .5rem 0; }
-:focus-visible { outline: var(--academy-focus-width) solid var(--academy-accent); outline-offset: 3px; }
 
 .academy-hero { display:grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap:clamp(1rem, 5vw, 4rem); align-items:center; }
 .academy-hero-art { margin:0; }
@@ -257,3 +256,70 @@
 .academy-roadmap-progress .button { margin-top:var(--academy-space-2); min-height:var(--academy-touch-target); white-space:normal; }
 .academy-roadmap-planned { color:var(--academy-muted); font-size:.85rem; margin-bottom:0; }
 @media (max-width:760px) { .academy-roadmap-details { grid-template-columns:minmax(0,1fr); } .academy-roadmap-track > li { grid-template-columns:2rem minmax(0,1fr); gap:var(--academy-space-2); } .academy-roadmap-node { width:2rem; height:2rem; font-size:.8rem; } .academy-roadmap-track > li:not(:last-child)::before { inset-inline-start:.95rem; top:2rem; } }
+
+/* Interaction states: keep the existing box geometry and use its border.
+   Borderless controls retain a visible outline; a filled or selected control
+   also needs a distinguishable indicator when its border already has accent. */
+:focus-visible {
+  outline:var(--academy-focus-width) solid var(--academy-focus-color);
+  outline-offset:0;
+}
+:is(.button,.academy-version-link,.academy-lesson-nav-grid a,.pagination-nav__link,.lab-tabs button,
+    .academy-filter input[type=search],.academy-progress-control select,
+    .academy-lab select,.academy-experiment select,.academy-experiment textarea,.lab-controls input[type=color]):focus-visible {
+  border-color:var(--academy-focus-color);
+  outline:none;
+  box-shadow:inset 0 0 0 1px var(--academy-focus-color);
+}
+.button.button--primary:not(.button--outline):focus-visible,
+.button.button--secondary:not(.button--outline):focus-visible {
+  border-color:var(--academy-focus-color);
+  box-shadow:inset 0 0 0 var(--academy-focus-width) var(--academy-focus-on-fill);
+}
+:is(.academy-version-link,.academy-lesson-nav-grid a,.pagination-nav__link,.lab-tabs button):hover:not(:disabled):not([aria-disabled=true]),
+:is(.academy-filter input[type=search],.academy-progress-control select,.academy-lab select,.academy-experiment select,.academy-experiment textarea,.lab-controls input[type=color]):hover:not(:disabled) {
+  border-color:var(--academy-accent);
+}
+:is(.academy-version-link,.academy-lesson-nav-grid a,.pagination-nav__link,.lab-tabs button,.academy-module-toggle):active:not(:disabled):not([aria-disabled=true]) {
+  background:var(--academy-accent-subtle);
+}
+.lab-tabs button[aria-pressed=true] {
+  border-color:var(--academy-accent);
+  background:var(--academy-accent-subtle);
+}
+:is(.academy-filter input[type=search],.academy-progress-control select,.academy-lab select,.academy-experiment select,.academy-experiment textarea):is([aria-invalid=true],:user-invalid) {
+  border-color:var(--academy-invalid);
+}
+:is(.academy-filter input[type=search],.academy-progress-control select,.academy-lab select,.academy-experiment select,.academy-experiment textarea):is([aria-invalid=true],:user-invalid):focus-visible {
+  border-color:var(--academy-invalid);
+  box-shadow:inset 0 0 0 1px var(--academy-focus-color);
+}
+:is(.button,.lab-tabs button,.academy-module-toggle,input,select,textarea):disabled,
+.button[aria-disabled=true] {
+  cursor:not-allowed;
+}
+.academy-knowledge-check .academy-option:has(input:focus-visible) {
+  border-color:var(--academy-focus-color);
+  box-shadow:inset 0 0 0 1px var(--academy-focus-color);
+}
+.academy-knowledge-check .academy-option:has(input:focus-visible) input:focus-visible {
+  outline:none;
+}
+:is(.academy-module-toggle,.menu__link,.menu__caret,.navbar__link,.navbar__toggle,.navbar-sidebar__close,.navbar-sidebar__back):focus-visible {
+  outline-offset:calc(-1 * var(--academy-focus-width));
+}
+.lab-canvas:focus-visible {
+  outline-color:var(--academy-focus-on-viewport);
+  outline-offset:calc(-1 * var(--academy-focus-width));
+}
+@media (forced-colors:active) {
+  :focus-visible,
+  :is(.button,.academy-version-link,.academy-lesson-nav-grid a,.pagination-nav__link,.lab-tabs button,
+      .academy-filter input[type=search],.academy-progress-control select,.academy-lab select,
+      .academy-experiment select,.academy-experiment textarea,.lab-controls input[type=color]):focus-visible,
+  .academy-knowledge-check .academy-option:has(input:focus-visible) input:focus-visible {
+    outline:var(--academy-focus-width) solid Highlight;
+    outline-offset:calc(-1 * var(--academy-focus-width));
+    box-shadow:none;
+  }
+}

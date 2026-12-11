@@ -7,6 +7,7 @@ import {createRequire} from 'node:module';
 import {listProjectDocs} from '../../apps/documentation/scripts/project-doc-routes.mjs';
 import {loadRouteManifest} from '../../apps/academy/scripts/route-manifest.mjs';
 import {verifyPublic} from './verify-composed-public.mjs';
+import {auditInteractionStates} from './interaction-states.mjs';
 const {chromium}=createRequire(import.meta.url)('playwright');
 const root=resolve(process.env.PREVIEW_DIR||'');
 const output=resolve(process.env.QA_DIR||'');
@@ -127,6 +128,10 @@ try{
   await page.getByText('Введите запрос.',{exact:true}).waitFor();
   await box.fill('xyzzy-unfindable-789');
   await page.getByText('Ничего не найдено.',{exact:true}).waitFor();
+ });
+ await check('interaction-states-four-modes',async()=>{
+  try{report.interactions=await auditInteractionStates(browser,base,output);}
+  catch(error){report.interactions=error.interactionReport;throw error;}
  });
  await check('mobile-documentation',async()=>{
   await page.setViewportSize({width:390,height:844});

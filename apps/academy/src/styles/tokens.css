@@ -42,6 +42,10 @@
   --academy-space-8: 2rem;
   --academy-touch-target: 44px;
   --academy-focus-width: 2px;
+  --academy-focus-color: var(--academy-accent);
+  --academy-focus-on-fill: var(--academy-canvas);
+  --academy-focus-on-viewport: var(--academy-viewport-text);
+  --academy-invalid: var(--ifm-color-danger);
   --academy-viewport: #0e1721;
   --academy-viewport-text: #e7edf5;
   --academy-viewport-overlay: #101a25ed;

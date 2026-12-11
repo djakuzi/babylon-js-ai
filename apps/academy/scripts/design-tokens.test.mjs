@@ -19,3 +19,13 @@ test('lab viewport and axis palette are independent of reading theme',()=>{
   assert.ok(labs.includes('var(--academy-'+name+')'));
  }
 });
+
+test('bordered focus is inset and borderless focus remains visible',()=>{
+ const css=read('custom.css'),tokens=read('tokens.css');
+ assert.match(tokens,/--academy-focus-color:\s*var\(--academy-accent\)/);
+ assert.match(css,/:focus-visible\s*\{\s*outline:var\(--academy-focus-width\) solid var\(--academy-focus-color\);\s*outline-offset:0;/);
+ assert.match(css,/\):focus-visible\s*\{\s*border-color:var\(--academy-focus-color\);\s*outline:none;\s*box-shadow:inset/);
+ assert.match(css,/@media \(forced-colors:active\)/);
+ assert.match(css,/\.lab-canvas:focus-visible\s*\{\s*outline-color:var\(--academy-focus-on-viewport\)/);
+ assert.doesNotMatch(css,/outline-offset:\s*3px/);
+});
