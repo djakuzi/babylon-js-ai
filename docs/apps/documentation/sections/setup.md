@@ -37,20 +37,7 @@ verify выполняет проверку учебных данных, unit-т�
 
 ## Самостоятельные примеры
 
-First Scene и Lunar Outpost находятся в examples/first-scene и examples/lunar-outpost. Каждый имеет собственные package.json, package-lock.json и независимую Vite-сборку с Babylon.js 9.39.0, TypeScript 5.9.3 и Vite 7.3.8. Для каждого из этих каталогов команды одинаковы:
-
-```bash
-npm ci
-npm run dev
-```
-
-Для production-проверки: npm run build, затем npm run preview. Node.js для примеров — версия 22, не ниже 22.12.0. Примеры не требуют установки Academy или Documentation.
-
-First Scene: src/main.ts отвечает за canvas, Engine, render loop и освобождение ресурсов; src/world.ts — каноническая фабрика сцены, которую использует учебная лаборатория.
-
-Lunar Outpost: src/main.ts владеет Engine, ResizeObserver и подписками; src/outpostWorld.ts создаёт сцену, src/outpostModel.ts содержит размеры, пресеты и чистую модель оценки. Сцена не моделирует физику или оборудованный интерьер. Это эталон для сравнения после самостоятельной работы, а не обязательный шаблон.
-
-Правила копирования канонического кода в Academy — в [генерируемых данных](../rules/generated-sources.md). Технический сайт запускается отдельно: [Documentation](../../technical-documentation/index.md).
+First Scene и Lunar Outpost устанавливаются и собираются независимо от Academy. Команды, версии, архитектура и критерии проверки — в [разделе самостоятельных примеров](../../../examples/index.md). Технический сайт запускается отдельно: [Documentation](../../technical-documentation/index.md).
 
 ## Публикация
 

@@ -44,12 +44,12 @@ slug: /project/workflow/product-finalization
 | PF01 | Исходный стабильный SHA, дерево и карта потребителей; исчерпывающий поиск ссылок перед перемещением | Завершён |
 | PF02 | Атомарный перенос Academy, восстановление Documentation как отдельного приложения, независимые install/build | В работе |
 | PF03 | Регрессия Academy против v2.1.1 до изменения UI: исходники, URL/ID, поиск, сохранение прогресса, лаборатории, сравнение скриншотов в четырёх режимах, F10 | В работе |
-| PF04 | Структура и актуальное содержание Documentation; отдельные навигация, sidebar и поиск | Ожидает |
+| PF04 | Структура и актуальное содержание Documentation; отдельные навигация, sidebar и поиск | В работе |
 | PF05 | Продуктовый README без команд и временных отчётов; CONTRIBUTING как навигатор правил | Приёмка |
-| PF06 | Проверяемая очистка: ссылки, зависимости, тестовые данные, история, мёртвые компоненты/скрипты/стили; без потери действующих проверок | Ожидает |
+| PF06 | Проверяемая очистка: ссылки, зависимости, тестовые данные, история, мёртвые компоненты/скрипты/стили; без потери действующих проверок | В работе |
 | PF07 | Babylon.js — центральная тема; Beginner — законченный курс; Junior–Boss — честно обозначенное расширение. Заголовки, тексты, SEO и версии | Ожидает |
 | PF08 | Общие токены и default/hover/focus/focus-visible/active/disabled/selected/invalid; фокус рамкой без внешнего отступа для bordered controls, доступный индикатор для остальных | Ожидает |
-| PF09 | Независимые CI-проверки двух приложений, Security, проверка и безопасная сборка единого Pages-артефакта; никакого ослабления release gate | Ожидает |
+| PF09 | Независимые CI-проверки двух приложений, Security, проверка и безопасная сборка единого Pages-артефакта; никакого ослабления release gate | В работе |
 | PF10 | Итоговая проверка трёх аудиторий, все проверки на точном SHA, явный запрос стабильного релиза v3.0.0, public-check и подтверждение GitHub Release | Ожидает |
 
 Минимальная совместимая корректировка CI нужна уже в PF02: ни один промежуточный коммит не должен намеренно ломать основной verification. PF09 завершает и усиливает независимую проверку и сборку артефактов, а не откладывает исправление путей до конца. До PF03 не менять пользовательские тексты, стили или компоненты Academy ради улучшения. Технические изменения путей и проверки изоляции допустимы.
@@ -155,3 +155,7 @@ CI #380 ([run](https://github.com/djakuzi/babylon-js-ai/actions/runs/48778090996
 ## PF06 — проверка минимального технического toolchain
 
 Inventory #5 (48781434055) failure: пять false positives только в release-history.md, поскольку basename dependency-candidate.yml совпадал как суффикс других YAML. Исправлен complete filename regex, исключается только конкретный архивный URL; добавлены regression asserts. 13 исторических документов и 8 Academy files всё ещё retired с zero live consumers. По фактическому Documentation manifest и дереву 19 файлов, нет ESLint config, Prettier config, npm lint/format scripts и импортов этих dev tooling в src/scripts. Не удалять Mermaid/Docusaurus и TypeScript/cheerio, необходимые конфигурации, AST contract и индексации. В существующий временный inventory добавлен независимый candidate job: npm uninstall eslint prettier typescript-eslint --package-lock-only --ignore-scripts --no-audit в git archive, проверка manifest diff, отсутствие новых packages/изменения retained version/resolved/integrity, полная независимая verify и client graph, raw audit в обоих scopes, artifact с npm-generated manifest/lock и SHA256. Canonical lock не меняется до подтверждения candidate. Academy package rename отложен: изменение lock digest потребует нового точного advisory review, не выполнять фиктивное переименование без проверки. #387 pending. Новый commit сохраняет [visual-audit]; публикация заблокирована.
+
+## PF04 — самостоятельные примеры как постоянный раздел
+
+Inventory #6 (48781875254), job 149972113734 success: исправленный matcher, исторические документы, устаревшая Academy реализация и 8 workflows retired, нет live literal refs. Tooling candidate job 149972113262 проходит independent build/client graph; принимать lock ещё нельзя. Main CI #388 pending. Добавлен docs/examples/index.md: фактические manifest/README, команды, ответственность файлов, односторонний generate-references contract (ровно три файла), independent build/browser criteria и правило создания нового примера. В setup Academy сохранён заголовок и ссылка вместо дублирования; обновлены technical index/sidebar и CONTRIBUTING. Runtime очищен от устаревших статусов F07 и ожидания прошлых CI; действующие критерии сохранены. Учебные исходники, стили, lock не изменялись. Новая техническая страница требует CI-проверки. [visual-audit] сохранён, публикация заблокирована.

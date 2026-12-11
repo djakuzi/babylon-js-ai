@@ -20,7 +20,7 @@
 | Новая тема, уровень или prerequisite | [Учебная архитектура](docs/project/curriculum/index.md) |
 | Написание и независимая оценка урока | [Стандарт урока](docs/project/content/lesson-standard.md) |
 | Модель, сцена и жизненный цикл лаборатории | [Runtime](docs/apps/documentation/sections/runtime.md), [лаборатории](docs/apps/documentation/sections/laboratories.md) |
-| Самостоятельные примеры | [First Scene](examples/first-scene/README.md), [Lunar Outpost](examples/lunar-outpost/README.md) |
+| Самостоятельные примеры | [Устройство и проверка примеров](docs/examples/index.md), [First Scene](examples/first-scene/README.md), [Lunar Outpost](examples/lunar-outpost/README.md) |
 | Генерация данных и канонические источники | [Правила генерации](docs/apps/documentation/rules/generated-sources.md) |
 | Поиск, навигация и прогресс | [Навигация](docs/apps/documentation/sections/navigation.md), [поиск и прогресс](docs/apps/documentation/sections/progress.md) |
 | AI-агенты и подключение Skills | [AI-инструменты](docs/project/agents/index.md), [настройка](docs/project/agents/setup.md) |

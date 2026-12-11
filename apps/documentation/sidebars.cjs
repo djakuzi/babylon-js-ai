@@ -11,6 +11,7 @@ module.exports={
   section('AI-агенты и Skills','project/agents'),
   {type:'category',label:'Образовательная платформа',items:['apps/documentation/index',section('Правила','apps/documentation/rules'),section('Устройство','apps/documentation/sections')]},
   {type:'doc',id:'apps/technical-documentation/index',label:'Техническое приложение Documentation'},
+  {type:'doc',id:'examples/index',label:'Самостоятельные примеры'},
   {type:'category',label:'Разработка и приёмка',items:[
     'project/workflow/index',
     'project/workflow/product-finalization',

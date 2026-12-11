@@ -20,6 +20,7 @@ sidebar_position: 1
 | [AI-агенты и Skills](project/agents/index.md) | Канонические инструкции и подключение инструментов |
 | [Образовательная платформа Academy](apps/documentation/index.md) | Сборка, лаборатории, runtime, учебный поиск |
 | [Техническое приложение Documentation](apps/technical-documentation/index.md) | Конфигурация, маршруты, технический поиск и сборка |
+| [Самостоятельные примеры](examples/index.md) | Независимые приложения, сцены и проверка |
 | [Разработка и приёмка](project/workflow/index.md) | Правила разработки, выпуска и история релизов |
 
 ## Исходники
