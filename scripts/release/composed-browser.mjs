@@ -8,6 +8,7 @@ import {listProjectDocs} from '../../apps/documentation/scripts/project-doc-rout
 import {loadRouteManifest} from '../../apps/academy/scripts/route-manifest.mjs';
 import {verifyPublic} from './verify-composed-public.mjs';
 import {auditInteractionStates} from './interaction-states.mjs';
+import {auditControlAlignment} from './control-alignment.mjs';
 const {chromium}=createRequire(import.meta.url)('playwright');
 const root=resolve(process.env.PREVIEW_DIR||'');
 const output=resolve(process.env.QA_DIR||'');
@@ -147,6 +148,10 @@ try{
   await page.getByText('Введите запрос.',{exact:true}).waitFor();
   await box.fill('xyzzy-unfindable-789');
   await page.getByText('Ничего не найдено.',{exact:true}).waitFor();
+ });
+ await check('control-alignment-six-modes',async()=>{
+  try{report.alignment=await auditControlAlignment(browser,base,output);}
+  catch(error){report.alignment=error.alignmentReport;throw error;}
  });
  await check('interaction-states-four-modes',async()=>{
   try{report.interactions=await auditInteractionStates(browser,base,output);}

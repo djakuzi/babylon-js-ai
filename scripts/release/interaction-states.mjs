@@ -1,6 +1,7 @@
 // Real, existing controls only: computed focus contracts in four reading modes.
 import assert from 'node:assert/strict';
 import {join} from 'node:path';
+import {measureCenteredControl} from './control-alignment.mjs';
 const modes=[['desktop-light',1440,1000,'light'],['desktop-dark',1440,1000,'dark'],['mobile-light',390,844,'light'],['mobile-dark',390,844,'dark']];
 async function style(locator){
  return locator.evaluate(async el=>{
@@ -118,6 +119,7 @@ export async function auditInteractionStates(browser,base,output){
    await focus(page,second,'quiz-second-radio',false,rows);
    await page.keyboard.press('Space');
    const submit=quiz.getByRole('button',{name:'Проверить ответы',exact:true});
+   rows.push(await measureCenteredControl(submit,'quiz-submit-alignment',{min:width<500?44:0}));
    await focus(page,submit,'quiz-submit',true,rows);
    await page.keyboard.press('Enter');
    const result=quiz.locator('.academy-quiz-result');
@@ -131,6 +133,7 @@ export async function auditInteractionStates(browser,base,output){
    rows.push({id:'quiz-disabled-and-focus-restoration',success:true});
    await open('labs/transform/');
    const selected=page.locator('.lab-tabs button[aria-pressed=true]');
+   rows.push(await measureCenteredControl(selected,'lab-tab-alignment',{min:width<500?44:0}));
    await focus(page,selected,'selected-lab-tab',true,rows);
    await page.screenshot({path:join(output,'focus-'+mode+'-lab.png')});
    // Resolve the tab once by its label. A selector containing aria-pressed=false
@@ -174,6 +177,7 @@ export async function auditInteractionStates(browser,base,output){
    const input=page.getByRole('searchbox');
    assert.equal(await input.isDisabled(),true);
    const retry=page.getByRole('button',{name:'Повторить',exact:true});
+   rows.push(await measureCenteredControl(retry,'technical-retry-alignment'));
    await focus(page,retry,'technical-retry',true,rows);
    await page.unroute(indexUrl);
    await page.keyboard.press('Enter');

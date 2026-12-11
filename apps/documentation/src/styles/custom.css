@@ -6,6 +6,9 @@
   --docs-focus-on-fill: var(--ifm-background-color);
   --docs-touch-target: 44px;
 }
+/* Center content inside the full control, including additional touch height. */
+.button { display:inline-flex; align-items:center; justify-content:center; text-align:center; }
+.button--block { display:flex; }
 :focus-visible { outline:var(--docs-focus-width) solid var(--docs-focus-color); outline-offset:0; }
 .button:focus-visible,#project-query:focus-visible,.pagination-nav__link:focus-visible {
   border-color:var(--docs-focus-color);
@@ -37,6 +40,9 @@
     min-height:var(--docs-touch-target);
   }
   .navbar__toggle,.navbar-sidebar__close,.navbar-sidebar__back { min-width:var(--docs-touch-target); }
+  .navbar__toggle,.navbar-sidebar__close { display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .navbar__toggle > svg,.navbar-sidebar__close > svg { display:block; flex-shrink:0; }
+  .navbar-sidebar__brand > div:has(> button.clean-btn) { width:var(--docs-touch-target); height:var(--docs-touch-target); flex-shrink:0; }
   .navbar-sidebar .menu__link { overflow-wrap:anywhere; }
   .navbar-sidebar .menu__list-item-collapsible > .menu__link { min-width:0; }
   .navbar-sidebar .menu__list-item-collapsible > .menu__caret { min-width:var(--docs-touch-target); min-height:var(--docs-touch-target); }

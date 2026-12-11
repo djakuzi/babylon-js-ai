@@ -47,6 +47,9 @@
 .intro-controls input[type=range] { display:block; width:100%; accent-color:var(--academy-accent); }
 @media(max-width:480px) { .intro-raster { grid-template-columns:1fr; } }
 
+/* Center content inside the full control, including additional touch height. */
+.button,.lab-tabs button { display:inline-flex; align-items:center; justify-content:center; text-align:center; }
+.button--block { display:flex; }
 /* Shared educational controls and explicit course navigation. */
 .academy-lesson-nav {margin:2rem 0 1rem;}
 .academy-lesson-nav-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem;}
@@ -183,6 +186,9 @@
 @media (max-width:996px) {
   .navbar { --ifm-navbar-sidebar-width:min(92vw,23rem); }
   .navbar__toggle,.navbar-sidebar__close,.navbar-sidebar__back { min-height:var(--academy-touch-target); min-width:var(--academy-touch-target); }
+  .navbar__toggle,.navbar-sidebar__close { display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .navbar__toggle > svg,.navbar-sidebar__close > svg { display:block; flex-shrink:0; }
+  .navbar-sidebar__brand > div:has(> button.clean-btn) { width:var(--academy-touch-target); height:var(--academy-touch-target); flex-shrink:0; }
   .navbar-sidebar__item { overscroll-behavior-y:contain; }
   .navbar-sidebar .menu__link { min-height:var(--academy-touch-target); overflow-wrap:anywhere; }
   .navbar-sidebar .menu__list-item-collapsible > .menu__link { min-width:0; }
