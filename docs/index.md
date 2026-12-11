@@ -18,7 +18,8 @@ sidebar_position: 1
 | [Учебная программа](project/curriculum/index.md) | Модель шести уровней, реестры, критерии компетенций |
 | [Стандарты контента](project/content/lesson-standard.md) | Структура урока, практика, иллюстрации и проверка |
 | [AI-агенты и Skills](project/agents/index.md) | Канонические инструкции и подключение инструментов |
-| [Приложение документации](apps/documentation/index.md) | Сборка, лаборатории, runtime, поиск |
+| [Образовательная платформа Academy](apps/documentation/index.md) | Сборка, лаборатории, runtime, учебный поиск |
+| [Техническое приложение Documentation](apps/technical-documentation/index.md) | Конфигурация, маршруты, технический поиск и сборка |
 | [Разработка и приёмка](project/workflow/index.md) | Текущий план, аудиты и история релизов |
 
 ## Исходники
