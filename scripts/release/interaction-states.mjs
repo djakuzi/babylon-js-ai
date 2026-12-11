@@ -83,7 +83,11 @@ export async function auditInteractionStates(browser,base,output){
    await focus(page,page.locator('.academy-lesson-nav-grid a').first(),'lesson-navigation',true,rows);
    const quiz=page.getByRole('region',{name:'Самопроверка'});
    const radio=quiz.getByRole('radio',{name:'Количество образцов изображения',exact:true});
-   const radioCard=quiz.locator('label').filter({has:radio});
+   // Playwright evaluates the inner "has" locator relative to each label.
+   // The radio locator is scoped to the quiz region, which cannot be found
+   // inside its own descendant label. Use the actual wrapping option instead.
+   const radioCard=radio.locator('..');
+   assert.equal(await radioCard.evaluate(el=>el.matches('label.academy-option')&&el.querySelectorAll('input[type=radio]').length===1),true,'Expected the radio to be wrapped by its own option label');
    await focus(page,radio,'quiz-radio',false,rows);
    const focusedCard=await style(radioCard);
    assert.ok(focusedCard.shadow.includes('inset'),'Quiz focus card indicator missing');
