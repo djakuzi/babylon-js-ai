@@ -3,10 +3,10 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const {chromium} = require('playwright');
 
-async function auditPublicSmoke(browser,address,output,expectedSha) {
+async function auditPublicSmoke(browser,address,output,expectedSha,{combined=false}={}) {
   const base=new URL(address);
   assert.ok(base.pathname.endsWith('/'),'Expected trailing slash in site base');
-  const report={schemaVersion:1,base:base.href,expectedSha:expectedSha||null,actualSha:null,checks:[],errors:[],success:false};
+  const report={schemaVersion:1,base:base.href,expectedSha:expectedSha||null,actualSha:null,checks:[],errors:[],success:false,combined};
   await fs.mkdir(output,{recursive:true});
   const context=await browser.newContext({viewport:{width:1440,height:1000}});
   const page=await context.newPage();
@@ -33,6 +33,12 @@ async function auditPublicSmoke(browser,address,output,expectedSha) {
     assert.equal(response.status(),200);
     report.actualSha=(await response.json()).sha;
     assert.equal(report.actualSha,expectedSha,'Published SHA changed or differs');
+    if(combined){
+      const docsUrl=new URL('docs/release-info.json',base);docsUrl.searchParams.set('sha',expectedSha);
+      const docs=await context.request.get(docsUrl.href,{headers:{'Cache-Control':'no-cache'},timeout:20000});
+      assert.equal(docs.status(),200);
+      assert.equal((await docs.json()).sha,expectedSha,'Technical Documentation SHA changed or differs');
+    }
   };
   try{
     await check('identity-before',marker);
@@ -118,7 +124,11 @@ async function auditPublicSmoke(browser,address,output,expectedSha) {
       assert.equal(await drawer.locator('a[href*="/docs/"]').count(),0);
       await page.locator('.navbar-sidebar__close').click();
       await page.setViewportSize({width:1440,height:1000});
-      for(const route of ['docs/','docs/search/','project-search.json','project-sources/index.md']){
+      if(combined)for(const route of ['docs/','docs/search/','docs/project-search.json']){
+        const response=await context.request.get(new URL(route,base).href);
+        assert.equal(response.status(),200,'Independent Documentation route missing: '+route);
+      }
+      for(const route of [...(combined?['docs/search-index.json']:['docs/','docs/search/']),'project-search.json','project-sources/index.md']){
         const response=await context.request.get(new URL(route,base).href);
         assert.equal(response.status(),404,'Project resource still public: '+route);
       }
@@ -170,7 +180,7 @@ if(require.main===module){
     assert.equal(new URL(url).href,'https://djakuzi.github.io/babylon-js-ai/','Public smoke must target the canonical Pages site');
     assert.ok(process.env.QA_DIR,'QA_DIR required');
     const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
-    try{await auditPublicSmoke(browser,url,process.env.QA_DIR,sha);}
+    try{await auditPublicSmoke(browser,url,process.env.QA_DIR,sha,{combined:true});}
     finally{await browser.close();}
   })().catch(error=>{console.error(error);process.exitCode=1;});
 }

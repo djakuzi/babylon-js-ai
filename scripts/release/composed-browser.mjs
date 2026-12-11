@@ -5,11 +5,15 @@ import {readFile,mkdir,stat,writeFile} from 'node:fs/promises';
 import {resolve,join,extname,sep} from 'node:path';
 import {createRequire} from 'node:module';
 import {listProjectDocs} from '../../apps/documentation/scripts/project-doc-routes.mjs';
+import {loadRouteManifest} from '../../apps/academy/scripts/route-manifest.mjs';
+import {verifyPublic} from './verify-composed-public.mjs';
 const {chromium}=createRequire(import.meta.url)('playwright');
 const root=resolve(process.env.PREVIEW_DIR||'');
 const output=resolve(process.env.QA_DIR||'');
-const sha=process.env.GITHUB_SHA;
-assert.ok(process.env.PREVIEW_DIR&&process.env.QA_DIR);
+const publicMode=Boolean(process.env.PUBLIC_URL);
+const sha=publicMode?process.env.EXPECTED_SHA:process.env.GITHUB_SHA;
+assert.ok(process.env.QA_DIR&&process.env.COMPOSED_EVIDENCE);
+assert.ok(publicMode?!process.env.PREVIEW_DIR:process.env.PREVIEW_DIR,'Choose public or local preview');
 assert.match(sha??'',/^[a-f0-9]{40}$/);
 const basePath='/babylon-js-ai/';
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.woff2':'font/woff2','.woff':'font/woff','.ico':'image/x-icon'};
@@ -24,10 +28,11 @@ const server=createServer(async(req,res)=>{
  }catch{if(!res.headersSent)res.writeHead(404);res.end();}
 });
 await mkdir(output,{recursive:true});
-await new Promise(r=>server.listen(0,'127.0.0.1',r));
-const base=new URL('http://127.0.0.1:'+server.address().port+basePath);
+if(!publicMode)await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const base=new URL(publicMode?process.env.PUBLIC_URL:'http://127.0.0.1:'+server.address().port+basePath);
+if(publicMode)assert.equal(base.href,'https://djakuzi.github.io/babylon-js-ai/');
 const url=route=>new URL(route,base).href;
-const report={schemaVersion:1,sha,checks:[],errors:[],success:false};
+const report={schemaVersion:1,sha,base:base.href,public:publicMode,checks:[],errors:[],success:false};
 let browser;
 try{
  browser=await chromium.launch();
@@ -49,6 +54,10 @@ try{
   const r=await context.request.get(url(route));assert.equal(r.status(),200,route);return r;
  };
  let index;
+ await check('exact-route-and-index-bytes',async()=>{
+  const evidence=JSON.parse(await readFile(process.env.COMPOSED_EVIDENCE,'utf8'));
+  report.publicContract=await verifyPublic({base,sha,evidence,learnerRoutes:loadRouteManifest(),projectRoutes:listProjectDocs()});
+ });
  await check('same-sha-and-separated-indexes',async()=>{
   for(const path of ['release-info.json','docs/release-info.json'])assert.equal((await(await get(path)).json()).sha,sha);
   index=await(await get('docs/project-search.json')).json();
@@ -137,6 +146,6 @@ try{
  console.log('Combined site: '+report.checks.length+' browser checks passed.');
 }finally{
  if(browser)await browser.close();
- await new Promise(r=>server.close(r));
+ if(server.listening)await new Promise(r=>server.close(r));
  await writeFile(join(output,'composed-browser.json'),JSON.stringify(report,null,2)+'\n');
 }

@@ -63,11 +63,13 @@ function versionState(repo,version,sha){
 }
 function currentHead(repo,sha){assertHead(api('repos/'+repo+'/git/ref/heads/main'),sha);}
 async function publicHead(sha){
- const url=new URL('https://djakuzi.github.io/babylon-js-ai/release-info.json');
- url.searchParams.set('release',sha+'-'+Date.now());
- const response=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(30000)});
- assert.ok(response.ok,'Public release marker unavailable');
- assert.equal((await response.json()).sha,sha,'Public release SHA mismatch');
+ for(const marker of ['release-info.json','docs/release-info.json']){
+  const url=new URL(marker,'https://djakuzi.github.io/babylon-js-ai/');
+  url.searchParams.set('release',sha+'-'+Date.now());
+  const response=await fetch(url,{cache:'no-store',redirect:'error',signal:AbortSignal.timeout(30000)});
+  assert.ok(response.ok,'Public release marker unavailable: '+marker);
+  assert.equal((await response.json()).sha,sha,'Public release SHA mismatch: '+marker);
+ }
 }
 async function main(){
  const {plan,sha,repo,readRequest}=mainContext(),mode=process.argv[2];

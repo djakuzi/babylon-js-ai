@@ -181,6 +181,8 @@ jobs:
         with:
           name: composed-pages-integrity
           path: ${{ runner.temp }}/composed-preview-evidence
+      - name: Test combined public contract
+        run: node --test scripts/release/verify-composed-public.test.mjs
       - name: Verify the exact composed artifact
         run: node scripts/release/compose-pages.mjs verify "$RUNNER_TEMP/composed-preview" "$RUNNER_TEMP/composed-preview-evidence/composed-integrity.json"
       - name: Install browser test tools
@@ -190,6 +192,7 @@ jobs:
       - name: Verify both site contexts in Chromium
         env:
           PREVIEW_DIR: ${{ runner.temp }}/composed-preview
+          COMPOSED_EVIDENCE: ${{ runner.temp }}/composed-preview-evidence/composed-integrity.json
           QA_DIR: ${{ runner.temp }}/composed-qa
         run: NODE_PATH="$RUNNER_TEMP/composed-browser/node_modules" node scripts/release/composed-browser.mjs
       - name: Save combined browser evidence
@@ -413,21 +416,17 @@ jobs:
         uses: actions/configure-pages@v5
       - uses: actions/download-artifact@v4
         with:
-          name: documentation-preview
-          path: ${{ runner.temp }}/academy-release
-      - name: Verify artifact identity
-        env:
-          ARTIFACT_DIR: ${{ runner.temp }}/academy-release
-        run: node -e 'const m=require(process.env.ARTIFACT_DIR+"/release-info.json");if(m.sha!==process.env.GITHUB_SHA)throw Error("Artifact SHA mismatch")'
+          name: composed-pages-preview
+          path: ${{ runner.temp }}/composed-release
       - uses: actions/download-artifact@v4
         with:
-          name: documentation-release-evidence
-          path: ${{ runner.temp }}/academy-release-evidence
-      - name: Verify exact release artifact and client graph
-        run: node apps/academy/scripts/release-artifact-evidence.cjs verify "$RUNNER_TEMP/academy-release" "$RUNNER_TEMP/academy-release-evidence"
+          name: composed-pages-integrity
+          path: ${{ runner.temp }}/composed-release-evidence
+      - name: Verify exact combined release artifact
+        run: node scripts/release/compose-pages.mjs verify "$RUNNER_TEMP/composed-release" "$RUNNER_TEMP/composed-release-evidence/composed-integrity.json"
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: ${{ runner.temp }}/academy-release
+          path: ${{ runner.temp }}/composed-release
       - name: Recheck current main and immutable version before deployment
         env:
           GH_TOKEN: ${{ github.token }}
@@ -446,11 +445,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Verify published release and routes
+      - uses: actions/download-artifact@v4
+        with:
+          name: composed-pages-integrity
+          path: ${{ runner.temp }}/composed-public-evidence
+      - name: Verify exact published routes and indexes
         env:
           EXPECTED_SHA: ${{ github.sha }}
           PUBLIC_URL: https://djakuzi.github.io/babylon-js-ai/
-        run: node apps/academy/scripts/verify-public.mjs
+          COMPOSED_EVIDENCE: ${{ runner.temp }}/composed-public-evidence/composed-integrity.json
+        run: node scripts/release/verify-composed-public.mjs
 
       - name: Install public browser test tools
         run: |
@@ -462,6 +466,13 @@ jobs:
           PUBLIC_URL: https://djakuzi.github.io/babylon-js-ai/
           QA_DIR: ${{ runner.temp }}/academy-public-qa
         run: NODE_PATH="$RUNNER_TEMP/academy-public-browser/node_modules" node apps/academy/tests/public-smoke.cjs
+      - name: Verify published technical context
+        env:
+          EXPECTED_SHA: ${{ github.sha }}
+          PUBLIC_URL: https://djakuzi.github.io/babylon-js-ai/
+          COMPOSED_EVIDENCE: ${{ runner.temp }}/composed-public-evidence/composed-integrity.json
+          QA_DIR: ${{ runner.temp }}/academy-public-qa/combined
+        run: NODE_PATH="$RUNNER_TEMP/academy-public-browser/node_modules" node scripts/release/composed-browser.mjs
       - name: Save public browser evidence
         if: always()
         uses: actions/upload-artifact@v4

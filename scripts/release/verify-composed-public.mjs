@@ -1,0 +1,84 @@
+// Release tooling: verify both public contexts against the exact composed preview.
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {readFileSync} from 'node:fs';
+import {pathToFileURL} from 'node:url';
+import {loadRouteManifest,availableSearchIds} from '../../apps/academy/scripts/route-manifest.mjs';
+import {listProjectDocs} from '../../apps/documentation/scripts/project-doc-routes.mjs';
+
+const canonical='https://djakuzi.github.io/babylon-js-ai/';
+const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
+const validSha=sha=>assert.match(sha??'',/^[a-f0-9]{40}$/);
+const parse=bytes=>JSON.parse(bytes.toString('utf8'));
+export async function verifyPublic({base,sha,evidence,learnerRoutes,projectRoutes,request=fetch,attempts=1,pause=()=>new Promise(r=>setTimeout(r,15000))}){
+ validSha(sha);
+ assert.equal(evidence.schemaVersion,1);
+ assert.equal(evidence.sha,sha,'Composed evidence SHA mismatch');
+ assert.ok(Array.isArray(evidence.files)&&evidence.files.length);
+ const files=new Map(evidence.files.map(entry=>[entry.file,entry.sha256]));
+ assert.equal(files.size,evidence.files.length,'Duplicate evidence file');
+ assert.ok(Number.isInteger(attempts)&&attempts>=1&&attempts<=8);
+ base=new URL(base);
+ assert.ok(base.pathname.endsWith('/')&&!base.search&&!base.hash);
+ const locate=route=>{
+  assert.ok(typeof route==='string'&&!route.startsWith('/')&&!route.includes('\\')&&!route.split('/').includes('..'));
+  const url=new URL(route,base);
+  assert.equal(url.origin,base.origin);
+  assert.ok(url.pathname.startsWith(base.pathname),'Route escaped public base');
+  url.searchParams.set('sha',sha);
+  return url;
+ };
+ const get=async(route,status=200)=>{
+  const response=await request(locate(route),{cache:'no-store',redirect:'error',signal:AbortSignal.timeout(20000)});
+  assert.equal(response.status,status,route+' unexpected HTTP status');
+  return response;
+ };
+ const bytes=async(route,file=route)=>{
+  assert.match(files.get(file)??'',/^[a-f0-9]{64}$/,file+' absent from composed evidence');
+  const data=Buffer.from(await(await get(route)).arrayBuffer());
+  assert.equal(hash(data),files.get(file),route+' bytes differ from verified artifact');
+  return data;
+ };
+ const identity=async()=>{
+  for(const marker of ['release-info.json','docs/release-info.json']){
+   assert.equal(parse(await bytes(marker)).sha,sha,marker+' deployed SHA mismatch');
+  }
+ };
+ let last;
+ for(let i=0;i<attempts;i++){
+  try{await identity();last=undefined;break;}
+  catch(error){last=error;if(i+1<attempts)await pause();}
+ }
+ if(last)throw last;
+ const learner=parse(await bytes('search-index.json'));
+ assert.equal(learner.version,1);
+ assert.deepEqual(Object.keys(learner.lessons).sort(),availableSearchIds(learnerRoutes));
+ assert.ok(Object.values(learner.lessons).every(x=>typeof x==='string'));
+ const docs=parse(await bytes('docs/project-search.json'));
+ assert.equal(docs.version,1);assert.equal(docs.mode,'build');
+ assert.ok(Array.isArray(docs.entries)&&docs.entries.length);
+ for(const entry of docs.entries){
+  for(const key of ['url','title','heading','anchor','text'])assert.equal(typeof entry[key],'string','Invalid technical search entry: '+key);
+  assert.ok(entry.title&&entry.url.startsWith('docs/'));
+  assert.equal(Boolean(entry.heading),Boolean(entry.anchor));
+ }
+ assert.deepEqual([...new Set(docs.entries.map(x=>x.url))].sort(),projectRoutes.map(r=>r.url).sort());
+ const routes=[...learnerRoutes.map(r=>r.url),...projectRoutes.map(r=>r.url),'docs/search/'];
+ assert.equal(new Set(routes).size,routes.length,'Duplicate combined route');
+ for(let i=0;i<routes.length;i+=6)await Promise.all(routes.slice(i,i+6).map(async route=>{
+  const html=(await bytes(route,route+'index.html')).toString('utf8');
+  assert.match(html,/<h1(?:\s|>)/i,route+' missing heading');
+  assert.ok(html.includes('/babylon-js-ai/'),route+' missing project base path');
+ }));
+ const retired=['project-search.json','project-sources/index.md','docs/search-index.json','docs/learn/','docs/docs/',...projectRoutes.flatMap(r=>['project-sources/'+r.source,'docs/project-sources/'+r.source])];
+ for(let i=0;i<retired.length;i+=6)await Promise.all(retired.slice(i,i+6).map(route=>get(route,404)));
+ await identity();
+ return {sha,learnerRoutes:learnerRoutes.length,technicalRoutes:projectRoutes.length+1,searchEntries:docs.entries.length,retired:retired.length};
+}
+if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
+ const sha=process.env.EXPECTED_SHA,base=process.env.PUBLIC_URL||canonical;
+ assert.equal(new URL(base).href,canonical,'Public check must target canonical Pages site');
+ const evidence=JSON.parse(readFileSync(process.env.COMPOSED_EVIDENCE,'utf8'));
+ const result=await verifyPublic({base,sha,evidence,learnerRoutes:loadRouteManifest(),projectRoutes:listProjectDocs(),attempts:8});
+ console.log('Combined public release verified: '+JSON.stringify(result));
+}
