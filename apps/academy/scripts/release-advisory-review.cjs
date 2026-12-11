@@ -2,8 +2,8 @@
 const fs=require('node:fs');
 const path=require('node:path');
 const assert=require('node:assert/strict');
-const {interpret}=require('./security-audit.cjs');
-const names=['documentation','first-scene','lunar-outpost','inspector'];
+const {interpret,canonicalScopes}=require('./security-audit.cjs');
+const names=[...canonicalScopes.map(([name])=>name),'inspector'];
 const scopes=['all','production'];
 const digest=/^[a-f0-9]{64}$/;
 function rootFindings(payload){

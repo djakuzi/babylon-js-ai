@@ -22,7 +22,7 @@ test('artifact graph binds exact files and fails on modification, missing/extra 
 });
 const empty=()=>({auditReportVersion:2,vulnerabilities:{},metadata:{vulnerabilities:{info:0,low:0,moderate:0,high:0,critical:0,total:0}}});
 const raw=()=>{const p=empty();p.vulnerabilities.lib={name:'lib',severity:'moderate',nodes:['node_modules/lib'],via:[{source:123,name:'lib',dependency:'lib',url:'https://example.test/advisory',severity:'moderate',range:'<2'}]};p.vulnerabilities.parent={name:'parent',severity:'moderate',nodes:['node_modules/parent'],via:['lib']};p.metadata.vulnerabilities.moderate=2;p.metadata.vulnerabilities.total=2;return p;};
-const fixture=()=>{const files={};const report={sha,passed:true,threshold:'high',rows:['documentation','first-scene','lunar-outpost','inspector'].map(name=>({name,passed:true,lockSha256:lock,knownUpstream:[],checks:['all','production'].map(scope=>{const file=name+'-'+scope+'.json';const p=name==='documentation'&&scope==='all'?raw():empty();files[file]=p;return {file,scope,exit:0,passed:true,counts:p.metadata.vulnerabilities};})}))};return {files,report};};
+const fixture=()=>{const files={};const report={sha,passed:true,threshold:'high',rows:['documentation','technical-documentation','first-scene','lunar-outpost','inspector'].map(name=>({name,passed:true,lockSha256:lock,knownUpstream:[],checks:['all','production'].map(scope=>{const file=name+'-'+scope+'.json';const p=name==='documentation'&&scope==='all'?raw():empty();files[file]=p;return {file,scope,exit:0,passed:true,counts:p.metadata.vulnerabilities};})}))};return {files,report};};
 test('advisory approval is exact scope, lock, identity, severity, range and nodes; cascades are not counted as roots',()=>{
  const {files,report}=fixture(),read=f=>files[f],policy={schemaVersion:1,approvals:[]};
  const initial=review.evaluate(report,read,policy,sha);assert.equal(initial.findings.length,1);assert.equal(initial.passed,false);
@@ -39,4 +39,26 @@ test('advisory review fails closed on malformed roots, missing scope and inconsi
  p.vulnerabilities.lib.via=['parent'];assert.throws(()=>review.evaluate(report,read,policy,sha),/Unresolved/);
  p.vulnerabilities.lib.via=['missing'];assert.throws(()=>review.evaluate(report,read,policy,sha),/Missing upstream/);
  files['documentation-all.json']=raw();report.rows.pop();assert.throws(()=>review.evaluate(report,read,policy,sha),/Incomplete/);
+});
+
+test('technical Documentation is mandatory and cannot inherit an Academy approval',()=>{
+ const {files,report}=fixture(),read=f=>files[f],policy={schemaVersion:1,approvals:[]};
+ const initial=review.evaluate(report,read,policy,sha);
+ policy.approvals=[{...initial.findings[0],rationale:'fixture',evidence:'https://example.test/review'}];
+ assert.equal(review.evaluate(report,read,policy,sha).passed,true);
+ const docs=report.rows.find(row=>row.name==='technical-documentation');
+ const check=docs.checks.find(c=>c.scope==='all');
+ const payload=raw();files[check.file]=payload;check.counts=payload.metadata.vulnerabilities;
+ // Deliberately use the same lock digest and advisory identity to prove tree isolation.
+ const next=review.evaluate(report,read,policy,sha);
+ assert.equal(next.findings.length,2);
+ assert.equal(next.unreviewed.length,1);
+ assert.equal(next.unreviewed[0].tree,'technical-documentation');
+ assert.equal(next.passed,false);
+ policy.approvals.push({...next.unreviewed[0],rationale:'independent fixture review',evidence:'https://example.test/docs-review'});
+ assert.equal(review.evaluate(report,read,policy,sha).passed,true);
+ const missing=structuredClone(report);missing.rows=missing.rows.filter(row=>row.name!=='technical-documentation');
+ assert.throws(()=>review.evaluate(missing,read,policy,sha),/Incomplete dependency trees/);
+ delete files['technical-documentation-production.json'];
+ assert.throws(()=>review.evaluate(report,read,policy,sha),/Missing or invalid npm audit/);
 });

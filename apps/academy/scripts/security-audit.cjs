@@ -5,6 +5,8 @@ const os=require('node:os');
 const {spawnSync}=require('node:child_process');
 const {createHash}=require('node:crypto');
 const severities=['info','low','moderate','high','critical'];
+// Retain the historical Academy scope name so lock-bound approvals cannot silently migrate.
+const canonicalScopes=Object.freeze([['documentation','apps/academy'],['technical-documentation','apps/documentation'],['first-scene','examples/first-scene'],['lunar-outpost','examples/lunar-outpost']].map(Object.freeze));
 function interpret(payload,status){
  if(!payload||payload.error||payload.auditReportVersion!==2||!payload.metadata||!payload.vulnerabilities||typeof payload.vulnerabilities!=='object'||Array.isArray(payload.vulnerabilities))throw Error('Missing or invalid npm audit v2 report');
  const counts=payload.metadata.vulnerabilities;
@@ -95,7 +97,7 @@ function main(){
  const output=path.resolve(process.env.SECURITY_DIR||path.join(root,'security-evidence'));
  fs.mkdirSync(output,{recursive:true});
  const sha=process.env.GITHUB_SHA||spawnSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).stdout?.trim()||null;
- const scopes=[['documentation','apps/academy'],['first-scene','examples/first-scene'],['lunar-outpost','examples/lunar-outpost']].map(([name,dir])=>({name,lockPath:path.join(root,dir,'package-lock.json'),manifestPath:path.join(root,dir,'package.json'),output}));
+ const scopes=canonicalScopes.map(([name,dir])=>({name,lockPath:path.join(root,dir,'package-lock.json'),manifestPath:path.join(root,dir,'package.json'),output}));
  const qa=process.env.INSPECTOR_QA_DIR;
  // Require exact provenance, not a freshly resolved substitute dependency tree.
  const inspector={name:'inspector',passed:false,checks:[]};
@@ -106,7 +108,7 @@ function main(){
   const lockPath=path.join(qa,'inspector-package-lock.json');
   const digest=createHash('sha256').update(fs.readFileSync(lockPath)).digest('hex');
   if(identity.lockSha256!==digest)throw Error('Inspector lock hash mismatch');
-  const core=JSON.parse(fs.readFileSync(scopes[1].manifestPath,'utf8')).dependencies['@babylonjs/core'];
+  const core=JSON.parse(fs.readFileSync(scopes.find(scope=>scope.name==='first-scene').manifestPath,'utf8')).dependencies['@babylonjs/core'];
   Object.assign(inspector,auditOne({name:'inspector',lockPath,inspectorVersion:core,output}));
  }catch(error){inspector.error=String(error);}
  const rows=[...scopes.map(auditOne),inspector];
@@ -116,4 +118,4 @@ function main(){
  if(!report.passed)process.exitCode=1;
 }
 if(require.main===module)main();
-module.exports={interpret,lockedManifest,knownViteFindings};
+module.exports={interpret,lockedManifest,knownViteFindings,canonicalScopes};

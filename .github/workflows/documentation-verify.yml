@@ -352,7 +352,7 @@ jobs:
           if-no-files-found: warn
 
   security:
-    needs: [browser, intent]
+    needs: [browser, intent, technical-documentation, compose-preview]
     if: always() && !cancelled()
     runs-on: ubuntu-24.04
     steps:
@@ -367,7 +367,7 @@ jobs:
         with:
           name: documentation-qa
           path: ${{ runner.temp }}/academy-security-qa
-      - name: Audit locked dependencies including actual Inspector QA lock
+      - name: Audit four canonical locks and actual Inspector QA lock
         env:
           INSPECTOR_QA_DIR: ${{ runner.temp }}/academy-security-qa
           SECURITY_DIR: ${{ runner.temp }}/academy-security

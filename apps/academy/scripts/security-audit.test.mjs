@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
-const {interpret,lockedManifest,knownViteFindings}=createRequire(import.meta.url)('./security-audit.cjs');
+const {interpret,lockedManifest,knownViteFindings,canonicalScopes}=createRequire(import.meta.url)('./security-audit.cjs');
 const empty=()=>({auditReportVersion:2,vulnerabilities:{},metadata:{vulnerabilities:{info:0,low:0,moderate:0,high:0,critical:0,total:0}}});
 const report=severity=>{const p=empty();p.vulnerabilities.fixture={name:'fixture',severity,via:[],nodes:['node_modules/fixture']};p.metadata.vulnerabilities[severity]=1;p.metadata.vulnerabilities.total=1;return p;};
 test('clean and moderate audit reports pass high threshold',()=>{assert.equal(interpret(empty(),0).passed,true);assert.equal(interpret(report('moderate'),0).passed,true);});
@@ -34,4 +34,15 @@ test('canonical override policy survives isolated locked audit manifest',()=>{
  assert.equal(lockedManifest(lock()).overrides,undefined);
  for(const invalid of [null,[],true,'2.1.2'])assert.throws(()=>lockedManifest(lock(),{...expected,overrides:invalid}));
  assert.throws(()=>lockedManifest(lock(),{...expected,dependencies:{lib:'2.0.0'}}));
+});
+
+test('all four canonical projects have distinct locked audit scopes',()=>{
+ assert.deepEqual(canonicalScopes,[
+  ['documentation','apps/academy'],
+  ['technical-documentation','apps/documentation'],
+  ['first-scene','examples/first-scene'],
+  ['lunar-outpost','examples/lunar-outpost'],
+ ]);
+ assert.equal(new Set(canonicalScopes.map(([name])=>name)).size,4);
+ assert.equal(new Set(canonicalScopes.map(([,dir])=>dir)).size,4);
 });

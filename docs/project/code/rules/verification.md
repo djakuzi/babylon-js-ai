@@ -20,7 +20,7 @@ sidebar_position: 3
 Критерии новой приёмки определяются настоящими правилами и [стандартом урока](../../content/lesson-standard.md); доказательства предыдущих выпусков доступны в [истории релизов](../../workflow/release-history.md).
 
 
-Действующий Academy security job отдельно фиксирует полное и production-дерево Academy, first-scene, lunar-outpost и точного Inspector QA lock; проверяет SHA и хеш последнего. Documentation проходит самостоятельный locked audit. Перед общим выпуском необходимо включить четвёртый канонический lock в единый security report и провести отдельный advisory review Documentation. При ошибке реестра, отсутствующем артефакте или High/Critical публикация блокируется. Успешный security gate не заменяет проверку кода, ручной triage и содержательную, визуальную и техническую приёмку.
+Общий security job проверяет полное и production-дерево четырёх канонических lock-файлов (Academy, Documentation, first-scene, lunar-outpost) и фактического Inspector QA lock. Исторический scope documentation соответствует Academy; новый technical-documentation — независимому техническому сайту. Каждый advisory review привязан к конкретному scope, tree, lock SHA-256 и advisory fingerprint. Documentation также проходит независимый audit при сборке. Новый объединённый security contract требует подтверждения CI; отдельный review Documentation ещё не согласован. При ошибке реестра, отсутствующем артефакте или High/Critical публикация блокируется. Успешный security gate не заменяет проверку кода, ручной triage и содержательную, визуальную и техническую приёмку.
 
 
 ## Протокол индивидуальной приёмки
