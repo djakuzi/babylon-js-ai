@@ -72,7 +72,7 @@ async function auditUiNavigation(browser,address,output){
    assert.equal(await page.locator('.lab-canvas').count(),0);
    row.homeResume={fresh:true,resume:true,reset:true};
    await keyLink(all);await page.waitForURL('**/roadmap/');
-   await page.getByRole('heading',{name:'Дорожная карта',exact:true}).waitFor();
+   await page.getByRole('heading',{name:'Дорожная карта Babylon.js',exact:true}).waitFor();
    const levels=page.locator('.academy-levels li');
    assert.deepEqual(await levels.locator('h2').allTextContents(),['Beginner','Junior','Middle','Senior','Expert','Boss']);
    assert.equal(await levels.locator('a').count(),1);

@@ -183,7 +183,7 @@ async function auditUiLessons(browser,address,output){
    await activate(nav(page).getByRole('link',{name:/Дорожная карта/}));await page.waitForURL('**/roadmap/');
    // URL changes before the async route component commits. Wait for the
    // destination's own heading and removal of the previous lesson nav.
-   await page.getByRole('main').getByRole('heading',{level:1,name:'Дорожная карта',exact:true}).waitFor({state:'visible',timeout:15000});
+   await page.getByRole('main').getByRole('heading',{level:1,name:'Дорожная карта Babylon.js',exact:true}).waitFor({state:'visible',timeout:15000});
    await nav(page).waitFor({state:'detached',timeout:15000});
    await checkRouteFocus(page,'roadmap');
    // Verify code readability/reflow at the narrowest supported width.
