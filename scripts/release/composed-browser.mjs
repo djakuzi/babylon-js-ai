@@ -44,7 +44,7 @@ try{
  page.on('response',r=>{if(r.url().startsWith(base.href)&&r.status()>=400)report.errors.push('HTTP '+r.status()+' '+r.url());});
  const check=async(id,fn)=>{
   const row={id,success:false};report.checks.push(row);
-  try{await fn();row.success=true;}catch(e){row.error=String(e);throw e;}
+  try{await fn();row.success=true;console.log('PASS '+id);}catch(e){row.error=String(e);console.error('FAIL '+id+': '+row.error);throw e;}
  };
  const goto=async route=>{
   const response=await page.goto(url(route),{waitUntil:'load',timeout:60000});
@@ -105,11 +105,30 @@ try{
   await page.waitForURL(url('docs/search/'));
   const box=page.getByRole('searchbox');
   await page.getByText('Введите запрос.',{exact:true}).waitFor();
-  await box.fill('LocalStorage');
   const results=page.getByRole('region',{name:'Результаты поиска'});
-  const link=results.locator('a[href*="#"]').first();
+  // LocalStorage is covered by the introduction of the permanent progress
+  // document. It need not occur in any anchored section of the public index.
+  const progress=index.entries.find(entry=>entry.url==='docs/apps/documentation/progress/'&&entry.anchor===''&&entry.text.toLowerCase().includes('localstorage'));
+  assert.ok(progress,'Permanent progress document must cover LocalStorage');
+  await box.fill('LocalStorage');
+  const documentLink=results.getByRole('link',{name:progress.title,exact:true});
+  await documentLink.waitFor({state:'visible'});
+  assert.equal(new URL(await documentLink.getAttribute('href'),base).href,url(progress.url));
+  await documentLink.click();
+  await page.waitForURL(url(progress.url));
+  await page.locator('.theme-doc-markdown').getByRole('heading',{level:1,name:progress.title,exact:true}).waitFor();
+  // Separately require an actual indexed heading in a permanent document,
+  // rather than relying on a coincidental match in a temporary working plan.
+  await goto('docs/search/');
+  await page.getByText('Введите запрос.',{exact:true}).waitFor();
+  const sections=index.entries.filter(entry=>entry.url==='docs/project/code/rules/css-and-interaction/'&&entry.heading==='Источники стилей'&&entry.anchor);
+  assert.equal(sections.length,1,'Expected permanent CSS source section in production index');
+  const section=sections[0];
+  await box.fill('Источники стилей');
+  const link=results.getByRole('link',{name:section.title+' — '+section.heading,exact:true});
   await link.waitFor({state:'visible'});
   const target=new URL(await link.getAttribute('href'),base);
+  assert.equal(target.href,url(section.url)+'#'+encodeURIComponent(section.anchor),'Search must link to the intended permanent section');
   assert.equal(target.origin,base.origin);
   assert.ok(target.pathname.startsWith(basePath+'docs/')&&target.hash,'Expected indexed documentation section');
   const anchor=decodeURIComponent(target.hash.slice(1));
