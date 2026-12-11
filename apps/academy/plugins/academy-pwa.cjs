@@ -46,8 +46,8 @@ function icon(size) {
   }
   return Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk('IHDR',Buffer.concat([u32(size),u32(size),Buffer.from([8,2,0,0,0])])),chunk('IDAT',deflateSync(pixels)),chunk('IEND',Buffer.alloc(0))]);
 }
-function manifest() {
-  return {id:'../',name:'Babylon.js Academy',short_name:'Babylon Academy',description:'Интерактивный курс Babylon.js для веб-разработчиков',lang:'ru',start_url:'../',scope:'../',display:'standalone',background_color:'#111820',theme_color:'#151e28',icons:[
+function manifest(baseUrl='/babylon-js-ai/') {
+  return {id:baseUrl,name:'Babylon.js Academy',short_name:'Babylon Academy',description:'Интерактивный курс Babylon.js для веб-разработчиков',lang:'ru',start_url:'../',scope:'../',display:'standalone',background_color:'#111820',theme_color:'#151e28',icons:[
     {src:'icon-192.png',sizes:'192x192',type:'image/png',purpose:'any'},
     {src:'icon-512.png',sizes:'512x512',type:'image/png',purpose:'any'},
     {src:'icon-512.png',sizes:'512x512',type:'image/png',purpose:'maskable'}
@@ -56,23 +56,29 @@ function manifest() {
 module.exports=function academyPwa(context){
   return {
     name:'academy-pwa',
-    injectHtmlTags(){return {headTags:[
+    injectHtmlTags(){if(process.env.NODE_ENV==='development')return {};return {headTags:[
       {tagName:'link',attributes:{rel:'manifest',href:context.baseUrl+'pwa/manifest.webmanifest'}},
       {tagName:'link',attributes:{rel:'apple-touch-icon',href:context.baseUrl+'pwa/icon-192.png'}}
     ]};},
     async postBuild({outDir}){
       const dir=join(outDir,'pwa');mkdirSync(dir,{recursive:true});
-      writeFileSync(join(dir,'manifest.webmanifest'),JSON.stringify(manifest(),null,2));
+      writeFileSync(join(dir,'manifest.webmanifest'),JSON.stringify(manifest(context.baseUrl),null,2));
       for(const size of [192,512])writeFileSync(join(dir,'icon-'+size+'.png'),icon(size));
-      const entries=inventory(outDir);
-      const template=readFileSync(join(__dirname,'academy-worker.js'),'utf8');
-      const version=hash(JSON.stringify(entries)+template).slice(0,24);
-      const metadata={version,files:entries.length,bytes:entries.reduce((sum,e)=>sum+e.size,0)};
+      const {metadata,worker}=buildWorker(outDir);
       writeFileSync(join(dir,'inventory.json'),JSON.stringify(metadata));
-      writeFileSync(join(outDir,'academy-sw.js'),'const RELEASE = '+JSON.stringify({...metadata,entries})+';\n'+template);
+      writeFileSync(join(outDir,'academy-sw.js'),worker);
     }
   };
 };
 module.exports.inventory=inventory;
 module.exports.icon=icon;
 module.exports.manifest=manifest;
+
+function buildWorker(outDir){
+  const entries=inventory(outDir);
+  const template=readFileSync(join(__dirname,'academy-worker.js'),'utf8');
+  const version=hash(JSON.stringify(entries)+template).slice(0,24);
+  const metadata={version,files:entries.length,bytes:entries.reduce((sum,e)=>sum+e.size,0)};
+  return {metadata,worker:'const RELEASE = '+JSON.stringify({...metadata,entries})+';\n'+template};
+}
+module.exports.buildWorker=buildWorker;

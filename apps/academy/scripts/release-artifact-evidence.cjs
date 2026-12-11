@@ -25,7 +25,7 @@ function inventory(root){
  walk(root);
  return out.sort((a,b)=>a.file.localeCompare(b.file,'en'));
 }
-function verifyGraph(graph,files,sha){
+function verifyGraph(graph,files,sha,generated=[]){
  assert.ok(/^[a-f0-9]{40}$/.test(sha||'')&&graph.sha===sha,'Client graph SHA mismatch');
  assert.ok(Array.isArray(graph.chunks)&&graph.chunks.length>0&&graph.chunkCount===graph.chunks.length,'Missing client chunks');
  assert.deepEqual(graph.matched,[],'Selector dependencies present in client graph');
@@ -36,7 +36,7 @@ function verifyGraph(graph,files,sha){
   for(const id of chunk.moduleIdentifiers)assert.ok(typeof id==='string'&&id.length&&!banned.test(id),'Forbidden or invalid client module: '+id);
   for(const file of chunk.files.filter(isJS)){safeRelative(file);observed.add(file);}
  }
- const expected=files.filter(f=>isJS(f.file));
+ const expected=files.filter(f=>isJS(f.file)&&!generated.includes(f.file));
  assert.ok(expected.length,'No artifact JS');
  assert.deepEqual([...observed].sort(),expected.map(f=>f.file).sort(),'Client graph does not cover exact artifact JS');
  assert.deepEqual(graph.assetHashes,expected,'Emitted client JS hashes differ');
@@ -44,7 +44,17 @@ function verifyGraph(graph,files,sha){
 function capture(root,graph,sha){
  const files=inventory(root);
  assert.equal(JSON.parse(fs.readFileSync(path.join(root,'release-info.json'),'utf8')).sha,sha,'Artifact SHA mismatch');
- verifyGraph(graph,files,sha);
+ // The native service worker is deliberately emitted outside Webpack. Verify its
+ // exact bytes from the checked-in template and all other production files first.
+ const generated=[];
+ const workerPath=path.join(root,'academy-sw.js');
+ if(fs.existsSync(workerPath)){
+  const {metadata,worker}=require('../plugins/academy-pwa.cjs').buildWorker(root);
+  assert.equal(fs.readFileSync(workerPath,'utf8'),worker,'Generated service worker differs from verified release inventory');
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(root,'pwa/inventory.json'),'utf8')),metadata,'Generated PWA metadata mismatch');
+  generated.push('academy-sw.js');
+ }
+ verifyGraph(graph,files,sha,generated);
  return {schemaVersion:1,sha,graphSha256:hash(JSON.stringify(graph)),files};
 }
 function verify(root,graph,evidence,sha){

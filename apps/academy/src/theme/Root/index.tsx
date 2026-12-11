@@ -58,7 +58,14 @@ export default function Root({children}:{children:ReactNode}){
       setSupported(true);
       serviceWorker.addEventListener('controllerchange',onController);
       document.addEventListener('visibilitychange',onVisibility);
-      void serviceWorker.register(baseUrl+'academy-sw.js',{scope:baseUrl,updateViaCache:'none'}).then(async result=>{
+      void (async()=>{
+        const existing=await serviceWorker.getRegistration(baseUrl);
+        if(existing?.scope===new URL(baseUrl,window.location.origin).href){
+          if(navigator.onLine)void existing.update().catch(()=>{});
+          return existing;
+        }
+        return serviceWorker.register(baseUrl+'academy-sw.js',{scope:baseUrl,updateViaCache:'none'});
+      })().then(async result=>{
         if(disposed)return;reg=result;registration.current=result;
         reg.addEventListener('updatefound',watch);watch();
         await serviceWorker.ready;
