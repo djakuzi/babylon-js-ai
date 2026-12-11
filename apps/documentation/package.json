@@ -17,7 +17,6 @@
     "verify": "npm run test && npm run typecheck && npm run build"
   },
   "dependencies": {
-    "@babylonjs/core": "9.39.0",
     "@docusaurus/core": "3.10.2",
     "@docusaurus/preset-classic": "3.10.2",
     "@docusaurus/theme-mermaid": "3.10.2",
