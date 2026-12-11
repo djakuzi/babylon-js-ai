@@ -140,7 +140,7 @@
 .academy-catalog .academy-module { padding:0; }
 .academy-catalog .academy-module h2 { margin:0; }
 .academy-module-toggle { display:grid; grid-template-columns:auto minmax(0,1fr) auto auto; align-items:center; gap:var(--academy-space-3); width:100%; min-height:var(--academy-touch-target); padding:var(--academy-space-4); background:transparent; color:var(--academy-text); border:0; border-radius:var(--academy-radius-panel); text-align:start; font:inherit; font-size:1.05rem; cursor:pointer; }
-.academy-module-toggle:hover,.academy-module-toggle[aria-expanded=true] { background:var(--academy-accent-subtle); }
+.academy-module-toggle[aria-expanded=true] { background:var(--academy-accent-subtle); }
 .academy-module-number { font-family:var(--ifm-font-family-monospace); color:var(--academy-accent); font-size:.9rem; font-weight:600; }
 .academy-module-title { min-width:0; overflow-wrap:anywhere; }
 .academy-module-title small,.academy-module-count small { display:block; font-size:.75rem; font-weight:400; color:var(--academy-muted); margin-top:.15rem; }
@@ -334,4 +334,72 @@
     outline-offset:calc(-1 * var(--academy-focus-width));
     box-shadow:none;
   }
+}
+
+/* Whole-card hover and immediate press feedback; the progress is a sibling of
+   the disclosure button and shares the card surface rather than its own strip. */
+.academy-catalog .academy-module {
+  --module-track: var(--academy-control-border);
+  transition: background-color var(--academy-interaction-duration) ease, border-color var(--academy-interaction-duration) ease;
+}
+.academy-module-progress {
+  appearance:none; border:0; border-radius:999px; overflow:hidden;
+  background:var(--module-track); color:var(--academy-accent);
+  transition:background-color var(--academy-interaction-duration) ease;
+}
+.academy-module-progress::-webkit-progress-bar { background:var(--module-track); border-radius:999px; }
+.academy-module-progress::-webkit-progress-value { background:var(--academy-accent); border-radius:999px; }
+.academy-module-progress::-moz-progress-bar { background:var(--academy-accent); border-radius:999px; }
+.academy-catalog .academy-module:has(.academy-module-toggle:focus-visible) {
+  background:var(--academy-accent-subtle); border-color:var(--academy-accent);
+  --module-track:var(--academy-progress-hover-track);
+}
+.academy-catalog .academy-module:has(.academy-module-toggle:focus-visible) .academy-module-toggle { background:transparent; }
+@media (hover:hover) {
+  .academy-catalog .academy-module:has(.academy-module-toggle[aria-expanded=false]):hover,
+  .academy-catalog .academy-module:has(.academy-module-toggle:hover) {
+    background:var(--academy-accent-subtle); border-color:var(--academy-accent);
+    --module-track:var(--academy-progress-hover-track);
+  }
+  .academy-catalog .academy-module:has(.academy-module-toggle[aria-expanded=false]):hover .academy-module-toggle,
+  .academy-catalog .academy-module:has(.academy-module-toggle:hover) .academy-module-toggle { background:transparent; }
+  .academy-home-lab-grid article:has(a:hover),.academy-roadmap-card:has(a:hover) { border-color:var(--academy-accent); background:var(--academy-accent-subtle); }
+  .lab-tabs button:not(:disabled):hover { background:var(--academy-accent-subtle); }
+  .button.button--outline:not(:disabled):not([aria-disabled=true]):hover { background:var(--academy-accent-subtle); color:var(--academy-accent); border-color:var(--academy-accent); }
+  .academy-knowledge-check .academy-option:not(:has(input:disabled)):hover { border-color:var(--academy-accent); background:var(--academy-accent-subtle); }
+}
+.academy-catalog .academy-module:has(.academy-module-toggle:active) {
+  background:var(--academy-accent-pressed); border-color:var(--academy-accent);
+  --module-track:var(--academy-progress-hover-track);
+  transition-duration:0ms;
+}
+.academy-catalog .academy-module:has(.academy-module-toggle:active) .academy-module-toggle { background:transparent; }
+:is(.button,.lab-tabs button,.academy-version-link,.academy-lesson-nav-grid a,.pagination-nav__link,
+    .menu__link,.menu__caret,.navbar__link,.navbar__toggle,.navbar-sidebar__close,.navbar-sidebar__back,.navbar button.clean-btn,
+    .academy-module-toggle,.academy-knowledge-check .academy-option) {
+  transition:background-color var(--academy-interaction-duration) ease, color var(--academy-interaction-duration) ease,
+    border-color var(--academy-interaction-duration) ease, box-shadow var(--academy-interaction-duration) ease,
+    transform 90ms ease;
+}
+:is(.button,.lab-tabs button,.academy-version-link,.academy-lesson-nav-grid a,.pagination-nav__link,
+    .menu__link,.menu__caret,.navbar__link,.navbar__toggle,.navbar-sidebar__close,.navbar-sidebar__back,.navbar button.clean-btn):not(:disabled):not([aria-disabled=true]):active {
+  filter:brightness(.88); transition-duration:0ms; transform:translateY(1px);
+}
+:is(.button,.lab-tabs button,.academy-version-link,.academy-lesson-nav-grid a,.pagination-nav__link):not(:disabled):not([aria-disabled=true]):not(:focus-visible):active {
+  box-shadow:inset 0 2px 3px rgb(0 0 0 / .18);
+}
+.academy-knowledge-check .academy-option:not(:has(input:disabled)):active { background:var(--academy-accent-pressed); transition-duration:0ms; }
+.academy-module-chevron { transition:transform var(--academy-interaction-duration) ease; }
+@media (prefers-reduced-motion:reduce) {
+  .academy-catalog .academy-module,.academy-module-progress,.academy-module-chevron,
+  :is(.button,.lab-tabs button,.academy-version-link,.academy-lesson-nav-grid a,.pagination-nav__link,.menu__link,.menu__caret,
+      .navbar__link,.navbar__toggle,.navbar-sidebar__close,.navbar-sidebar__back,.navbar button.clean-btn,
+      .academy-module-toggle,.academy-knowledge-check .academy-option) { transition:none; }
+  :is(.button,.lab-tabs button,.academy-version-link,.academy-lesson-nav-grid a,.pagination-nav__link,.menu__link,.menu__caret,
+      .navbar__link,.navbar__toggle,.navbar-sidebar__close,.navbar-sidebar__back,.navbar button.clean-btn):not(:disabled):not([aria-disabled=true]):active { transform:none; }
+}
+@media (forced-colors:active) {
+  .academy-module-progress { appearance:auto; forced-color-adjust:auto; }
+  .academy-catalog .academy-module:has(.academy-module-toggle:hover),
+  .academy-catalog .academy-module:has(.academy-module-toggle:active) { border-color:Highlight; }
 }

@@ -75,6 +75,7 @@ export async function auditInteractionStates(browser,base,output){
    assert.equal((await page.goto(new URL(route,base).href,{waitUntil:'load'})).status(),200);
    await page.waitForFunction(theme=>document.documentElement.dataset.theme===theme,theme);
    await page.locator('h1').first().waitFor();
+   assert.ok(await page.evaluate(async()=>{const faces=await document.fonts.load('600 16px Manrope','Модуль Engine');return faces.length>0&&faces.every(face=>face.status==='loaded')&&getComputedStyle(document.body).fontFamily.includes('Manrope');}),'Local Manrope font missing');
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),mode+' '+route+' overflow');
   };
   try{
@@ -88,6 +89,31 @@ export async function auditInteractionStates(browser,base,output){
    await focus(page,checkbox,'checkbox',false,rows);
    await page.keyboard.press('Space');assert.equal(await checkbox.isChecked(),true);
    await page.keyboard.press('Space');assert.equal(await checkbox.isChecked(),false);
+   if(width>=500){
+    const card=page.locator('.academy-module').filter({has:page.locator('.academy-module-toggle[aria-expanded=false]')}).first();
+    const toggle=card.locator('.academy-module-toggle'), bar=card.locator('progress');
+    const cardId=await card.getAttribute('data-module-id');
+    await card.scrollIntoViewIfNeeded();
+    await page.mouse.move(0,0);
+    const before=await style(card), trackBefore=await bar.evaluate(el=>getComputedStyle(el,'::-webkit-progress-bar').backgroundColor);
+    await toggle.hover();
+    const hovered=await style(card), trackHovered=await bar.evaluate(el=>getComputedStyle(el,'::-webkit-progress-bar').backgroundColor);
+    assert.notEqual(hovered.background,before.background,'Whole module hover background');
+    assert.notEqual(trackHovered,trackBefore,'Progress track hover contrast');
+    assert.equal((await style(toggle)).background,'rgba(0, 0, 0, 0)','Module header must share card fill');
+    assert.deepEqual(hovered.size,before.size);
+    await card.screenshot({path:join(output,'module-hover-'+mode+'.png')});
+    await page.mouse.down();
+    const active=await style(card);
+    assert.notEqual(active.background,hovered.background,'Module pressed feedback');
+    assert.deepEqual(active.size,before.size);
+    await page.mouse.up();
+    const opened=page.locator('.academy-module[data-module-id="'+cardId+'"] .academy-module-toggle');
+    assert.equal(await opened.getAttribute('aria-expanded'),'true');
+    await opened.click();
+    assert.equal(await opened.getAttribute('aria-expanded'),'false');
+    rows.push({id:'module-whole-card-hover-active',before,hovered,active,trackBefore,trackHovered});
+   }
    const module=page.locator('.academy-module-toggle').first();
    await focus(page,module,'module-toggle',false,rows);
    const expanded=await module.getAttribute('aria-expanded');

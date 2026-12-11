@@ -1,4 +1,12 @@
-:root { --ifm-color-primary: #325f9c; --ifm-font-family-base: system-ui, sans-serif; --ifm-code-font-size: 92%; }
+/* Local variable font, SIL OFL 1.1; see fonts/OFL.txt. */
+@font-face {
+  font-family: Manrope;
+  src: url('./fonts/manrope-variable.ttf') format('truetype');
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+:root { --ifm-color-primary: #325f9c; --ifm-font-family-base: Manrope, system-ui, sans-serif; --ifm-code-font-size: 92%; }
 [data-theme='dark'] { --ifm-color-primary: #8db9f1; }
 :root {
   --docs-focus-color: var(--ifm-color-primary);
@@ -57,3 +65,23 @@
   }
 }
 .markdown { overflow-wrap: anywhere; }
+
+/* Same interaction rhythm as Academy, independent documentation palette. */
+:root { --docs-interaction-duration:140ms; --docs-hover-surface:#e6eef9; }
+[data-theme='dark'] { --docs-hover-surface:#253953; }
+:is(.button,.pagination-nav__link,.menu__link,.menu__caret,.navbar__link,.navbar__toggle,.navbar-sidebar__close,.navbar-sidebar__back,.navbar button.clean-btn) {
+  transition:background-color var(--docs-interaction-duration) ease, color var(--docs-interaction-duration) ease,
+    border-color var(--docs-interaction-duration) ease, box-shadow var(--docs-interaction-duration) ease, transform 90ms ease;
+}
+@media (hover:hover) {
+  .button.button--outline:not(:disabled):not([aria-disabled=true]):hover { background:var(--docs-hover-surface); color:var(--ifm-color-primary); border-color:var(--ifm-color-primary); }
+  .pagination-nav__link:hover { background:var(--docs-hover-surface); }
+}
+:is(.button,.pagination-nav__link,.menu__link,.menu__caret,.navbar__link,.navbar__toggle,.navbar-sidebar__close,.navbar-sidebar__back,.navbar button.clean-btn):not(:disabled):not([aria-disabled=true]):active {
+  filter:brightness(.88); transform:translateY(1px); transition-duration:0ms;
+}
+:is(.button,.pagination-nav__link):not(:disabled):not([aria-disabled=true]):not(:focus-visible):active { box-shadow:inset 0 2px 3px rgb(0 0 0 / .18); }
+@media (prefers-reduced-motion:reduce) {
+  :is(.button,.pagination-nav__link,.menu__link,.menu__caret,.navbar__link,.navbar__toggle,.navbar-sidebar__close,.navbar-sidebar__back,.navbar button.clean-btn) { transition:none; }
+  :is(.button,.pagination-nav__link,.menu__link,.menu__caret,.navbar__link,.navbar__toggle,.navbar-sidebar__close,.navbar-sidebar__back,.navbar button.clean-btn):not(:disabled):not([aria-disabled=true]):active { transform:none; }
+}
