@@ -19,3 +19,13 @@ Academy и Documentation не импортируют модули, компон�
 ## Проверка безопасности
 
 Проверять все четыре канонических lock-файла (Academy, Documentation, first-scene, lunar-outpost), включая devDependencies, и точный lock временного Inspector из CI. Все четыре канонических дерева и Inspector включены в общий security contract. Историческое имя scope documentation относится к Academy, technical-documentation — к самостоятельному Documentation. Не переносить approvals между деревьями. Подтвердить общий контракт CI и выполнить отдельный advisory review технического lock перед выпуском. Использовать `npm audit --package-lock-only --ignore-scripts --json --audit-level=high`, отдельно полный состав и `--omit=dev`; сохранять JSON, SHA lock и SHA коммита. Ошибка реестра, отсутствующий отчёт или High/Critical блокируют публикацию. Low/Moderate требуют triage с фактическим advisory и областью воздействия, а не автоматического игнорирования. Не применять `npm audit fix --force`, не редактировать integrity вручную. Обновлять через npm с согласованным manifest/lock, затем повторять сборку, реальные dev/preview и браузерные проверки. Dev-серверы до исправления известных уязвимостей не открывать в сеть. Не выдавать npm ci или отсутствие прямых advisory за чистый аудит транзитивных зависимостей.
+
+## Изменение дерева зависимостей
+
+Исследование новой версии выполнять в изолированном checkout конкретного SHA с read-only правами и без сохранённых credentials. Не привязывать постоянный CI к одноразовому эксперименту с уже применённой версией. Для кандидата:
+1. Зафиксировать исходные manifest и lock, SHA-256, Node/npm, целевые версии и ограничения peer/dependency ranges.
+2. Получить registry manifest и сгенерировать кандидат npm с `--package-lock-only --ignore-scripts --no-audit`; не менять канонический checkout. Проверить diff, точные версии и integrity, нежелательные изменения транзитивного дерева.
+3. Выполнить npm ci, полный и production audit, verify и применимые реальные браузерные, визуальные и dev-проверки. Для selector-пакетов отдельно исследовать фактические пути зависимостей, фиксированные build-time selectors, возможные входы и клиентский граф. Отсутствие пакета в JS не устраняет риск сборки.
+4. Сохранить отчёт и кандидаты вне public build, проверить неизменность исходного checkout. Переносить в main только проверенный manifest/lock; повторить canonical CI. Не переносить разрешения advisory на новый lock без отдельной оценки.
+
+Постоянные CI jobs не разрешают версии заново: они проверяют locked dependencies, фактические client graphs и артефакты. Сценарии завершённых экспериментов доступны в [истории релизов](../../workflow/release-history.md). F10 scalability, независимые verify и Security Gate остаются действующими проверками.

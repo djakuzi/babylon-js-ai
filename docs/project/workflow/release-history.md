@@ -39,3 +39,20 @@ sidebar_position: 3
 Авторизованные сценарии Codex и Claude Code отслеживаются в [Issue #3](https://github.com/djakuzi/babylon-js-ai/issues/3); автоматизированная проверка manifests не заменяет фактическое выполнение. Остаточные advisory и их область воздействия — [Issue #4](https://github.com/djakuzi/babylon-js-ai/issues/4). Визуальная приёмка Chromium в desktop/mobile не является доказательством работы на всех браузерах, физических устройствах или полной доступности.
 
 [Все релизы](https://github.com/djakuzi/babylon-js-ai/releases) · [Changelog](https://github.com/djakuzi/babylon-js-ai/blob/main/CHANGELOG.md)
+
+## История экспериментов с зависимостями
+
+Одноразовые workflows удалены из актуальной конфигурации после принятия проверенных версий либо завершения конкретного исследования. Их воспроизводимые исходники сохранены в Git; это не подтверждение безопасности более позднего lock.
+
+| Эксперимент | Неизменяемый исходник |
+| --- | --- |
+| babylon-dependency-candidate | [Сценарий](https://github.com/djakuzi/babylon-js-ai/blob/8a2cdc6d8d794b01e70691411bec269a91f9a827/.github/workflows/babylon-dependency-candidate.yml) |
+| combined-dependency-candidate | [Сценарий](https://github.com/djakuzi/babylon-js-ai/blob/8a2cdc6d8d794b01e70691411bec269a91f9a827/.github/workflows/combined-dependency-candidate.yml) |
+| dependency-candidate | [Сценарий](https://github.com/djakuzi/babylon-js-ai/blob/8a2cdc6d8d794b01e70691411bec269a91f9a827/.github/workflows/dependency-candidate.yml) |
+| documentation-dependency-candidate | [Сценарий](https://github.com/djakuzi/babylon-js-ai/blob/8a2cdc6d8d794b01e70691411bec269a91f9a827/.github/workflows/documentation-dependency-candidate.yml) |
+| katex-dependency-candidate | [Сценарий](https://github.com/djakuzi/babylon-js-ai/blob/8a2cdc6d8d794b01e70691411bec269a91f9a827/.github/workflows/katex-dependency-candidate.yml) |
+| selector-dependency-triage | [Сценарий](https://github.com/djakuzi/babylon-js-ai/blob/8a2cdc6d8d794b01e70691411bec269a91f9a827/.github/workflows/selector-dependency-triage.yml) |
+| typescript-eslint-dependency-candidate | [Сценарий](https://github.com/djakuzi/babylon-js-ai/blob/8a2cdc6d8d794b01e70691411bec269a91f9a827/.github/workflows/typescript-eslint-dependency-candidate.yml) |
+| technical-documentation-cleanup | [Сценарий](https://github.com/djakuzi/babylon-js-ai/blob/8a2cdc6d8d794b01e70691411bec269a91f9a827/.github/workflows/technical-documentation-cleanup.yml) |
+
+Текущая процедура — [изменение дерева зависимостей](../code/rules/dependencies.md#изменение-дерева-зависимостей). Остаточные selector advisory не закрыты удалением диагностического workflow: сборки сохраняют проверки фактических графов, а [Issue #4](https://github.com/djakuzi/babylon-js-ai/issues/4) остаётся источником открытых ограничений.

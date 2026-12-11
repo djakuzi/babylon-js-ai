@@ -147,6 +147,29 @@ jobs:
           assert not obsolete_refs, 'Remaining obsolete implementation consumers'
           print(f'Retired {len(obsolete)} obsolete Academy files: zero live literal consumers.')
 
+
+          # PF06: one-off dependency experiments must not return to active workflows.
+          retired_workflows = [".github/workflows/babylon-dependency-candidate.yml",".github/workflows/combined-dependency-candidate.yml",".github/workflows/dependency-candidate.yml",".github/workflows/documentation-dependency-candidate.yml",".github/workflows/katex-dependency-candidate.yml",".github/workflows/selector-dependency-triage.yml",".github/workflows/typescript-eslint-dependency-candidate.yml",".github/workflows/technical-documentation-cleanup.yml"]
+          for name in retired_workflows:
+              assert name not in paths, 'Retired experiment still tracked: ' + name
+          workflow_refs = []
+          workflow_archive = 'https://github.com/djakuzi/babylon-js-ai/blob/8a2cdc6d8d794b01e70691411bec269a91f9a827/'
+          for name in paths:
+              if name in [x['path'] for x in skipped] or name in {'.github/workflows/product-finalization-inventory.yml','docs/project/workflow/product-finalization.md'}:
+                  continue
+              for line_no,line in enumerate((root / name).read_text(encoding='utf-8').splitlines(),1):
+                  for target in retired_workflows:
+                      if target not in line and pathlib.PurePosixPath(target).name not in line:
+                          continue
+                      if name == 'docs/project/workflow/release-history.md' and workflow_archive+target in line:
+                          continue
+                      workflow_refs.append({'path':name,'line':line_no,'target':target,'text':line})
+          (output / 'retired-workflow-consumers.json').write_text(json.dumps({'sha':sha,'retired':retired_workflows,'references':workflow_refs},ensure_ascii=False,indent=2)+'\n')
+          for ref in workflow_refs:
+              print(ref)
+          assert not workflow_refs, 'Live references to retired workflows'
+          print(f'Retired {len(retired_workflows)} one-off workflows; no live literal path consumers.')
+
           assert len(paths) == report['textFiles'] + len(skipped)
           assert subprocess.check_output(['git','status','--porcelain','--untracked-files=all'], text=True) == ''
           PY
