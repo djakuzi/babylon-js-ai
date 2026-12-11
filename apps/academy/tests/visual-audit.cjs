@@ -7,7 +7,7 @@ const modes=[
  {name:'mobile-dark',theme:'dark',width:390,height:844},
  {name:'mobile-light',theme:'light',width:390,height:844},
 ];
-const inventoryPath=path.resolve(__dirname,'../../../docs/project/workflow/foundation-visual-inventory.md');
+const inventoryPath=path.resolve(__dirname,'fixtures/beginner-visual-placements.md');
 const componentSelector='.theme-doc-markdown :is(.academy-lab,.academy-experiment):not([aria-label="Самопроверка"])';
 const selectors={component:componentSelector,mermaid:'.theme-doc-markdown .docusaurus-mermaid-container',inline:'.theme-doc-markdown svg[role="img"]:not(.academy-lab svg):not(.academy-experiment svg):not(.docusaurus-mermaid-container svg)'};
 function parseInventory(source){

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {parseInventory} from '../tests/visual-audit.cjs';
-const source=readFileSync(new URL('../../../docs/project/workflow/foundation-visual-inventory.md',import.meta.url),'utf8');
+const source=readFileSync(new URL('../tests/fixtures/beginner-visual-placements.md',import.meta.url),'utf8');
 test('visual capture inventory has stable unique placement IDs and valid source routes',()=>{
  const entries=parseInventory(source);
  assert.equal(entries.length,74);
