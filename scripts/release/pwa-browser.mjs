@@ -25,7 +25,20 @@ export async function auditPwa(browser,base,output){
   const docs=await page.goto(url('docs/'),{waitUntil:'load'});
   assert.equal(docs.status(),200);assert.equal(docs.fromServiceWorker(),false);
   await page.goto(url(''),{waitUntil:'load'});
+  // Page offline emulation alone can leave a worker-owned network request
+  // reachable. Abort actual outgoing requests at the context boundary as
+  // well; cached responses still come from the real Service Worker.
+  const denyNetwork=route=>route.abort('internetdisconnected');
+  await context.route('**/*',denyNetwork);
   await context.setOffline(true);
+  const worker=context.serviceWorkers().find(candidate=>candidate.url()===url('academy-sw.js'));
+  assert.ok(worker,'Expected running Academy Service Worker');
+  const networkUnavailable=await worker.evaluate(async probe=>{
+   try{await fetch(probe,{cache:'no-store'});return false;}
+   catch{return true;}
+  },url('release-info.json'));
+  assert.equal(networkUnavailable,true,'Worker network must actually be unavailable');
+
   const lesson=await page.goto(url('learn/beginner/beginner-introduction-graphics/'),{waitUntil:'load'});
   assert.equal(lesson.status(),200);assert.equal(lesson.fromServiceWorker(),true);
   await page.locator('h1').first().waitFor();
@@ -51,12 +64,16 @@ export async function auditPwa(browser,base,output){
   await page.goto(url(''),{waitUntil:'load'});
   await page.getByRole('button',{name:'Удалить офлайн-копию'}).click();
   await page.getByRole('button',{name:'Скачать курс для офлайн-работы'}).waitFor();
+  assert.equal(await page.getByRole('button',{name:'Скачать курс для офлайн-работы'}).isDisabled(),true,'Offline download must be disabled');
+  assert.deepEqual(await page.evaluate(async()=> (await caches.keys()).filter(key=>key.startsWith('babylon-academy-offline-v1:'))),[],'Offline snapshot must actually be removed');
   const fallback=await page.goto(url('learn/beginner/beginner-introduction-graphics/'),{waitUntil:'load'});
+  assert.equal(fallback.fromServiceWorker(),true,'Fallback must come from the actual worker');
   assert.equal(fallback.status(),503);
   await page.getByRole('heading',{name:'Нет подключения к интернету'}).waitFor();
+  await context.unroute('**/*',denyNetwork);
   await context.setOffline(false);
   await page.goto(url('learn/beginner/beginner-introduction-graphics/'),{waitUntil:'load'});
   await page.waitForFunction(()=>document.querySelector('[id^="progress-beginner-"]')?.value==='applied');
-  return {standaloneManifest:true,technicalBypass:true,offlineLesson:true,offlineSearch:true,offlineWebGL:true,removeOffline:true,offlineFallback:true,progressPreserved:true,noAutomaticDownload:true,packageBytes:metadata.bytes,packageFiles:metadata.files};
+  return {standaloneManifest:true,technicalBypass:true,offlineLesson:true,offlineSearch:true,offlineWebGL:true,removeOffline:true,offlineFallback:true,workerNetworkUnavailable:true,progressPreserved:true,noAutomaticDownload:true,packageBytes:metadata.bytes,packageFiles:metadata.files};
  }finally{await context.close();}
 }
