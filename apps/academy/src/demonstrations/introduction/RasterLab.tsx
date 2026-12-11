@@ -13,8 +13,8 @@ export default function RasterLab() {
     <p className="academy-kicker">LAB / PIXEL COVERAGE</p><h2>Одна форма, разные пиксели</h2>
     <p>Предскажите, изменится ли число закрашенных ячеек после увеличения разрешения. Затем переместите треугольник, не меняя его форму.</p>
     <div className="intro-raster">
-      <svg viewBox="0 0 240 240" role="img" aria-label="Непрерывный треугольник"><rect width="240" height="240" fill="#15232e"/><polygon points={triangle.map(p=>p.map(x=>x*240).join(',')).join(' ')} fill="#63cdb6" stroke="#dcfff6" strokeWidth="1.5"/></svg>
-      <svg viewBox="0 0 240 240" role="img" aria-label="Дискретная сетка пикселей"><rect width="240" height="240" fill="#15232e"/>{cells.map((on,i)=><rect key={i} x={i%resolution*size} y={Math.floor(i/resolution)*size} width={size} height={size} fill={on?'#63cdb6':'#15232e'} stroke="#405663" strokeWidth=".45"/>)}{outline&&<polygon points={triangle.map(p=>p.map(x=>x*240).join(',')).join(' ')} fill="none" stroke="#ffc16b" strokeWidth="1.5"/>}</svg>
+      <figure><svg viewBox="0 0 240 240" role="img" aria-label="Непрерывный треугольник"><rect width="240" height="240" fill="#15232e"/><polygon points={triangle.map(p=>p.map(x=>x*240).join(',')).join(' ')} fill="#63cdb6" stroke="#dcfff6" strokeWidth="1.5"/></svg><figcaption>Исходная форма</figcaption></figure>
+      <figure><svg viewBox="0 0 240 240" role="img" aria-label="Дискретная сетка пикселей"><rect width="240" height="240" fill="#15232e"/>{cells.map((on,i)=><rect key={i} x={i%resolution*size} y={Math.floor(i/resolution)*size} width={size} height={size} fill={on?'#63cdb6':'#15232e'} stroke="#405663" strokeWidth=".45"/>)}{outline&&<polygon points={triangle.map(p=>p.map(x=>x*240).join(',')).join(' ')} fill="none" stroke="#ffc16b" strokeWidth="1.5"/>}</svg><figcaption>Растровое представление · {resolution} × {resolution}</figcaption></figure>
     </div>
     <div className="intro-controls">
       <label>Разрешение: {resolution} × {resolution}<input aria-label="Разрешение сетки" type="range" min="6" max="36" step="6" value={resolution} onChange={e=>setResolution(e.target.valueAsNumber)}/></label>

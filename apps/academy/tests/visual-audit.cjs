@@ -65,7 +65,10 @@ async function captureVariants(lab,item,capture){
  }else if(item.id==='BEG-V011'){
   const z=lab.getByRole('slider',{name:'Z в LH'});
   await z.press('End');await capture('lh-positive-z');
+  const readout=lab.locator('.academy-model-readout');
+  await readout.getByText('P = (1, 1, 3)',{exact:true}).waitFor();
   await lab.getByRole('button',{name:'Right-handed',exact:true}).click();await capture('rh-positive-lh-z');
+  await readout.getByText('P = (1, 1, -3)',{exact:true}).waitFor();
   await z.press('Home');await capture('rh-negative-lh-z');
   // At fixed physical Z the marker is invariant, while its coordinate and +Z arrow change.
   const diagram=lab.getByRole('img');
@@ -89,6 +92,9 @@ async function captureVariants(lab,item,capture){
    if(value===45){await lab.getByRole('button',{name:'0°',exact:true}).click();for(let i=0;i<3;i++)await angle.press('ArrowRight');}
    else await lab.getByRole('button',{name:value+'°',exact:true}).click();
    assert.equal(Number(await angle.inputValue()),value);
+   const selectedPreset=lab.locator('.academy-angle-preset[aria-pressed=true]');
+   if(value===45)assert.equal(await selectedPreset.count(),0);
+   else assert.equal(await selectedPreset.innerText(),value+'°');
    const diagram=lab.getByRole('img'),tip=diagram.locator('circle[r="4"]');
    const [x,y]=await tip.evaluate(n=>[Number(n.getAttribute('cx')),Number(n.getAttribute('cy'))]);
    assert.ok(Math.abs(x-end[0])<1e-8&&Math.abs(y-end[1])<1e-8);

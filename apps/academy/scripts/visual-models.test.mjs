@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {frameVertices,frameProjection,frameResolution,projectPoint,worldDiagram} from '../../../labs/introduction/frameModel.ts';
 import {coverage} from '../../../labs/introduction/rasterMath.ts';
-import {handednessPoint,handednessDiagram,anglePoint,angleArrow} from '../../../labs/mathematics/vectorMath.ts';
+import {handednessPoint,handednessDiagram,handednessAxes,handednessMarkerLabel,anglePoint,angleArrow} from '../../../labs/mathematics/vectorMath.ts';
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-10,a+' != '+b);
 test('projection uses the same three vertices and preserves ray direction',()=>{
  const projected=frameProjection();
@@ -62,6 +62,24 @@ test('3D arrowhead wings stay behind their endpoint including vertical and zero 
     const dot=wing.reduce((sum,v,i)=>sum+(end[i]-v)*end[i],0);
     if(end.some(Boolean))assert.ok(dot>0);else assert.equal(dot,0);
    }
+  }
+ }
+});
+
+test('handedness axes and marker labels fit the diagram across all slider values',()=>{
+ for(const right of [false,true]){
+  const [ox]=handednessDiagram([0,0,0],right);
+  for(const [,end] of handednessAxes)for(const sign of [-1,1]){
+   const [x,y]=handednessDiagram(end.map(v=>sign*v),right);
+   assert.ok(x>=12&&x<=288&&y>=12&&y<=198,'axis endpoint outside safe area');
+  }
+  for(let z=-3;z<=3;z++){
+   const point=handednessPoint(z,right),[x,y]=handednessDiagram(point,right);
+   const label=handednessMarkerLabel(point,right);
+   assert.ok(x>=12&&x<=288&&y>=12&&y<=198);
+   assert.ok(label.x>=12&&label.x<=288&&label.y>=12&&label.y<=198);
+   assert.ok(Math.abs(label.x-ox)>Math.abs(x-ox),'label must stay away from central axis');
+   assert.deepEqual(label,handednessMarkerLabel(handednessPoint(z,!right),!right));
   }
  }
 });

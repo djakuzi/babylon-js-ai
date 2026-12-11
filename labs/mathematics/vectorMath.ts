@@ -61,3 +61,13 @@ export function vectorArrowhead(from:Triple,to:Triple):[Triple[],Triple[]] {
  return [[add(base,times(v,size*.45)),to,subtract(base,times(v,size*.45))],
          [add(base,times(w,size*.45)),to,subtract(base,times(w,size*.45))]];
 }
+
+export const handednessAxes:readonly (readonly [string,Triple,string])[]=[
+ ['X',[2.7,0,0],'#ff8d80'],['Y',[0,2.7,0],'#6cd9b4'],['Z',[0,0,3.8],'#83b5ff']
+];
+// Place the label on the outer side of the projected marker, away from
+// the central vertical axis. Physical position is invariant under LH/RH.
+export function handednessMarkerLabel(p:Triple,right:boolean){
+ const [x,y]=handednessDiagram(p,right),[ox]=handednessDiagram([0,0,0],right);
+ return {x:x+(x<ox?-10:10),y:y-10,anchor:x<ox?'end' as const:'start' as const};
+}
