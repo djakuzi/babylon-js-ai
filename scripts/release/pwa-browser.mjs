@@ -1,6 +1,43 @@
 import assert from 'node:assert/strict';
 import {join} from 'node:path';
+async function auditInstallOffer(browser,base,output){
+ for(const width of [390,1440]){
+  const context=await browser.newContext({viewport:{width,height:844}});
+  try{
+   await context.addInitScript(()=>{
+    window.addEventListener('DOMContentLoaded',()=>{
+     const fire=()=>{const event=new Event('beforeinstallprompt',{cancelable:true});Object.defineProperties(event,{prompt:{value:async()=>{}},userChoice:{value:Promise.resolve({outcome:'dismissed'})}});window.dispatchEvent(event);};
+     window.addEventListener('academy-test-install',fire);
+    });
+   });
+   const page=await context.newPage();
+   await page.goto(base.href,{waitUntil:'load'});
+   await page.waitForFunction(()=>navigator.serviceWorker.controller);
+   await page.evaluate(()=>window.dispatchEvent(new Event('academy-test-install')));
+   const dialog=page.getByRole('dialog',{name:'Установить Babylon.js Academy'});
+   await dialog.waitFor({state:'visible'});
+   const bounds=await dialog.boundingBox();
+   assert.ok(bounds&&bounds.x>=0&&bounds.x+bounds.width<=width+1);
+   if(width===390)assert.ok(Math.abs(bounds.y+bounds.height-844)<2,'Mobile sheet must align with bottom');
+   await page.screenshot({path:join(output,'academy-install-'+width+'.png')});
+   await page.keyboard.press('Escape');
+   await dialog.waitFor({state:'hidden'});
+   assert.ok(await page.evaluate(()=>Number(localStorage.getItem('academy:pwa:offer-dismissed'))>0));
+   await page.reload({waitUntil:'load'});
+   await page.evaluate(()=>window.dispatchEvent(new Event('academy-test-install')));
+   await page.waitForTimeout(3300);
+   assert.equal(await dialog.isVisible(),false,'Cooldown must suppress automatic offer');
+   if(width===390)await page.locator('.navbar__toggle').click();
+   await page.getByRole('button',{name:'Установить',exact:true}).click();
+   await dialog.waitFor({state:'visible'});
+   await dialog.getByRole('button',{name:'Установить приложение'}).click();
+   await dialog.waitFor({state:'hidden'});
+  }finally{await context.close();}
+ }
+}
+
 export async function auditPwa(browser,base,output){
+ await auditInstallOffer(browser,base,output);
  const context=await browser.newContext({viewport:{width:1440,height:1000},serviceWorkers:'allow'});
  const page=await context.newPage();page.setDefaultTimeout(60000);
  const url=route=>new URL(route,base).href;
@@ -74,6 +111,6 @@ export async function auditPwa(browser,base,output){
   await context.setOffline(false);
   await page.goto(url('learn/beginner/beginner-introduction-graphics/'),{waitUntil:'load'});
   await page.waitForFunction(()=>document.querySelector('[id^="progress-beginner-"]')?.value==='applied');
-  return {standaloneManifest:true,technicalBypass:true,offlineLesson:true,offlineSearch:true,offlineWebGL:true,removeOffline:true,offlineFallback:true,workerNetworkUnavailable:true,progressPreserved:true,noAutomaticDownload:true,packageBytes:metadata.bytes,packageFiles:metadata.files};
+  return {installOffer:true,standaloneManifest:true,technicalBypass:true,offlineLesson:true,offlineSearch:true,offlineWebGL:true,removeOffline:true,offlineFallback:true,workerNetworkUnavailable:true,progressPreserved:true,noAutomaticDownload:true,packageBytes:metadata.bytes,packageFiles:metadata.files};
  }finally{await context.close();}
 }
