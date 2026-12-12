@@ -65,10 +65,13 @@ export async function createFontAudit(page,base){
    // Accept that deterministic expansion, not arbitrary font substitutions.
    assert.ok(
     JSON.stringify(stack)===JSON.stringify(['manrope','system-ui','sans-serif'])||
-    JSON.stringify(stack)===JSON.stringify(['manrope','system-ui','segoe ui','roboto','ubuntu','cantarell','noto sans','sans-serif']),
+    JSON.stringify(stack)===JSON.stringify(['manrope','system-ui','-apple-system','segoe ui','roboto','ubuntu','cantarell','noto sans','sans-serif']),
     'Unexpected fallback chain: '+stack.join(', ')
    );
    assert.equal(new Set(stack).size,stack.length,'Duplicate fallback families');
+   assert.deepEqual(normalizeStack(row.body),stack,'Body must use the canonical stack');
+   assert.deepEqual(normalizeStack(row.heading),stack,'Heading must use the canonical stack');
+   assert.deepEqual(row.unreadable,[],'All font-bearing stylesheets must be inspectable');
    assert.deepEqual(row.wrongControls,[],'Native text controls must inherit Manrope');
    const declarations=row.faces.filter(f=>f.family==='manrope');
    assert.equal(declarations.length,1,'Duplicate or missing Manrope CSS declarations');
