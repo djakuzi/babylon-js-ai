@@ -1,18 +1,21 @@
 import Link from '@docusaurus/Link';
-import { academy, byId, lessonUrl } from '../../curriculum/catalog';
+import { academy, learningRoutes } from '../../curriculum/catalog';
+import { lessonNavigation, type LessonRoutes } from '../../../../../packages/learning-core/navigation.mjs';
+import type { AcademyCatalog } from '../../../../../packages/learning-core/core.mjs';
 
-export default function LessonNavigation({ id }: { id: string }) {
-  const lesson = byId.get(id);
-  const level = lesson && academy.levels.get(lesson.level);
-  if (!level) return null;
-  const index = level.availableLessons.findIndex(l => l.id === id);
-  if (index < 0) return null;
-  const previous = level.availableLessons[index - 1], next = level.availableLessons[index + 1];
+export function LessonNavigationView({ id, catalog, routes }: { id: string; catalog: AcademyCatalog; routes: LessonRoutes }) {
+  const navigation = lessonNavigation(catalog, id, routes);
+  if (!navigation) return null;
+  const { level, index, previous, next } = navigation;
   return <nav className="academy-lesson-nav" aria-label="Последовательность курса">
-    <p className="academy-kicker">{level.title.toUpperCase()} / {level.lessons.findIndex(l => l.id === id) + 1} ИЗ {level.lessons.length}</p>
+    <p className="academy-kicker">{level.title.toUpperCase()} / {index} ИЗ {level.lessons.length}</p>
     <div className="academy-lesson-nav-grid">
-      {previous ? <Link to={lessonUrl(previous.id)}><small>← Предыдущий урок</small><strong>{previous.title}</strong></Link> : <Link to={'/courses/babylon/' + level.id + '/'}><small>Учебная программа</small><strong>Все модули</strong></Link>}
-      {next ? <Link to={lessonUrl(next.id)}><small>Следующий урок →</small><strong>{next.title}</strong></Link> : <Link to="/courses/babylon/roadmap/"><small>После {level.title} →</small><strong>Дорожная карта</strong></Link>}
+      {previous.lesson ? <Link to={previous.href}><small>← Предыдущий урок</small><strong>{previous.lesson.title}</strong></Link> : <Link to={previous.href}><small>Учебная программа</small><strong>Все модули</strong></Link>}
+      {next.lesson ? <Link to={next.href}><small>Следующий урок →</small><strong>{next.lesson.title}</strong></Link> : <Link to={next.href}><small>После {level.title} →</small><strong>Дорожная карта</strong></Link>}
     </div>
   </nav>;
+}
+
+export default function LessonNavigation({ id }: { id: string }) {
+  return <LessonNavigationView id={id} catalog={academy} routes={learningRoutes} />;
 }

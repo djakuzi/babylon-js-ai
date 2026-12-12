@@ -1,5 +1,5 @@
 import snapshot from './generated/academy.json';
-import { courseLessonRoute } from '../../../../courses/course-core.mjs';
+import { createCourseRoutes } from './courseRoutes';
 import { createCatalog } from '../../../../packages/learning-core/core.mjs';
 
 export type { Lesson } from '../../../../packages/learning-core/core.mjs';
@@ -11,9 +11,12 @@ if (!beginnerCatalog) throw Error('Missing Beginner catalog');
 export const { modules, lessons, availableLessons, readyLessons } = beginnerCatalog;
 export const { byId, readyIds } = academy;
 
+// Current single-course composition root; callers can supply another course explicitly.
+export const learningRoutes = createCourseRoutes('babylon');
+
 export function lessonUrl(id: string) {
   const lesson = byId.get(id);
   if (!lesson) throw Error('Unknown lesson ID: ' + id);
-  return courseLessonRoute('babylon',lesson);
+  return learningRoutes.lesson(lesson);
 }
 export { normalizeSearch, matchesLesson } from '../../../../packages/learning-core/search.mjs';

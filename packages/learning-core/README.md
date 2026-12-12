@@ -8,4 +8,6 @@
 
 - `assessment.mjs` / `assessment.d.mts` — тип вопроса, стабильное перемешивание вариантов, проверка заполненности и подсчёт результата самопроверки. Индексы вариантов относятся к исходному массиву; результат не записывает учебный прогресс.
 
+- `navigation.mjs` / `navigation.d.mts` — контекст урока, позиции в программе, prerequisites и соседние доступные уроки. Каталог и политика URL передаются явно; нет выбранного по умолчанию курса.
+
 Модель не содержит React, Babylon.js, browser storage или выбранного по умолчанию курса. Публичные course-scoped routes формирует course registry layer; `lessonRoute` сохранён как legacy contract. Корневые compatibility modules удалены. Общие потребители передают file URL в loadCurriculum; course-aware потребители используют loadRegisteredCourse(id).

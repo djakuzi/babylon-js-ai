@@ -178,6 +178,10 @@ F10 на b0de1d6: desktop lesson gzip 537588 → 873962 bytes (+336374 при л
 
 В packages/learning-core/assessment.mjs вынесены неизменённое детерминированное перемешивание, тип вопроса, проверка заполненности и подсчёт балла. Старый quizOrder.ts удалён; KnowledgeCheck использует canonical shared functions, сохраняет DOM, тексты, focus management и локальное состояние попытки. Некорректные индексы не считаются заполненными ответами. Unit tests покрывают перестановки, source IDs, неверные и неполные ответы; pure architecture guard расширен. Учебные MDX, прогресс и зависимости не изменены. CI нового SHA не подтверждён.
 
+## PF06 — явный контекст урока и навигация
+
+В learning-core/navigation.mjs выделены pure lessonContext и lessonNavigation: каталог, local lessonId и URL policy передаются явно. LessonPrerequisitesView и LessonNavigationView получают каталог и routes через props; версия передаётся слотом. Текущие default MDX entry points остаются адаптерами Babylon composition root; lesson IDs, порядок, CSS, aria и SSR data attributes сохранены. courseRoutes.ts централизует URL текущего курса без строк Babylon в навигационном представлении. Тесты сверяют все доступные уроки и два synthetic course scopes с одинаковыми local lesson IDs; AST guard расширен. Это первый срез UI, не полный multi-course runtime: каталог уровня, LearningVersion, progress и sidebar остаются на существующей composition модели. Текущий CI не подтверждён; публикация заблокирована.
+
 ## Этапы
 
 | ID | Результат | Статус |
