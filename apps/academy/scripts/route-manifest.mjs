@@ -1,5 +1,5 @@
 import {createCatalog,lessonRoute,lessonSource} from '../../../curriculum/core.mjs';
-import {loadCurriculum} from '../../../curriculum/load.mjs';
+import {loadCompatibilityCourse} from './babylon-compatibility.mjs';
 
 // URLs are relative to the project base URL, not to the domain root.
 export function buildRouteManifest(manifest,registries){
@@ -20,7 +20,7 @@ export function buildRouteManifest(manifest,registries){
  return routes;
 }
 export function loadRouteManifest(){
- const {manifest,registries}=loadCurriculum();
+ const {curriculum:{manifest,registries}}=loadCompatibilityCourse();
  return buildRouteManifest(manifest,registries);
 }
 export function availableSearchIds(routes){

@@ -70,6 +70,12 @@ config/platform.json теперь использует /3d-academy/ для previ
 
 PF02 остаётся в работе: до завершения необходимо зафиксировать контракт UI/runtime, storage/search, релизных scope и legacy routes. PF03 начат независимо; PF01 ещё ожидает полного inventory и CI. Результат предыдущего SHA a5f8bd0: technical-documentation/verify и шаги Inventory/Save inventory успешны в run 48974168312; verify ещё выполнялся, job logs недоступны на момент проверки.
 
+## PF03 — единый вход для текущих потребителей
+
+Введён временный apps/academy/scripts/babylon-compatibility.mjs. Он единственный фиксирует Babylon как текущий доступный курс для legacy build. Если в registry появится второй available курс до PF04, сборка/генерация/проверка блокируется вместо тихой потери данных. Planned metadata не открывает учебный контент. Через адаптер подключены generate-curriculum, search-index, route-manifest, curriculum-routes plugin, lesson-links, release-gate CLI, SSR navigation verification и validate-curriculum. Существующие academy.json, search-index v1, 78 публичных маршрутов и 72 локальных lessonId остаются без изменений формата. Новый тест сверяет фактические наборы всех совместимых потребителей и проверяет fail-closed для двух active courses. Это переходная граница, не окончательная multi-course реализация; убрать при миграции PF04–PF06.
+
+CI на a5f8bd0: verify и technical-documentation/verify успешны, инвентаризация успешна; F10 run 48974168198 isolated-builds успешен. Browser/route/composed/lab проверки ещё выполнялись, полная регрессия нового base и текущего SHA не доказана.
+
 ## Этапы
 
 | ID | Результат | Статус |

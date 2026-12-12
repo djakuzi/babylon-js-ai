@@ -5,8 +5,8 @@ module.exports = function curriculumRoutes(context) {
   return {
     name: 'academy-curriculum-routes',
     async loadContent() {
-      const { loadCurriculum } = await import(pathToFileURL(resolve(context.siteDir, '../../curriculum/load.mjs')).href);
-      return loadCurriculum();
+      const { loadCompatibilityCourse } = await import(pathToFileURL(resolve(context.siteDir, 'scripts/babylon-compatibility.mjs')).href);
+      return loadCompatibilityCourse().curriculum;
     },
     async contentLoaded({ content, actions }) {
       for (const level of content.manifest.levels) {

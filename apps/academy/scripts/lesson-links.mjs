@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { lessonRoute, lessonSource } from '../../../curriculum/core.mjs';
-import { curriculumRoot, loadCurriculum } from '../../../curriculum/load.mjs';
+import { loadCompatibilityCourse } from './babylon-compatibility.mjs';
 
 export function inspectLinks(registries, sources) {
  const routes=new Set(registries.flatMap(r=>r.modules).flatMap(m=>m.lessons).filter(l=>l.status!=='planned').map(lessonRoute));
@@ -19,7 +19,7 @@ export function inspectLinks(registries, sources) {
  return {errors,external:[...external.entries()].sort(([a],[b])=>a.localeCompare(b)).map(([url,ids])=>({url,lessons:[...ids]}))};
 }
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
- const { registries } = loadCurriculum();
+ const { curriculumRoot, curriculum: { registries } } = loadCompatibilityCourse();
  const sources={};
  for(const registry of registries)for(const m of registry.modules)for(const l of m.lessons){
   if(l.status==='planned')continue;

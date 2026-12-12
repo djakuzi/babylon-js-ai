@@ -1,7 +1,7 @@
 import {readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import {validateAcademy} from '../../../curriculum/core.mjs';
-import {loadCurriculum} from '../../../curriculum/load.mjs';
+import {loadCompatibilityCourse} from './babylon-compatibility.mjs';
 import {checkLearningVersions} from './learning-versions.mjs';
 
 export const releasePolicy=JSON.parse(readFileSync(new URL('../release/manifest.json',import.meta.url),'utf8'));
@@ -36,7 +36,7 @@ export function publicationErrors(manifest,registries,policy=releasePolicy){
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
  try{
   checkLearningVersions();
-  const {manifest,registries}=loadCurriculum();
+  const {curriculum:{manifest,registries}}=loadCompatibilityCourse();
   const errors=publicationErrors(manifest,registries);
   if(errors.length)throw Error(errors.join('\n'));
   console.log('Release gate: '+releasePolicy.target+' approved.');
