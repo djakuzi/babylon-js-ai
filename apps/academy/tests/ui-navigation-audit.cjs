@@ -4,6 +4,7 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs/promises');
 const path=require('node:path');
+const {measure}=require('./ui-lab-audit.cjs');
 const modes=[
  {name:'desktop-dark',theme:'dark',width:1440,height:1000},
  {name:'desktop-light',theme:'light',width:1440,height:1000},
@@ -60,6 +61,20 @@ async function auditUiNavigation(browser,address,output){
    const readyIds=require('../../../courses/babylon/curriculum/beginner/registry.json').modules.flatMap(m=>m.lessons).filter(l=>l.status==='ready').map(l=>l.id);
    await personal.waitFor();
    assert.equal(await personal.locator('progress').getAttribute('value'),'0');
+   const startLink=personal.getByRole('link',{name:'Начать обучение',exact:true});
+   row.platformContrast=[
+    await measure(card.locator('h3'),'Course title'),
+    await measure(card.locator('.academy-course-card-intro .academy-note'),'Course metadata'),
+    await measure(personal.locator('.academy-course-count span'),'Progress count'),
+    await measure(startLink,'Start learning'),
+    await measure(courseLink,'Course overview'),
+   ];
+   for(const link of [startLink,courseLink]){
+    await link.focus();
+    const geometry=await link.evaluate(el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el);return {height:r.height,width:r.width,focused:el===document.activeElement,focusVisible:el.matches(':focus-visible'),outline:s.outlineStyle,outlineWidth:parseFloat(s.outlineWidth)};});
+    assert.ok(geometry.height>=43.5&&geometry.width>=43.5&&geometry.focused&&geometry.focusVisible&&geometry.outline!=='none'&&geometry.outlineWidth>=2,JSON.stringify(geometry));
+   }
+   await capture('platform-home',card);
    assert.ok((await personal.getByRole('link',{name:'Начать обучение',exact:true}).getAttribute('href')).endsWith('/'+readyIds[0]+'/'));
    const other=await context.newPage();
    try{
@@ -72,10 +87,12 @@ async function auditUiNavigation(browser,address,output){
     await go('courses/');
     await personal.getByRole('link',{name:'Продолжить обучение',exact:true}).waitFor();
     assert.equal(await personal.locator('progress').getAttribute('value'),'1');
+    await capture('platform-directory-resume',card);
     await other.evaluate(ids=>localStorage.setItem('3d-academy:progress:v2:babylon',JSON.stringify({schemaVersion:2,courseId:'babylon',lessons:Object.fromEntries(ids.map(id=>[id,'mastered']))})),readyIds);
     await personal.getByText('Все самостоятельные задачи отмечены. Можно повторить программу.',{exact:true}).waitFor();
     assert.equal(await personal.locator('progress').getAttribute('value'),String(readyIds.length));
     assert.equal(await personal.locator('a').count(),0);
+    await capture('platform-directory-complete',card);
     await other.evaluate(()=>localStorage.setItem('3d-academy:progress:v2:babylon',JSON.stringify({schemaVersion:2,courseId:'babylon',lessons:{}})));
     await personal.getByRole('link',{name:'Начать обучение',exact:true}).waitFor();
     assert.equal(await personal.locator('progress').getAttribute('value'),'0');

@@ -1,5 +1,6 @@
 @import './tokens.css';
 @import './laboratory.css';
+@import './platform.css';
 .academy-shell { width: min(100% - 2rem, 72rem); margin: 0 auto; padding: clamp(2rem, 7vw, 6rem) 0; }
 .academy-kicker { font: 600 .78rem/1.5 var(--ifm-font-family-base); letter-spacing: .12em; color: var(--academy-accent); }
 .academy-shell h1 { font-size: clamp(2.2rem, 6vw, 4.7rem); line-height: 1.06; letter-spacing: -.045em; max-width: 22ch; }
@@ -415,15 +416,6 @@
 @media(max-width:760px){.academy-pwa-panel{grid-template-columns:1fr;}.academy-pwa-download{border-inline-start:0;padding-inline-start:0;border-top:1px solid var(--academy-border);padding-top:var(--academy-space-4);}}
 
 /* Home illustrations keep their intrinsic projection and fit their grid cells. */
-.academy-platform-intro { padding-bottom:var(--academy-space-8); border-bottom:1px solid var(--academy-border); }
-.academy-platform-intro h1 { max-width:19ch; }
-.academy-platform-section { margin:clamp(2rem,5vw,4rem) 0; }
-.academy-course-directory article .button { justify-content:center; white-space:normal; text-align:center; }
-.academy-course-progress { border-top:1px solid var(--academy-border); margin-top:var(--academy-space-3); padding-top:var(--academy-space-3); overflow-wrap:anywhere; }
-.academy-course-progress p { margin-bottom:var(--academy-space-3); }
-.academy-course-next { font-weight:600; }
-.academy-course-progress .button { margin:var(--academy-space-3) 0; width:100%; }
-.academy-course-directory article .academy-course-overview-link { margin-top:auto; }
 .academy-hero-art,.academy-outpost-preview { min-width:0; width:100%; max-width:100%; }
 .academy-hero-art svg,.academy-outpost-preview svg { max-width:100%; height:auto; font-family:var(--ifm-font-family-base); }
 @media(max-width:760px){.academy-hero-art,.academy-outpost-preview{max-width:34rem; justify-self:center;}}

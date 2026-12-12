@@ -11,11 +11,11 @@ export default function Home(){
     <p className="academy-kicker">3D ACADEMY / LEARN BY EXPERIMENT</p>
     <h1 id="platform-heading">Понимайте, как работает 3D.</h1>
     <p className="academy-intro">Изучайте компьютерную графику через код, интерактивные эксперименты и самостоятельные проекты. Выберите курс и двигайтесь от основ к сложным системам.</p>
-    <div className="academy-actions"><Link className="button button--primary button--lg" to="/courses/">Все курсы</Link><a className="button button--outline button--secondary button--lg" href="#available-courses">Выбрать направление</a></div>
-    <div className="academy-stat-grid">
-     <div><strong>{directory.courses.length}</strong><span>доступных курсов</span></div>
-     <div><strong>{directory.courses.reduce((n,course)=>n+course.availableLessons,0)}</strong><span>доступных уроков</span></div>
-     <div><strong>{directory.courses.reduce((n,course)=>n+course.readyLessons,0)}</strong><span>проверенных самостоятельных задач</span></div>
+    <div className="academy-actions"><a className="button button--primary button--lg" href="#available-courses">Выбрать направление</a><Link className="button button--outline button--secondary button--lg" to="/courses/">Все курсы</Link></div>
+    <div className="academy-stat-grid academy-platform-facts">
+     <div><strong>{directory.courses.length}</strong><span>Курсы</span></div>
+     <div><strong>{directory.courses.reduce((n,course)=>n+course.availableLessons,0)}</strong><span>Доступные уроки</span></div>
+     <div><strong>{directory.courses.reduce((n,course)=>n+course.readyLessons,0)}</strong><span>Проверенные задачи</span></div>
     </div>
    </section>
    <section className="academy-platform-section" aria-labelledby="available-courses">

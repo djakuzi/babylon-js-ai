@@ -12,9 +12,9 @@ function CourseProgress({course}:{course:CourseContext}){
  return <div className="academy-course-progress" data-loaded={snapshot.loaded}>
   <p className="academy-kicker">ВАШЕ ОБУЧЕНИЕ</p>
   {!snapshot.loaded?<p className="academy-note" role="status">Загрузка прогресса…</p>:<>
-   <p className="academy-note" aria-live="polite">{resume.applied}/{resume.total} самостоятельных задач отмечено</p>
+   <p className="academy-course-count" aria-live="polite" aria-atomic="true"><strong>{resume.applied} из {resume.total}</strong><span> самостоятельных задач отмечено</span></p>
    {resume.total>0&&<progress className="academy-progress" max={resume.total} value={resume.applied} aria-label={'Практический прогресс '+course.title}/>}
-   {resume.next&&resume.nextHref?<><p className="academy-course-next">{resume.next.title}</p>
+   {resume.next&&resume.nextHref?<><p className="academy-course-next"><span className="academy-note">Следующий урок</span>{resume.next.title}</p>
     <Link className="button button--primary" to={resume.nextHref}>{resume.started?'Продолжить обучение':'Начать обучение'}</Link></>:
     <p>{resume.total>0?'Все самостоятельные задачи отмечены. Можно повторить программу.':'Проверенные задания появятся после приёмки.'}</p>}
    {!snapshot.storageAvailable&&<p className="academy-note" role="status">Локальное хранилище недоступно; прогресс может не сохраниться после перезагрузки.</p>}
@@ -24,6 +24,6 @@ function CourseProgress({course}:{course:CourseContext}){
 
 export default function CourseCardProgress({courseId}:CourseCardProgressProps){
  const course=getCourseContext(courseId);
- if(!course)return <p className="academy-note" role="status">Прогресс курса пока недоступен.</p>;
+ if(!course)return <div className="academy-course-progress" data-loaded={false}><p className="academy-kicker">ВАШЕ ОБУЧЕНИЕ</p><p className="academy-note" role="status">Прогресс курса пока недоступен.</p></div>;
  return <CourseProgress key={course.id} course={course}/>;
 }

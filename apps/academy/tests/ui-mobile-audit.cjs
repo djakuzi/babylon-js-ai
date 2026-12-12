@@ -40,6 +40,16 @@ async function auditUiMobile(browser,address,output){
    }finally{await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});}
   };
   try{
+   await go('');
+   const personal=page.locator('.academy-course-directory article[data-course-id="babylon"] .academy-course-progress[data-loaded=true]');
+   const startCourse=personal.getByRole('link',{name:'Начать обучение',exact:true});
+   const overview=page.locator('.academy-course-directory').getByRole('link',{name:'Открыть курс Babylon.js →',exact:true});
+   row.platformTargets={start:await target(startCourse,'start course'),overview:await target(overview,'course overview')};
+   await overview.scrollIntoViewIfNeeded();
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
+   row.platform=await capture('platform-directory');
+   await overview.tap();await page.waitForURL(address+'courses/babylon/');
+   await page.locator('.academy-home-resume[data-loaded=true]').waitFor();
    await go('courses/babylon/beginner/');
    assert.equal(await page.evaluate(()=>navigator.maxTouchPoints>0),true);
    const disclosure=page.locator('.academy-module-toggle').nth(1);

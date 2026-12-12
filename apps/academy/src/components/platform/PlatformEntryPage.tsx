@@ -22,11 +22,11 @@ export default function PlatformEntryPage({ page }: { page: EntryPage }) {
   if (page.kind === 'directory') {
     return (
       <Layout title="Курсы 3D Academy" description="Каталог практических курсов по 3D-графике и разработке приложений">
-        <main className="academy-shell">
+        <main className="academy-shell academy-platform-directory">
           <p className="academy-kicker">3D ACADEMY / COURSES</p>
           <h1>Курсы</h1>
           <p className="academy-intro">Выберите направление обучения. У каждого курса собственная программа, уровни и практические задания.</p>
-          <section aria-labelledby="directory-heading">
+          <section className="academy-platform-section" aria-labelledby="directory-heading">
             <h2 id="directory-heading">Доступные направления</h2>
             <CourseDirectoryCards courses={page.courses}/>
           </section>

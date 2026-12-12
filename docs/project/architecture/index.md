@@ -45,6 +45,8 @@ PF08: общий CourseDirectoryCards на root и /courses/ отображае�
 
 PF08: navbar использует компактный `course-navigation.json`, построенный из доступных курсов и проверенных target routes (без lesson payload). Общий courseRouteScope нормализует URL для navbar, CourseContext и paginator. На platform pages виден каталог, в scope курса — native dropdown переключения, первая доступная программа, уроки, roadmap и версия. Неизвестный scope не получает Babylon links; planned courses не входят в switcher. Docusaurus native navbar items сохраняют mobile handling; PWA action не изменён. Branding оболочки 3D Academy, PWA manifest/cache branding отдельно PF10/PF16.
 
+PF09: отдельный `src/styles/platform.css` определяет layout platform landing и каталога, не изменяя course/lab design tokens. Одна карточка на desktop — двухколоночная feature, несколько — grid; mobile facts compact, обе CTA ≥44px, progress count/next title видимы без reliance on color. Общая карточка сохраняет aria-labelledby, polite count, native progress; browser QA сохраняет четыре режима и 320/390 touch evidence, selected text contrast/focus. Изменения не являются полной WCAG-приёмкой.
+
 ## Интерактивность
 MDX → LabContainer (React) → клиентский SceneCanvas → фабрика сцены на TypeScript. Контролы, метрики, код и состояние используют общий контракт. Не создавать общий универсальный движок лабораторий заранее: извлекать повторяемые механизмы после вертикального среза.
 Импорт Babylon.js и создание Engine только в клиентской части; корректные resize, остановка рендера вне области видимости, освобождение подписок и ресурсов, обработка ошибок и статический fallback. Код примера должен соответствовать наблюдаемой сцене.

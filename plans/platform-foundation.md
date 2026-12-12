@@ -252,6 +252,10 @@ F10 на 23f8560 run 48999052855 completed success: baseline и synthetic roadma
 
 Введён generated course-navigation.json (малый projection из platform catalog; все target destinations проверяются), pure courseNavModel и выделенный courseRouteScope без curriculum imports. Native Docusaurus NavbarItem adapters на root/directory показывают «Курсы», на course URL — title dropdown (все доступные курсы + directory), first available level, learn, roadmap, scoped version; неизвестный course ID не получает fallback. PWA install и GitHub остаются глобальными. Site title/navbar/footer 3D Academy; manifest/icons/cache не изменены до PF10/PF16. Tests: два синтетических курса, unknown/planned isolation, missing target, exact canonical links, app/base-relative routes, UI modes проверяют отсутствие course links на root и scoped links после SPA transition. Второй курс не активирован; реальное переключение между двумя курсами и визуальная приёмка остаются PF14/PF09. F10 23f8560 (48999052855, 48999052927 isolated job) success; 9c22869 CI ещё выполняется. Новый SHA требует проверки; publication blocked.
 
+## PF09 — responsive platform cards и layout
+
+Platform-only stylesheet выделен из custom.css, общие token/font/control contracts сохранены. Single-course desktop card получает двухколоночную feature, multiple courses grid, mobile facts compact; progress показывает count и next label, aria-labelledby/aria-live/44px targets, primary CTA anchor к каталогу. Browser navigation audit дополняется selected contrast, keyboard focus, 4-mode screenshots home/directory/resume/complete; mobile audit проверяет 320/390 touch targets и entry. Реальные кадры текущего SHA ещё не получены. F10 9c22869 run 48999845578 success; 23f8560 routes/labs/composed-browser success, full Verify ещё не завершён; 4d7edea navbar CI pending. Не утверждать полную WCAG или визуальную приёмку. PWA и публикация без изменений.
+
 ## Этапы
 
 | ID | Результат | Статус |
@@ -263,8 +267,8 @@ F10 на 23f8560 run 48999052855 completed success: baseline и synthetic roadma
 | PF05 | Миграция канонических Babylon curriculum/labs/examples/runtime/assets с сохранением ID | В работе: curriculum, pure labs, standalone projects перенесены; runtime/assets и удаление адаптеров впереди |
 | PF06 | Shared Core, нейтральные контракты UI/lab/search/content | В работе: shared core, UI contracts, course-scoped search/sidebar/snapshots реализованы; composition и приёмка впереди |
 | PF07 | Progress: миграция v1, milestones, scope, fallback, resume | В работе: scoped v2, migration, resume и storage inventory реализованы; требуется регрессионная приёмка |
-| PF08 | Landing, catalog, course overview, context switcher | В работе: разделены platform home и course overview; progress cards и switcher впереди |
-| PF09 | Design system, typography, mobile/desktop, themes, accessibility | planned |
+| PF08 | Landing, catalog, course overview, context switcher | Реализация готова; CI/visual и multi-course acceptance открыты |
+| PF09 | Design system, typography, mobile/desktop, themes, accessibility | В работе: platform layout, contrast/focus/touch checks; визуальная приёмка впереди |
 | PF10 | Platform PWA: install, cache scope, offline, update | planned |
 | PF11 | Documentation: platform/course knowledge, ссылки и актуализация | planned |
 | PF12 | AI Core: общие и course skills, AGENTS, manifests, tests | planned |
