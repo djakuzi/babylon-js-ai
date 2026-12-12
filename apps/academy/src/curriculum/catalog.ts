@@ -1,6 +1,6 @@
 import snapshot from './generated/academy.json';
 import { courseLessonRoute } from '../../../../courses/course-core.mjs';
-import { createCatalog, type Lesson } from '../../../../packages/learning-core/core.mjs';
+import { createCatalog } from '../../../../packages/learning-core/core.mjs';
 
 export type { Lesson } from '../../../../packages/learning-core/core.mjs';
 
@@ -16,10 +16,4 @@ export function lessonUrl(id: string) {
   if (!lesson) throw Error('Unknown lesson ID: ' + id);
   return courseLessonRoute('babylon',lesson);
 }
-export function normalizeSearch(value: string) {
-  return value.toLocaleLowerCase('ru').replace(/ё/g, 'е').trim();
-}
-export function matchesLesson(lesson: Lesson, query: string, moduleTitle: string, content = '') {
-  const haystack = normalizeSearch([lesson.id, lesson.title, moduleTitle, ...lesson.outcomes, content].join(' '));
-  return normalizeSearch(query).split(/\s+/).every((word) => haystack.includes(word));
-}
+export { normalizeSearch, matchesLesson } from '../../../../packages/learning-core/search.mjs';

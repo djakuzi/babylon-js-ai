@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
 import useBaseUrl from '@docusaurus/useBaseUrl';
-import { academy, byId, lessonUrl, matchesLesson } from '../../curriculum/catalog';
+import { academy, byId, lessonUrl } from '../../curriculum/catalog';
+import { matchesLesson, readSearchIndex } from '../../../../../packages/learning-core/search.mjs';
 import type { LevelCatalog as LevelData } from '../../../../../packages/learning-core/core.mjs';
 import { labels } from '../../curriculum/progress';
 import { learningResume } from '../../curriculum/learningResume';
@@ -36,8 +37,8 @@ function LevelCatalog({ level }: { level: LevelData }) {
       if(!response.ok)throw Error('Search index unavailable');
       return response.json();
     }).then((data:unknown)=>{
-      if(!data||typeof data!=='object'||!('version' in data)||data.version!==1||!('lessons' in data)||!data.lessons||typeof data.lessons!=='object'||Array.isArray(data.lessons)||Object.values(data.lessons).some(v=>typeof v!=='string'))throw Error('Invalid search index');
-      if(!controller.signal.aborted){setIndex(data.lessons as Record<string,string>);setSearchError(false);}
+      const lessons=readSearchIndex(data);
+      if(!controller.signal.aborted){setIndex(lessons);setSearchError(false);}
     }).catch(()=>{if(!controller.signal.aborted)setSearchError(true);});
     return ()=>controller.abort();
   },[fullText,index,indexUrl]);

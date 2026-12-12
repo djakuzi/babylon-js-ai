@@ -74,7 +74,7 @@ test('canonical lab model dependencies remain pure and acyclic',()=>{
  graphCheck(files,dir,{pure:true});
 });
 test('curriculum pure core and node loader remain separate',()=>{
- const dir=resolve(root,'packages/learning-core'),core=['core.mjs','core.d.mts'].map(n=>resolve(dir,n));
+ const dir=resolve(root,'packages/learning-core'),core=['core.mjs','core.d.mts','search.mjs','search.d.mts'].map(n=>resolve(dir,n));
  graphCheck(core,dir,{pure:true});
  graphCheck([...core,resolve(dir,'load.mjs')],dir,{external:['node:fs']});
 });

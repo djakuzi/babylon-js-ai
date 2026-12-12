@@ -3,17 +3,8 @@ import {pathToFileURL} from 'node:url';
 import { lessonSource } from '../../../packages/learning-core/core.mjs';
 import { loadCompatibilityCourse } from './babylon-compatibility.mjs';
 
-// Index lesson prose and code, not MDX imports, quiz answers embedded in JSX, or source URLs.
-export function extractLessonText(source){
- return source.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/,'')
-   .replace(/^import\s+.*$/gm,'')
-   .replace(/<KnowledgeCheck\b[\s\S]*?\/>/g,' ')
-   .replace(/<[^>]*>/g,' ')
-   .replace(/\]\([^)]*\)/g,']')
-   .replace(/https?:\/\/[^\s)]+/g,' ')
-   .replace(/[`#*\[\]]+/g,' ')
-   .replace(/\s+/g,' ').trim();
-}
+import {extractLessonText} from '../../../packages/learning-core/search.mjs';
+
 export async function buildSearchIndex({course=loadCompatibilityCourse(),output=new URL('../static/',import.meta.url)}={}){
  const {curriculumRoot,curriculum:{registries}}=course;
  const index={};

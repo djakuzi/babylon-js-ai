@@ -13,4 +13,4 @@
 
 Каноническая документация приложения: [обзор](../../docs/apps/documentation/index.md), [генерируемые исходники](../../docs/apps/documentation/rules/generated-sources.md), [проверки](../../docs/apps/documentation/sections/verification.md). Новые правила и описания помещать в соответствующие rules/sections.
 
-Учебный индекс содержит только доступные учебные MDX. Генератор копий проектных документов удалён; predev и prebuild очищают прежние публичные артефакты. Реализация технического поиска и её тесты принадлежат только Documentation. Standalone route и browser contracts сохраняют запрет проектных ресурсов в Academy.
+Учебный индекс содержит только доступные учебные MDX. Чистые операции учебного поиска принадлежат `packages/learning-core/search.mjs`; приложение сохраняет build-time чтение файлов, клиентский fetch и локальный v1 формат одного курса. Генератор копий проектных документов удалён; predev и prebuild очищают прежние публичные артефакты. Реализация технического поиска и её тесты принадлежат только Documentation. Standalone route и browser contracts сохраняют запрет проектных ресурсов в Academy.

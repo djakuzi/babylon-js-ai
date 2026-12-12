@@ -168,6 +168,10 @@ SceneCanvas.tsx и sceneContract.ts перенесены в courses/babylon/runt
 
 F10 на b0de1d6: desktop lesson gzip 537588 → 873962 bytes (+336374 при лимите 262144); baseline 34 JS-файла, synthetic 38. Причина роста каждого chunk ещё не установлена. Зафиксирован inventory 77 non-root legacy routes из стабильного SHA 92d2c808: 72 урока и 5 секций/каталогов. Новые canonical lesson/level routes остаются доступны, но не получают вымышленные старые адреса. Manifest, SSR stub plugins, generated catalog и F10 используют эту границу; отсутствие исторического адреса блокирует сборку. F10 сохраняет 572 урока, шесть уровней, проверки search/progress, те же численные performance budgets и 77 aliases в обеих сборках. Ожидаемый прирост маршрутов — 505 вместо 1010, поскольку 505 лишних redirects больше не генерируются. Это исправление архитектурной ошибки, а не подтверждённое устранение performance blocker. Новый CI необходим. Публикация заблокирована.
 
+## PF06 — нейтральное ядро учебного поиска
+
+В существующий packages/learning-core вынесены чистые функции extractLessonText, normalizeSearch, matchesLesson и readSearchIndex с TypeScript declaration. Academy build-time indexer получает явный course source; клиентский fetch/abort и UI остаются в приложении. Формат v1, локальные lessonId, русский поиск с нормализацией ё/е, исключение quiz markup и planned lessons сохранены. Тесты импортируют канонические функции напрямую, проверяют явный synthetic source, review/planned semantics и malformed index; AST boundary включает новый модуль. Технический поиск Documentation не изменён. Multi-course index, progress migration и UI contracts остаются впереди; текущая приёмка PF05 не завершена. Полный CI нового SHA ещё не подтверждён, publicationApproved=false.
+
 ## Этапы
 
 | ID | Результат | Статус |
@@ -177,7 +181,7 @@ F10 на b0de1d6: desktop lesson gzip 537588 → 873962 bytes (+336374 при л
 | PF03 | Course Registry, manifest и валидаторы; один источник metadata | В работе: registry и Node adapter, generation/validation интегрированы; CI и остальные потребители впереди |
 | PF04 | Новый base и course-aware routes, legacy route mapping, navigation | В работе: целевой route contract и aliases; Docusaurus integration впереди |
 | PF05 | Миграция канонических Babylon curriculum/labs/examples/runtime/assets с сохранением ID | В работе: curriculum, pure labs, standalone projects перенесены; runtime/assets и удаление адаптеров впереди |
-| PF06 | Shared Core, нейтральные контракты UI/lab/search/content | planned |
+| PF06 | Shared Core, нейтральные контракты UI/lab/search/content | В работе: чистое ядро поиска выделено; UI/lab и multi-course index впереди |
 | PF07 | Progress: миграция v1, milestones, scope, fallback, resume | planned |
 | PF08 | Landing, catalog, course overview, context switcher | planned |
 | PF09 | Design system, typography, mobile/desktop, themes, accessibility | planned |
