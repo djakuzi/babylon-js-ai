@@ -52,6 +52,7 @@ const config: Config = {
         { to: '/learn/', label: 'Уроки', position: 'left' },
         { to: '/roadmap/', label: 'Дорожная карта', position: 'left' },
         { to: '/versions/', label: 'Babylon.js ' + versions.babylon, position: 'right', className: 'academy-navbar-version' },
+        { type: 'custom-pwaInstall', position: 'right' },
         { href: 'https://github.com/djakuzi/babylon-js-ai', label: 'GitHub', position: 'right' },
       ],
     },
