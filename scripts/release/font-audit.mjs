@@ -110,7 +110,7 @@ export async function createFontAudit(page,base){
 
 export async function auditComposedTypography(browser,base,technicalRoutes){
  const report={rows:[],fontUrls:{},success:false};
- const academy=['','courses/babylon/beginner/','courses/babylon/learn/beginner/beginner-introduction-graphics/','courses/babylon/labs/transform/'];
+ const academy=['','courses/','courses/babylon/','courses/babylon/beginner/','courses/babylon/learn/beginner/beginner-introduction-graphics/','courses/babylon/labs/transform/'];
  const documentation=[...new Set(['docs/','docs/search/',...technicalRoutes.map(r=>r.url)])];
  const modes=[['desktop-dark',1440,1000,'dark'],['desktop-light',1440,1000,'light'],['mobile-dark',390,844,'dark'],['mobile-light',390,844,'light']];
  try{
@@ -138,6 +138,16 @@ export async function auditComposedTypography(browser,base,technicalRoutes){
       if(i===0&&mode==='desktop-dark'){
        // Real client navigation: do not confuse a hard reload with a duplicate request.
        const target=kind==='academy'?'courses/babylon/beginner/':'docs/search/';
+       if(kind==='academy'){
+        const card=page.locator('.academy-course-directory article[data-course-id="babylon"]');
+        // Wait for personal-progress hydration before measuring navigation.
+        await card.locator('.academy-course-progress[data-loaded=true]').waitFor();
+        fonts.start();
+        await card.locator('.academy-course-overview-link').click();
+        await page.waitForURL(new URL('courses/babylon/',base).href);
+        await page.locator('.academy-home-resume[data-loaded=true]').waitFor();
+        await record('courses/babylon/ (SPA)',{noRequests:true});
+       }
        fonts.start();
        await page.locator('.navbar').getByRole('link',{name:kind==='academy'?'Beginner':'Поиск',exact:true}).click();
        await page.waitForURL(new URL(target,base).href);

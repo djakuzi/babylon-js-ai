@@ -264,6 +264,10 @@ F10 navbar 4d7edea run 49000447094 success; Verify этой ревизии cance
 
 Manifest name/short_name, Academy title/navbar/footer используют deployment.name; install dialog читает siteConfig.title. Install и offline copy описывают всю платформу, не один курс, без автоматического скачивания; legacy manifest id, icon bytes, dismissal, cache prefix и локальный progress сохранены. Один offline snapshot всех доступных курсов — сознательное решение для Foundation, не per-course package. VM tests проверяют старый/новый manifest scope, activation удаляет obsolete только exact scope, REMOVE не трогает legacy/technical/unrelated caches. Composed browser QA проверяет platform branding/start_url, actual offline directory + lazy resume после изменения lesson progress, protected cache sentinels до/после download/remove. Старый PWA cross-scope upgrade не гарантирован, physical OS testing и update lifecycle ещё впереди. Verify 04ef1f4: Academy verify, Documentation, F10 и compose-preview success; routes/browser/labs/composed-browser ещё выполняются. Новый SHA требует регрессии, публикация заблокирована.
 
+## Regression — typography audit после контекстного navbar
+
+Verify 04ef1f4, composed-browser job 150720239536: interaction-states-four-modes и mobile-documentation success; typography-and-font-requests failed at font-audit.mjs:142, ожидание Beginner link на platform root. Это устаревший сценарий QA после PF08 (root намеренно не выбирает курс), а не доказанный дефект шрифта. Обновлён cold route sample для /courses/ и /courses/babylon/; SPA path root → course card → course overview → navbar Beginner с отдельным noRequests assertion на обоих переходах и неизменной проверкой theme switch. Новые browser evidence ещё не получены. PF10 branding commit 478df8d already in main; публикация остаётся заблокированной.
+
 ## Этапы
 
 | ID | Результат | Статус |
