@@ -1,0 +1,10 @@
+{
+  "searchPlaceholder": "Vector3, камеры, освещение…",
+  "levels": {
+    "beginner": {
+      "kicker": "FOUNDATION",
+      "intro": "Базовый курс Babylon.js: создавайте сцены на TypeScript, изучайте пространство, геометрию, камеры, освещение и материалы. Итог — собственное 3D-приложение Lunar Outpost.",
+      "note": "Перед началом: знание JavaScript и TypeScript. Опыт 3D и Babylon.js не требуется."
+    }
+  }
+}

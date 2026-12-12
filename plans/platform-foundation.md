@@ -184,6 +184,10 @@ F10 на b0de1d6: desktop lesson gzip 537588 → 873962 bytes (+336374 при л
 
 На a9eca9b Verify run 48989819280 / job 150681685066 выявил оставшийся import extractLessonText из прежнего search-index.mjs в scalability-fixture.test.mjs. Тест переключён на канонический shared search module без изменения проверок 572 уроков. F10 d948613 завершился success (run 48989483677); это не подтверждает полный CI нового SHA.
 
+## PF06 — нейтральные каталог уровня и отображение версии
+
+LevelCatalogView выделен в отдельный файл; получает courseId, catalog, level, routes, presentation, version slot, searchPath и progress snapshot явно. Course/level/search key сбрасывает локальные фильтры и индекс при смене контекста. LearningVersionView получает technology/language versions, href, verified и optional legacy attributes; Babylon adapter сохраняет data-babylon-version, текущую evidence policy и ссылки. Специфичные тексты каталога перенесены в courses/babylon/presentation.json, title берётся из course.json, общий builder применяет level overrides. Тесты проверяют прежние тексты, fallback и независимый course scope, AST guard запрещает imports course data/single-course state в представлениях. UI DOM, storage key, index v1, MDX и URL не изменены. Это параметризованные представления, не второй production course. CI нового SHA не подтверждён; публикация заблокирована.
+
 ## Этапы
 
 | ID | Результат | Статус |

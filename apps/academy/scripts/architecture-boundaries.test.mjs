@@ -78,6 +78,14 @@ test('curriculum pure core and node loader remain separate',()=>{
  graphCheck(core,dir,{pure:true});
  graphCheck([...core,resolve(dir,'load.mjs')],dir,{external:['node:fs']});
 });
+test('catalog and version views do not import course data or single-course state',()=>{
+ const dir=resolve(root,'apps/academy/src/components/education');
+ for(const name of ['LevelCatalogView.tsx','LearningVersionView.tsx']){
+  const file=resolve(dir,name),source=readFileSync(file,'utf8'),{edges}=inspect(source,file);
+  assert.ok(edges.every(edge=>!/(?:courses\/|curriculum\/(?:catalog$|useProgress)|LearningVersion$|generated)/.test(edge)),name+' course-specific dependency');
+  assert.doesNotMatch(source,/Babylon|Lunar Outpost|Vector3|data-babylon-version/);
+ }
+});
 test('shared laboratory lifecycle is pure and course runtime has explicit dependencies',()=>{
  const shared=resolve(root,'packages/laboratory-core');
  graphCheck(sources(shared),shared,{pure:true});
