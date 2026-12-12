@@ -268,6 +268,10 @@ Manifest name/short_name, Academy title/navbar/footer используют deplo
 
 Verify 04ef1f4, composed-browser job 150720239536: interaction-states-four-modes и mobile-documentation success; typography-and-font-requests failed at font-audit.mjs:142, ожидание Beginner link на platform root. Это устаревший сценарий QA после PF08 (root намеренно не выбирает курс), а не доказанный дефект шрифта. Обновлён cold route sample для /courses/ и /courses/babylon/; SPA path root → course card → course overview → navbar Beginner с отдельным noRequests assertion на обоих переходах и неизменной проверкой theme switch. Новые browser evidence ещё не получены. PF10 branding commit 478df8d already in main; публикация остаётся заблокированной.
 
+## Regression — card keyboard focus and visual evidence inventory
+
+Verify 04ef1f4 routes job 150720122565: 314 direct route checks, 0 failures; four navigation scenarios stopped on outline:none for focused 44px card CTA. Shared controls use inset focus shadow, but card acceptance explicitly requires a 2px outline. Added scoped ring without geometry change, with forced-colors Highlight. Also updated obsolete 8-state evidence count to exact 11 required named captures after adding 3 platform screens; no existing capture removed and focus assertion remains unchanged. Await real CI; PF09 not closed.
+
 ## Этапы
 
 | ID | Результат | Статус |

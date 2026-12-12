@@ -223,6 +223,7 @@ async function auditUiNavigation(browser,address,output){
    await fs.writeFile(path.join(output,'ui-navigation.json'),JSON.stringify(report,null,2));
   }
  }
- assert.equal(report.rows.filter(r=>r.success&&r.states.length===8).length,4,'Four UI navigation scenarios with all 8 states required');
+ const requiredStates=["platform-home","platform-directory-resume","platform-directory-complete","home","roadmap","catalog","catalog-vector","catalog-empty","catalog-index-failed","catalog-index-recovered","catalog-320"];
+ assert.equal(report.rows.filter(r=>r.success&&r.states.length===requiredStates.length&&requiredStates.every(name=>r.states.some(state=>state.name===name))).length,4,'Four UI navigation scenarios with every required state');
 }
 module.exports={auditUiNavigation};
