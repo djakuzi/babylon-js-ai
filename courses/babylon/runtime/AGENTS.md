@@ -1,0 +1,3 @@
+# AGENTS — Babylon runtime
+
+Владелец Babylon.js viewport и engine/scene lifecycle. Не импортировать Academy, Documentation или их generated. SceneCanvas и sceneContract — канонические источники; Academy проецирует их в src/generated/babylon-runtime для разрешения React и Babylon.js из своего lock-файла. Общие чистые lifecycle helpers принадлежат packages/laboratory-core. Не редактировать generated и не менять имена audit events/DOM states без согласования тестов. При изменениях проверять реальное создание/освобождение Engine и Scene, context loss/restoration, visibility, resize и offline WebGL. Scene factories пока находятся в Academy и будут перенесены отдельно.

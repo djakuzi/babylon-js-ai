@@ -78,6 +78,21 @@ test('curriculum pure core and node loader remain separate',()=>{
  graphCheck(core,dir,{pure:true});
  graphCheck([...core,resolve(dir,'load.mjs')],dir,{external:['node:fs']});
 });
+test('shared laboratory lifecycle is pure and course runtime has explicit dependencies',()=>{
+ const shared=resolve(root,'packages/laboratory-core');
+ graphCheck(sources(shared),shared,{pure:true});
+ const runtime=resolve(root,'courses/babylon/runtime');
+ const canvas=resolve(runtime,'SceneCanvas.tsx'),contract=resolve(runtime,'sceneContract.ts');
+ assert.deepEqual(inspect(readFileSync(canvas,'utf8'),canvas).edges,[
+  'react','@babylonjs/core','./sceneContract',
+  '../../../packages/laboratory-core/renderGate','../../../packages/laboratory-core/cleanupScope',
+  '@babylonjs/core/Engines/engine',
+ ]);
+ assert.deepEqual(inspect(readFileSync(contract,'utf8'),contract).edges,['@babylonjs/core']);
+ const compatibility=resolve(root,'apps/academy/src/components/laboratory/SceneCanvas.tsx');
+ assert.deepEqual(inspect(readFileSync(compatibility,'utf8'),compatibility).edges,['../../generated/babylon-runtime/SceneCanvas']);
+ assert.ok(!readFileSync(compatibility,'utf8').includes('new Engine'));
+});
 test('standalone examples do not depend on documentation or each other',()=>{
  for(const example of ['first-scene','lunar-outpost']){
   const dir=resolve(root,'courses/babylon/examples',example,'src');

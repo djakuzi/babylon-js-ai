@@ -21,7 +21,7 @@ test('all current demonstration components use one truthful lab identity',()=>{
  assert.ok(counts.webgl>=14&&counts.model>=9&&counts.assessment>=1);
 });
 test('runtime state presentation does not advertise an uninitialized scene as ready',()=>{
- const source=read(new URL('../src/components/laboratory/SceneCanvas.tsx',import.meta.url));
+ const source=read(new URL('../../../courses/babylon/runtime/SceneCanvas.tsx',import.meta.url));
  assert.match(source,/useState<[^>]+>\('loading'\)/);
  assert.match(source,/data-viewport-state=\{status\}/);
  const identity=read(new URL('../src/components/laboratory/LabIdentity.tsx',import.meta.url));

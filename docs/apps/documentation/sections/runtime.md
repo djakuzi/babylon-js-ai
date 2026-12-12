@@ -5,7 +5,7 @@ sidebar_position: 3
 
 # Runtime лабораторий
 
-Канонические чистые модели находятся в `courses/babylon/laboratories/`; `npm run generate:labs` копирует их в src/generated/labs перед dev/build/test/typecheck. Сайт владеет React-компонентами, SceneCanvas и Babylon.js scene factories. Unit-тесты читают модели непосредственно из courses/babylon/laboratories.
+Канонические чистые модели находятся в `courses/babylon/laboratories/`; `npm run generate:labs` копирует их в src/generated/labs перед dev/build/test/typecheck. Babylon SceneCanvas и sceneContract принадлежат courses/babylon/runtime; общие чистые renderGate и cleanupScope — packages/laboratory-core. Academy получает проверенную build-проекцию в src/generated/babylon-runtime; прежние imports остаются compatibility entries. Сайт пока владеет компонентами демонстраций и scene factories. Unit-тесты читают модели непосредственно из courses/babylon/laboratories.
 
 /courses/babylon/labs/transform/ — общая лаборатория трансформаций. GPU инициализируется только по кнопке, через динамический импорт в клиентском effect. SceneCanvas управляет Engine, Scene, IntersectionObserver, ResizeObserver и visibilitychange. При остановке или размонтировании отключаются наблюдатели и render loop, освобождаются Scene и Engine. Сцена получает параметры через типизированный контракт; преобразование градусов и генерация фрагмента кода используют одну функцию. При WebGL-ошибке остаются доступны параметры и пример. Тесты pure functions не заменяют реальный браузерный тест и проверку WebGL.
 

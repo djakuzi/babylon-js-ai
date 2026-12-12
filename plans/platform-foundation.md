@@ -134,6 +134,12 @@ First Scene и Lunar Outpost перенесены из examples/ в courses/baby
 
 На 5575e5d F10 run 48979494509 успешен без изменения performance budgets; ранее зафиксированное превышение synthetic.desktop/lesson.growth не воспроизвелось. Documentation verify run 48979494600 / job 150649981964 упал на прежнем path ../../curriculum в boundary test. Исправлен expected source path Academy на ../../courses/babylon/curriculum; запрет использования учебных директорий Documentation расширен на course-scoped пути, добавлены проверки запрета импорта Babylon models/examples и learning core в Documentation. Не ослаблены остальные import/lock/config boundaries. Новый SHA должен подтвердить полный CI; offline legacy fix также ожидает браузерного подтверждения.
 
+## PF05 — перенос Babylon viewport и общего lifecycle
+
+SceneCanvas.tsx и sceneContract.ts перенесены в courses/babylon/runtime. Два pure helpers (cleanupScope, renderGate) перенесены в packages/laboratory-core. Canonical viewport изменён только в трёх import paths; Engine initialization, audit events, cleanup, context restoration, visibility/render behaviour и markup не переписаны. Build generator проецирует 4 файла в src/generated/babylon-runtime: две shared ссылки перенаправляются на локальные generated copies, чтобы React/Babylon разрешались из существующего Academy lock без нового workspace. Прежние SceneCanvas и runtime modules — тонкие compatibility exports, не универсальный renderer API. Tests проверяют byte-for-byte contract/helpers, точный diff imports, stale output cleanup, запрет overlap, pure shared dependency graph, явные зависимости canonical viewport. Scene factories, компоненты демонстраций и assets ещё принадлежат Academy; их перенос впереди.
+
+На 10170a0 (run 48980291006) verify, independent Documentation, routes, laboratories, composed-browser и security успешны, включая offline legacy scenario. Browser job 150657676763 упал на старом absolute path examples/first-scene/node_modules/typescript/bin/tsc в getting-started-audit.cjs; исправлен source path. F10 run 48980126870 повторно упал synthetic.desktop/lesson.growth. Уточнение предыдущей записи: это рост gzip bytes начального JavaScript (limit 256 KiB), не readyMs; причина и конкретная величина из прежнего job log не установлены. Добавлен лог initial samples/files и failed checks actual/expected, performance limits и sampling не изменены. Новый SHA требует приёмки. Публикация заблокирована.
+
 ## Этапы
 
 | ID | Результат | Статус |

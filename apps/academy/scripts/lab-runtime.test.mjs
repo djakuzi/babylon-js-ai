@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { latestIntersection, shouldRender } from '../src/runtime/renderGate.ts';
+import { latestIntersection, shouldRender } from '../../../packages/laboratory-core/renderGate.ts';
 import { defaults, changeAxis, radians, transformValues, codeFor } from '../../../courses/babylon/laboratories/transform/parameters.ts';
 
 test('render gate requires active visible scene and page', () => {
@@ -33,7 +33,7 @@ test('code represents position and scale and toggles', () => {
   assert.ok(codeFor(state).includes('axis.setEnabled(false)'));
 });
 
-import {createCleanupScope} from '../src/runtime/cleanupScope.ts';
+import {createCleanupScope} from '../../../packages/laboratory-core/cleanupScope.ts';
 test('cleanup attempts every owned resource once despite a failing disposer',()=>{
  const scope=createCleanupScope(),order=[],failure=new Error('scene dispose');
  const errors=scope.close([()=>order.push('stop'),()=>order.push('observer'),()=>{order.push('scene');throw failure;},()=>order.push('engine')]);

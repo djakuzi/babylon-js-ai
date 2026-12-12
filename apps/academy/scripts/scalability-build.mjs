@@ -124,6 +124,11 @@ try {
   const budgets=evaluateBudgets(report,baselineBrowser,syntheticBrowser);
   writeFileSync(join(reportDir,'budget-results.json'),JSON.stringify(budgets,null,2)+'\n');
   report.budgetsPassed=budgets.success;
+  // Preserve actual measured values in the job log as well as the artifact.
+  for(const [name,evidence] of [['baseline',baselineBrowser],['synthetic',syntheticBrowser]]){
+   for(const sample of evidence.initial)console.log('F10 initial '+name+' '+sample.mode+'/'+sample.page+' '+JSON.stringify({readyMs:sample.readyMs,gzipBytes:sample.javascript.gzipBytes,files:sample.javascript.files}));
+  }
+  for(const check of budgets.checks.filter(c=>!c.pass))console.error('F10 failed check '+JSON.stringify(check));
   assert.ok(budgets.success,'F10 budgets failed: '+budgets.checks.filter(c=>!c.pass).map(c=>c.id).join(', '));
 } catch(error) {
   report.success=false;

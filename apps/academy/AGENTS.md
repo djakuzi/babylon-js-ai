@@ -9,6 +9,8 @@
 
 Проектные знания остаются в корневом docs/ и читаются в независимом Documentation или GitHub, не подключаются к учебному сайту. Не регистрировать в Academy отдельный project docs plugin, страницы /docs/, пункт меню, проектный поисковый индекс или копии Markdown. Независимое приложение Documentation размещается отдельно и не импортирует Academy. Postbuild и standalone browser checks запрещают их появление в Academy. При объединённой публикации проверять отдельно техническое приложение.
 
+`src/generated/babylon-runtime/` создаётся из `courses/babylon/runtime/` и `packages/laboratory-core/` командой `npm run generate:babylon-runtime` перед dev/build/test/typecheck. Старый SceneCanvas и runtime exports — временные совместимые входы; не добавлять туда Babylon-реализацию. После изменения исходников перезапустить dev.
+
 Каноническая документация приложения: [обзор](../../docs/apps/documentation/index.md), [генерируемые исходники](../../docs/apps/documentation/rules/generated-sources.md), [проверки](../../docs/apps/documentation/sections/verification.md). Новые правила и описания помещать в соответствующие rules/sections.
 
 Учебный индекс содержит только доступные учебные MDX. Генератор копий проектных документов удалён; predev и prebuild очищают прежние публичные артефакты. Реализация технического поиска и её тесты принадлежат только Documentation. Standalone route и browser contracts сохраняют запрет проектных ресурсов в Academy.

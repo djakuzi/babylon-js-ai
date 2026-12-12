@@ -1,5 +1,5 @@
 // Execute independent solutions in temporary copies of the real first-scene project.
-// No source file in examples/ or curriculum/ is modified by this audit.
+// No canonical source file in the Babylon course is modified by this audit.
 const assert=require('node:assert/strict');
 const fs=require('node:fs/promises');
 const path=require('node:path');
@@ -7,7 +7,7 @@ const os=require('node:os');
 const {execFileSync}=require('node:child_process');
 const {pathToFileURL}=require('node:url');
 const {chromium}=require('playwright');
-const source=path.resolve(__dirname,'../../../examples/first-scene');
+const source=path.resolve(__dirname,'../../../courses/babylon/examples/first-scene');
 const output=path.resolve(process.env.QA_DIR||'test-results/qa');
 const artifact=path.resolve(process.env.STANDALONE_DIR||'.');
 
