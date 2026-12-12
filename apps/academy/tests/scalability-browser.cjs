@@ -63,7 +63,10 @@ async function main(){
   const first=catalog.levels.get('beginner').readyLessons[0];
   const lastBeginner=catalog.levels.get('beginner').readyLessons.at(-1);
   const lessonUrl=l=>address+lessonRoute(l).slice(1);
-  const watch=page=>page.on('pageerror',e=>{report.errors.push(e.message);console.error('F10 browser error at '+page.url()+': '+e.message);});
+  const watch=page=>{
+    page.on('pageerror',e=>{report.errors.push(e.message);console.error('F10 browser error at '+page.url()+': '+e.message);});
+    page.on('console',message=>{if(message.type()==='error')console.error('F10 browser console at '+page.url()+': '+message.text().slice(0,2000));});
+  };
   try{
     browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
     report.chromium=browser.version();
@@ -79,7 +82,7 @@ async function main(){
             await page.locator('h1').first().waitFor({state:'visible'});
           }
           if(entry.id==='beginner')await page.getByText('Загрузка прогресса…',{exact:true}).waitFor({state:'hidden'});
-          if(entry.id==='lesson')await page.locator('#progress-'+first.id).waitFor();
+          if(entry.id==='lesson')await page.waitForFunction(id=>{const el=document.getElementById('progress-'+id);return el&&!el.disabled;},first.id);
           const readyMs=Math.round(performance.now()-start);
           const js=await scriptSizes(page,origin);
           report.initial.push({mode:mode.name,page:entry.id,readyMs,javascript:js});
@@ -108,7 +111,7 @@ async function main(){
         }
       }finally{
         report.roadmap.rendered=await page.locator('.academy-roadmap-track > li').evaluateAll(nodes=>nodes.map(el=>({id:el.dataset.levelId,status:el.dataset.levelStatus,links:[...el.querySelectorAll('a')].map(a=>a.getAttribute('href'))})));
-        report.roadmap.actual=await page.evaluate(()=>({pathname:location.pathname,heading:document.querySelector('h1')?.textContent??null,main:document.querySelector('main')?.innerText.slice(0,600)??null}));
+        report.roadmap.actual=await page.evaluate(()=>({pathname:location.pathname,heading:document.querySelector('h1')?.textContent??null,main:document.querySelector('main')?.innerText.slice(0,600)??null,errorBoundary:document.querySelector('h1')?.textContent==='This page crashed'?document.body.innerText.slice(0,2000):null}));
         console.log('F10 roadmap '+JSON.stringify(report.roadmap));
       }
       // Start with a legacy-format saved Beginner milestone, then use actual UI controls.

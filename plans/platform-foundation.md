@@ -240,6 +240,10 @@ Root теперь нейтральная landing 3D Academy: доступные 
 
 Verify d280030, job 150707351715: TS2322 в courseContextModel.ts:54:29 (`string | undefined` → `string | null` при noUncheckedIndexedAccess). Исправлено явным `?? null` для извлечённого сегмента course ID, без non-null assertion и без изменения политики route scope. Предыдущий runtime fix ещё не подтверждён браузерной приёмкой. Новый Verify/F10 обязателен; публикация остаётся заблокированной.
 
+## Подтверждённая причина browser regression — loose iterator spread
+
+Downloaded e08e3d8 route audit artifact 16625128672: desktop-dark-legacy-roadmap-error.png содержит `Missing level resume: beginner`. Preview artifact 16624374865: compiled e51ba3c5.b5c04a15.js содержит `new Map([].concat(e.catalog.levels.values()).map(...))`, а e11d3cd7.2c1148f9.js также `new Set([].concat(w.levels.values()).filter(...))`. Docusaurus client loose spread compilation трактует iterator как array; Node unit tests не воспроизводят transform. Это объясняет отсутствие Beginner summary и пустой lessonPaths (native paginator). d280030 F10 artifacts 16626218899: canonical SSR links присутствуют, browser h1=`This page crashed`, pathname правильный, uncaught pageerror отсутствует. Нормализация маршрутов не была первопричиной. Исправлены Array.from в courseContextModel, learningResume и shared createCatalog. Новый check-client-iteration postbuild guard проверяет именно emitted JS на наблюдаемый signature, с fixture positive/negative test; F10 ждёт активный lesson progress, выводит console errors и Error Boundary body. Критерии не ослаблены. Локальный Chromium блокирует HTTP navigation (ERR_BLOCKED_BY_ADMINISTRATOR), поэтому runtime acceptance остаётся за CI. Следующая проверка — точный SHA; progress cards и публикация пока не добавлены.
+
 ## Этапы
 
 | ID | Результат | Статус |

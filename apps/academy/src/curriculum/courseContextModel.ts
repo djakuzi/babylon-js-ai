@@ -25,7 +25,9 @@ export function createCourseContext(course: CourseMetadata, snapshot: unknown, c
   const catalog=readCourseSnapshot(snapshot,course.id);
   const verifiedLevels=new Set(policy.verifiedLevels);
   const routes=createCourseRoutes(course.id);
-  const lessonPaths=new Set([...catalog.levels.values()].filter(level=>level.status==='available').flatMap(level=>level.availableLessons.map(routes.lesson)));
+  // Explicit Array.from is required: the client Babel loose spread transform
+  // can compile iterator spread into [].concat(iterator), losing the levels.
+  const lessonPaths=new Set(Array.from(catalog.levels.values()).filter(level=>level.status==='available').flatMap(level=>level.availableLessons.map(routes.lesson)));
   return {
     id:course.id,title:course.title,catalog,routes,lessonPaths,searchPath:courseSearchPath(course.id),
     presentation:level=>catalogPresentation(course.title,level,copy),

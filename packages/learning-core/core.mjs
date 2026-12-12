@@ -58,6 +58,6 @@ export function createCatalog(manifest,registries){
   const lessons=modules.flatMap(module=>module.lessons);
   return [level.id,{...level,modules,lessons,availableLessons:lessons.filter(lesson=>lesson.status!=='planned'),readyLessons:lessons.filter(lesson=>lesson.status==='ready')}];
  }));
- const lessons=[...levels.values()].flatMap(level=>level.lessons);
+ const lessons=Array.from(levels.values()).flatMap(level=>level.lessons);
  return {levels,lessons,byId:new Map(lessons.map(lesson=>[lesson.id,lesson])),readyIds:new Set(lessons.filter(lesson=>lesson.status==='ready').map(lesson=>lesson.id))};
 }

@@ -4,6 +4,7 @@ import {join,relative,sep} from 'node:path';
 import {loadRouteManifest,loadActiveRedirectOptions} from './route-manifest.mjs';
 import {planLegacyRedirects,renderLegacyRedirect} from './legacy-redirects.mjs';
 import {deployment} from '../../../scripts/platform/deployment.mjs';
+import {assertSafeCourseIteration} from './check-client-iteration.mjs';
 
 export function inspectBuildRoutes(root,routes){
  const expected=new Set(routes.map(r=>r.url));
@@ -28,7 +29,9 @@ export function assertNoProjectAssets(root){
  }
 }
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
- assertNoProjectAssets(fileURLToPath(new URL('../build/',import.meta.url)));
+ const buildRoot=fileURLToPath(new URL('../build/',import.meta.url));
+ assertNoProjectAssets(buildRoot);
+ console.log('Course iterator client audit: '+assertSafeCourseIteration(buildRoot)+' scripts checked.');
  const result=inspectBuildRoutes(fileURLToPath(new URL('../build/',import.meta.url)),loadRouteManifest());
  if(result.missing.length||result.unexpected.length){console.error(JSON.stringify(result,null,2));process.exitCode=1;}
  else {

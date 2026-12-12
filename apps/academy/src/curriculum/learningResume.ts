@@ -17,7 +17,8 @@ export function levelLearningResume(level: LevelCatalog, progress: Progress) {
 export type ScopedProgress = {courseId:string;progress:Progress};
 export function courseLearningResume(course: Pick<CourseContext,'id'|'catalog'|'routes'>, snapshot: ScopedProgress) {
   if(snapshot.courseId!==course.id)throw Error('Mismatched resume course: '+snapshot.courseId);
-  const levels=new Map([...course.catalog.levels.values()].map(level=>[level.id,levelLearningResume(level,snapshot.progress)]));
+  // Map iterators are not arrays; avoid the loose client spread transform.
+  const levels=new Map(Array.from(course.catalog.levels.values()).map(level=>[level.id,levelLearningResume(level,snapshot.progress)]));
   let applied=0,total=0,started=false,next:Lesson|undefined;
   for(const resume of levels.values()){
     applied+=resume.applied;total+=resume.total;started||=resume.started;next??=resume.next;
