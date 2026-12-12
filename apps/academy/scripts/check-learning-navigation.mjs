@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { load } from 'cheerio';
 import { createCatalog } from '../../../packages/learning-core/core.mjs';
-import { loadCompatibilityCourse } from './babylon-compatibility.mjs';
+import { loadRegisteredCourse } from '../../../courses/load.mjs';
 import { learningVersions } from './learning-versions.mjs';
 
 import { courseLessonRoute } from '../../../courses/course-core.mjs';
@@ -55,7 +55,7 @@ export function verifyLearningPage(html, catalog, lesson) {
     'Previous/next order: ' + lesson.id);
 }
 
-export function checkLearningNavigation(build = new URL('../build/', import.meta.url), source = loadCompatibilityCourse().curriculum) {
+export function checkLearningNavigation(build = new URL('../build/', import.meta.url), source = loadRegisteredCourse('babylon').curriculum) {
   const catalog = createCatalog(source.manifest, source.registries);
   let count = 0;
   for (const level of levelsOf(catalog)) for (const lesson of level.availableLessons) {

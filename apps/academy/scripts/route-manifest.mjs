@@ -1,9 +1,8 @@
 import {createCatalog,lessonRoute,lessonSource} from '../../../packages/learning-core/core.mjs';
-import {loadCompatibilityCourse} from './babylon-compatibility.mjs';
+import {assertImplementedCourseScope} from './implemented-course-scope.mjs';
 import {buildPlatformEntryPages} from './platform-entry-pages.mjs';
-import {loadPlatformCatalog} from '../../../courses/load.mjs';
+import {loadPlatformCatalog,loadRegisteredCourse} from '../../../courses/load.mjs';
 import {createLegacyAliases} from '../../../courses/platform-catalog.mjs';
-import {compatibilityCourseId} from './babylon-compatibility.mjs';
 import {isMigratedRoute} from './route-migration.mjs';
 import {hasPublishedLegacyRoute,selectPublishedLegacyRoutes} from './published-legacy-routes.mjs';
 
@@ -26,15 +25,16 @@ export function buildRouteManifest(manifest,registries){
  return routes;
 }
 export function loadLegacyRouteManifest(){
- const {curriculum:{manifest,registries}}=loadCompatibilityCourse();
+ const {curriculum:{manifest,registries}}=loadRegisteredCourse('babylon');
  return buildRouteManifest(manifest,registries);
 }
 export function loadRouteManifest(){
+ assertImplementedCourseScope();
  const legacy=loadLegacyRouteManifest();
  const entries=buildPlatformEntryPages(legacy).map(({id,path})=>({id,url:path.slice(1)}));
  // Activate only migrations whose canonical Docusaurus page and legacy stub exist.
  const active=new Set(legacy.filter(isMigratedRoute).map(route=>route.id));
- const aliases=new Map(createLegacyAliases(loadPlatformCatalog(),compatibilityCourseId,legacy).map(a=>[a.from,a.to]));
+ const aliases=new Map(createLegacyAliases(loadPlatformCatalog(),'babylon',legacy).map(a=>[a.from,a.to]));
  selectPublishedLegacyRoutes(legacy); // Fail closed rather than silently dropping a published URL.
  const redirects=[];
  const canonical=legacy.map(route=>{

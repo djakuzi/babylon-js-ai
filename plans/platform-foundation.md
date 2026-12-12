@@ -192,6 +192,10 @@ LevelCatalogView выделен в отдельный файл; получает
 
 Генератор buildSearchIndexes читает все available course descriptors (или явно переданные fixtures), собирает и валидирует v2 payload {version,courseId,lessons}, заменяет owned generated subtree static/search/courses/, удаляет stale индексы. UI получает courseSearchPath и reader отклоняет чужой courseId/legacy payload. Корневой search-index.json сохранён только как производный Babylon v1 compatibility artifact; F10 измеряет canonical v2 и проверяет равенство legacy; composed/public/PWA проверки используют v2. PWA inventory уже включает JSON, отдельная политика кэша не изменена. Fixtures проверяют одинаковые локальные ID, разные тексты, отказ чужого индекса, stale cleanup и legacy ownership. No new dependencies. Действующий runtime пока single-course; второй production course не добавлен, полный CI нового SHA не подтверждён.
 
+## PF06 — разделение загрузчика и implemented route scope
+
+Удалён babylon-compatibility.mjs, индивидуальные course consumers используют loadRegisteredCourse('babylon') явно; legacy aliases по-прежнему принадлежат только Babylon. Новый implemented-course-scope.mjs изолирует fail-closed guard от загрузки данных, используется на границах генерации curriculum, регистрации каталога, route manifest, validation и release gate. Scope пока содержит Babylon; второй available course нельзя включать до полного course-aware Docusaurus runtime. Тест проверяет, что planned metadata разрешены, неизвестный available course блокирует build, но не чтение Babylon. Устаревший импорт buildSearchIndex в compatibility consumer test заменён на buildSearchIndexes с проверкой canonical v2 и legacy v1. PF06 не считать завершённым до приёмки и устранения оставшейся single-course composition. Verify c260ac6 прошёл unit/lint/typecheck/build, browser jobs ещё выполняются; актуальный SHA не проверен.
+
 ## Этапы
 
 | ID | Результат | Статус |

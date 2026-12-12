@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import { createCatalog } from '../../../packages/learning-core/core.mjs';
 import { lessonContext,lessonNavigation } from '../../../packages/learning-core/navigation.mjs';
 import { courseLessonRoute,courseRoute } from '../../../courses/course-core.mjs';
-import { loadCompatibilityCourse } from './babylon-compatibility.mjs';
+import { loadRegisteredCourse } from '../../../courses/load.mjs';
 
 const routesFor=id=>({lesson:lesson=>courseLessonRoute(id,lesson),level:level=>courseRoute(id)+level+'/',roadmap:courseRoute(id)+'roadmap/'});
 test('all available lessons preserve context and canonical previous/next routes',()=>{
- const {manifest,registries}=loadCompatibilityCourse().curriculum;
+ const {manifest,registries}=loadRegisteredCourse('babylon').curriculum;
  const catalog=createCatalog(manifest,registries);
  const routes=routesFor('babylon');
  for(const level of catalog.levels.values())for(const [i,lesson] of level.availableLessons.entries()){
@@ -22,7 +22,7 @@ test('all available lessons preserve context and canonical previous/next routes'
  }
 });
 test('explicit catalog and route scope isolate two synthetic courses with overlapping local IDs',()=>{
- const {manifest,registries}=loadCompatibilityCourse().curriculum;
+ const {manifest,registries}=loadRegisteredCourse('babylon').curriculum;
  const second=structuredClone(registries);
  const firstLesson=second[0].modules[0].lessons[0];
  firstLesson.title='Independent course lesson';

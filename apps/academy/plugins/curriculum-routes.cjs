@@ -5,8 +5,10 @@ module.exports = function curriculumRoutes(context) {
   return {
     name: 'academy-curriculum-routes',
     async loadContent() {
-      const { loadCompatibilityCourse } = await import(pathToFileURL(resolve(context.siteDir, 'scripts/babylon-compatibility.mjs')).href);
-      const course=loadCompatibilityCourse();
+      const { assertImplementedCourseScope } = await import(pathToFileURL(resolve(__dirname, '../scripts/implemented-course-scope.mjs')).href);
+      const { loadRegisteredCourse } = await import(pathToFileURL(resolve(__dirname, '../../../courses/load.mjs')).href);
+      assertImplementedCourseScope();
+      const course=loadRegisteredCourse('babylon');
       return {...course.curriculum,courseId:course.descriptor.id};
     },
     async contentLoaded({ content, actions }) {

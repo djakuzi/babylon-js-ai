@@ -23,6 +23,8 @@ slug: /project/architecture
 
 Каталог уровня и отображение версии разделены на `LevelCatalogView` / `LearningVersionView` и текущие course adapters. Представления получают каталог, маршруты, описание, версию, путь индекса и snapshot прогресса извне; курс Babylon хранит собственные тексты каталога в `courses/babylon/presentation.json` и использует существующую version policy. Старый DOM marker версии сохраняется только адаптером. Персистентность и межкурсовый индекс пока не мигрированы.
 
+Course-specific consumers загружают данные через loadRegisteredCourse(id). Прежний babylon-compatibility loader удалён; отдельный implemented-course-scope guard блокирует сборку и release при расхождении доступных курсов с реально реализованными Docusaurus routes. Guard не ограничивает независимые loaders, поисковые индексы и pure catalog. Текущий implemented scope — Babylon; новый production курс требует регистрации полноценного route/render/progress контекста.
+
 ## Интерактивность
 MDX → LabContainer (React) → клиентский SceneCanvas → фабрика сцены на TypeScript. Контролы, метрики, код и состояние используют общий контракт. Не создавать общий универсальный движок лабораторий заранее: извлекать повторяемые механизмы после вертикального среза.
 Импорт Babylon.js и создание Engine только в клиентской части; корректные resize, остановка рендера вне области видимости, освобождение подписок и ресурсов, обработка ошибок и статический fallback. Код примера должен соответствовать наблюдаемой сцене.
