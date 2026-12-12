@@ -41,6 +41,8 @@ export function evaluate(ratings:Ratings){
 }
 
 export type RubricDraft={ratings:Ratings;evidence:string};
+// Historical key belongs exclusively to Babylon / Beginner / Lunar Outpost.
+// Keep its bytes and identity across platform upgrades; never reuse it for another project.
 export const rubricStorageKey='babylon-academy:capstone:v1';
 export function decodeRubricDraft(raw:string|null):RubricDraft{
  const empty:RubricDraft={ratings:{},evidence:''};

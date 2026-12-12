@@ -117,9 +117,17 @@ async function auditUiLabs(browser,address,output){
    const button=rubric.getByRole('button',{name:'Копировать отчёт',exact:true});
    const details=rubric.locator('details'),reportCode=details.locator('code');
    await button.waitFor();assert.equal(await ratings.count(),7);
+   // A historic draft survives the platform migration, including original bytes.
+   const oldDraft='{"ratings":{"geometry":2,"camera":1},"evidence":"Legacy build log","extra":"preserve until edit"}';
+   await page.evaluate(({key,raw})=>localStorage.setItem(key,raw),{key:storage,raw:oldDraft});
+   await page.reload();
+   await page.waitForFunction(()=>{const el=document.querySelector('[aria-label="Рубрика Lunar Outpost"] select');return el&&!el.disabled&&el.value==='2';});
+   assert.equal(await evidence.inputValue(),'Legacy build log');
+   assert.equal(await page.evaluate(k=>localStorage.getItem(k),storage),oldDraft);
    await page.evaluate(k=>localStorage.setItem(k,'{broken'),storage);await page.reload();
    await ratings.first().waitFor();await page.waitForFunction(()=>!document.querySelector('[aria-label="Рубрика Lunar Outpost"] select')?.disabled);
    assert.deepEqual(await ratings.evaluateAll(nodes=>nodes.map(n=>n.value)),Array(7).fill('0'));assert.equal(await evidence.inputValue(),'');
+   assert.equal(await page.evaluate(k=>localStorage.getItem(k),storage),'{broken','Reading corrupted draft must not overwrite it');
    await capture(page,'rubric-corrupt',ratings.first());
    for(const select of await ratings.all())await select.selectOption('2');
    await evidence.fill('QA: README, кадры и журнал');

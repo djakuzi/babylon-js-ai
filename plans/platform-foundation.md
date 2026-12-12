@@ -220,6 +220,10 @@ course-registration.mjs/.d.mts содержит список реализова�
 
 courseLearningResume(course, scopedProgress) проверяет courseId и строит totals/next/nextHref и per-level summaries только по available/ready curriculum в каноническом порядке. levelLearningResume используется каталогом; home сохраняет Beginner scope и текущие тексты/DOM; roadmap получает course context и routes. useProgress возвращает courseId и делегирует useCourseProgress(course), доступному для будущих platform cards. Tests: identical local IDs, mismatched progress, review/planned exclusion, переход Beginner → Junior, полный курс и canonical href. UI платформенного resume не добавлен до PF08. Legacy v1 и project rubric не изменены. CI текущего SHA не подтверждён.
 
+## PF07 — инвентаризация storage и сохранение рубрики
+
+Зафиксированы владельцы v1/v2 milestones, historical Lunar Outpost draft, Docusaurus theme, Academy PWA dismissal и deployment/release Cache Storage. Ruby draft оставлен на прежнем ключе babylon-academy:capstone:v1: уже course/project-owned, не требует миграции и не подтверждает milestones. ProjectRubric теперь записывает только после явного изменения формы, чтение не переписывает валидные или повреждённые bytes. Storage-boundaries тест проверяет distinct keys и прямые storage consumers canonical TS/JS, browser progress проверяет неизменность draft/other-course/theme/PWA ключей, visual rubric проверяет legacy draft и read-only load. Политика cross-origin migration и cache update не изменена, PF10 отдельно. F10 на 257cbfd (run 48992730237) success; полный CI текущего SHA не подтверждён. PF07 реализация готова к приёмке, не закрывать до регрессии.
+
 ## Этапы
 
 | ID | Результат | Статус |
@@ -230,7 +234,7 @@ courseLearningResume(course, scopedProgress) проверяет courseId и ст
 | PF04 | Новый base и course-aware routes, legacy route mapping, navigation | В работе: целевой route contract и aliases; Docusaurus integration впереди |
 | PF05 | Миграция канонических Babylon curriculum/labs/examples/runtime/assets с сохранением ID | В работе: curriculum, pure labs, standalone projects перенесены; runtime/assets и удаление адаптеров впереди |
 | PF06 | Shared Core, нейтральные контракты UI/lab/search/content | В работе: shared core, UI contracts, course-scoped search/sidebar/snapshots реализованы; composition и приёмка впереди |
-| PF07 | Progress: миграция v1, milestones, scope, fallback, resume | В работе: scoped v2, migration и resume реализованы, inventory и CI впереди |
+| PF07 | Progress: миграция v1, milestones, scope, fallback, resume | В работе: scoped v2, migration, resume и storage inventory реализованы; требуется регрессионная приёмка |
 | PF08 | Landing, catalog, course overview, context switcher | planned |
 | PF09 | Design system, typography, mobile/desktop, themes, accessibility | planned |
 | PF10 | Platform PWA: install, cache scope, offline, update | planned |

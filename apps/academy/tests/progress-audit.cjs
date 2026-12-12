@@ -9,7 +9,8 @@ async function auditProgress(browser,address){
   const a=await context.newPage(),b=await context.newPage();
   await b.bringToFront();
   await a.goto(route);
-  await a.evaluate(id=>localStorage.setItem('babylon-academy:progress:v1',JSON.stringify({[id]:'studied'})),id);
+  const unrelated={'babylon-academy:capstone:v1':'{"ratings":{"geometry":2},"evidence":"saved"}','3d-academy:progress:v2:other':JSON.stringify({schemaVersion:2,courseId:'other',lessons:{[id]:'mastered'}}),'academy:pwa:offer-dismissed':String(Date.now()),theme:'dark'};
+  await a.evaluate(({id,unrelated})=>{localStorage.setItem('babylon-academy:progress:v1',JSON.stringify({[id]:'studied'}));for(const [k,v] of Object.entries(unrelated))localStorage.setItem(k,v);},{id,unrelated});
   await a.reload();await b.goto(route);
   await a.waitForFunction(()=>document.querySelector('[id^="progress-beginner-"]')?.value==='studied');
   await b.waitForFunction(()=>document.querySelector('[id^="progress-beginner-"]')?.value==='studied');
@@ -26,6 +27,7 @@ async function auditProgress(browser,address){
   await a.reload();await a.waitForFunction(()=>{const el=document.querySelector('[id^="progress-beginner-"]');return el&&!el.disabled&&el.value==='';});
   const saved=await a.evaluate(()=>({v1:JSON.parse(localStorage.getItem('babylon-academy:progress:v1')),v2:JSON.parse(localStorage.getItem('3d-academy:progress:v2:babylon'))}));
   assert.deepEqual(saved,{v1:{[id]:'studied'},v2:{schemaVersion:2,courseId:'babylon',lessons:{}}});
+  assert.deepEqual(await a.evaluate(keys=>Object.fromEntries(keys.map(k=>[k,localStorage.getItem(k)])),Object.keys(unrelated)),unrelated);
  }finally{await context.close();}
  const blocked=await browser.newContext();
  try{

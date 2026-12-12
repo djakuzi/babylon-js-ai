@@ -37,6 +37,8 @@ PF07: прогресс хранится в `3d-academy:progress:v2:<courseId>` �
 
 Resume Learning использует `courseLearningResume(course, scopedProgress)`: проверяет идентичность снимка, агрегирует available/ready lessons в порядке реестра, возвращает per-level totals, следующий незавершённый урок и canonical href. Только applied/mastered считаются решённой задачей; review/planned не учитываются. Home Babylon сохраняет Beginner-specific resume, roadmap использует единую сводку, каталог использует тот же level helper. `useCourseProgress(course)` позволяет будущим platform cards читать явный scope, не подменяя активный маршрут. Новая главная и переключатель относятся к PF08.
 
+Рубрика Lunar Outpost сохраняет исторический Babylon-specific ключ, независимый от progress v2; чтение не записывает черновик до явного изменения. Тема Docusaurus и PWA dismissal остаются платформенными, offline cache scoped по deployment path и release version (PF10). [Владение браузерным хранилищем](../../apps/documentation/sections/progress.md#владение-браузерным-хранилищем) фиксирует compatibility policy; storage-boundaries проверяет прямых потребителей canonical source.
+
 ## Интерактивность
 MDX → LabContainer (React) → клиентский SceneCanvas → фабрика сцены на TypeScript. Контролы, метрики, код и состояние используют общий контракт. Не создавать общий универсальный движок лабораторий заранее: извлекать повторяемые механизмы после вертикального среза.
 Импорт Babylon.js и создание Engine только в клиентской части; корректные resize, остановка рендера вне области видимости, освобождение подписок и ресурсов, обработка ошибок и статический fallback. Код примера должен соответствовать наблюдаемой сцене.
