@@ -1,19 +1,27 @@
 import assert from 'node:assert/strict';
 import {join} from 'node:path';
+// The service worker may already control a reloaded page before React effects run.
+// A real status reply proves that Root registered its event listeners and hydrated.
+async function fireInstallPrompt(page){
+ await page.getByRole('button',{name:'Скачать курс для офлайн-работы',exact:true}).waitFor();
+ await page.evaluate(()=>window.dispatchEvent(new Event('academy-test-install')));
+ // The navbar action is rendered only after Root processes the install event.
+ await page.locator('.academy-install-nav').first().waitFor({state:'attached'});
+}
 async function auditInstallOffer(browser,base,output){
  for(const width of [390,1440]){
   const context=await browser.newContext({viewport:{width,height:844}});
   try{
    await context.addInitScript(()=>{
-    window.addEventListener('DOMContentLoaded',()=>{
-     const fire=()=>{const event=new Event('beforeinstallprompt',{cancelable:true});Object.defineProperties(event,{prompt:{value:async()=>{}},userChoice:{value:Promise.resolve({outcome:'dismissed'})}});window.dispatchEvent(event);};
-     window.addEventListener('academy-test-install',fire);
-    });
+    // Isolate simulated native prompts from browser-generated ones in this test only.
+    window.addEventListener('beforeinstallprompt',event=>{if(event.isTrusted){event.preventDefault();event.stopImmediatePropagation();}},true);
+    const fire=()=>{const event=new Event('beforeinstallprompt',{cancelable:true});Object.defineProperties(event,{prompt:{value:async()=>{}},userChoice:{value:Promise.resolve({outcome:'dismissed'})}});window.dispatchEvent(event);};
+    window.addEventListener('academy-test-install',fire);
    });
    const page=await context.newPage();
    await page.goto(base.href,{waitUntil:'load'});
    await page.waitForFunction(()=>navigator.serviceWorker.controller);
-   await page.evaluate(()=>window.dispatchEvent(new Event('academy-test-install')));
+   await fireInstallPrompt(page);
    const dialog=page.getByRole('dialog',{name:'Установить Babylon.js Academy'});
    await dialog.waitFor({state:'visible'});
    const bounds=await dialog.boundingBox();
@@ -24,7 +32,7 @@ async function auditInstallOffer(browser,base,output){
    await dialog.waitFor({state:'hidden'});
    assert.ok(await page.evaluate(()=>Number(localStorage.getItem('academy:pwa:offer-dismissed'))>0));
    await page.reload({waitUntil:'load'});
-   await page.evaluate(()=>window.dispatchEvent(new Event('academy-test-install')));
+   await fireInstallPrompt(page);
    await page.waitForTimeout(3300);
    assert.equal(await dialog.isVisible(),false,'Cooldown must suppress automatic offer');
    if(width===390)await page.locator('.navbar__toggle').click();
@@ -38,7 +46,7 @@ async function auditInstallOffer(browser,base,output){
    await page.keyboard.press('Escape');
    await page.evaluate(()=>localStorage.setItem('academy:pwa:offer-dismissed',String(Date.now()-31*86400000)));
    await page.reload({waitUntil:'load'});
-   await page.evaluate(()=>window.dispatchEvent(new Event('academy-test-install')));
+   await fireInstallPrompt(page);
    await dialog.waitFor({state:'visible'});
    await page.evaluate(()=>window.dispatchEvent(new Event('appinstalled')));
    await dialog.waitFor({state:'hidden'});

@@ -50,7 +50,7 @@ test('missing available registry blocks generation',t=>{
   assert.throws(()=>generateCurriculum({root,output}),/Missing registry: junior/);
 });
 
-test('route plugin registers canonical catalogs and legacy stubs for available levels only',async()=>{
+test('route plugin registers canonical catalogs and only historically published legacy stubs',async()=>{
   const plugin=curriculumRoutes({siteDir:'unused',baseUrl:'/fixture/'});
   const manifest=JSON.parse(readFileSync(new URL('../../../courses/babylon/curriculum/levels.json',import.meta.url),'utf8'));
   const routes=[], data=new Map();
@@ -63,12 +63,13 @@ test('route plugin registers canonical catalogs and legacy stubs for available l
   manifest.levels[1].status='available';
   routes.length=0;data.clear();
   await plugin.contentLoaded({content,actions});
-  assert.deepEqual(routes.map(r=>r.path),['/fixture/courses/babylon/beginner/','/fixture/beginner/','/fixture/courses/babylon/junior/','/fixture/junior/']);
+  assert.deepEqual(routes.map(r=>r.path),['/fixture/courses/babylon/beginner/','/fixture/beginner/','/fixture/courses/babylon/junior/']);
   assert.ok(routes.every(r=>r.exact));
-  for(let i=0;i<routes.length;i+=2){
-    assert.equal(routes[i].component,'@site/src/components/education/LevelCatalogPage.tsx');
-    assert.equal(routes[i+1].component,'@site/src/components/platform/LegacyRedirect.tsx');
-  }
+  assert.deepEqual(routes.map(r=>r.component),[
+    '@site/src/components/education/LevelCatalogPage.tsx',
+    '@site/src/components/platform/LegacyRedirect.tsx',
+    '@site/src/components/education/LevelCatalogPage.tsx',
+  ]);
   assert.equal(data.get(routes[2].modules.levelId),'junior');
-  assert.equal(data.get(routes[3].modules.to),'/courses/babylon/junior/');
+  assert.equal(data.has('babylon-junior-redirect.json'),false);
 });

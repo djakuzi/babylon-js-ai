@@ -172,6 +172,12 @@ F10 на b0de1d6: desktop lesson gzip 537588 → 873962 bytes (+336374 при л
 
 В существующий packages/learning-core вынесены чистые функции extractLessonText, normalizeSearch, matchesLesson и readSearchIndex с TypeScript declaration. Academy build-time indexer получает явный course source; клиентский fetch/abort и UI остаются в приложении. Формат v1, локальные lessonId, русский поиск с нормализацией ё/е, исключение quiz markup и planned lessons сохранены. Тесты импортируют канонические функции напрямую, проверяют явный synthetic source, review/planned semantics и malformed index; AST boundary включает новый модуль. Технический поиск Documentation не изменён. Multi-course index, progress migration и UI contracts остаются впереди; текущая приёмка PF05 не завершена. Полный CI нового SHA ещё не подтверждён, publicationApproved=false.
 
+## PF05/PF06 — регрессия маршрутов, PWA и самопроверка
+
+На 599f2e3 verify run 48989164217 / job 150680481703 упал на фиктивном siteDir в contentLoaded и устаревшем ожидании junior legacy stub. Import published route policy теперь привязан к расположению plugin; тест сохраняет обе Beginner страницы и требует только canonical Junior. На 627783f run 48988585195 / job 150679754795 composed PWA тест не нашёл кнопку «Установить» после reload. Симуляция теперь дожидается ответа Root на STATUS (видимый offline download control), отправляет beforeinstallprompt и проверяет наличие navbar action; реальные native events изолированы только в сценарии симуляции. Это исправление вероятной гонки теста, не подтверждение исправности установки на физическом устройстве. Production PWA code не изменён.
+
+В packages/learning-core/assessment.mjs вынесены неизменённое детерминированное перемешивание, тип вопроса, проверка заполненности и подсчёт балла. Старый quizOrder.ts удалён; KnowledgeCheck использует canonical shared functions, сохраняет DOM, тексты, focus management и локальное состояние попытки. Некорректные индексы не считаются заполненными ответами. Unit tests покрывают перестановки, source IDs, неверные и неполные ответы; pure architecture guard расширен. Учебные MDX, прогресс и зависимости не изменены. CI нового SHA не подтверждён.
+
 ## Этапы
 
 | ID | Результат | Статус |
@@ -181,7 +187,7 @@ F10 на b0de1d6: desktop lesson gzip 537588 → 873962 bytes (+336374 при л
 | PF03 | Course Registry, manifest и валидаторы; один источник metadata | В работе: registry и Node adapter, generation/validation интегрированы; CI и остальные потребители впереди |
 | PF04 | Новый base и course-aware routes, legacy route mapping, navigation | В работе: целевой route contract и aliases; Docusaurus integration впереди |
 | PF05 | Миграция канонических Babylon curriculum/labs/examples/runtime/assets с сохранением ID | В работе: curriculum, pure labs, standalone projects перенесены; runtime/assets и удаление адаптеров впереди |
-| PF06 | Shared Core, нейтральные контракты UI/lab/search/content | В работе: чистое ядро поиска выделено; UI/lab и multi-course index впереди |
+| PF06 | Shared Core, нейтральные контракты UI/lab/search/content | В работе: чистое ядро поиска и самопроверки выделено; UI/lab и multi-course index впереди |
 | PF07 | Progress: миграция v1, milestones, scope, fallback, resume | planned |
 | PF08 | Landing, catalog, course overview, context switcher | planned |
 | PF09 | Design system, typography, mobile/desktop, themes, accessibility | planned |

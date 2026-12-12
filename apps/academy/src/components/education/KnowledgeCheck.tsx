@@ -1,13 +1,11 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { optionOrder } from '../../curriculum/quizOrder';
-
-type Question = { prompt: string; options: string[]; answer: number; explanation: string };
-export default function KnowledgeCheck({ questions }: { questions: Question[] }) {
+import { optionOrder, scoreAnswers, isAssessmentComplete, isCorrectAnswer, type AssessmentQuestion } from '../../../../../packages/learning-core/assessment.mjs';
+export default function KnowledgeCheck({ questions }: { questions: AssessmentQuestion[] }) {
   const id = useId();
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [checked, setChecked] = useState(false);
   const [attempt,setAttempt]=useState(0);
-  const score = questions.filter((q, i) => answers[i] === q.answer).length;
+  const score = scoreAnswers(questions,answers);
   const sectionRef=useRef<HTMLElement>(null);
   const resultRef=useRef<HTMLParagraphElement>(null);
   const pendingFocus=useRef<'result'|'first-question'|null>(null);
@@ -31,9 +29,9 @@ export default function KnowledgeCheck({ questions }: { questions: Question[] })
       {optionOrder(q.prompt,q.options.length,attempt).map(j => <label className="academy-option" key={j}>
         <input type="radio" name={id+'-'+i} checked={answers[i]===j} disabled={checked} onChange={()=>setAnswers(previous=>({...previous,[i]:j}))} /> {q.options[j]}
       </label>)}
-      {checked && <p className="academy-quiz-feedback" data-correct={answers[i]===q.answer} role="status"><strong>{answers[i]===q.answer?'Верно. ':'Неверно. '}</strong>{q.explanation}</p>}
+      {checked && <p className="academy-quiz-feedback" data-correct={isCorrectAnswer(q,answers[i])} role="status"><strong>{isCorrectAnswer(q,answers[i])?'Верно. ':'Неверно. '}</strong>{q.explanation}</p>}
     </fieldset>)}
-    <button className="button button--primary" disabled={Object.keys(answers).length!==questions.length || checked} onClick={()=>{pendingFocus.current='result';setChecked(true);}}>Проверить ответы</button>{' '}
+    <button className="button button--primary" disabled={!isAssessmentComplete(questions,answers) || checked} onClick={()=>{pendingFocus.current='result';setChecked(true);}}>Проверить ответы</button>{' '}
     <button className="button button--secondary" onClick={()=>{pendingFocus.current='first-question';setAnswers({});setChecked(false);setAttempt(n=>n+1);}}>Заново</button>
     {checked && <p className="academy-quiz-result" ref={resultRef} tabIndex={-1} role="status">Результат: {score} из {questions.length}. Объясните каждый ответ своими словами.</p>}
   </section>;
