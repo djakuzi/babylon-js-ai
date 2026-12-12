@@ -32,6 +32,17 @@ async function auditInstallOffer(browser,base,output){
    await dialog.waitFor({state:'visible'});
    await dialog.getByRole('button',{name:'Установить приложение'}).click();
    await dialog.waitFor({state:'hidden'});
+   const manual=page.getByRole('button',{name:'Установить',exact:true});
+   await manual.click();
+   await dialog.getByText('Откройте меню браузера',{exact:false}).waitFor();
+   await page.keyboard.press('Escape');
+   await page.evaluate(()=>localStorage.setItem('academy:pwa:offer-dismissed',String(Date.now()-31*86400000)));
+   await page.reload({waitUntil:'load'});
+   await page.evaluate(()=>window.dispatchEvent(new Event('academy-test-install')));
+   await dialog.waitFor({state:'visible'});
+   await page.evaluate(()=>window.dispatchEvent(new Event('appinstalled')));
+   await dialog.waitFor({state:'hidden'});
+   assert.equal(await manual.count(),0,'Installed app must hide install action');
   }finally{await context.close();}
  }
 }
