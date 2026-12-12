@@ -4,6 +4,7 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 import {relative,isAbsolute,sep,resolve} from 'node:path';
 import {createCourseDirectory} from './course-core.mjs';
 import {loadCurriculum} from '../curriculum/load.mjs';
+import {createPlatformCatalog} from './platform-catalog.mjs';
 
 export const repositoryRoot=new URL('../',import.meta.url);
 function inside(root,path){
@@ -32,6 +33,10 @@ export function loadCourseDirectory(root=repositoryRoot){
 export function loadRegisteredCourse(id,root=repositoryRoot){
  const descriptor=loadCourseDirectory(root).get(id);
  if(!descriptor||descriptor.status!=='available')throw Error('Course is not available: '+id);
+ return loadDescriptor(descriptor,root);
+}
+function loadDescriptor(descriptor,root){
+ const {id}=descriptor;
  const source=inside(root,descriptor.curriculumRoot);
  if(!statSync(source).isDirectory())throw Error('Invalid curriculum directory: '+id);
  const curriculumRoot=pathToFileURL(source+sep);
@@ -40,4 +45,17 @@ export function loadRegisteredCourse(id,root=repositoryRoot){
  const version=policy?.[versionSource.key];
  if(typeof version!=='string'||!version.trim())throw Error('Missing course technology version: '+id);
  return {descriptor,version,curriculumRoot,curriculum:loadCurriculum(curriculumRoot)};
+}
+
+export function loadPlatformCatalog(root=repositoryRoot){
+ const directory=loadCourseDirectory(root);
+ const loaded=new Map([...directory.values()].filter(course=>course.status==='available').map(course=>[course.id,loadDescriptor(course,root)]));
+ // Reject roots that resolve to the same location, even via distinct textual paths.
+ const roots=new Set();
+ for(const course of loaded.values()){
+  const path=course.curriculumRoot.href;
+  if(roots.has(path))throw Error('Duplicate resolved curriculum root: '+course.descriptor.id);
+  roots.add(path);
+ }
+ return createPlatformCatalog(directory,loaded);
 }

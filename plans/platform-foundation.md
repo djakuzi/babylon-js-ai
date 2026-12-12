@@ -76,6 +76,10 @@ PF02 остаётся в работе: до завершения необход�
 
 CI на a5f8bd0: verify и technical-documentation/verify успешны, инвентаризация успешна; F10 run 48974168198 isolated-builds успешен. Browser/route/composed/lab проверки ещё выполнялись, полная регрессия нового base и текущего SHA не доказана.
 
+## PF03–PF04 — целевой каталог и маршрутный контракт
+
+Добавлены pure platform-catalog и Node loadPlatformCatalog. Из registry и канонического curriculum строятся сводки доступных курсов, уровней и scoped lesson keys; целевые overview/learn/roadmap/versions/level/lesson routes, без публикации planned курсов. Зарезервированы имена секций, проверяется уникальность ID и путей. Build-time generate-platform-catalog записывает derived platform-catalog.json рядом с прежним academy.json; это не публичный ресурс и пока не клиентский runtime. Existing route manifest/search v1 остаются прежними. Для 78 старых маршрутов выделены 76 aliases, root становится platform home, /labs/transform/ отдельно ожидает решения PF04 (не терять страницу). Алиасы — данные, не реализованные redirects; старый внешний Pages base не поддерживается автоматически. Проверки: все 72 урока, два synthetic курса с одинаковыми локальными ID, planned exclusion, reserved routes и aliases. PF04 начат, но Docusaurus routing и legacy redirects ещё не переключены. CI текущего SHA не принят. На a5f8bd0 routes, compose-preview и composed-browser успешны, browser/labs ещё выполнялись.
+
 ## Этапы
 
 | ID | Результат | Статус |
@@ -83,7 +87,7 @@ CI на a5f8bd0: verify и technical-documentation/verify успешны, инв
 | PF01 | Baseline, полный аудит зависимостей и URL, карта shared/course ownership | В работе: карта границ и сканер добавлены; требуется фактический inventory и review |
 | PF02 | ADR: границы, модель course identity, migration и compatibility | В работе: course identity зафиксирован; остальные контракты впереди |
 | PF03 | Course Registry, manifest и валидаторы; один источник metadata | В работе: registry и Node adapter, generation/validation интегрированы; CI и остальные потребители впереди |
-| PF04 | Новый base и course-aware routes, legacy route mapping, navigation | planned |
+| PF04 | Новый base и course-aware routes, legacy route mapping, navigation | В работе: целевой route contract и aliases; Docusaurus integration впереди |
 | PF05 | Миграция канонических Babylon curriculum/labs/examples/runtime/assets с сохранением ID | planned |
 | PF06 | Shared Core, нейтральные контракты UI/lab/search/content | planned |
 | PF07 | Progress: миграция v1, milestones, scope, fallback, resume | planned |
