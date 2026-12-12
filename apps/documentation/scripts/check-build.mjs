@@ -4,6 +4,7 @@ import {join,relative} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {listProjectDocs} from './project-doc-routes.mjs';
 import {load} from 'cheerio';
+import {deployment} from '../../../scripts/platform/deployment.cjs';
 
 const root=fileURLToPath(new URL('../build/',import.meta.url));
 const expected=new Set([...listProjectDocs().map(r=>r.url.slice(5)), 'search/']);
@@ -20,7 +21,7 @@ function walk(dir){
 }
 walk(root);
 assert.deepEqual([...found].sort(),[...expected].sort(),'Documentation route manifest mismatch');
-const publicBase=new URL('https://djakuzi.github.io/babylon-js-ai/docs/');
+const publicBase=new URL(deployment.previewDocumentationBasePath,deployment.origin);
 for(const route of found){
  const $=load(readFileSync(join(root,route,'index.html'),'utf8'));
  const heading=$('h1'),title=$('head > title'),description=$('head > meta[name="description"]'),canonical=$('head > link[rel="canonical"]');

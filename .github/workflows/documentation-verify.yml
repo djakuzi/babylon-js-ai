@@ -466,10 +466,12 @@ jobs:
         with:
           name: composed-pages-integrity
           path: ${{ runner.temp }}/composed-public-evidence
+      - name: Resolve canonical Pages target
+        run: |
+          echo "PUBLIC_URL=$(node -p "require('./scripts/platform/deployment.cjs').deployment.publicUrl")" >> "$GITHUB_ENV"
       - name: Verify exact published routes and indexes
         env:
           EXPECTED_SHA: ${{ github.sha }}
-          PUBLIC_URL: https://djakuzi.github.io/babylon-js-ai/
           COMPOSED_EVIDENCE: ${{ runner.temp }}/composed-public-evidence/composed-integrity.json
         run: node scripts/release/verify-composed-public.mjs
 
@@ -480,13 +482,11 @@ jobs:
       - name: Verify published interactive experience
         env:
           EXPECTED_SHA: ${{ github.sha }}
-          PUBLIC_URL: https://djakuzi.github.io/babylon-js-ai/
           QA_DIR: ${{ runner.temp }}/academy-public-qa
         run: NODE_PATH="$RUNNER_TEMP/academy-public-browser/node_modules" node apps/academy/tests/public-smoke.cjs
       - name: Verify published technical context
         env:
           EXPECTED_SHA: ${{ github.sha }}
-          PUBLIC_URL: https://djakuzi.github.io/babylon-js-ai/
           COMPOSED_EVIDENCE: ${{ runner.temp }}/composed-public-evidence/composed-integrity.json
           QA_DIR: ${{ runner.temp }}/academy-public-qa/combined
         run: NODE_PATH="$RUNNER_TEMP/academy-public-browser/node_modules" node scripts/release/composed-browser.mjs

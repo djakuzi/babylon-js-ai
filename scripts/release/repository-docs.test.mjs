@@ -7,7 +7,8 @@ import {fileURLToPath} from 'node:url';
 import {relative,isAbsolute,sep} from 'node:path';
 import {loadRouteManifest} from '../../apps/academy/scripts/route-manifest.mjs';
 import {listProjectDocs} from '../../apps/documentation/scripts/project-doc-routes.mjs';
-const root=new URL('../../',import.meta.url),base='https://djakuzi.github.io/babylon-js-ai/';
+import {deployment} from '../platform/deployment.mjs';
+const root=new URL('../../',import.meta.url),base=deployment.previewUrl;
 const read=name=>readFileSync(new URL(name,root),'utf8');
 // These entry documents intentionally use simple inline Markdown links.
 const links=text=>[...text.matchAll(/(?<!!)\[[^\]\n]+\]\(([^)\s]+)\)/g)].map(m=>m[1]);

@@ -5,7 +5,9 @@ import { createCatalog, lessonRoute } from '../../../curriculum/core.mjs';
 import { loadCurriculum } from '../../../curriculum/load.mjs';
 import { learningVersions } from './learning-versions.mjs';
 
-const base = '/babylon-js-ai';
+import { deployment } from '../../../scripts/platform/deployment.mjs';
+
+const base = deployment.previewBasePath.slice(0,-1);
 const moduleLabel = (module, index) => String(index + 1).padStart(2, '0') + ' / ' + module.title;
 const modulesOf = level => level.modules.map((module, index) => ({
   label: moduleLabel(module, index), lessons: module.lessons.filter(lesson => lesson.status !== 'planned'),

@@ -54,7 +54,10 @@ function checkEdge(kind,file,spec){
  if(!local)return;
  assert.ok(!within(other,local),file+' cross-application import: '+spec);
  const deploymentConfig=resolve(root,'scripts/platform/deployment.cjs');
- const buildConfigEdge=file===resolve(own,'docusaurus.config.ts')&&local===deploymentConfig&&spec==='../../scripts/platform/deployment.cjs';
+ const buildConfigEdge=local===deploymentConfig&&(
+  (file===resolve(own,'docusaurus.config.ts')&&spec==='../../scripts/platform/deployment.cjs')||
+  (file===resolve(own,'scripts/check-build.mjs')&&spec==='../../../scripts/platform/deployment.cjs')
+ );
  if(kind==='documentation')assert.ok(within(own,local)||buildConfigEdge,file+' Documentation module escapes application: '+spec);
  if(existsSync(local))assert.ok(!within(other,realpathSync(local)),file+' resolved cross-application import: '+spec);
 }
@@ -105,5 +108,7 @@ test('cross-app paths, aliases and technical runtime dependencies are rejected',
  assert.doesNotThrow(()=>checkEdge('documentation',d,'./local'));
  assert.doesNotThrow(()=>checkEdge('documentation',resolve(appRoot('documentation'),'docusaurus.config.ts'),'../../scripts/platform/deployment.cjs'));
  assert.throws(()=>checkEdge('documentation',d,'../../../scripts/platform/deployment.cjs'),/escapes application/);
+ assert.doesNotThrow(()=>checkEdge('documentation',resolve(appRoot('documentation'),'scripts/check-build.mjs'),'../../../scripts/platform/deployment.cjs'));
+ assert.throws(()=>checkEdge('documentation',resolve(appRoot('documentation'),'scripts/fixture.mjs'),'../../../scripts/platform/deployment.cjs'),/escapes application/);
  assert.throws(()=>checkEdge('documentation',resolve(appRoot('documentation'),'docusaurus.config.ts'),'../../scripts/platform/migration-inventory.mjs'),/escapes application/);
 });

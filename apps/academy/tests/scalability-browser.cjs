@@ -8,7 +8,8 @@ const {chromium} = require('playwright');
 
 const root = path.resolve(process.env.F10_BUILD_DIR);
 const output = process.env.F10_BROWSER_REPORT;
-const base = '/babylon-js-ai/';
+const {deployment}=require('../../../scripts/platform/deployment.cjs');
+const base = deployment.previewBasePath;
 const key = 'babylon-academy:progress:v1';
 const mime = {'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.woff2':'font/woff2'};
 const server = http.createServer(async (req,res)=>{

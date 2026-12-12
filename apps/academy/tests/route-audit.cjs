@@ -1,6 +1,7 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs/promises');
 const path=require('node:path');
+const {deployment}=require('../../../scripts/platform/deployment.cjs');
 const {auditUiNavigation}=require('./ui-navigation-audit.cjs');
 const {auditUiLessons,auditLessonLinks}=require('./ui-lesson-audit.cjs');
 const {auditUiLabs}=require('./ui-lab-audit.cjs');
@@ -62,7 +63,7 @@ async function auditRoutes(browser,address,output){
      if(route.source){
       const edit=page.locator('a.theme-edit-this-page');
       row.editHref=await edit.getAttribute('href',{timeout:10000});
-      row.editValid=row.editHref==='https://github.com/djakuzi/babylon-js-ai/edit/main/'+'curriculum/'+route.source;
+      row.editValid=row.editHref===deployment.repositoryUrl+'/edit/main/curriculum/'+route.source;
      }
      if(route.id.startsWith('beginner-')&&route.source?.endsWith('.mdx'))row.lessonNavigation=await auditLessonLinks(page,route.id,address);
      row.errors=[...errors];

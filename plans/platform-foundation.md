@@ -43,6 +43,12 @@
 
 Добавлены config/platform.json и scripts/platform/deployment.mjs. Текущий репозиторий и целевой Pages URL выводятся из owner/repository, старое имя разрешено только для проверки исторических workflow evidence и переходного preview. Пока previewBasePath остаётся /babylon-js-ai/: существующие Docusaurus configs, browser fixtures и ссылки ещё не переключены. Release publication дополнительно блокируется при несовпадении preview и target base, независимо от обычного publicationApproved. Проверка текущего repo по-прежнему строгая; исторические URL принимаются только для двух точных owner/repo и положительного numeric run ID. Не переписывать существующие evidence записи. Следующий срез: после inventory согласованно подключить конфигурацию к обоим приложениям, route/browser tooling, CI public URL и текущим ссылкам; переключить previewBasePath на target лишь вместе с потребителями. Не изменять PWA id, storage keys и slugs автоматически.
 
+## Deployment consumers — сборки и проверочные инструменты
+
+Docusaurus Academy/Documentation, обычный и F10 browser server, edit-link audit, SSR learning navigation, canonical metadata Documentation, composed preview, exact public verification и public smoke используют общий deployment module. CJS — каноническая реализация, ESM — адаптер, declaration — типизация. CI public-check вычисляет PUBLIC_URL из канонического target в GITHUB_ENV, не из preview URL. В Documentation внешняя зависимость разрешена только для точного deployment.cjs из docusaurus.config.ts и scripts/check-build.mjs; клиентские и cross-app imports остаются запрещены. Repository docs test проверяет текущий preview URL до согласованного переключения ссылок. Исторический archive URL не изменён.
+
+Base path пока не переключён; требуется подтверждение CI и inventory, миграция активных Markdown/MDX ссылок и оставшихся fixtures, PWA default/config/identity audit. Новые коммиты не разрешают публикацию. Проверки написаны, фактическое выполнение ещё не подтверждено.
+
 ## Целевые решения (согласованы как направление; реализацию уточнять ADR)
 
 - Одна Academy, один Documentation, одна PWA. Docusaurus + React + MDX, без backend, accounts, microfrontends или смены стека.
