@@ -59,7 +59,8 @@ export async function createFontAudit(page,base){
    const first=family=>family.split(',')[0].trim().replace(/^['"]|['"]$/g,'').toLowerCase();
    assert.equal(first(row.body),'manrope','Body font');
    assert.equal(first(row.heading),'manrope','Heading font');
-   assert.equal(row.baseFamily,"Manrope, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",'Canonical fallback chain');
+   const normalizeStack=value=>value.split(',').map(f=>f.trim().replace(/^['"]|['"]$/g,'').toLowerCase());
+   assert.deepEqual(normalizeStack(row.baseFamily),['manrope','system-ui','-apple-system','blinkmacsystemfont','segoe ui','sans-serif'],'Canonical fallback chain');
    assert.deepEqual(row.wrongControls,[],'Native text controls must inherit Manrope');
    const declarations=row.faces.filter(f=>f.family==='manrope');
    assert.equal(declarations.length,1,'Duplicate or missing Manrope CSS declarations');
