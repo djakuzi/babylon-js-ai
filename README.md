@@ -4,7 +4,7 @@
 
 Достаточно базовых знаний JavaScript и TypeScript. Опыт работы с 3D не требуется.
 
-**[Начать обучение](https://djakuzi.github.io/babylon-js-ai/)**
+**[Начать обучение](https://djakuzi.github.io/3d-academy/)**
 
 ## Beginner
 
@@ -13,4 +13,4 @@
 - 25 интерактивных лабораторий.
 - 2 практических проекта: First Scene и Lunar Outpost.
 
-[Программа курса](https://djakuzi.github.io/babylon-js-ai/beginner/) · [Babylon.js 9.39.0](https://djakuzi.github.io/babylon-js-ai/versions/)
+[Программа курса](https://djakuzi.github.io/3d-academy/beginner/) · [Babylon.js 9.39.0](https://djakuzi.github.io/3d-academy/versions/)

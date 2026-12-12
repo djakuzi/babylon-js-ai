@@ -13,4 +13,4 @@ sidebar_position: 2
 
 ## Проектные исходники
 
-Канонический Markdown и история правок доступны в [GitHub](https://github.com/djakuzi/babylon-js-ai/tree/main/docs). Учебные страницы сохраняют собственный Edit Link. Проектные исходники не копируются в статические ресурсы академии.
+Канонический Markdown и история правок доступны в [GitHub](https://github.com/djakuzi/3d-academy/tree/main/docs). Учебные страницы сохраняют собственный Edit Link. Проектные исходники не копируются в статические ресурсы академии.

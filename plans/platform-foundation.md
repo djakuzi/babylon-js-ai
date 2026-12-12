@@ -49,6 +49,10 @@ Docusaurus Academy/Documentation, обычный и F10 browser server, edit-lin
 
 Base path пока не переключён; требуется подтверждение CI и inventory, миграция активных Markdown/MDX ссылок и оставшихся fixtures, PWA default/config/identity audit. Новые коммиты не разрешают публикацию. Проверки написаны, фактическое выполнение ещё не подтверждено.
 
+## Переключение базового пути сборки
+
+config/platform.json теперь использует /3d-academy/ для preview, техническое приложение — /3d-academy/docs/. Обновлены активные адреса README, CONTRIBUTING и проверенных постоянных docs; исторические release evidence и архивы не переписаны. Структура lessonRoute и ID не изменена. PWA manifest сохраняет прежний same-origin id /babylon-js-ai/ для реальных старого и нового base, но start_url и scope следуют адресу manifest; generic test base имеет собственный id. Это намеренное решение для снижения риска дублирования установок, не доказательство обновления установленного приложения. Старые worker/cache scope не удаляются, ключи storage не меняются. Тест проверяет identity/start/scope; физические устройства и migration browser audit остаются PF10. publicationApproved=false сохраняется. Новый base относится к сборке, не подтверждает доступность Pages. Полный tracked inventory и оставшиеся ссылки/fixtures требуют проверки; PF01 не закрыт.
+
 ## Целевые решения (согласованы как направление; реализацию уточнять ADR)
 
 - Одна Academy, один Documentation, одна PWA. Docusaurus + React + MDX, без backend, accounts, microfrontends или смены стека.

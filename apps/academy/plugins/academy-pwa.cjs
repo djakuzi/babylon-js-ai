@@ -3,6 +3,7 @@ const { readdirSync, readFileSync, writeFileSync, mkdirSync } = require('node:fs
 const { join, relative, sep } = require('node:path');
 const { createHash } = require('node:crypto');
 const { deflateSync } = require('node:zlib');
+const {deployment}=require('../../../scripts/platform/deployment.cjs');
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 
 function inventory(root) {
@@ -46,8 +47,10 @@ function icon(size) {
   }
   return Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk('IHDR',Buffer.concat([u32(size),u32(size),Buffer.from([8,2,0,0,0])])),chunk('IDAT',deflateSync(pixels)),chunk('IEND',Buffer.alloc(0))]);
 }
-function manifest(baseUrl='/babylon-js-ai/') {
-  return {id:baseUrl,name:'Babylon.js Academy',short_name:'Babylon Academy',description:'Интерактивный курс Babylon.js для веб-разработчиков',lang:'ru',start_url:'../',scope:'../',display:'standalone',background_color:'#111820',theme_color:'#151e28',icons:[
+function manifest(baseUrl=deployment.previewBasePath) {
+  // Preserve the published manifest identity across the same-origin Pages path rename.
+  const id=[deployment.basePath,deployment.legacyBasePath].includes(baseUrl)?deployment.legacyBasePath:baseUrl;
+  return {id,name:'Babylon.js Academy',short_name:'Babylon Academy',description:'Интерактивный курс Babylon.js для веб-разработчиков',lang:'ru',start_url:'../',scope:'../',display:'standalone',background_color:'#111820',theme_color:'#151e28',icons:[
     {src:'icon-192.png',sizes:'192x192',type:'image/png',purpose:'any'},
     {src:'icon-512.png',sizes:'512x512',type:'image/png',purpose:'any'},
     {src:'icon-512.png',sizes:'512x512',type:'image/png',purpose:'maskable'}

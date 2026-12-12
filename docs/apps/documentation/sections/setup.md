@@ -14,7 +14,7 @@ sidebar_position: 1
 | React | 19.2.0 |
 | TypeScript | 5.9.3 |
 
-Версии курса и статус их проверки описаны на [странице версий Academy](https://djakuzi.github.io/babylon-js-ai/versions/). Стабильный релиз v2.1.1 использует Babylon.js 9.39.0.
+Версии курса и статус их проверки описаны на [странице версий Academy](https://djakuzi.github.io/3d-academy/versions/). Стабильный релиз v3.1.1 использует Babylon.js 9.39.0; текущая миграция Platform Foundation ещё не опубликована.
 
 ## Локальная разработка
 
@@ -26,7 +26,7 @@ npm ci
 npm run dev
 ```
 
-Открыть URL из терминала с базовым путём /babylon-js-ai/. Для отдельной production-проверки остановить dev-сервер и выполнить:
+Открыть URL из терминала с базовым путём /3d-academy/. Для отдельной production-проверки остановить dev-сервер и выполнить:
 
 ```bash
 npm run verify

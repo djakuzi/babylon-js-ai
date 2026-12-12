@@ -5,7 +5,7 @@ sidebar_position: 1
 
 # Документация проекта
 
-Здесь хранятся знания о разработке Babylon.js AI, а не учебные уроки. Учебная программа доступна в [академии](https://djakuzi.github.io/babylon-js-ai/learn/).
+Здесь хранятся знания о разработке Babylon.js AI, а не учебные уроки. Учебная программа доступна в [академии](https://djakuzi.github.io/3d-academy/learn/).
 
 Проектные материалы доступны в самостоятельном приложении Documentation и в GitHub. Они не входят в учебный интерфейс Academy. Для поиска используйте отдельный технический индекс или поиск по репозиторию.
 
@@ -27,4 +27,4 @@ sidebar_position: 1
 
 Документы хранятся непосредственно в каталоге docs в репозитории. Источник и история изменений доступны в GitHub. [История релизов и доказательства](project/workflow/release-history.md) ссылается на неизменяемые снимки Git; исторические отчёты не входят в актуальную документацию.
 
-[Репозиторий](https://github.com/djakuzi/babylon-js-ai) · [README](https://github.com/djakuzi/babylon-js-ai/blob/main/README.md) · [CONTRIBUTING](https://github.com/djakuzi/babylon-js-ai/blob/main/CONTRIBUTING.md) · [CHANGELOG](https://github.com/djakuzi/babylon-js-ai/blob/main/CHANGELOG.md)
+[Репозиторий](https://github.com/djakuzi/3d-academy) · [README](https://github.com/djakuzi/3d-academy/blob/main/README.md) · [CONTRIBUTING](https://github.com/djakuzi/3d-academy/blob/main/CONTRIBUTING.md) · [CHANGELOG](https://github.com/djakuzi/3d-academy/blob/main/CHANGELOG.md)

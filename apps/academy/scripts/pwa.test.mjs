@@ -5,6 +5,7 @@ import {mkdtempSync,mkdirSync,writeFileSync,readFileSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import plugin from '../plugins/academy-pwa.cjs';
+import {deployment} from '../../../scripts/platform/deployment.mjs';
 import evidence from './release-artifact-evidence.cjs';
 test('PWA inventory, manifest and PNG icons are scoped and deterministic',async t=>{
   const outDir=mkdtempSync(join(tmpdir(),'academy-pwa-'));t.after(()=>rmSync(outDir,{recursive:true,force:true}));
@@ -20,6 +21,16 @@ test('PWA inventory, manifest and PNG icons are scoped and deterministic',async 
   assert.ok(plugin.inventory(outDir).some(e=>e.route==='pwa/icon-512.png'));
   assert.ok(!plugin.inventory(outDir).some(e=>e.route==='academy-sw.js'));
   assert.equal(readFileSync(join(outDir,'academy-sw.js'),'utf8'),plugin.buildWorker(outDir).worker);
+});
+
+test('Pages rename preserves manifest identity while start and scope follow the new deployment',()=>{
+ const old=plugin.manifest(deployment.legacyBasePath),next=plugin.manifest(deployment.basePath);
+ assert.equal(old.id,deployment.legacyBasePath);
+ assert.equal(next.id,old.id);
+ assert.equal(plugin.manifest().id,old.id);
+ const location=new URL('pwa/manifest.webmanifest',deployment.publicUrl);
+ assert.equal(new URL(next.start_url,location).href,deployment.publicUrl);
+ assert.equal(new URL(next.scope,location).href,deployment.publicUrl);
 });
 
 test('release evidence verifies generated worker separately without exempting arbitrary JS',async t=>{

@@ -9,8 +9,8 @@ First Scene и Lunar Outpost — отдельные TypeScript/Vite-прилож
 
 | Проект | Учебное назначение | Канонические исходники |
 | --- | --- | --- |
-| First Scene | Первая рабочая 3D-сцена, камера, освещение, объект | [examples/first-scene](https://github.com/djakuzi/babylon-js-ai/tree/main/examples/first-scene) |
-| Lunar Outpost | Эталон итогового проекта Beginner, композиция сцены и управление | [examples/lunar-outpost](https://github.com/djakuzi/babylon-js-ai/tree/main/examples/lunar-outpost) |
+| First Scene | Первая рабочая 3D-сцена, камера, освещение, объект | [examples/first-scene](https://github.com/djakuzi/3d-academy/tree/main/examples/first-scene) |
+| Lunar Outpost | Эталон итогового проекта Beginner, композиция сцены и управление | [examples/lunar-outpost](https://github.com/djakuzi/3d-academy/tree/main/examples/lunar-outpost) |
 
 Оба приложения используют Babylon.js Core 9.39.0, TypeScript 5.9.3 и Vite 7.3.8. Источник точных версий — package.json и package-lock.json каждого примера. Требуется Node.js ветки 22, не ниже 22.12.0.
 
