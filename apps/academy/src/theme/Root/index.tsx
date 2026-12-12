@@ -4,7 +4,7 @@ import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 type InstallPrompt = Event & {prompt(): Promise<void>; userChoice: Promise<{outcome:string}>};
 type OfflineStatus = {ready:boolean; bytes:number; files:number; version:string};
 type Reply = {type:string; ready?:boolean; bytes?:number; files?:number; version?:string; done?:number; total?:number; message?:string};
-type InstallMethod = 'native'|'ios'|'mac'|null;
+type InstallMethod = 'native'|'ios'|'mac'|'browser'|null;
 type PwaState = {
   installMethod:InstallMethod;
   installOfferOpen:boolean; openInstallOffer:()=>void; dismissInstallOffer:()=>void;
@@ -36,6 +36,7 @@ function InstallOffer(){
       <h2 id="academy-install-title">Установить Babylon.js Academy</h2>
       <p>Открывайте курс как отдельное приложение прямо с рабочего экрана.</p>
       {pwa.installMethod==='ios'&&<p>В Safari нажмите «Поделиться», затем «На экран Домой» и «Добавить».</p>}
+      {pwa.installMethod==='browser'&&<p>Откройте меню браузера и выберите установку приложения или добавление на главный экран, если этот пункт доступен.</p>}
       {pwa.installMethod==='mac'&&<p>В Safari откройте меню «Файл» → «Добавить в Dock».</p>}
       {pwa.installMethod==='native'&&<button type="button" className="button button--primary button--block" onClick={()=>void pwa.install()}>Установить приложение</button>}
       <button type="button" className="button button--secondary button--block" onClick={pwa.dismissInstallOffer}>{pwa.installMethod==='native'?'Не сейчас':'Закрыть'}</button>
@@ -72,7 +73,7 @@ export default function Root({children}:{children:ReactNode}){
     const mode=window.matchMedia('(display-mode: standalone)');
     const syncMode=()=>setInstalled(mode.matches||Boolean((navigator as Navigator & {standalone?:boolean}).standalone));
     const syncOnline=()=>setOnline(navigator.onLine);
-    const onPrompt=(event:Event)=>{event.preventDefault();setPrompt(event as InstallPrompt);};
+    const onPrompt=(event:Event)=>{event.preventDefault();setManualMethod(previous=>previous??'browser');setPrompt(event as InstallPrompt);};
     const onInstalled=()=>{setPrompt(null);setInstalled(true);};
     syncMode();syncOnline();
     const ua=navigator.userAgent;
@@ -135,7 +136,7 @@ export default function Root({children}:{children:ReactNode}){
     if(!installMethod||!online||offerShown.current||process.env.NODE_ENV!=='production')return;
     try{const dismissed=Number(localStorage.getItem('academy:pwa:offer-dismissed')||0);if(dismissed>0&&Date.now()-dismissed<30*24*60*60*1000)return;}catch{/* Storage may be disabled. */}
     const timer=window.setTimeout(()=>{
-      if(document.visibilityState!=='visible'||document.querySelector('dialog[open], [aria-modal="true"]'))return;
+      if(offerShown.current||document.visibilityState!=='visible'||document.querySelector('dialog[open], [aria-modal="true"]'))return;
       offerShown.current=true;setInstallOfferOpen(true);
     },3000);
     return ()=>window.clearTimeout(timer);
