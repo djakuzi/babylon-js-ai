@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import {loadRegisteredCourse} from '../../../courses/load.mjs';
 import {releaseErrors,publicationErrors,releasePolicy,loadReleaseCourses} from './release-gate.mjs';
 const babylon=loadRegisteredCourse('babylon');
-const fixture=()=>structuredClone({courses:[babylon],policy:releasePolicy});
+// The gate consumes descriptor and curriculum only. Do not clone the loader's
+// URL object (curriculumRoot), which Node 22 does not structured-clone.
+const fixture=()=>structuredClone({courses:[{descriptor:babylon.descriptor,curriculum:babylon.curriculum}],policy:releasePolicy});
 const curriculum=f=>f.courses[0].curriculum;
 const requirements=f=>f.policy.requiredCourses[0].requiredLevels;
 test('complete current registry satisfies content gate without approving publication',()=>{
