@@ -34,7 +34,7 @@ async function auditLessonLinks(page,id,address){
  assert.equal(await page.locator('.pagination-nav').count(),0,'Sidebar-ordered paginator must not compete with lesson navigation');
  const dependencies=lesson.prerequisites.filter(id=>byId.get(id)?.status!=='planned');
  assert.deepEqual(await hrefs(prereq.locator('ul').getByRole('link')),dependencies.map(id=>address+route(id)));
- const versions=require('../release/learning-versions.json');
+ const versions=require('../../../courses/babylon/learning-versions.json');
  const metadata=prereq.locator('.academy-learning-version');
  assert.equal(await metadata.getAttribute('data-babylon-version'),versions.babylon);
  assert.deepEqual(await hrefs(metadata.getByRole('link')),[address+'courses/babylon/versions/']);

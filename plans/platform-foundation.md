@@ -160,6 +160,10 @@ SceneCanvas.tsx и sceneContract.ts перенесены в courses/babylon/runt
 
 На a15ecce полный обычный verification (routes, labs, browser, composed, security) завершился success; publish jobs skipped. F10 на 28c6741 и 21db561 failure, пороги не изменены. Для устранения performance blocker предстоит отделить фактически опубликованные legacy aliases от будущих synthetic routes и проверить chunk loading/prefetch. На b0de1d6 F10 ещё выполнялся, новый SHA требует полного verify. PF05 физическое разделение реализовано, приёмка не завершена. Публикация заблокирована.
 
+## PF05 — исправление browser version policy consumers
+
+На b0de1d6 browser, routes и laboratories упали с MODULE_NOT_FOUND ../release/learning-versions.json (lab-audit.cjs); Inspector audit имеет тот же сбой, security не получил его обязательный artifact. Исправлены четыре CommonJS consumers: lab-audit, inspector-audit, public-smoke, ui-lesson-audit. Добавлен unit guard, проверяющий resolve и содержимое canonical policy для всех require learning-versions.json в tests/*.cjs. Security требования не изменены. F10 b0de1d6 снова failure desktop/lesson.growth, actual 336374 bytes, limit 262144. Предыдущий разброс размера baseline указывает на необходимость анализа prefetch, не доказывает конкретную причину. Новая ревизия требует повторного полного CI.
+
 ## Этапы
 
 | ID | Результат | Статус |

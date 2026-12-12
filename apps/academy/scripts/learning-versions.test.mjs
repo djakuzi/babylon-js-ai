@@ -25,3 +25,21 @@ test('version history cannot silently claim a duplicate release or nonexact targ
   {...learningVersions,history:[]},
  ])assert.throws(()=>validateLearningVersions(policy,read));
 });
+
+test('browser verification reads the course-owned learning version policy',async()=>{
+ const {readFileSync,readdirSync}=await import('node:fs');
+ const {createRequire}=await import('node:module');
+ const dir=new URL('../tests/',import.meta.url);
+ const policy=new URL('../../../courses/babylon/learning-versions.json',import.meta.url);
+ const expected=JSON.parse(readFileSync(policy,'utf8'));
+ let consumers=0;
+ for(const name of readdirSync(dir).filter(name=>name.endsWith('.cjs'))){
+  const file=new URL(name,dir),source=readFileSync(file,'utf8');
+  for(const match of source.matchAll(/require\(['"]([^'"]*learning-versions\.json)['"]\)/g)){
+   consumers++;
+   assert.equal(new URL(match[1],file).href,policy.href,name+' must read the canonical policy');
+   assert.deepEqual(createRequire(file)(match[1]),expected);
+  }
+ }
+ assert.ok(consumers>=4,'Missing browser version consumers');
+});

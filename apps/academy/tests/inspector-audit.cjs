@@ -10,7 +10,7 @@ const {chromium}=require('playwright');
 const {substitute}=require('./getting-started-fixtures.cjs');
 const source=path.resolve(__dirname,'../../../courses/babylon/examples/first-scene');
 const output=path.resolve(process.env.QA_DIR||'test-results/qa');
-const version=require('../release/learning-versions.json').babylon;
+const version=require('../../../courses/babylon/learning-versions.json').babylon;
 const vector=(actual,expected,tolerance=1e-5)=>{assert.equal(actual.length,expected.length);actual.forEach((v,i)=>assert.ok(Math.abs(v-expected[i])<=tolerance,JSON.stringify({actual,expected})));};
 async function main(){
  await fs.mkdir(output,{recursive:true});

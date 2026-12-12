@@ -10,7 +10,7 @@ const {auditLightRuntime,auditMaterialRuntime}=require('./light-material-lab-aud
 const {auditBrokenScene,auditMetrics}=require('./debugging-lab-audit.cjs');
 const {auditRelayRuntime,auditOutpostRuntime}=require('./capstone-lab-audit.cjs');
 // One representative route for every demonstration component; SpacePivotLab has two modes.
-const versions=require('../release/learning-versions.json');
+const versions=require('../../../courses/babylon/learning-versions.json');
 const demos=[
  ['raster','beginner-introduction-graphics','Лаборатория растеризации',false],
  ['frame-explorer','beginner-introduction-frame',null,false],
