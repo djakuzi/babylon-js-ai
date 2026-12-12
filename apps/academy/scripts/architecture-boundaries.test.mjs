@@ -138,6 +138,17 @@ test('course demonstration components have no application-owned imports or eager
  assert.equal(localTarget(identity,'../learning-versions.json',course),resolve(course,'learning-versions.json'));
  assert.equal(existsSync(resolve(root,'apps/academy/release/learning-versions.json')),false);
 });
+test('course-owned SVG illustrations are isolated from applications and WebGL',()=>{
+ const dir=resolve(root,'courses/babylon/assets/illustrations'),files=sources(dir);
+ assert.equal(files.length,4);
+ graphCheck(files,dir);
+ graphCheck([resolve(dir,'isometricModel.ts')],dir,{pure:true});
+ for(const file of files){
+  const name=relative(dir,file).split(sep).join('/');
+  const old=resolve(root,'apps/academy/src/components/education',name);
+  assert.deepEqual(inspect(readFileSync(old,'utf8'),old).edges,['../../generated/babylon-runtime/illustrations/'+name.replace(/\.tsx?$/,'')]);
+ }
+});
 test('standalone examples do not depend on documentation or each other',()=>{
  for(const example of ['first-scene','lunar-outpost']){
   const dir=resolve(root,'courses/babylon/examples',example,'src');

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {project,boxFaces,floorGrid,heroCube,station} from '../src/components/education/isometricModel.ts';
+import {project,boxFaces,floorGrid,heroCube,station} from '../../../courses/babylon/assets/illustrations/isometricModel.ts';
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-9,a+' != '+b);
 const delta=(a,b)=>b.map((n,i)=>n-a[i]);
 test('orthographic isometric axes have equal scale and translated edges stay parallel',()=>{

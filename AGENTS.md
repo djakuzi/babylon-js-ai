@@ -10,6 +10,7 @@ Platform Foundation v4.0.0: [рабочий план и baseline](plans/platform
 - `docs/` — [проектные знания](docs/index.md): архитектура, программа, стандарты и процесс.
 - `courses/babylon/laboratories/` — канонические чистые модели лабораторий.
 - `courses/babylon/examples/` — самостоятельные проекты и эталонные сцены.
+- `courses/babylon/assets/illustrations/` — исходники SVG-иллюстраций Babylon.js, общая типографика и стили остаются платформенными.
 - `apps/academy/` — образовательная платформа и лаборатории.
 - `apps/documentation/` — независимое приложение технической документации.
 - `.ai-core/` — канонические skills.

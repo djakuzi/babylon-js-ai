@@ -49,6 +49,7 @@ export const demonstrationFiles=Object.freeze([
   "transform/SpacePivotLab.tsx",
   "transform/TransformLab.tsx"
 ]);
+export const illustrationFiles=Object.freeze(['IsometricPrimitives.tsx','OutpostPreview.tsx','WorldSpacePreview.tsx','isometricModel.ts']);
 const inside=(parent,child)=>{
  const r=relative(parent,child);
  return r===''||(!isAbsolute(r)&&r!=='..'&&!r.startsWith('..'+sep));
@@ -85,8 +86,10 @@ export function generateBabylonRuntime({runtime=runtimeRoot,shared=sharedRoot,ou
  }
  const scenes=new URL('scenes/',runtime);
  const demonstrations=new URL('demonstrations/',runtime);
+ const illustrations=new URL('../assets/illustrations/',runtime);
  assertInventory(scenes,sceneFiles,'scene');
  assertInventory(demonstrations,demonstrationFiles,'demonstration');
+ assertInventory(illustrations,illustrationFiles,'illustration');
  const identity=readFileSync(new URL('LabIdentity.tsx',runtime),'utf8');
  const versionImport="'../learning-versions.json'";
  if(identity.split(versionImport).length!==2)throw Error('Expected canonical version policy import');
@@ -100,6 +103,7 @@ export function generateBabylonRuntime({runtime=runtimeRoot,shared=sharedRoot,ou
   ['LabIdentity.tsx',identity.replace(versionImport,"'./learning-versions.json'")],
   ['learning-versions.json',versionPolicy],
   ...demonstrationFiles.map(name=>['demonstrations/'+name,projectBabylonDemonstration(readFileSync(new URL(name,demonstrations),'utf8'))]),
+  ...illustrationFiles.map(name=>['illustrations/'+name,readFileSync(new URL(name,illustrations))]),
  ];
  rmSync(output,{recursive:true,force:true});
  for(const [path,content] of files){

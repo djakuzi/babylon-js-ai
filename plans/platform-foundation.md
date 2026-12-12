@@ -150,6 +150,10 @@ SceneCanvas.tsx и sceneContract.ts перенесены в courses/babylon/runt
 
 На a15ecce Academy Verify и independent Documentation успешны. F10 run 48984734170 / job 150665488545 подтвердил actual desktop/lesson growth 544315 bytes (baseline 330319, synthetic 874634; limit 262144). Число загруженных JS chunks 23 → 39; требуется отдельный анализ prefetch/chunk graph, конкретная причина ещё не установлена. Порог не изменён. На 28c6741 новые проверки ещё выполнялись. Приёмка нового SHA обязательна, публикация заблокирована.
 
+## PF05 — перенос course-specific assets
+
+Четыре исходника SVG (WorldSpacePreview, OutpostPreview, IsometricPrimitives, isometricModel) перемещены без изменения байтов в courses/babylon/assets/illustrations. Отдельных статических растровых/модельных файлов курса в git нет; Manrope fonts, semantic tokens, общие CSS laboratory/workbench остаются у платформенных приложений. Course-specific selectors пока остаются в текущей общей stylesheet; их классификация/выделение без изменения cascade — отдельный этап PF09, не выполнено здесь. Runtime generator проецирует 46 файлов, проверяет inventory и байтовую идентичность illustration sources. Model test импортирует канонический файл напрямую, AST guard проверяет отсутствие внешних/циклических зависимостей и чистую изометрию. Старые illustration modules — временные re-exports; текущая home/MDX layout неизменна. На 28c6741 F10 вновь упал desktop/lesson.growth (544264 bytes при лимите 262144); причина не исправлена, performance gates не ослаблены. На a15ecce routes/laboratories/composed-browser успешны, browser выполнялся. Текущий CI не подтверждён; публикация заблокирована.
+
 ## Этапы
 
 | ID | Результат | Статус |
