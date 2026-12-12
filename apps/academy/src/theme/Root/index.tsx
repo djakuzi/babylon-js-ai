@@ -17,6 +17,7 @@ export const useAcademyPwa=()=>useContext(PwaContext);
 
 
 function InstallOffer(){
+  const {siteConfig:{title}}=useDocusaurusContext();
   const pwa=useAcademyPwa();
   const dialog=useRef<HTMLDialogElement>(null);
   const open=Boolean(pwa?.installOfferOpen);
@@ -33,8 +34,8 @@ function InstallOffer(){
     onClick={event=>{if(event.target===event.currentTarget)pwa.dismissInstallOffer();}}>
     <div className="academy-install-panel">
       <button type="button" className="academy-install-close" aria-label="Закрыть" onClick={pwa.dismissInstallOffer}>×</button>
-      <h2 id="academy-install-title">Установить Babylon.js Academy</h2>
-      <p>Открывайте курс как отдельное приложение прямо с рабочего экрана.</p>
+      <h2 id="academy-install-title">Установить {title}</h2>
+      <p>Открывайте Академию как отдельное приложение прямо с рабочего экрана.</p>
       {pwa.installMethod==='ios'&&<p>В Safari нажмите «Поделиться», затем «На экран Домой» и «Добавить».</p>}
       {pwa.installMethod==='browser'&&<p>Откройте меню браузера и выберите установку приложения или добавление на главный экран, если этот пункт доступен.</p>}
       {pwa.installMethod==='mac'&&<p>В Safari откройте меню «Файл» → «Добавить в Dock».</p>}
@@ -159,8 +160,8 @@ export default function Root({children}:{children:ReactNode}){
   };
   return <PwaContext.Provider value={{installed,online,installMethod,installOfferOpen:installOfferOpen&&!!installMethod,openInstallOffer:()=>{offerShown.current=true;setInstallOfferOpen(true);},dismissInstallOffer,canInstall:!!prompt,supported,status,busy,progress,downloaded,error,install,download:()=>action('DOWNLOAD'),remove:()=>action('REMOVE')}}>
     {(!online||waiting)&&<aside className="academy-pwa-notice" aria-label="Состояние приложения">
-      {!online&&<span role="status">Нет соединения. {status?.ready?'Сохранённая версия курса доступна.':'Доступны только уже открытые материалы в этом окне.'}</span>}
-      {waiting&&<div><span>Доступна новая версия. После обновления офлайн-курс нужно загрузить заново.</span> <button type="button" className="button button--primary button--sm" disabled={busy} onClick={()=>waiting.postMessage({type:'ACTIVATE_UPDATE'})}>Обновить приложение</button></div>}
+      {!online&&<span role="status">Нет соединения. {status?.ready?'Сохранённая версия Академии доступна.':'Доступны только уже открытые материалы в этом окне.'}</span>}
+      {waiting&&<div><span>Доступна новая версия. После обновления офлайн-пакет нужно загрузить заново.</span> <button type="button" className="button button--primary button--sm" disabled={busy} onClick={()=>waiting.postMessage({type:'ACTIVATE_UPDATE'})}>Обновить приложение</button></div>}
     </aside>}
     {children}
     <InstallOffer/>

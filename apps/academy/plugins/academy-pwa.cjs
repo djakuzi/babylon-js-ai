@@ -50,7 +50,7 @@ function icon(size) {
 function manifest(baseUrl=deployment.previewBasePath) {
   // Preserve the published manifest identity across the same-origin Pages path rename.
   const id=[deployment.basePath,deployment.legacyBasePath].includes(baseUrl)?deployment.legacyBasePath:baseUrl;
-  return {id,name:'Babylon.js Academy',short_name:'Babylon Academy',description:'Интерактивный курс Babylon.js для веб-разработчиков',lang:'ru',start_url:'../',scope:'../',display:'standalone',background_color:'#111820',theme_color:'#151e28',icons:[
+  return {id,name:deployment.name,short_name:deployment.name,description:'Практическое обучение 3D-графике для веб-разработчиков',lang:'ru',start_url:'../',scope:'../',display:'standalone',background_color:'#111820',theme_color:'#151e28',icons:[
     {src:'icon-192.png',sizes:'192x192',type:'image/png',purpose:'any'},
     {src:'icon-512.png',sizes:'512x512',type:'image/png',purpose:'any'},
     {src:'icon-512.png',sizes:'512x512',type:'image/png',purpose:'maskable'}

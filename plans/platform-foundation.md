@@ -260,6 +260,10 @@ Platform-only stylesheet выделен из custom.css, общие token/font/c
 
 F10 navbar 4d7edea run 49000447094 success; Verify этой ревизии cancelled, новый 24fd224 Verify pending на момент начала работы. CourseProgressStatus объединяет loading/unavailable/error; локальный ProgressBoundary изолирует runtime exception от static overview; data-state и data-storage-available описывают UI состояния. Native dropdown focus/forced-colors и card hover используют общие tokens. Добавлен ui-platform-audit в routes QA: viewport 320/390/768/997/1024/1440, light/dark, keyboard/touch switcher → directory, drawer close, overflow, no-JS route link и blocked-storage session. Новые screenshots/JSON ещё не получены; этот проход source review, не visual acceptance. Не ослаблять existing QA и F10 budgets. PF08/PF09 остаются открыты до CI и фактических кадров. Publication blocked.
 
+## PF10 — платформенная идентичность PWA и offline scope
+
+Manifest name/short_name, Academy title/navbar/footer используют deployment.name; install dialog читает siteConfig.title. Install и offline copy описывают всю платформу, не один курс, без автоматического скачивания; legacy manifest id, icon bytes, dismissal, cache prefix и локальный progress сохранены. Один offline snapshot всех доступных курсов — сознательное решение для Foundation, не per-course package. VM tests проверяют старый/новый manifest scope, activation удаляет obsolete только exact scope, REMOVE не трогает legacy/technical/unrelated caches. Composed browser QA проверяет platform branding/start_url, actual offline directory + lazy resume после изменения lesson progress, protected cache sentinels до/после download/remove. Старый PWA cross-scope upgrade не гарантирован, physical OS testing и update lifecycle ещё впереди. Verify 04ef1f4: Academy verify, Documentation, F10 и compose-preview success; routes/browser/labs/composed-browser ещё выполняются. Новый SHA требует регрессии, публикация заблокирована.
+
 ## Этапы
 
 | ID | Результат | Статус |
@@ -273,7 +277,7 @@ F10 navbar 4d7edea run 49000447094 success; Verify этой ревизии cance
 | PF07 | Progress: миграция v1, milestones, scope, fallback, resume | В работе: scoped v2, migration, resume и storage inventory реализованы; требуется регрессионная приёмка |
 | PF08 | Landing, catalog, course overview, context switcher | Реализация готова; CI/visual и multi-course acceptance открыты |
 | PF09 | Design system, typography, mobile/desktop, themes, accessibility | В работе: platform layout, contrast/focus/touch checks; визуальная приёмка впереди |
-| PF10 | Platform PWA: install, cache scope, offline, update | planned |
+| PF10 | Platform PWA: install, cache scope, offline, update | В работе: единый manifest/branding, offline scope и isolation; update acceptance впереди |
 | PF11 | Documentation: platform/course knowledge, ссылки и актуализация | planned |
 | PF12 | AI Core: общие и course skills, AGENTS, manifests, tests | planned |
 | PF13 | CI/CD: multi-course validation, compose, security, release gates | planned |

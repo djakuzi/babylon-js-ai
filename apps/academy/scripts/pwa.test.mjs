@@ -27,7 +27,12 @@ test('Pages rename preserves manifest identity while start and scope follow the 
  const old=plugin.manifest(deployment.legacyBasePath),next=plugin.manifest(deployment.basePath);
  assert.equal(old.id,deployment.legacyBasePath);
  assert.equal(next.id,old.id);
+ assert.equal(next.name,deployment.name);assert.equal(next.short_name,deployment.name);
+ assert.equal(old.name,next.name);
  assert.equal(plugin.manifest().id,old.id);
+ const oldLocation=new URL('pwa/manifest.webmanifest',deployment.origin+deployment.legacyBasePath);
+ assert.equal(new URL(old.start_url,oldLocation).pathname,deployment.legacyBasePath);
+ assert.equal(new URL(old.scope,oldLocation).pathname,deployment.legacyBasePath);
  const location=new URL('pwa/manifest.webmanifest',deployment.publicUrl);
  assert.equal(new URL(next.start_url,location).href,deployment.publicUrl);
  assert.equal(new URL(next.scope,location).href,deployment.publicUrl);
@@ -98,4 +103,30 @@ test('offline navigation uses the verified resource key independent of the fragm
  assert.equal(await navigate(route+'?version=1#offline-bookmark'),undefined,'query policy remains unchanged');
  assert.equal(await navigate('docs/#section'),undefined,'technical context remains excluded');
  assert.equal(network,0);
+});
+
+test('activation and removal affect only the exact deployment cache namespace',async()=>{
+ const path=deployment.basePath,scope=deployment.origin+path;
+ const prefix='babylon-academy-offline-v1:'+path+':';
+ const current=prefix+'current',obsolete=prefix+'obsolete';
+ const untouched=[
+  'babylon-academy-offline-v1:'+deployment.legacyBasePath+':previous',
+  'babylon-academy-offline-v1:'+path+'docs/:technical',
+  'other-app:cache',
+ ];
+ const storage=new Set([current,obsolete,...untouched]),listeners=new Map();
+ let claimed=false;
+ const caches={keys:async()=>Array.from(storage),delete:async key=>storage.delete(key)};
+ const self={registration:{scope},clients:{claim:async()=>{claimed=true;}},addEventListener:(type,fn)=>listeners.set(type,fn)};
+ const RELEASE={version:'current',entries:[],files:0,bytes:0};
+ runInNewContext(readFileSync(new URL('../plugins/academy-worker.js',import.meta.url),'utf8'),{RELEASE,self,caches,URL});
+ let pending;
+ listeners.get('activate')({waitUntil:promise=>{pending=promise;}});await pending;
+ assert.equal(claimed,true);
+ assert.deepEqual(Array.from(storage).sort(),[current,...untouched].sort());
+ let reply;
+ listeners.get('message')({data:{type:'REMOVE'},ports:[{postMessage:value=>{reply=value;}}],waitUntil:promise=>{pending=promise;}});
+ await pending;
+ assert.equal(reply.type,'removed');
+ assert.deepEqual(Array.from(storage).sort(),untouched.sort());
 });

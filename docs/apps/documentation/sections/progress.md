@@ -20,7 +20,7 @@ ProjectRubric хранит оценки и доказательства в от�
 | babylon-academy:capstone:v1 | Babylon / Beginner / Lunar Outpost | Сохранить старый формат; независим от milestones |
 | academy:pwa:offer-dismissed | Оболочка Academy | Общая настройка предложения установки, без course scope |
 | theme | Docusaurus | Штатный ключ темы; не мигрировать |
-| babylon-academy-offline-v1:&lt;scope pathname&gt;:&lt;release version&gt; | Academy service worker | Cache Storage, отдельный deployment scope и версия; изменения политики относятся к PF10 |
+| babylon-academy-offline-v1:&lt;scope pathname&gt;:&lt;release version&gt; | Academy service worker | Cache Storage, исторический namespace намеренно сохранён; очистка только точного deployment scope и версии |
 
 Ключи `localStorage` принадлежат origin, не пути Pages. Совместимость с прежним URL сохраняется только при том же origin; копирование между origin не реализовано. Academy не очищает весь localStorage. Смена формата прогресса не переносит offline cache между deployment scopes. Проверка storage-boundaries анализирует прямые обращения к browser storage в канонических TS/JS исходниках; это не полный аудит зависимостей браузера или будущих MDX.
 

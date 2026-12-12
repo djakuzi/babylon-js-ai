@@ -3,7 +3,7 @@ import {join} from 'node:path';
 // The service worker may already control a reloaded page before React effects run.
 // A real status reply proves that Root registered its event listeners and hydrated.
 async function fireInstallPrompt(page){
- await page.getByRole('button',{name:'Скачать курс для офлайн-работы',exact:true}).waitFor();
+ await page.getByRole('button',{name:'Скачать Академию для офлайн-работы',exact:true}).waitFor();
  await page.evaluate(()=>window.dispatchEvent(new Event('academy-test-install')));
  // The navbar action is rendered only after Root processes the install event.
  await page.locator('.academy-install-nav').first().waitFor({state:'attached'});
@@ -22,7 +22,7 @@ async function auditInstallOffer(browser,base,output){
    await page.goto(base.href,{waitUntil:'load'});
    await page.waitForFunction(()=>navigator.serviceWorker.controller);
    await fireInstallPrompt(page);
-   const dialog=page.getByRole('dialog',{name:'Установить Babylon.js Academy'});
+   const dialog=page.getByRole('dialog',{name:'Установить 3D Academy'});
    await dialog.waitFor({state:'visible'});
    const bounds=await dialog.boundingBox();
    assert.ok(bounds&&bounds.x>=0&&bounds.x+bounds.width<=width+1);
@@ -71,7 +71,7 @@ async function auditPlatformInstall(browser,base){
    const page=await context.newPage();
    await page.goto(base.href,{waitUntil:'load'});
    await page.waitForFunction(()=>navigator.serviceWorker.controller);
-   const dialog=page.getByRole('dialog',{name:'Установить Babylon.js Academy'});
+   const dialog=page.getByRole('dialog',{name:'Установить 3D Academy'});
    if(scenario.standalone){
     await page.waitForTimeout(3300);
     assert.equal(await dialog.isVisible(),false);
@@ -98,16 +98,29 @@ export async function auditPwa(browser,base,output){
   assert.equal(new URL(manifestUrl,base).href,url('pwa/manifest.webmanifest'));
   const manifest=await(await context.request.get(url('pwa/manifest.webmanifest'))).json();
   assert.equal(manifest.display,'standalone');
+  assert.equal(manifest.name,'3D Academy');assert.equal(manifest.short_name,'3D Academy');
+  assert.equal(new URL(manifest.start_url,url('pwa/manifest.webmanifest')).href,base.href);
   assert.equal(new URL(manifest.scope,url('pwa/manifest.webmanifest')).href,base.href);
   await page.waitForFunction(()=>navigator.serviceWorker.controller?.scriptURL.endsWith('/academy-sw.js'));
-  const download=page.getByRole('button',{name:'Скачать курс для офлайн-работы'});
+  const download=page.getByRole('button',{name:'Скачать Академию для офлайн-работы'});
   await download.waitFor();
   const metadata=await(await context.request.get(url('pwa/inventory.json'))).json();
   assert.ok(metadata.files>0&&metadata.bytes>0&&metadata.bytes<=150*1024*1024,'Offline package exceeds build budget');
   assert.deepEqual(await page.evaluate(async()=> (await caches.keys()).filter(key=>key.startsWith('babylon-academy-offline-v1:'))),[],'No unsolicited offline download');
   assert.equal(await page.locator('.lab-canvas').count(),0,'Home must not start WebGL');
+  // Seed independent cache namespaces after activation. Download and removal
+  // must not modify either a historical deployment or another application.
+  const protectedCaches=['babylon-academy-offline-v1:/babylon-js-ai/:legacy-fixture','unrelated-app:fixture'];
+  const protectedUrl=new URL('/cache-isolation-fixture',base).href;
+  await page.evaluate(async({names,entry})=>{
+   for(const name of names){const cache=await caches.open(name);await cache.put(entry,new Response(name));}
+  },{names:protectedCaches,entry:protectedUrl});
+  const assertProtected=async()=>assert.deepEqual(await page.evaluate(async({names,entry})=>{
+   const values=[];for(const name of names){if(!await caches.has(name)){values.push(null);continue;}values.push(await (await (await caches.open(name)).match(entry))?.text()??null);}return values;
+  },{names:protectedCaches,entry:protectedUrl}),protectedCaches);
   await download.click();
   await page.getByRole('button',{name:'Удалить офлайн-копию'}).waitFor({timeout:240000});
+  await assertProtected();
   await page.screenshot({path:join(output,'academy-pwa-ready.png'),fullPage:true});
   // Scope is a shared origin; the worker must explicitly bypass technical routes.
   const docs=await page.goto(url('docs/'),{waitUntil:'load'});
@@ -147,6 +160,13 @@ export async function auditPwa(browser,base,output){
   await page.reload({waitUntil:'load'});
   await page.waitForFunction(()=>document.querySelector('[id^="progress-beginner-"]')?.value==='applied');
   await page.getByText('Нет соединения.',{exact:false}).first().waitFor();
+  // The platform directory and lazy progress component are also in the snapshot.
+  const directory=await page.goto(url('courses/'),{waitUntil:'load'});
+  assert.equal(directory.status(),200);assert.equal(directory.fromServiceWorker(),true);
+  const card=page.locator('.academy-course-directory article[data-course-id="babylon"] .academy-course-progress[data-loaded=true]');
+  await card.getByRole('link',{name:'Продолжить обучение',exact:true}).waitFor();
+  assert.equal(await card.locator('progress').getAttribute('value'),'1');
+  await page.screenshot({path:join(output,'academy-pwa-offline-directory.png')});
   // The actual cached search index must remain available, with the worker enabled.
   await page.goto(url('courses/babylon/beginner/'),{waitUntil:'load'});
   const query=page.getByRole('searchbox',{name:'Поиск по программе'});
@@ -163,9 +183,10 @@ export async function auditPwa(browser,base,output){
   await page.screenshot({path:join(output,'academy-pwa-offline-lab.png')});
   await page.goto(url(''),{waitUntil:'load'});
   await page.getByRole('button',{name:'Удалить офлайн-копию'}).click();
-  await page.getByRole('button',{name:'Скачать курс для офлайн-работы'}).waitFor();
-  assert.equal(await page.getByRole('button',{name:'Скачать курс для офлайн-работы'}).isDisabled(),true,'Offline download must be disabled');
-  assert.deepEqual(await page.evaluate(async()=> (await caches.keys()).filter(key=>key.startsWith('babylon-academy-offline-v1:'))),[],'Offline snapshot must actually be removed');
+  await page.getByRole('button',{name:'Скачать Академию для офлайн-работы'}).waitFor();
+  assert.equal(await page.getByRole('button',{name:'Скачать Академию для офлайн-работы'}).isDisabled(),true,'Offline download must be disabled');
+  assert.deepEqual(await page.evaluate(async prefix=> (await caches.keys()).filter(key=>key.startsWith(prefix)),'babylon-academy-offline-v1:'+base.pathname+':'),[],'Current deployment snapshot must actually be removed');
+  await assertProtected();
   const fallback=await page.goto(url('courses/babylon/learn/beginner/beginner-introduction-graphics/'),{waitUntil:'load'});
   assert.equal(fallback.fromServiceWorker(),true,'Fallback must come from the actual worker');
   assert.equal(fallback.status(),503);
@@ -174,6 +195,6 @@ export async function auditPwa(browser,base,output){
   await context.setOffline(false);
   await page.goto(url('courses/babylon/learn/beginner/beginner-introduction-graphics/'),{waitUntil:'load'});
   await page.waitForFunction(()=>document.querySelector('[id^="progress-beginner-"]')?.value==='applied');
-  return {installOffer:true,platformInstallSimulation:true,standaloneManifest:true,technicalBypass:true,offlineLesson:true,offlineSearch:true,offlineWebGL:true,removeOffline:true,offlineFallback:true,workerNetworkUnavailable:true,progressPreserved:true,noAutomaticDownload:true,packageBytes:metadata.bytes,packageFiles:metadata.files};
+  return {installOffer:true,platformInstallSimulation:true,standaloneManifest:true,technicalBypass:true,offlineLesson:true,offlineDirectory:true,cacheIsolation:true,offlineSearch:true,offlineWebGL:true,removeOffline:true,offlineFallback:true,workerNetworkUnavailable:true,progressPreserved:true,noAutomaticDownload:true,packageBytes:metadata.bytes,packageFiles:metadata.files};
  }finally{await context.close();}
 }

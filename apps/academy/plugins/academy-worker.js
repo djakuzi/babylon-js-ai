@@ -1,6 +1,8 @@
 /* Generated release metadata above this template. Academy only. */
 /* global RELEASE */
 const scope=new URL(self.registration.scope);
+// Retain the historical namespace; the exact scope pathname isolates the
+// old Pages deployment, the current deployment and other applications.
 const prefix='babylon-academy-offline-v1:'+scope.pathname+':';
 const cacheName=prefix+RELEASE.version;
 const marker=new URL('pwa/offline-complete',scope).href;
@@ -47,7 +49,7 @@ async function download(port){
   }catch(error){
     completePromise=undefined;
     await caches.delete(cacheName).catch(()=>{});
-    port.postMessage({type:'error',message:error?.message||'Не удалось сохранить курс.'});
+    port.postMessage({type:'error',message:error?.message||'Не удалось сохранить офлайн-пакет.'});
   }finally{downloading=false;}
 }
 self.addEventListener('message',event=>{
@@ -84,7 +86,7 @@ self.addEventListener('fetch',event=>{
     try{return await fetch(request);}
     catch(error){
       if(request.mode!=='navigate')throw error;
-      return new Response('<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Нет соединения</title><body style="font:1rem system-ui;background:#111820;color:#e7edf5;padding:2rem"><h1>Нет подключения к интернету</h1><p>Эта страница не сохранена. Подключитесь к сети и загрузите курс для офлайн-работы на главной странице.</p><a style="color:#6cd9b4" href="'+scope.pathname+'">На главную</a></body></html>',{status:503,headers:{'Content-Type':'text/html; charset=utf-8'}});
+      return new Response('<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Нет соединения</title><body style="font:1rem system-ui;background:#111820;color:#e7edf5;padding:2rem"><h1>Нет подключения к интернету</h1><p>Эта страница не сохранена. Подключитесь к сети и загрузите Академию для офлайн-работы на главной странице.</p><a style="color:#6cd9b4" href="'+scope.pathname+'">На главную</a></body></html>',{status:503,headers:{'Content-Type':'text/html; charset=utf-8'}});
     }
   })());
 });

@@ -11,7 +11,7 @@ const {id:defaultDocsId,...defaultDocs}=buildCourseDocsOptions(course,registrati
 if(defaultDocsId!=='default')throw Error('Unexpected classic docs plugin identity');
 
 const config: Config = {
-  title: '3D Academy',
+  title: deployment.name,
   tagline: 'Практическое обучение 3D-графике для веб-разработчиков',
   url: deployment.origin,
   baseUrl: deployment.previewBasePath,
@@ -46,7 +46,7 @@ const config: Config = {
   themeConfig: {
     colorMode: { defaultMode: 'dark', respectPrefersColorScheme: true },
     navbar: {
-      title: '3D Academy',
+      title: deployment.name,
       items: [
         { type: 'custom-courseSwitcher', position: 'left' },
         { type: 'custom-courseSection', section: 'program', position: 'left' },
@@ -57,7 +57,7 @@ const config: Config = {
         { href: deployment.repositoryUrl, label: 'GitHub', position: 'right' },
       ],
     },
-    footer: { style: 'dark', copyright: '3D Academy · Независимый образовательный проект' },
+    footer: { style: 'dark', copyright: deployment.name + ' · Независимый образовательный проект' },
     prism: { theme: themes.github, darkTheme: themes.dracula, additionalLanguages: ['bash'] },
   } satisfies ThemeConfig,
 };
