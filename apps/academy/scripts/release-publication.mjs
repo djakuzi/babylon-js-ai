@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {readFileSync,appendFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
+import {assertPublicationTarget,deployment} from '../../../scripts/platform/deployment.mjs';
 
 const yes=value=>value===true||value==='true';
 const shaPattern=/^[a-f0-9]{40}$/;
@@ -65,7 +66,7 @@ function versionState(repo,version,sha){
 function currentHead(repo,sha){assertHead(api('repos/'+repo+'/git/ref/heads/main'),sha);}
 async function publicHead(sha){
  for(const marker of ['release-info.json','docs/release-info.json']){
-  const url=new URL(marker,'https://djakuzi.github.io/babylon-js-ai/');
+  const url=new URL(marker,deployment.publicUrl);
   url.searchParams.set('release',sha+'-'+Date.now());
   const response=await fetch(url,{cache:'no-store',redirect:'error',signal:AbortSignal.timeout(30000)});
   assert.ok(response.ok,'Public release marker unavailable: '+marker);
@@ -78,7 +79,8 @@ async function main(){
   appendFileSync(process.env.GITHUB_OUTPUT,Object.entries(plan).map(([k,v])=>k+'='+v+'\n').join(''));
   console.log(JSON.stringify(plan));return;
  }
- assert.ok(plan.publish&&repo==='djakuzi/babylon-js-ai'&&shaPattern.test(sha),'Publication not authorized by event');
+ assert.ok(plan.publish&&shaPattern.test(sha),'Publication not authorized by event');
+ assertPublicationTarget(repo);
  currentHead(repo,sha);
  if(mode==='preflight'){
   if(plan.automatic)console.log(JSON.stringify(versionState(repo,plan.version,sha)));
@@ -94,7 +96,7 @@ async function main(){
  state=await awaitVersionState(()=>versionState(repo,request.version,sha),s=>s.tagged);
  currentHead(repo,sha);
  await publicHead(sha);
- if(!state.released)execFileSync('gh',['release','create',request.version,'--repo',repo,'--verify-tag','--title',request.title,'--notes',request.notes+'\n\nVerified commit: '+sha+'\nCI: https://github.com/'+repo+'/actions/runs/'+process.env.GITHUB_RUN_ID+'\nSite: https://djakuzi.github.io/babylon-js-ai/','--latest'],{stdio:'inherit'});
+ if(!state.released)execFileSync('gh',['release','create',request.version,'--repo',repo,'--verify-tag','--title',request.title,'--notes',request.notes+'\n\nVerified commit: '+sha+'\nCI: https://github.com/'+repo+'/actions/runs/'+process.env.GITHUB_RUN_ID+'\nSite: '+deployment.publicUrl,'--latest'],{stdio:'inherit'});
  state=await awaitVersionState(()=>versionState(repo,request.version,sha),s=>s.released);
  console.log('Stable release: '+state.url);
 }

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
+import {isWorkflowEvidence} from '../../../scripts/platform/deployment.mjs';
 
 const root = new URL('../../../', import.meta.url);
 const read = (path, base=root) => JSON.parse(readFileSync(new URL(path,base),'utf8'));
@@ -23,7 +24,7 @@ export function validateLearningVersions(policy, readJson) {
     assert.match(entry.date,/^\d{4}-\d{2}-\d{2}$/);
     assert.ok(typeof entry.scope==='string'&&entry.scope.trim());
     assert.ok(Array.isArray(entry.levels)&&entry.levels.length&&entry.levels.every(id=>typeof id==='string'&&/^[a-z0-9-]+$/.test(id)));
-    assert.match(entry.evidence,/^https:\/\/github\.com\/djakuzi\/babylon-js-ai\/actions\/runs\/\d+$/);
+    assert.ok(isWorkflowEvidence(entry.evidence),'Invalid workflow evidence URL');
   }
   for(const path of projectPaths){
     const manifest=readJson(path+'/package.json'),lock=readJson(path+'/package-lock.json');

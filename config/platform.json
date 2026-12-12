@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "name": "3D Academy",
+  "owner": "djakuzi",
+  "repository": "3d-academy",
+  "legacyRepository": "babylon-js-ai",
+  "previewBasePath": "/babylon-js-ai/"
+}

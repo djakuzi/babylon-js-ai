@@ -39,6 +39,10 @@
 
 Добавлен read-only сканер `scripts/platform/migration-inventory.mjs`: перечисляет все tracked files через git ls-files, учитывает скрытые файлы, фиксирует пропущенные binary/non-UTF8/non-regular, SHA, номера строк по семи категориям и область ручного review. Не классифицирует исторические и тестовые совпадения как автоматически разрешённые. Тесты сканера и JSON inventory запускаются перед установкой зависимостей в verify; отдельный CI artifact не входит в Pages. После фактического CI изучить inventory, закрыть оставшиеся ownership и rename cases, только затем закрывать PF01. Это диагностический отчёт, не миграция и не release gate.
 
+## Deployment identity — подготовительный срез
+
+Добавлены config/platform.json и scripts/platform/deployment.mjs. Текущий репозиторий и целевой Pages URL выводятся из owner/repository, старое имя разрешено только для проверки исторических workflow evidence и переходного preview. Пока previewBasePath остаётся /babylon-js-ai/: существующие Docusaurus configs, browser fixtures и ссылки ещё не переключены. Release publication дополнительно блокируется при несовпадении preview и target base, независимо от обычного publicationApproved. Проверка текущего repo по-прежнему строгая; исторические URL принимаются только для двух точных owner/repo и положительного numeric run ID. Не переписывать существующие evidence записи. Следующий срез: после inventory согласованно подключить конфигурацию к обоим приложениям, route/browser tooling, CI public URL и текущим ссылкам; переключить previewBasePath на target лишь вместе с потребителями. Не изменять PWA id, storage keys и slugs автоматически.
+
 ## Целевые решения (согласованы как направление; реализацию уточнять ADR)
 
 - Одна Academy, один Documentation, одна PWA. Docusaurus + React + MDX, без backend, accounts, microfrontends или смены стека.
