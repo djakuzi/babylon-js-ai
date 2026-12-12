@@ -196,6 +196,10 @@ LevelCatalogView выделен в отдельный файл; получает
 
 Удалён babylon-compatibility.mjs, индивидуальные course consumers используют loadRegisteredCourse('babylon') явно; legacy aliases по-прежнему принадлежат только Babylon. Новый implemented-course-scope.mjs изолирует fail-closed guard от загрузки данных, используется на границах генерации curriculum, регистрации каталога, route manifest, validation и release gate. Scope пока содержит Babylon; второй available course нельзя включать до полного course-aware Docusaurus runtime. Тест проверяет, что planned metadata разрешены, неизвестный available course блокирует build, но не чтение Babylon. Устаревший импорт buildSearchIndex в compatibility consumer test заменён на buildSearchIndexes с проверкой canonical v2 и legacy v1. PF06 не считать завершённым до приёмки и устранения оставшейся single-course composition. Verify c260ac6 прошёл unit/lint/typecheck/build, browser jobs ещё выполняются; актуальный SHA не проверен.
 
+## PF06 — явные course identity в каталогах и sidebar
+
+Sidebar factory createCourseSidebar(courseId,catalog) выделен из sidebars.ts, сохраняет doc IDs, порядок, label и metadata; добавляет courseId для level/module/lesson. Sidebar wrapper не читает Babylon progress для чужого scope до PF07. Docusaurus catalog route data передаёт courseId и levelId, текущий LevelCatalogPage adapter fail-closed для неподдерживаемого курса. Исторический alias уровня генерируется только для Babylon, не для fixture с одинаковым level ID. Тесты сверяют все 72 doc IDs в двух scopes и route data/alias isolation. Existing academy.json, docs plugin, runtime и progress остаются Babylon-specific; второй курс не активирован. CI текущего SHA не подтверждён.
+
 ## Этапы
 
 | ID | Результат | Статус |

@@ -2,7 +2,7 @@
 // and mobile behavior. The project docs sidebar has no academy metadata.
 import React from 'react';
 import DocSidebarItem from '@theme-original/DocSidebarItem';
-import { academy, byId } from '../../curriculum/catalog';
+import { academy, byId, currentCourseId } from '../../curriculum/catalog';
 import { useProgress } from '../../curriculum/useProgress';
 import { summarizeProgress, lessonSidebarStatus } from '../../curriculum/sidebarProgress';
 
@@ -34,7 +34,8 @@ function ProgressItem({ meta, originalProps }) {
 
 export default function SidebarItemWrapper(props) {
   const meta = props.item.customProps?.academyProgress;
-  return meta
+  // Until PF07 supplies scoped progress, never read another course's milestones.
+  return meta?.courseId === currentCourseId
     ? React.createElement(ProgressItem, { meta, originalProps: props })
     : React.createElement(DocSidebarItem, props);
 }

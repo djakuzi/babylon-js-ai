@@ -1,4 +1,5 @@
 import snapshot from './generated/academy.json';
+import course from '../../../../courses/babylon/course.json';
 import { createCourseRoutes } from './courseRoutes';
 import { createCatalog } from '../../../../packages/learning-core/core.mjs';
 
@@ -12,7 +13,8 @@ export const { modules, lessons, availableLessons, readyLessons } = beginnerCata
 export const { byId, readyIds } = academy;
 
 // Current single-course composition root; callers can supply another course explicitly.
-export const learningRoutes = createCourseRoutes('babylon');
+export const currentCourseId = course.id;
+export const learningRoutes = createCourseRoutes(currentCourseId);
 
 export function lessonUrl(id: string) {
   const lesson = byId.get(id);

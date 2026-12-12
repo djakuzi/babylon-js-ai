@@ -86,6 +86,12 @@ test('catalog and version views do not import course data or single-course state
   assert.doesNotMatch(source,/Babylon|Lunar Outpost|Vector3|data-babylon-version/);
  }
 });
+test('sidebar factory has no implicit generated catalog or selected course',()=>{
+ const file=resolve(root,'apps/academy/src/curriculum/createCourseSidebar.ts');
+ const source=readFileSync(file,'utf8'),{edges}=inspect(source,file);
+ assert.ok(edges.every(edge=>!/(?:generated|babylon|useProgress)/i.test(edge)));
+ assert.doesNotMatch(source,/['"]babylon['"]/);
+});
 test('shared laboratory lifecycle is pure and course runtime has explicit dependencies',()=>{
  const shared=resolve(root,'packages/laboratory-core');
  graphCheck(sources(shared),shared,{pure:true});

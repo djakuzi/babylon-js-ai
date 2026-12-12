@@ -59,6 +59,7 @@ test('route plugin registers canonical catalogs and only historically published 
   await plugin.contentLoaded({content,actions});
   assert.deepEqual(routes.map(r=>r.path),['/fixture/courses/babylon/beginner/','/fixture/beginner/']);
   assert.equal(data.get(routes[0].modules.levelId),'beginner');
+  assert.equal(data.get(routes[0].modules.courseId),'babylon');
   assert.equal(data.get(routes[1].modules.to),'/courses/babylon/beginner/');
   manifest.levels[1].status='available';
   routes.length=0;data.clear();
@@ -72,4 +73,9 @@ test('route plugin registers canonical catalogs and only historically published 
   ]);
   assert.equal(data.get(routes[2].modules.levelId),'junior');
   assert.equal(data.has('babylon-junior-redirect.json'),false);
+  routes.length=0;data.clear();
+  await plugin.contentLoaded({content:{manifest,courseId:'fixture'},actions});
+  assert.deepEqual(routes.map(r=>r.path),['/fixture/courses/fixture/beginner/','/fixture/courses/fixture/junior/']);
+  assert.ok(routes.every(r=>data.get(r.modules.courseId)==='fixture'));
+  assert.equal(data.has('fixture-beginner-redirect.json'),false);
 });

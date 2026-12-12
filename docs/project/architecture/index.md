@@ -25,6 +25,8 @@ slug: /project/architecture
 
 Course-specific consumers загружают данные через loadRegisteredCourse(id). Прежний babylon-compatibility loader удалён; отдельный implemented-course-scope guard блокирует сборку и release при расхождении доступных курсов с реально реализованными Docusaurus routes. Guard не ограничивает независимые loaders, поисковые индексы и pure catalog. Текущий implemented scope — Babylon; новый production курс требует регистрации полноценного route/render/progress контекста.
 
+Sidebar создаётся через `createCourseSidebar(courseId, catalog)`; customProps всех level/module/lesson items содержат courseId. Адаптер текущего docs plugin передаёт Babylon явно, sidebar progress игнорирует чужой scope до PF07. Route data каталога включает courseId и levelId; действующий page adapter отвергает неподдерживаемый курс. Legacy catalog redirects принадлежат только Babylon.
+
 ## Интерактивность
 MDX → LabContainer (React) → клиентский SceneCanvas → фабрика сцены на TypeScript. Контролы, метрики, код и состояние используют общий контракт. Не создавать общий универсальный движок лабораторий заранее: извлекать повторяемые механизмы после вертикального среза.
 Импорт Babylon.js и создание Engine только в клиентской части; корректные resize, остановка рендера вне области видимости, освобождение подписок и ресурсов, обработка ошибок и статический fallback. Код примера должен соответствовать наблюдаемой сцене.
