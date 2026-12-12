@@ -47,8 +47,40 @@ async function auditInstallOffer(browser,base,output){
  }
 }
 
+async function auditPlatformInstall(browser,base){
+ const cases=[
+  {ua:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1',instruction:'На экран Домой'},
+  {ua:'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15 Version/18.0 Safari/605.1.15',instruction:'Добавить в Dock'},
+  {ua:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1',standalone:true}
+ ];
+ for(const scenario of cases){
+  const context=await browser.newContext({userAgent:scenario.ua,viewport:{width:390,height:844}});
+  try{
+   await context.addInitScript(standalone=>{
+    Object.defineProperty(navigator,'standalone',{get:()=>standalone});
+    window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();event.stopImmediatePropagation();},true);
+   },Boolean(scenario.standalone));
+   const page=await context.newPage();
+   await page.goto(base.href,{waitUntil:'load'});
+   await page.waitForFunction(()=>navigator.serviceWorker.controller);
+   const dialog=page.getByRole('dialog',{name:'Установить Babylon.js Academy'});
+   if(scenario.standalone){
+    await page.waitForTimeout(3300);
+    assert.equal(await dialog.isVisible(),false);
+    await page.locator('.navbar__toggle').click();
+    assert.equal(await page.getByRole('button',{name:'Установить',exact:true}).count(),0);
+   }else{
+    await dialog.getByText(scenario.instruction,{exact:false}).waitFor({timeout:15000});
+    await page.keyboard.press('Escape');
+    await dialog.waitFor({state:'hidden'});
+   }
+  }finally{await context.close();}
+ }
+}
+
 export async function auditPwa(browser,base,output){
  await auditInstallOffer(browser,base,output);
+ await auditPlatformInstall(browser,base);
  const context=await browser.newContext({viewport:{width:1440,height:1000},serviceWorkers:'allow'});
  const page=await context.newPage();page.setDefaultTimeout(60000);
  const url=route=>new URL(route,base).href;
@@ -122,6 +154,6 @@ export async function auditPwa(browser,base,output){
   await context.setOffline(false);
   await page.goto(url('learn/beginner/beginner-introduction-graphics/'),{waitUntil:'load'});
   await page.waitForFunction(()=>document.querySelector('[id^="progress-beginner-"]')?.value==='applied');
-  return {installOffer:true,standaloneManifest:true,technicalBypass:true,offlineLesson:true,offlineSearch:true,offlineWebGL:true,removeOffline:true,offlineFallback:true,workerNetworkUnavailable:true,progressPreserved:true,noAutomaticDownload:true,packageBytes:metadata.bytes,packageFiles:metadata.files};
+  return {installOffer:true,platformInstallSimulation:true,standaloneManifest:true,technicalBypass:true,offlineLesson:true,offlineSearch:true,offlineWebGL:true,removeOffline:true,offlineFallback:true,workerNetworkUnavailable:true,progressPreserved:true,noAutomaticDownload:true,packageBytes:metadata.bytes,packageFiles:metadata.files};
  }finally{await context.close();}
 }
