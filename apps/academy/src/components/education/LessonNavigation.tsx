@@ -1,5 +1,5 @@
 import Link from '@docusaurus/Link';
-import { academy, learningRoutes } from '../../curriculum/catalog';
+import { useCourseContext } from '../../curriculum/useCourseContext';
 import { lessonNavigation, type LessonRoutes } from '../../../../../packages/learning-core/navigation.mjs';
 import type { AcademyCatalog } from '../../../../../packages/learning-core/core.mjs';
 
@@ -17,5 +17,6 @@ export function LessonNavigationView({ id, catalog, routes }: { id: string; cata
 }
 
 export default function LessonNavigation({ id }: { id: string }) {
-  return <LessonNavigationView id={id} catalog={academy} routes={learningRoutes} />;
+  const course=useCourseContext();
+  return <LessonNavigationView id={id} catalog={course.catalog} routes={course.routes} />;
 }

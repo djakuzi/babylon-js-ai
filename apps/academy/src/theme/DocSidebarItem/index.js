@@ -2,12 +2,13 @@
 // and mobile behavior. The project docs sidebar has no academy metadata.
 import React from 'react';
 import DocSidebarItem from '@theme-original/DocSidebarItem';
-import { academy, byId, currentCourseId } from '../../curriculum/catalog';
+import { useOptionalCourseContext } from '../../curriculum/useCourseContext';
 import { useProgress } from '../../curriculum/useProgress';
 import { summarizeProgress, lessonSidebarStatus } from '../../curriculum/sidebarProgress';
 
-function ProgressItem({ meta, originalProps }) {
-  const { progress, loaded } = useProgress();
+function ProgressItem({ meta, originalProps, course }) {
+  const { progress, loaded } = useProgress(course.id);
+  const {byId,levels}=course.catalog;
   const { item } = originalProps;
   let label = item.label;
   let className = [item.className, 'academy-sidebar-' + meta.kind].filter(Boolean).join(' ');
@@ -20,7 +21,7 @@ function ProgressItem({ meta, originalProps }) {
       if (status.label) label += ' · ' + status.label;
     }
   } else {
-    const level = academy.levels.get(meta.levelId);
+    const level = levels.get(meta.levelId);
     const lessons = meta.kind === 'level' ? level?.lessons : level?.modules.find(module => module.id === meta.moduleId)?.lessons;
     if (!lessons) throw Error('Unknown sidebar group: ' + meta.levelId + '/' + meta.moduleId);
     if (loaded) {
@@ -34,8 +35,8 @@ function ProgressItem({ meta, originalProps }) {
 
 export default function SidebarItemWrapper(props) {
   const meta = props.item.customProps?.academyProgress;
-  // Until PF07 supplies scoped progress, never read another course's milestones.
-  return meta?.courseId === currentCourseId
-    ? React.createElement(ProgressItem, { meta, originalProps: props })
+  const course=useOptionalCourseContext();
+  return course&&meta?.courseId===course.id
+    ? React.createElement(ProgressItem, { meta, originalProps: props, course })
     : React.createElement(DocSidebarItem, props);
 }

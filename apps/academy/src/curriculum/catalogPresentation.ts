@@ -1,5 +1,5 @@
 type LevelCopy = { kicker?: string; intro?: string; note?: string };
-type CourseCopy = { searchPlaceholder: string; levels: Record<string, LevelCopy> };
+export type CourseCopy = { searchPlaceholder: string; levels: Record<string, LevelCopy> };
 export type CatalogPresentation = {title: string; description: string; kicker: string; intro: string; note?: string; searchPlaceholder: string};
 
 export function catalogPresentation(courseTitle: string, level: {id: string; title: string; description: string}, copy: CourseCopy): CatalogPresentation {

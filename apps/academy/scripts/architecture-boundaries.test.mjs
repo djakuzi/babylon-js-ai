@@ -86,6 +86,16 @@ test('catalog and version views do not import course data or single-course state
   assert.doesNotMatch(source,/Babylon|Lunar Outpost|Vector3|data-babylon-version/);
  }
 });
+test('generic lesson adapters resolve course context rather than importing a selected catalog',()=>{
+ const dir=resolve(root,'apps/academy/src/components/education');
+ for(const name of ['LessonNavigation.tsx','LessonPrerequisites.tsx','LessonProgress.tsx','LearningVersion.tsx','LevelCatalogPage.tsx']){
+  const file=resolve(dir,name),{edges}=inspect(readFileSync(file,'utf8'),file);
+  assert.ok(edges.some(edge=>edge.endsWith('/useCourseContext')),name);
+  assert.ok(edges.every(edge=>!/(?:courses\/babylon|curriculum\/catalog$|generated)/.test(edge)),name);
+ }
+ const file=resolve(root,'apps/academy/src/curriculum/courseContextModel.ts');
+ assert.ok(inspect(readFileSync(file,'utf8'),file).edges.every(edge=>!/(?:generated|babylon|useProgress|react|docusaurus)/i.test(edge)));
+});
 test('sidebar factory has no implicit generated catalog or selected course',()=>{
  const file=resolve(root,'apps/academy/src/curriculum/createCourseSidebar.ts');
  const source=readFileSync(file,'utf8'),{edges}=inspect(source,file);

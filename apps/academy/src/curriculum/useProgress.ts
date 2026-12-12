@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
-import { readyIds } from './catalog';
+import { readyIds, currentCourseId } from './catalog';
 import { STORAGE_KEY, type Milestone } from './progress';
 import { createProgressStore,type ProgressSnapshot } from './progressStore';
 
 const store=createProgressStore(readyIds,()=>window.localStorage);
 const CHANGE='academy-progress-change';
-export function useProgress(){
+export function useProgress(courseId=currentCourseId){
+  // PF07 will replace this compatibility store with course-scoped persistence.
+  if(courseId!==currentCourseId)throw Error('Progress store is not implemented for course: '+courseId);
   const [snapshot,setSnapshot]=useState<ProgressSnapshot>({progress:{},storageAvailable:true});
   const [loaded,setLoaded]=useState(false);
   useEffect(()=>{

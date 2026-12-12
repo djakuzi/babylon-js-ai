@@ -204,6 +204,10 @@ Sidebar factory createCourseSidebar(courseId,catalog) выделен из sideba
 
 Learning-core/snapshot.mjs задаёт schemaVersion=1 и явный courseId; create/read валидируют данные через createCatalog. writeCourseSnapshots генерирует отдельные courses/<courseId>.json, валидирует все входы до замены owned subtree и удаляет прежний academy.json. Babylon catalog и sidebars читают только собственный snapshot; F10 измеряет новый canonical файл. Тесты проверяют прежние 72 урока, идентичные local IDs с разными данными, чужой scope, invalid schema, duplicate/planned inputs и stale cleanup. Production generateCurriculum сохраняет implemented-course-scope guard, второй курс не активирован. Остались course-specific composition adapters и PF07 progress storage. CI нового SHA не подтверждён.
 
+## PF06 — route-scoped CourseContext
+
+Введён CourseContext (catalog, routes, searchPath, presentation, version evidence), pure context builder валидирует snapshot identity. Babylon-specific imports централизованы в babylonCourse.ts; useCourseContext разрешает scope по pathname/baseUrl без fallback для неизвестного курса, root legacy landing получает Babylon явно. LessonNavigation, LessonPrerequisites, LessonProgress, LearningVersion, LevelCatalogPage и sidebar используют context вместо глобального каталога. Route data проверяется; compatibility useProgress отклоняет иной scope до PF07, хранение v1 не изменено. PWA Root не импортирует course data. Тесты проверяют route isolation, baseUrl, одинаковые lesson IDs, version evidence и foreign snapshot; AST guard запрещает прямые course imports в общих adapters. Legacy exports для Babylon-specific pages и implemented-course-scope guard сохраняются. Второй docs plugin и scoped progress не реализованы; точный CI нового SHA не подтверждён.
+
 ## Этапы
 
 | ID | Результат | Статус |

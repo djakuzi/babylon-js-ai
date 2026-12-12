@@ -1,6 +1,6 @@
 import Link from '@docusaurus/Link';
 import type { ReactNode } from 'react';
-import { academy, learningRoutes } from '../../curriculum/catalog';
+import { useCourseContext } from '../../curriculum/useCourseContext';
 import { lessonContext, type LessonRoutes } from '../../../../../packages/learning-core/navigation.mjs';
 import type { AcademyCatalog } from '../../../../../packages/learning-core/core.mjs';
 import LearningVersion from './LearningVersion';
@@ -31,5 +31,6 @@ export function LessonPrerequisitesView({ id, catalog, routes, version }: { id: 
 }
 
 export default function LessonPrerequisites({ id }: { id: string }) {
-  return <LessonPrerequisitesView id={id} catalog={academy} routes={learningRoutes} version={levelId => <LearningVersion levelId={levelId} />} />;
+  const course=useCourseContext();
+  return <LessonPrerequisitesView id={id} catalog={course.catalog} routes={course.routes} version={levelId => <LearningVersion levelId={levelId} />} />;
 }

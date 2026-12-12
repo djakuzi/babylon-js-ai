@@ -1,11 +1,12 @@
-import { byId } from '../../curriculum/catalog';
+import { useCourseContext } from '../../curriculum/useCourseContext';
 import { labels, milestones, type Milestone } from '../../curriculum/progress';
 import { useProgress } from '../../curriculum/useProgress';
 import LessonNavigation from './LessonNavigation';
 
 export default function LessonProgress({ id }: { id: string }) {
-  const { progress, loaded, storageAvailable, update } = useProgress();
-  if (byId.get(id)?.status !== 'ready') return <LessonNavigation id={id} />;
+  const course=useCourseContext();
+  const { progress, loaded, storageAvailable, update } = useProgress(course.id);
+  if (course.catalog.byId.get(id)?.status !== 'ready') return <LessonNavigation id={id} />;
   return (
     <>
     <section className="academy-progress-control" aria-label="Прогресс урока">
