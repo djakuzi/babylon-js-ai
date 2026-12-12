@@ -130,6 +130,10 @@ First Scene и Lunar Outpost перенесены из examples/ в courses/baby
 
 На 97e9e13 F10 run 48979039700 / job 150647180594 завершился failure synthetic.desktop/lesson.growth. Порог не изменён; требуется повторная измерительная проверка и анализ метрик. На 5575e5d F10 ещё выполнялся, обычный verify не стартовал. Offline legacy navigation fix также ожидает реального browser evidence. Текущий перенос не считается принятым до полного CI. Публикация заблокирована.
 
+## PF05 — коррекция independent Documentation guard
+
+На 5575e5d F10 run 48979494509 успешен без изменения performance budgets; ранее зафиксированное превышение synthetic.desktop/lesson.growth не воспроизвелось. Documentation verify run 48979494600 / job 150649981964 упал на прежнем path ../../curriculum в boundary test. Исправлен expected source path Academy на ../../courses/babylon/curriculum; запрет использования учебных директорий Documentation расширен на course-scoped пути, добавлены проверки запрета импорта Babylon models/examples и learning core в Documentation. Не ослаблены остальные import/lock/config boundaries. Новый SHA должен подтвердить полный CI; offline legacy fix также ожидает браузерного подтверждения.
+
 ## Этапы
 
 | ID | Результат | Статус |

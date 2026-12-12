@@ -84,8 +84,8 @@ test('applications own their manifests, lockfiles, configs and static module gra
   const config=readFileSync(resolve(dir,'docusaurus.config.ts'),'utf8');
   assert.match(config,kind==='academy'?/baseUrl:\s*deployment\.previewBasePath\s*,/:/baseUrl:\s*deployment\.previewDocumentationBasePath\s*,/);
   assert.match(config,/import \{ deployment \} from '\.\.\/\.\.\/scripts\/platform\/deployment\.cjs';/);
-  assert.match(config,kind==='academy'?/path:\s*['"]\.\.\/\.\.\/curriculum['"]/:/path:\s*['"]\.\.\/\.\.\/docs['"]/);
-  assert.doesNotMatch(config,kind==='academy'?/path:\s*['"]\.\.\/\.\.\/docs['"]/:/path:\s*['"]\.\.\/\.\.\/curriculum['"]/);
+  assert.match(config,kind==='academy'?/path:\s*['"]\.\.\/\.\.\/courses\/babylon\/curriculum['"]/:/path:\s*['"]\.\.\/\.\.\/docs['"]/);
+  assert.doesNotMatch(config,kind==='academy'?/path:\s*['"]\.\.\/\.\.\/docs['"]/:/path:\s*['"]\.\.\/\.\.\/(?:curriculum|courses\/[^/'"]+\/curriculum)['"]/);
   const files=sources(dir);
   assert.ok(files.some(f=>within(resolve(dir,'src'),f)),kind+' has no source files');
   for(const file of files)for(const edge of edges(readFileSync(file,'utf8'),file,{strict:within(resolve(dir,'src'),file)}))checkEdge(kind,file,edge);
@@ -101,10 +101,12 @@ test('cross-app paths, aliases and technical runtime dependencies are rejected',
  const a=resolve(appRoot('academy'),'src','fixture.ts'),d=resolve(appRoot('documentation'),'src','fixture.ts');
  assert.throws(()=>checkEdge('academy',a,'../../documentation/src/x'),/cross-application/);
  assert.throws(()=>checkEdge('documentation',d,'@site/../academy/src/x'),/cross-application/);
- assert.throws(()=>checkEdge('documentation',d,'../../../labs/x'),/escapes application/);
+ assert.throws(()=>checkEdge('documentation',d,'../../../courses/babylon/laboratories/x'),/escapes application/);
+ assert.throws(()=>checkEdge('documentation',d,'../../../courses/babylon/examples/first-scene/src/world'),/escapes application/);
+ assert.throws(()=>checkEdge('documentation',d,'../../../packages/learning-core/core.mjs'),/escapes application/);
  assert.throws(()=>checkEdge('documentation',d,'@babylonjs/core/Meshes/mesh'),/Babylon runtime/);
  assert.throws(()=>checkEdge('academy',a,'babylon-js-ai-documentation'),/application package import/);
- assert.doesNotThrow(()=>checkEdge('academy',a,'../../../curriculum/core.mjs'));
+ assert.doesNotThrow(()=>checkEdge('academy',a,'../../../packages/learning-core/core.mjs'));
  assert.doesNotThrow(()=>checkEdge('documentation',d,'./local'));
  assert.doesNotThrow(()=>checkEdge('documentation',resolve(appRoot('documentation'),'docusaurus.config.ts'),'../../scripts/platform/deployment.cjs'));
  assert.throws(()=>checkEdge('documentation',d,'../../../scripts/platform/deployment.cjs'),/escapes application/);
