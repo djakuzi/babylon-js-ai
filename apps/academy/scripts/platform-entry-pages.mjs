@@ -13,7 +13,8 @@ export function buildPlatformEntryPages(legacyRoutes,platform=loadPlatformCatalo
  function existingLink(target){
   const href=legacyByTarget.get(target);
   if(!href||!existing.has(href))throw Error('Missing implemented route: '+target);
-  return href;
+  // These two sections have already moved to their course-scoped canonical URLs.
+  return [courseSectionRoute(compatibilityCourseId,'roadmap'),courseSectionRoute(compatibilityCourseId,'versions')].includes(target)?target:href;
  }
  const cards=platform.courses.map(course=>{
   // A second available course is intentionally blocked until its lesson routes exist.

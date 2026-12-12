@@ -52,8 +52,8 @@ const config: Config = {
       items: [
         { to: '/beginner/', label: 'Beginner', position: 'left' },
         { to: '/learn/', label: 'Уроки', position: 'left' },
-        { to: '/roadmap/', label: 'Дорожная карта', position: 'left' },
-        { to: '/versions/', label: 'Babylon.js ' + versions.babylon, position: 'right', className: 'academy-navbar-version' },
+        { to: '/courses/babylon/roadmap/', label: 'Дорожная карта', position: 'left' },
+        { to: '/courses/babylon/versions/', label: 'Babylon.js ' + versions.babylon, position: 'right', className: 'academy-navbar-version' },
         { type: 'custom-pwaInstall', position: 'right' },
         { href: deployment.repositoryUrl, label: 'GitHub', position: 'right' },
       ],

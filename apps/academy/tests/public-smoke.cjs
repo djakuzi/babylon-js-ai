@@ -54,7 +54,7 @@ async function auditPublicSmoke(browser,address,output,expectedSha,{combined=fal
       const marker=page.locator('.academy-learning-version');
       assert.equal(await marker.getAttribute('data-babylon-version'),versions.babylon);
       await marker.getByRole('link',{name:'Babylon.js '+versions.babylon,exact:true}).click();
-      await page.waitForURL(new URL('versions/',base).href);
+      await page.waitForURL(new URL('courses/babylon/versions/',base).href);
       await page.getByRole('heading',{name:'Версии обучения',exact:true}).waitFor();
       await page.getByRole('heading',{name:'История проверенных версий',exact:true}).waitFor();
       assert.equal(await page.locator('.academy-learning-version').getAttribute('data-babylon-version'),versions.babylon);

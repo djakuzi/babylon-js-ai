@@ -34,7 +34,7 @@ async function auditRoutes(browser,address,output){
     const row={mode:mode.name,id:route.id};
     try{
      if(route.redirectTo){
-      const suffix='?legacy=transform%26studio#preserve-anchor';
+      const suffix='?legacy=course%26route#preserve-anchor';
       const source=address+route.url+suffix,target=address+route.redirectTo+suffix;
       const response=await context.request.get(source);
       row.http=response.status();
@@ -44,7 +44,9 @@ async function auditRoutes(browser,address,output){
       try{await page.goto(source,{waitUntil:'commit',timeout:45000});}
       catch(error){if(!String(error).includes('ERR_ABORTED'))throw error;}
       await page.waitForURL(target,{waitUntil:'load',timeout:45000});
-      await page.getByRole('heading',{name:'Transform Studio',level:1,exact:true}).waitFor();
+      const headings={'legacy:transform-lab':'Transform Studio','legacy:roadmap':'Дорожная карта Babylon.js','legacy:versions':'Версии обучения'};
+      assert.ok(headings[route.id],'Missing redirect test expectation: '+route.id);
+      await page.getByRole('heading',{name:headings[route.id],level:1,exact:true}).waitFor();
       row.redirectTo=page.url();row.errors=[...errors];
       assert.deepEqual(errors,[]);
       report.push(row);continue;

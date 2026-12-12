@@ -22,7 +22,7 @@ export default function Home() {
             <LearningVersion levelId="beginner" />
             <div className="academy-actions">
               <Link className="button button--primary button--lg" to="/beginner/">Программа Beginner</Link>
-              <Link className="button button--outline button--secondary button--lg" to="/roadmap/">Все уровни</Link>
+              <Link className="button button--outline button--secondary button--lg" to="/courses/babylon/roadmap/">Все уровни</Link>
             </div>
             <p><Link to="/courses/">Все курсы 3D Academy →</Link></p>
             <p className="academy-note">Перед началом: знание JavaScript и TypeScript. Опыт работы с 3D и Babylon.js не требуется.</p>

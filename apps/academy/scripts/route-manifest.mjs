@@ -31,7 +31,7 @@ export function loadRouteManifest(){
  const legacy=loadLegacyRouteManifest();
  const entries=buildPlatformEntryPages(legacy).map(({id,path})=>({id,url:path.slice(1)}));
  // Activate only migrations whose canonical Docusaurus page and legacy stub exist.
- const active=new Set(['transform-lab']);
+ const active=new Set(['transform-lab','roadmap','versions']);
  const aliases=new Map(createLegacyAliases(loadPlatformCatalog(),compatibilityCourseId,legacy).map(a=>[a.from,a.to]));
  const redirects=[];
  const canonical=legacy.map(route=>{

@@ -92,6 +92,10 @@ Transform Studio зарегистрирован в Babylon course.json как st
 
 Transform Studio перенесён в /courses/babylon/labs/transform/. Старая file-based страница — lightweight redirect stub без runtime лаборатории; она позволяет Docusaurus проверять старые внутренние ссылки и поддерживает dev/client navigation. При SSR postBuild PWA plugin явно материализует только активные aliases: требуется marker точной цели, href и собранный canonical index.html; обычные страницы не заменяются. Redirect HTML записывается до хеширования offline inventory и проверяется byte-for-byte в postbuild/public verifier. Route manifest: 80 canonical routes + 1 legacy redirect (81 build page); прежний legacy manifest 78 неизменен. Основные UI/lab/offline/public tests обращаются к canonical route, route audit отдельно проверяет old URL с query/hash. Остальные 76 redirects пока не активированы, так как их canonical pages ещё не перенесены. Новые тесты не подтверждены CI. Публикация заблокирована.
 
+## PF04 — миграция roadmap и versions
+
+Страницы дорожной карты и версий перенесены в /courses/babylon/roadmap/ и /courses/babylon/versions/. Старые file-based routes — LegacyRedirect, материализуются вместе с Transform Studio. Обновлены navbar, home, lesson navigation, LearningVersion, course overview и проверки SSR/browser/F10. Исторический CI evidence не изменён, ссылки на release tags используют актуальное имя репозитория. Route manifest: 80 canonical + 3 legacy = 83. Каталоги уровней и lesson routes пока не перенесены; F10 growth пока прежний. На a5f8bd0 все обязательные обычные verify jobs, включая browser/labs/security/composed, завершились успешно (публикация/visuals не запускались). Новый SHA не подтверждён.
+
 ## Этапы
 
 | ID | Результат | Статус |

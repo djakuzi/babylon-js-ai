@@ -86,7 +86,7 @@ async function main(){
     const context=await browser.newContext({viewport:{width:1440,height:1000}});
     try{
       const page=await context.newPage();watch(page);
-      await page.goto(address+'roadmap/');
+      await page.goto(address+'courses/babylon/roadmap/');
       for(const level of levels)assert.equal(await page.locator('a[href="'+base+level.id+'/"]').count()>0,true);
       // Start with a legacy-format saved Beginner milestone, then use actual UI controls.
       await page.evaluate(({key,id})=>localStorage.setItem(key,JSON.stringify({[id]:'applied'})),{key,id:first.id});

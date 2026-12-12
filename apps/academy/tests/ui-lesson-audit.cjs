@@ -28,7 +28,7 @@ async function auditLessonLinks(page,id,address){
  const prereq=page.getByRole('region',{name:'Результаты и зависимости',exact:true});
  const hrefs=async locator=>locator.evaluateAll(nodes=>nodes.map(a=>a.href));
  const prev=i?route(available[i-1].id):'beginner/';
- const next=i+1<available.length?route(available[i+1].id):'roadmap/';
+ const next=i+1<available.length?route(available[i+1].id):'courses/babylon/roadmap/';
  assert.deepEqual(await hrefs(nav.getByRole('link')),[address+prev,address+next]);
  assert.equal(await nav.count(),1,'One canonical lesson navigation');
  assert.equal(await page.locator('.pagination-nav').count(),0,'Sidebar-ordered paginator must not compete with lesson navigation');
@@ -37,7 +37,7 @@ async function auditLessonLinks(page,id,address){
  const versions=require('../release/learning-versions.json');
  const metadata=prereq.locator('.academy-learning-version');
  assert.equal(await metadata.getAttribute('data-babylon-version'),versions.babylon);
- assert.deepEqual(await hrefs(metadata.getByRole('link')),[address+'versions/']);
+ assert.deepEqual(await hrefs(metadata.getByRole('link')),[address+'courses/babylon/versions/']);
  assert.deepEqual(await prereq.locator('ul').first().locator('li').allTextContents(),lesson.outcomes);
  assert.equal(await nav.locator('.academy-kicker').innerText(),lessonMarker(lesson));
  assert.equal(await page.getByRole('region',{name:'Прогресс урока',exact:true}).count(),lesson.status==='ready'?1:0);

@@ -86,10 +86,10 @@ async function auditUiNavigation(browser,address,output){
    await beginner.locator('[data-loaded=true]').waitFor();
    assert.equal(await beginner.locator('progress').getAttribute('value'),'0');
    await page.evaluate(id=>localStorage.setItem('babylon-academy:progress:v1',JSON.stringify({[id]:'applied'})),ready[0].id);
-   await go('roadmap/');await beginner.locator('[data-loaded=true]').waitFor();
+   await go('courses/babylon/roadmap/');await beginner.locator('[data-loaded=true]').waitFor();
    assert.equal(await beginner.locator('progress').getAttribute('value'),'1');
    await page.evaluate(()=>localStorage.removeItem('babylon-academy:progress:v1'));
-   await go('roadmap/');await beginner.locator('[data-loaded=true]').waitFor();
+   await go('courses/babylon/roadmap/');await beginner.locator('[data-loaded=true]').waitFor();
    assert.equal(await beginner.locator('progress').getAttribute('value'),'0');
    row.roadmap={canonicalOrder:true,plannedNotLinked:true,progress:true};
    await capture('roadmap');await keyLink(levels.locator('a'));await page.waitForURL('**/beginner/');
