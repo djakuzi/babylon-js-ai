@@ -5,7 +5,7 @@
 
 `src/generated/reference/` генерируется из корневых examples командой `npm run generate:references` перед dev/build/test/typecheck. Не редактировать или коммитить копии. При изменении канонической сцены перезапустить dev.
 
-`src/generated/labs/` создаётся из `labs/` перед dev/build/test/typecheck. Не редактировать generated; при изменении модели перезапустить dev. Unit-тесты импортируют канонические модели напрямую.
+`src/generated/labs/` создаётся из `courses/babylon/laboratories/` перед dev/build/test/typecheck. Не редактировать generated; при изменении модели перезапустить dev. Unit-тесты импортируют канонические модели напрямую.
 
 Проектные знания остаются в корневом docs/ и читаются в независимом Documentation или GitHub, не подключаются к учебному сайту. Не регистрировать в Academy отдельный project docs plugin, страницы /docs/, пункт меню, проектный поисковый индекс или копии Markdown. Независимое приложение Documentation размещается отдельно и не импортирует Academy. Postbuild и standalone browser checks запрещают их появление в Academy. При объединённой публикации проверять отдельно техническое приложение.
 

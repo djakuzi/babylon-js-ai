@@ -127,7 +127,12 @@ export async function auditPwa(browser,base,output){
   const canonical=url('courses/babylon/learn/beginner/beginner-introduction-graphics/');
   try{await page.goto(legacy+'#offline-bookmark',{waitUntil:'commit'});}
   catch(error){if(!String(error).includes('ERR_ABORTED'))throw error;}
-  await page.waitForURL(canonical+'#offline-bookmark',{waitUntil:'load'});
+  try{await page.waitForURL(canonical+'#offline-bookmark',{waitUntil:'load'});}
+  catch(error){
+   const state=await page.evaluate(()=>({url:location.href,heading:document.querySelector('h1')?.textContent,controller:navigator.serviceWorker?.controller?.scriptURL})).catch(()=>null);
+   console.error('Offline legacy navigation state: '+JSON.stringify(state));
+   throw error;
+  }
   await page.locator('h1').first().waitFor();
   const result=page.getByLabel('Ваш результат',{exact:true});
   await result.selectOption('applied');

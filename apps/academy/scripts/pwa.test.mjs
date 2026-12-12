@@ -79,3 +79,23 @@ test('live service worker rechecks explicit status after browser cache eviction'
  storage.delete(name);
  assert.equal(await status(),false,'whole cache eviction must invalidate cached ready status');
 });
+
+test('offline navigation uses the verified resource key independent of the fragment',async()=>{
+ const scope='https://example.test/course/',route='learn/old/',canonical='courses/babylon/learn/new/';
+ const listeners=new Map(),stored=new Map([[scope+route,'legacy HTML'],[scope+canonical,'canonical HTML'],[scope+'pwa/offline-complete','complete']]);
+ const self={registration:{scope},addEventListener:(type,fn)=>listeners.set(type,fn)};
+ const caches={has:async()=>true,open:async()=>({match:async key=>stored.get(key),keys:async()=>[...stored.keys()]})};
+ const RELEASE={version:'test',entries:[{route},{route:canonical}],files:2,bytes:8};
+ let network=0;
+ runInNewContext(readFileSync(new URL('../plugins/academy-worker.js',import.meta.url),'utf8'),{RELEASE,self,caches,URL,fetch:async()=>{network++;throw Error('offline');}});
+ async function navigate(path){
+  let pending;
+  listeners.get('fetch')({request:{method:'GET',mode:'navigate',url:scope+path},respondWith:promise=>{pending=promise;}});
+  return pending?await pending:undefined;
+ }
+ assert.equal(await navigate(route+'#offline-bookmark'),'legacy HTML');
+ assert.equal(await navigate(canonical+'#offline-bookmark'),'canonical HTML');
+ assert.equal(await navigate(route+'?version=1#offline-bookmark'),undefined,'query policy remains unchanged');
+ assert.equal(await navigate('docs/#section'),undefined,'technical context remains excluded');
+ assert.equal(network,0);
+});

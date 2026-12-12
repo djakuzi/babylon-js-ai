@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {baseline,broken,cases,matches,frameMs,validFps,verticesForBoxes} from '../../../labs/debugging/debugModel.ts';
+import {baseline,broken,cases,matches,frameMs,validFps,verticesForBoxes} from '../../../courses/babylon/laboratories/debugging/debugModel.ts';
 test('each fault differs in exactly one property',()=>{for(const c of cases)assert.equal(Object.keys(baseline).filter(k=>baseline[k]!==broken(c.id)[k]).length,1);});
 test('all broken scenarios fail the contract',()=>{for(const c of cases)assert.equal(matches(broken(c.id)),false);});
 test('restoring baseline passes',()=>assert.equal(matches({...baseline}),true));
@@ -10,7 +10,7 @@ test('standard box count model',()=>assert.equal(verticesForBoxes(20),480));
 
 test('FPS and frame time reject invalid startup values together',()=>{for(const fps of [0,-1,Infinity,-Infinity,NaN,Number.MIN_VALUE]){assert.equal(validFps(fps),null);assert.equal(frameMs(fps),null);}assert.equal(validFps(60),60);assert.ok(Math.abs(frameMs(60)-16.666666666666668)<1e-10);});
 
-import {depthRange,geometryDelta} from '../../../labs/debugging/debugModel.ts';
+import {depthRange,geometryDelta} from '../../../courses/babylon/laboratories/debugging/debugModel.ts';
 test('depth interval distinguishes complete clipping and partial intersections',()=>{
  assert.deepEqual(depthRange([6.5,9.5],10,40),{min:6.5,max:9.5,state:'outside-near'});
  assert.equal(depthRange([13,15],.1,10).state,'outside-far');

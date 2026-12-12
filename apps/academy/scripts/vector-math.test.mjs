@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { add,subtract,length,distance,radians,degrees,geometry,defaults,vectorCode } from '../../../labs/mathematics/vectorMath.ts';
+import { add,subtract,length,distance,radians,degrees,geometry,defaults,vectorCode } from '../../../courses/babylon/laboratories/mathematics/vectorMath.ts';
 test('addition and subtraction preserve operands',()=>{const a=[1,2,-1],b=[2,0,1];assert.deepEqual(add(a,b),[3,2,0]);assert.deepEqual(subtract(b,a),[1,-2,2]);assert.deepEqual(a,[1,2,-1]);});
 test('distance is symmetric, nonnegative and translation invariant',()=>{const a=[1,2,-1],b=[2,0,1],t=[-4,2,1];assert.equal(distance(a,b),3);assert.equal(distance(b,a),3);assert.equal(distance(add(a,t),add(b,t)),3);assert.equal(distance(a,a),0);});
 test('3D length includes every component',()=>{assert.equal(length([2,3,6]),7);assert.equal(length([0,0,0]),0);});

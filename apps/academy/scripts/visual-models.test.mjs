@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {frameVertices,frameProjection,frameResolution,projectPoint,worldDiagram} from '../../../labs/introduction/frameModel.ts';
-import {coverage} from '../../../labs/introduction/rasterMath.ts';
-import {handednessPoint,handednessDiagram,handednessAxes,handednessMarkerLabel,anglePoint,angleArrow} from '../../../labs/mathematics/vectorMath.ts';
+import {frameVertices,frameProjection,frameResolution,projectPoint,worldDiagram} from '../../../courses/babylon/laboratories/introduction/frameModel.ts';
+import {coverage} from '../../../courses/babylon/laboratories/introduction/rasterMath.ts';
+import {handednessPoint,handednessDiagram,handednessAxes,handednessMarkerLabel,anglePoint,angleArrow} from '../../../courses/babylon/laboratories/mathematics/vectorMath.ts';
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-10,a+' != '+b);
 test('projection uses the same three vertices and preserves ray direction',()=>{
  const projected=frameProjection();
@@ -37,8 +37,8 @@ test('full turns share endpoint but arrow directions are opposite',()=>{
  }
 });
 
-import {quadDiagram,quadIndices,windingArrows} from '../../../labs/geometry/geometryModel.ts';
-import {vectorArrowhead} from '../../../labs/mathematics/vectorMath.ts';
+import {quadDiagram,quadIndices,windingArrows} from '../../../courses/babylon/laboratories/geometry/geometryModel.ts';
+import {vectorArrowhead} from '../../../courses/babylon/laboratories/mathematics/vectorMath.ts';
 
 test('arrows follow every directed edge in both triangle windings',()=>{
  for(const second of [false,true])for(const reverse of [false,true]){

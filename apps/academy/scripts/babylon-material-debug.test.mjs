@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {NullEngine,Scene,MeshBuilder,StandardMaterial,Color3,Color4,VertexBuffer,Vector3,UniversalCamera,PointLight,Space} from '@babylonjs/core';
-import {twoLayers} from '../../../labs/materials/materialModel.ts';
+import {twoLayers} from '../../../courses/babylon/laboratories/materials/materialModel.ts';
 function withScene(run){const engine=new NullEngine();const scene=new Scene(engine);try{return run(scene);}finally{try{scene.dispose();}finally{engine.dispose();}}}
 test('source-over with two layers is order-dependent without intermediate rounding',()=>{
  const red=[240,110,60],blue=[40,110,210],back=[30,30,30];
@@ -38,7 +38,7 @@ test('registered vertex and index totals count disabled objects too',()=>withSce
  assert.equal(scene.meshes.reduce((n,m)=>n+m.getTotalIndices(),0),72);
 }));
 
-import {depthRange} from '../../../labs/debugging/debugModel.ts';
+import {depthRange} from '../../../courses/babylon/laboratories/debugging/debugModel.ts';
 test('debug container is clipped by Near while control beacon remains inside depth range',()=>withScene(scene=>{
  const camera=new UniversalCamera('observer',new Vector3(0,2,-8),scene);
  camera.setTarget(new Vector3(0,1,0));camera.maxZ=40;scene.activeCamera=camera;

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { defaults, sizeScale, firstSceneCode, firstSceneTeachingView } from '../../../labs/first-scene/parameters.ts';
+import { defaults, sizeScale, firstSceneCode, firstSceneTeachingView } from '../../../courses/babylon/laboratories/first-scene/parameters.ts';
 test('initial geometry retains unit scale',()=>assert.equal(sizeScale(defaults().size),1));
 test('size conversion matches base geometry',()=>assert.equal(sizeScale(3),2));
 test('code represents mesh and light toggles and background',()=>{

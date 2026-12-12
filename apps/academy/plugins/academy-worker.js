@@ -68,6 +68,8 @@ self.addEventListener('fetch',event=>{
   const request=event.request,url=new URL(request.url);
   // Never intercept technical docs, other origins, query/version checks or non-GET traffic.
   if(request.method!=='GET'||!inside(url)||url.search||url.pathname===scope.pathname+'release-info.json'||url.pathname===scope.pathname+'academy-sw.js'||url.pathname===scope.pathname+'pwa/inventory.json')return;
+  // Fragments are client-side navigation state, never part of a cached resource key.
+  url.hash='';
   const key=url.href;
   if(!urls.has(key)&&request.mode!=='navigate')return;
   event.respondWith((async()=>{

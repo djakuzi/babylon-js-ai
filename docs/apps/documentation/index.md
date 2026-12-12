@@ -5,7 +5,7 @@ sidebar_position: 1
 
 # Образовательная платформа Academy
 
-Docusaurus — приложение представления учебных материалов, не их каноническое хранилище. Источники сборки: courses/babylon/curriculum, labs и examples. Проектные знания docs читаются в [независимом приложении Documentation](../technical-documentation/index.md) или в GitHub, не в Academy. Общее устройство описано в [архитектуре платформы](../../project/architecture/index.md).
+Docusaurus — приложение представления учебных материалов, не их каноническое хранилище. Источники сборки: courses/babylon/curriculum, courses/babylon/laboratories и examples. Проектные знания docs читаются в [независимом приложении Documentation](../technical-documentation/index.md) или в GitHub, не в Academy. Общее устройство описано в [архитектуре платформы](../../project/architecture/index.md).
 
 | Раздел | Содержание |
 | --- | --- |

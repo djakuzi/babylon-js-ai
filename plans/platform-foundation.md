@@ -118,6 +118,12 @@ Docusaurus docs routeBasePath теперь courses/babylon/learn. MDX source pat
 
 Канонические 72 MDX, beginner/registry.json, levels.json и index.md перемещены из curriculum/ в courses/babylon/curriculum/. Проверено Git tree: все 75 учебных blobs имеют те же SHA, старые пути отсутствуют. Локальный AGENTS перемещён с исправлением относительных ссылок. Course manifest указывает новый curriculumRoot; Docusaurus docs path и editUrl, тесты исходников и браузерные проверки согласованы. F10 меняет только новый каталог в изолированном экспорте, path filters включают courses/** и packages/learning-core/**. Старый curriculum/ содержит ровно три временных адаптера core.mjs, core.d.mts, load.mjs, не дубликаты учебных материалов. Legacy loader указывает на новый источник. Канонические публичные URL, slug, ID и storage keys не изменены. Guard проверяет единственный физический источник и полный набор 72 готовых уроков. Постоянные docs и AGENTS обновлены. Лаборатории, examples, runtime/assets и окончательное удаление адаптеров впереди. CI на предыдущем SHA выполнялся; новый SHA требует полного verify/F10. Публикация заблокирована.
 
+## PF05 — перенос чистых моделей лабораторий
+
+Корневой labs/ перенесён в courses/babylon/laboratories/ как неизменное Git subtree: 14 TypeScript моделей и AGENTS, без дубликатов. Генератор и unit tests используют новый источник, generated paths и React/scene consumers не изменены. Architecture test проверяет pure/acyclic boundary в новом каталоге, generation guard требует ровно 14 текущих моделей и отсутствие старого labs/. Постоянные docs и AGENTS обновлены. Это перенос моделей, не перенос всех 25 interactive adapters; runtime и examples остаются следующим срезом.
+
+На 5692742 Academy/Documentation Verify, routes, compose и F10 успешны. Composed-browser (run 48978322168, job 150646369665) прошёл 53 font checks, но offline bookmark redirect с hash не достиг canonical URL. Исправлена нормализация cache key (fragment исключён, query bypass сохранён), добавлен VM test cached legacy/canonical navigation с hash и диагностика браузерного сценария. Это исправление предполагаемой причины, не доказательство полного устранения: реальный offline browser test остаётся обязательным. Новый SHA не подтверждён CI. Публикация заблокирована.
+
 ## Этапы
 
 | ID | Результат | Статус |

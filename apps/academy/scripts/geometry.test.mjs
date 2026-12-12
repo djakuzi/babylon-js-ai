@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { defaults,creationCode,geometryKey,positions,quadIndices,triangleCount } from '../../../labs/geometry/geometryModel.ts';
+import { defaults,creationCode,geometryKey,positions,quadIndices,triangleCount } from '../../../courses/babylon/laboratories/geometry/geometryModel.ts';
 test('quad has four position records',()=>assert.equal(positions.length/3,4));
 test('quad indices reuse vertices',()=>assert.deepEqual(quadIndices(true,false),[0,1,2,0,2,3]));
 test('reverse winding swaps two indices per face',()=>assert.deepEqual(quadIndices(true,true),[0,2,1,0,3,2]));
@@ -8,11 +8,11 @@ test('triangle count reflects index triples',()=>{assert.equal(triangleCount(qua
 test('sphere and cylinder use distinct detail options',()=>{assert.match(creationCode(defaults()),/segments: 8/);assert.match(creationCode({...defaults(),shape:'cylinder'}),/tessellation: 8/);});
 test('box does not include unrelated detail option',()=>assert.doesNotMatch(creationCode({...defaults(),shape:'box'}),/segments|tessellation/));
 
-import {windingArrows} from '../../../labs/geometry/geometryModel.ts';
+import {windingArrows} from '../../../courses/babylon/laboratories/geometry/geometryModel.ts';
 test('winding rejects out of range and incomplete triangle indices',()=>{assert.throws(()=>windingArrows([0,1,99]),/Invalid triangle indices/);assert.throws(()=>windingArrows([0,1]),/Invalid triangle indices/);});
 
-import {quadDiagram} from '../../../labs/geometry/geometryModel.ts';
-import {resolutionDiagram} from '../../../labs/engine-scene/resizeMath.ts';
+import {quadDiagram} from '../../../courses/babylon/laboratories/geometry/geometryModel.ts';
+import {resolutionDiagram} from '../../../courses/babylon/laboratories/engine-scene/resizeMath.ts';
 test('XY square is drawn without anisotropic scaling',()=>{
  const [a,b,c,d]=quadDiagram;
  const length=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);

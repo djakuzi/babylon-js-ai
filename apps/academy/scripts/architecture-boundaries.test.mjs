@@ -69,7 +69,7 @@ function graphCheck(files,boundary,{pure=false,external=[]}={}){
  for(const file of files)visit(file);
 }
 test('canonical lab model dependencies remain pure and acyclic',()=>{
- const dir=resolve(root,'labs'),files=sources(dir);
+ const dir=resolve(root,'courses/babylon/laboratories'),files=sources(dir);
  assert.ok(files.length>0);
  graphCheck(files,dir,{pure:true});
 });

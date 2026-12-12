@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {reference,defaults,geometry,criteria,code} from '../../../labs/practice/practiceModel.ts';
+import {reference,defaults,geometry,criteria,code} from '../../../courses/babylon/laboratories/practice/practiceModel.ts';
 test('reference satisfies each mode',()=>{for(const m of ['composition','architecture','presentation','reproduce'])assert.ok(criteria(m,reference).every(c=>c.pass));});
 test('all starting exercises require a correction',()=>{for(const m of ['composition','architecture','presentation','reproduce'])assert.ok(criteria(m,defaults(m)).some(c=>!c.pass));});
 test('tower rests on platform and beacon on tower',()=>{const p=reference,g=geometry(p);assert.ok(Math.abs(g.towerY-p.towerHeight/2-g.baseTop)<1e-9);assert.ok(Math.abs(g.beaconY-.2-g.towerTop)<1e-9);});
@@ -12,7 +12,7 @@ test('generated code expresses exact camera and mast settings',()=>{assert.match
 test('roof clearance is stricter than body clearance in architecture',()=>{const p={...reference,towerX:1.7};assert.ok(criteria('composition',p).every(c=>c.pass));assert.equal(criteria('architecture',p).find(c=>c.id==='roof-clearance').pass,false);assert.equal(criteria('architecture',reference).find(c=>c.id==='roof-clearance').pass,true);});
 test('square roof changes both horizontal scale axes',()=>assert.match(code(reference),/roof.scaling.x = roof.scaling.z = 2.8 \/ 2.8/));
 
-import {relayDimensions,relayFootprints,relayView} from '../../../labs/practice/practiceModel.ts';
+import {relayDimensions,relayFootprints,relayView} from '../../../courses/babylon/laboratories/practice/practiceModel.ts';
 test('plan and clearance derive from the same footprint dimensions',()=>{
  for(const x of [-3,-1.75,0,1.75,3])for(const baseWidth of [4,6,8]){
   const p={...reference,towerX:x,baseWidth};

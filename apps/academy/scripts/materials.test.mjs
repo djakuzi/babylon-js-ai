@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {defaults,channels,blend,code} from '../../../labs/materials/materialModel.ts';
+import {defaults,channels,blend,code} from '../../../courses/babylon/laboratories/materials/materialModel.ts';
 test('hex channels normalized',()=>assert.deepEqual(channels('#ff8000'),[1,128/255,0]));
 test('opaque and transparent limits',()=>{assert.equal(blend(240,40,1),240);assert.equal(blend(240,40,0),40);});
 test('half blend interpolates channels',()=>assert.equal(blend(240,40,.5),140));
@@ -8,7 +8,7 @@ test('alpha mode and wireframe presets',()=>{assert.equal(defaults('alpha').alph
 test('shared assignment is represented in code',()=>assert.match(code({...defaults(),shared:true}),/box.material = material;/));
 test('emissive preset disables light and keeps emission',()=>{const p=defaults('emissive');assert.equal(p.light,false);assert.notEqual(p.emissive,'#000000');assert.match(code(p),/light.setEnabled\(false\)/);});
 
-import {alphaSamples,layerRegions,diffuseChannels,specularProfile,specularPlotPoint,twoLayers} from '../../../labs/materials/materialModel.ts';
+import {alphaSamples,layerRegions,diffuseChannels,specularProfile,specularPlotPoint,twoLayers} from '../../../courses/babylon/laboratories/materials/materialModel.ts';
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-10,a+' != '+b);
 test('overlap illustration uses the same composition as numeric output',()=>{
  const {orange,blue,background}=alphaSamples;
