@@ -63,7 +63,7 @@ async function main(){
   const first=catalog.levels.get('beginner').readyLessons[0];
   const lastBeginner=catalog.levels.get('beginner').readyLessons.at(-1);
   const lessonUrl=l=>address+lessonRoute(l).slice(1);
-  const watch=page=>page.on('pageerror',e=>report.errors.push(e.message));
+  const watch=page=>page.on('pageerror',e=>{report.errors.push(e.message);console.error('F10 browser error at '+page.url()+': '+e.message);});
   try{
     browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
     report.chromium=browser.version();
@@ -98,8 +98,8 @@ async function main(){
       const expectedLinks=levels.map(level=>base+'courses/babylon/'+level.id+'/');
       report.roadmap={expectedLinks,missingInHtml:expectedLinks.filter(href=>!html.includes('href="'+href+'"'))};
       assert.deepEqual(report.roadmap.missingInHtml,[],'Missing canonical roadmap links in server-rendered HTML');
-      await page.getByRole('heading',{name:'Дорожная карта Babylon.js',level:1,exact:true}).waitFor();
       try{
+        await page.getByRole('heading',{name:'Дорожная карта Babylon.js',level:1,exact:true}).waitFor();
         await page.waitForFunction(ids=>ids.every(id=>document.querySelector('[data-level-id="'+id+'"][data-level-status="available"] [data-loaded="true"]')),levels.map(l=>l.id),{timeout:15000});
         for(const [i,level] of levels.entries()){
           const link=page.locator('[data-level-id="'+level.id+'"]').locator('a[href="'+expectedLinks[i]+'"]');
@@ -108,6 +108,8 @@ async function main(){
         }
       }finally{
         report.roadmap.rendered=await page.locator('.academy-roadmap-track > li').evaluateAll(nodes=>nodes.map(el=>({id:el.dataset.levelId,status:el.dataset.levelStatus,links:[...el.querySelectorAll('a')].map(a=>a.getAttribute('href'))})));
+        report.roadmap.actual=await page.evaluate(()=>({pathname:location.pathname,heading:document.querySelector('h1')?.textContent??null,main:document.querySelector('main')?.innerText.slice(0,600)??null}));
+        console.log('F10 roadmap '+JSON.stringify(report.roadmap));
       }
       // Start with a legacy-format saved Beginner milestone, then use actual UI controls.
       await page.evaluate(({key,id})=>localStorage.setItem(key,JSON.stringify({[id]:'applied'})),{key:legacyKey,id:first.id});

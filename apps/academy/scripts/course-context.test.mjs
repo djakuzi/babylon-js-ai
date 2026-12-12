@@ -1,17 +1,22 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createCourseContext,routeCourseId} from '../src/curriculum/courseContextModel.ts';
+import {createCourseContext,routeCourseId,normalizeCourseRoute} from '../src/curriculum/courseContextModel.ts';
 import {createCourseSnapshot} from '../../../packages/learning-core/snapshot.mjs';
 import {loadRegisteredCourse} from '../../../courses/load.mjs';
 
-test('route scope recognizes only the exact base and course segment',()=>{
- const base='/fixture/';
- for(const path of ['/fixture/','/fixture'])assert.equal(routeCourseId(path,base,'babylon'),'babylon');
- for(const path of ['/fixture/courses/babylon/','/fixture/courses/babylon/learn/beginner/example/'])assert.equal(routeCourseId(path,base,'babylon'),'babylon');
- assert.equal(routeCourseId('/fixture/courses/other/beginner/',base,'babylon'),'other');
- assert.equal(routeCourseId('/courses/other/','/'),'other');
- for(const path of ['/fixture/courses/','/fixture/docs/','/other/courses/babylon/','/fixture/courses/../','/fixture/courses/Babylon/','/fixture/courses/babylon%2Fother/'])assert.equal(routeCourseId(path,base,'babylon'),null,path);
- assert.equal(routeCourseId('/fixture/',base),null);
+test('route scope normalizes deployment-prefixed and app-relative router paths',()=>{
+ for(const base of ['/fixture/','/3d-academy/','/babylon-js-ai/','/']){
+  for(const path of ['/',base,base.slice(0,-1)||'/'])assert.equal(routeCourseId(path,base),null);
+  for(const coursePath of ['/courses/babylon/','/courses/babylon/learn/beginner/example/','/courses/babylon/roadmap']){
+   const canonical=coursePath.endsWith('/')?coursePath:coursePath+'/';
+   for(const path of [coursePath,base+coursePath.slice(1)]){
+    assert.equal(routeCourseId(path,base),'babylon',path);
+    assert.equal(normalizeCourseRoute(path,base),canonical,path);
+   }
+  }
+  assert.equal(routeCourseId(base+'courses/other/beginner/',base),'other');
+  for(const path of [base+'courses/',base+'docs/','/other/courses/babylon/',base+'courses/../',base+'courses/Babylon/',base+'courses/babylon%2Fother/','/beginner/','/roadmap/'])assert.equal(routeCourseId(path,base),null,path);
+ }
 });
 test('course context isolates catalog, routes, presentation and evidence for identical lesson IDs',()=>{
  const original=loadRegisteredCourse('babylon');

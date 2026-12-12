@@ -55,8 +55,10 @@ async function auditUiNavigation(browser,address,output){
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
    await keyLink(courseLink);await page.waitForURL('**/courses/babylon/');
    await page.getByRole('link',{name:'Программа Beginner',exact:true}).waitFor();
+   await page.locator('.academy-home-resume[data-loaded=true]').waitFor();
    row.platformHome={directory:true,keyboardCourseEntry:true,noCourseDiagrams:true};
    await go('courses/babylon/');
+   await page.locator('.academy-home-resume[data-loaded=true]').waitFor();
    const primary=page.getByRole('link',{name:'Программа Beginner',exact:true});
    const all=page.getByRole('link',{name:'Все уровни',exact:true});
    assert.ok((await primary.getAttribute('href')).endsWith('/beginner/'));
