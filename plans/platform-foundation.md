@@ -62,13 +62,21 @@ config/platform.json теперь использует /3d-academy/ для previ
 - docs/platform и docs/courses/babylon, AI skills общие и специфичные; сохранять канонические источники и совместимость стабильных ссылок. Рабочий план вне docs, не индексировать и не публиковать.
 - Общие релизные требования не ослаблять. publicationApproved=false в процессе; новый релиз требует отдельного разрешения.
 
+## PF02 — архитектурный контракт и первый вертикальный срез PF03
+
+Решение: registry перечисляет стабильные courseId и порядок каталога; course.json содержит метаданные, статус, ссылку на канонический curriculum и источник версии. Пока Babylon использует curriculum/ и apps/academy/release/learning-versions.json через явные переходные ссылки; PF05 переместит владельцев, не копируя их. ID одновременно slug; отдельный slug пока не нужен. Уровни, числа уроков и версия не дублируются в course.json. Course directory pure, Node loader отдельно; общие функции не импортируют Babylon или Three. Локальные lessonId и prerequisites остаются внутри курса; глобальные ключи courseId:lessonId, будущие route helpers формируют /courses/{courseId}/learn/{level}/{lessonId}/. Межкурсовые обязательные prerequisites пока не поддерживаются; рекомендации между курсами могут быть отдельными ссылками.
+
+Публичный маршрут и готовность — разные контракты: planned descriptor может существовать в directory, но loadRegisteredCourse не открывает его как учебный курс. Registry содержит только Babylon; Engine не импортируется и не добавляется в production. Generated academy.json пока сохраняет прежнюю форму и получает данные через явно названный Babylon compatibility adapter; validate:curriculum использует тот же источник. Остальные route/search/navigation consumers ещё не переключены. Тесты проверяют прежние 72 ID, шесть уровней, версию из существующего policy, дубли/небезопасные пути, два синтетических курса с одинаковым локальным lessonId и запрет загрузки planned курса. Синтетические материалы существуют только во временном каталоге теста; это не PF14 build proof. Проверки CI не подтверждены на текущем SHA.
+
+PF02 остаётся в работе: до завершения необходимо зафиксировать контракт UI/runtime, storage/search, релизных scope и legacy routes. PF03 начат независимо; PF01 ещё ожидает полного inventory и CI. Результат предыдущего SHA a5f8bd0: technical-documentation/verify и шаги Inventory/Save inventory успешны в run 48974168312; verify ещё выполнялся, job logs недоступны на момент проверки.
+
 ## Этапы
 
 | ID | Результат | Статус |
 |---|---|---|
 | PF01 | Baseline, полный аудит зависимостей и URL, карта shared/course ownership | В работе: карта границ и сканер добавлены; требуется фактический inventory и review |
-| PF02 | ADR: границы, модель course identity, migration и compatibility | planned |
-| PF03 | Course Registry, manifest и валидаторы; один источник metadata | planned |
+| PF02 | ADR: границы, модель course identity, migration и compatibility | В работе: course identity зафиксирован; остальные контракты впереди |
+| PF03 | Course Registry, manifest и валидаторы; один источник metadata | В работе: registry и Node adapter, generation/validation интегрированы; CI и остальные потребители впереди |
 | PF04 | Новый base и course-aware routes, legacy route mapping, navigation | planned |
 | PF05 | Миграция канонических Babylon curriculum/labs/examples/runtime/assets с сохранением ID | planned |
 | PF06 | Shared Core, нейтральные контракты UI/lab/search/content | planned |

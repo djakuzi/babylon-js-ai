@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "babylon",
+  "title": "Babylon.js",
+  "description": "Разработка интерактивных 3D-приложений на Babylon.js",
+  "locale": "ru",
+  "status": "available",
+  "curriculumRoot": "curriculum",
+  "technology": {
+    "name": "Babylon.js",
+    "language": "TypeScript",
+    "versionPolicy": {
+      "path": "apps/academy/release/learning-versions.json",
+      "key": "babylon"
+    }
+  }
+}
