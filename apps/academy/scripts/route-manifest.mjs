@@ -1,6 +1,9 @@
 import {createCatalog,lessonRoute,lessonSource} from '../../../curriculum/core.mjs';
 import {loadCompatibilityCourse} from './babylon-compatibility.mjs';
 import {buildPlatformEntryPages} from './platform-entry-pages.mjs';
+import {loadPlatformCatalog} from '../../../courses/load.mjs';
+import {createLegacyAliases} from '../../../courses/platform-catalog.mjs';
+import {compatibilityCourseId} from './babylon-compatibility.mjs';
 
 // URLs are relative to the project base URL, not to the domain root.
 export function buildRouteManifest(manifest,registries){
@@ -27,8 +30,27 @@ export function loadLegacyRouteManifest(){
 export function loadRouteManifest(){
  const legacy=loadLegacyRouteManifest();
  const entries=buildPlatformEntryPages(legacy).map(({id,path})=>({id,url:path.slice(1)}));
- return [...legacy,...entries];
+ // Activate only migrations whose canonical Docusaurus page and legacy stub exist.
+ const active=new Set(['transform-lab']);
+ const aliases=new Map(createLegacyAliases(loadPlatformCatalog(),compatibilityCourseId,legacy).map(a=>[a.from,a.to]));
+ const redirects=[];
+ const canonical=legacy.map(route=>{
+  if(!active.has(route.id))return route;
+  const target=aliases.get('/'+route.url);
+  if(!target)throw Error('Missing active route alias: '+route.id);
+  redirects.push({id:'legacy:'+route.id,url:route.url,redirectTo:target.slice(1)});
+  return {...route,url:target.slice(1)};
+ });
+ if(redirects.length!==active.size)throw Error('Active route migration is incomplete');
+ const manifest=[...canonical,...redirects,...entries];
+ if(new Set(manifest.map(r=>r.id)).size!==manifest.length||new Set(manifest.map(r=>r.url)).size!==manifest.length)throw Error('Duplicate implemented route');
+ return manifest;
 }
 export function availableSearchIds(routes){
  return routes.filter(r=>r.scope!=='project'&&r.source?.endsWith('.mdx')).map(r=>r.id).sort();
+}
+
+export function loadActiveRedirectOptions(basePath){
+ const routes=loadRouteManifest();
+ return {basePath,canonicalPaths:routes.filter(r=>!r.redirectTo).map(r=>'/'+r.url),aliases:routes.filter(r=>r.redirectTo).map(r=>({from:'/'+r.url,to:'/'+r.redirectTo}))};
 }

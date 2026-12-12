@@ -18,8 +18,9 @@ test('entry pages register only implemented destinations, preserving all legacy 
  assert.ok(overview.page.levels.filter(l=>l.status==='planned').every(l=>l.href===null));
  assert.deepEqual([overview.page.learningHref,overview.page.roadmapHref,overview.page.versionsHref],['/learn/','/roadmap/','/versions/']);
  const manifest=loadRouteManifest();
- assert.deepEqual(manifest.slice(0,legacy.length),legacy);
- assert.equal(manifest.length,80);
+ assert.deepEqual(manifest.slice(0,legacy.length),legacy.map(r=>r.id==='transform-lab'?{...r,url:'courses/babylon/labs/transform/'}:r));
+ assert.deepEqual(manifest.find(r=>r.id==='legacy:transform-lab'),{id:'legacy:transform-lab',url:'labs/transform/',redirectTo:'courses/babylon/labs/transform/'});
+ assert.equal(manifest.length,81);
  assert.deepEqual(availableSearchIds(manifest),availableSearchIds(legacy));
  assert.throws(()=>buildPlatformEntryPages(legacy.filter(r=>r.id!=='catalog-beginner')),/Missing implemented route/);
 });

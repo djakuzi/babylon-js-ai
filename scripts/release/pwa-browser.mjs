@@ -137,7 +137,7 @@ export async function auditPwa(browser,base,output){
   assert.equal(cachedIndex.status(),200);assert.equal(cachedIndex.fromServiceWorker(),true);
   await page.getByText('Поиск по тексту активен.',{exact:true}).waitFor();
   await page.locator('a[href$="/beginner-transformations-pivot/"]').first().waitFor({state:'visible'});
-  await page.goto(url('labs/transform/'),{waitUntil:'load'});
+  await page.goto(url('courses/babylon/labs/transform/'),{waitUntil:'load'});
   await page.getByRole('button',{name:'Запустить 3D',exact:true}).click();
   await page.locator('.lab-viewport[data-viewport-state=ready] canvas').waitFor({timeout:60000});
   await page.screenshot({path:join(output,'academy-pwa-offline-lab.png')});

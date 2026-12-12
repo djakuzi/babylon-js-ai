@@ -88,6 +88,10 @@ CI на a5f8bd0: verify и technical-documentation/verify успешны, инв
 
 Transform Studio зарегистрирован в Babylon course.json как standalone lab, целевой маршрут /courses/babylon/labs/transform/. Все 77 некорневых исходных адресов теперь имеют целевое соответствие, root остаётся будущей главной платформы. Добавлен legacy-redirects.mjs: проверяет уникальность и безопасность route/base, запрещает цепочки/коллизии, требует фактически собранный canonical index.html для каждой цели, не перезаписывает существующие страницы. Статический HTML содержит noindex/canonical, доступную ссылку и location.replace с исходными query/hash; внешние URL и переход между origin не поддерживаются. Unit tests покрывают все 77 aliases, query/hash, негативные случаи и запись во временную сборку. Генератор намеренно не включён в postBuild, пока legacy pages ещё являются canonical и целевые учебные страницы отсутствуют. При активации он должен выполняться до PWA inventory, после Docusaurus SSR, с отдельной проверкой redirect routes и release bytes. Не обещать HTTP 301 на GitHub Pages. CI на 2691331: F10 isolated-builds успешен, остальные новые проверки не подтверждены.
 
+## PF04 — первая фактическая миграция
+
+Transform Studio перенесён в /courses/babylon/labs/transform/. Старая file-based страница — lightweight redirect stub без runtime лаборатории; она позволяет Docusaurus проверять старые внутренние ссылки и поддерживает dev/client navigation. При SSR postBuild PWA plugin явно материализует только активные aliases: требуется marker точной цели, href и собранный canonical index.html; обычные страницы не заменяются. Redirect HTML записывается до хеширования offline inventory и проверяется byte-for-byte в postbuild/public verifier. Route manifest: 80 canonical routes + 1 legacy redirect (81 build page); прежний legacy manifest 78 неизменен. Основные UI/lab/offline/public tests обращаются к canonical route, route audit отдельно проверяет old URL с query/hash. Остальные 76 redirects пока не активированы, так как их canonical pages ещё не перенесены. Новые тесты не подтверждены CI. Публикация заблокирована.
+
 ## Этапы
 
 | ID | Результат | Статус |

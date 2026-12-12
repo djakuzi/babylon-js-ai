@@ -33,6 +33,22 @@ async function auditRoutes(browser,address,output){
     errors=[];
     const row={mode:mode.name,id:route.id};
     try{
+     if(route.redirectTo){
+      const suffix='?legacy=transform%26studio#preserve-anchor';
+      const source=address+route.url+suffix,target=address+route.redirectTo+suffix;
+      const response=await context.request.get(source);
+      row.http=response.status();
+      assert.equal(row.http,200);
+      assert.match(await response.text(),/name="robots" content="noindex,follow"/);
+      // A synchronous script may replace the initial navigation before load.
+      try{await page.goto(source,{waitUntil:'commit',timeout:45000});}
+      catch(error){if(!String(error).includes('ERR_ABORTED'))throw error;}
+      await page.waitForURL(target,{waitUntil:'load',timeout:45000});
+      await page.getByRole('heading',{name:'Transform Studio',level:1,exact:true}).waitFor();
+      row.redirectTo=page.url();row.errors=[...errors];
+      assert.deepEqual(errors,[]);
+      report.push(row);continue;
+     }
      fonts.start();
      const response=await page.goto(address+route.url,{waitUntil:'load',timeout:45000});
      row.http=response?.status();

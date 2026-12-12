@@ -154,7 +154,7 @@ async function auditPublicSmoke(browser,address,output,expectedSha,{combined=fal
       await page.evaluate(()=>document.fonts.ready);
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth+1),false);
       await page.screenshot({path:path.join(output,'mobile-catalog.png')});
-      await goto('labs/transform/');
+      await goto('courses/babylon/labs/transform/');
       await page.getByRole('button',{name:'Запустить 3D'}).waitFor();
       assert.equal(await page.locator('.lab-canvas').count(),0);
     });

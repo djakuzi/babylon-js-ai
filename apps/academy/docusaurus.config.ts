@@ -23,7 +23,7 @@ const config: Config = {
   plugins: [
     './plugins/curriculum-routes.cjs',
     './plugins/platform-entry-routes.cjs',
-    './plugins/academy-pwa.cjs',
+    ['./plugins/academy-pwa.cjs', {materializeLegacyRedirects: true}],
     ...(process.env.RELEASE_GRAPH_DIR ? ['./scripts/selector-dependency-triage.cjs'] : []),
   ],
   presets: [

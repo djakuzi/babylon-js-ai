@@ -23,7 +23,7 @@ const demos=[
  ['angles','beginner-mathematics-angles','Angle Lab',false],
  ['geometry','beginner-geometry-meshbuilder','Geometry Explorer',true],
  ['indices','beginner-geometry-triangles','Index Lab',false],
- ['transform','/labs/transform/','Transform Studio',true],
+ ['transform','/courses/babylon/labs/transform/','Transform Studio',true],
  ['space','beginner-transformations-spaces','Space Explorer',true],
  ['pivot','beginner-transformations-pivot','Pivot Lab',true],
  ['composition','beginner-transformations-composition','Composition Lab',false],

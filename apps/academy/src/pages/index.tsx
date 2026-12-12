@@ -54,7 +54,7 @@ export default function Home() {
               ['01','Учебная 2D-модель','Растеризация','Сравните непрерывную форму с дискретной сеткой пикселей.','beginner-introduction-graphics'],
               ['02','3D / WebGL','Scene Builder','Добавляйте Mesh и Light, исследуйте первую сцену Babylon.js.','beginner-getting-started-first-scene'],
               ['03','3D / WebGL','Transform Studio','Изменяйте позицию, поворот и масштаб объекта.',''],
-            ].map(([n,kind,title,description,id])=><article key={n}><p className="academy-kicker">{n} / {kind}</p><h3>{title}</h3><p>{description}</p><Link to={id?lessonUrl(id):'/labs/transform/'}>{title==='Transform Studio'?'Попробовать Transform Studio →':'Открыть эксперимент →'}</Link></article>)}
+            ].map(([n,kind,title,description,id])=><article key={n}><p className="academy-kicker">{n} / {kind}</p><h3>{title}</h3><p>{description}</p><Link to={id?lessonUrl(id):'/courses/babylon/labs/transform/'}>{title==='Transform Studio'?'Попробовать Transform Studio →':'Открыть эксперимент →'}</Link></article>)}
           </div>
           <p className="academy-note">Главная страница не запускает WebGL. 3D-сцены включаются по вашему запросу в соответствующей лаборатории.</p>
         </section>

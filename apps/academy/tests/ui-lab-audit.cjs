@@ -54,7 +54,7 @@ async function auditUiLabs(browser,address,output){
   };
   const activate=async el=>{await el.focus();assert.equal(await el.evaluate(n=>n===document.activeElement),true);await el.press('Enter');};
   const rubricRoute='learn/beginner/beginner-final-project-review/';
-  const transformRoute='labs/transform/';
+  const transformRoute='courses/babylon/labs/transform/';
   try{
    await context.addInitScript(theme=>localStorage.setItem('theme',theme),theme);
    await context.grantPermissions(['clipboard-read','clipboard-write'],{origin:new URL(address).origin});

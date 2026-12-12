@@ -56,7 +56,7 @@ function manifest(baseUrl=deployment.previewBasePath) {
     {src:'icon-512.png',sizes:'512x512',type:'image/png',purpose:'maskable'}
   ]};
 }
-module.exports=function academyPwa(context){
+module.exports=function academyPwa(context,options={}){
   return {
     name:'academy-pwa',
     injectHtmlTags(){if(process.env.NODE_ENV==='development')return {};return {headTags:[
@@ -64,6 +64,11 @@ module.exports=function academyPwa(context){
       {tagName:'link',attributes:{rel:'apple-touch-icon',href:context.baseUrl+'pwa/icon-192.png'}}
     ]};},
     async postBuild({outDir}){
+      if(options.materializeLegacyRedirects===true){
+        const {loadActiveRedirectOptions}=await import('../scripts/route-manifest.mjs');
+        const {replaceRenderedLegacyStubs}=await import('../scripts/legacy-redirects.mjs');
+        replaceRenderedLegacyStubs(outDir,loadActiveRedirectOptions(context.baseUrl));
+      }
       const dir=join(outDir,'pwa');mkdirSync(dir,{recursive:true});
       writeFileSync(join(dir,'manifest.webmanifest'),JSON.stringify(manifest(context.baseUrl),null,2));
       for(const size of [192,512])writeFileSync(join(dir,'icon-'+size+'.png'),icon(size));
