@@ -2,8 +2,8 @@ import {createContext, useContext, useEffect, useRef, useState, type ReactNode} 
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 
 type InstallPrompt = Event & {prompt(): Promise<void>; userChoice: Promise<{outcome:string}>};
-type OfflineStatus = {ready:boolean; bytes:number; files:number; version:string};
-type Reply = {type:string; ready?:boolean; bytes?:number; files?:number; version?:string; done?:number; total?:number; message?:string};
+type OfflineStatus = {ready:boolean; bytes:number; files:number; version:string; updateProtocol?:number};
+type Reply = {type:string; ready?:boolean; bytes?:number; files?:number; version?:string; done?:number; total?:number; message?:string; updateProtocol?:number};
 type InstallMethod = 'native'|'ios'|'mac'|'browser'|null;
 type PwaState = {
   installMethod:InstallMethod;
@@ -53,6 +53,7 @@ export default function Root({children}:{children:ReactNode}){
   const [manualMethod,setManualMethod]=useState<InstallMethod>(null);
   const [prompt,setPrompt]=useState<InstallPrompt|null>(null),[status,setStatus]=useState<OfflineStatus|null>(null);
   const [waiting,setWaiting]=useState<ServiceWorker|null>(null),[busy,setBusy]=useState(false);
+  const [updating,setUpdating]=useState(false),[updateError,setUpdateError]=useState('');
   const [progress,setProgress]=useState(''),[error,setError]=useState('');
   const [downloaded,setDownloaded]=useState<{done:number;total:number}|null>(null);
   const registration=useRef<ServiceWorkerRegistration|null>(null);
@@ -65,10 +66,11 @@ export default function Root({children}:{children:ReactNode}){
       receive(event.data);
       if(event.data.type!=='progress'){channel.port1.close();channels.current.delete(channel.port1);}
     };
-    worker.postMessage({type},[channel.port2]);return true;
+    try{worker.postMessage({type},[channel.port2]);return true;}
+    catch{channel.port1.close();channel.port2.close();channels.current.delete(channel.port1);setError('Не удалось связаться с офлайн-режимом. Повторите попытку.');return false;}
   };
   const refresh=()=>send('STATUS',reply=>{
-    if(reply.type==='status')setStatus({ready:Boolean(reply.ready),bytes:reply.bytes??0,files:reply.files??0,version:reply.version??''});
+    if(reply.type==='status')setStatus({ready:Boolean(reply.ready),bytes:reply.bytes??0,files:reply.files??0,version:reply.version??'',updateProtocol:reply.updateProtocol});
   });
   useEffect(()=>{
     const mode=window.matchMedia('(display-mode: standalone)');
@@ -149,7 +151,27 @@ export default function Root({children}:{children:ReactNode}){
     catch{setError('Откройте меню браузера, чтобы установить приложение.');}
     finally{setPrompt(null);}
   };
+  useEffect(()=>{
+    if(!updating)return;
+    const timer=window.setTimeout(()=>{setUpdating(false);setUpdateError('Обновление не подтверждено. Перезагрузите страницу при наличии сети.');},30000);
+    return ()=>window.clearTimeout(timer);
+  },[updating]);
+  const requestUpdate=()=>{
+    if(!waiting||!online||busy||updating||!status)return;
+    setUpdateError('');setUpdating(true);
+    if(status.updateProtocol===2){
+      if(!send('REQUEST_UPDATE',reply=>{
+        if(reply.type!=='updating'){setUpdating(false);setUpdateError(reply.message??'Не удалось начать обновление.');}
+      })){setUpdating(false);setUpdateError('Не удалось связаться с текущей версией.');}
+    }else{
+      // Older active workers do not know REQUEST_UPDATE. Retain the old
+      // explicit activation path during the first upgrade to this protocol.
+      try{waiting.postMessage({type:'ACTIVATE_UPDATE'});}
+      catch{setUpdating(false);setUpdateError('Не удалось начать обновление.');}
+    }
+  };
   const action=(type:'DOWNLOAD'|'REMOVE')=>{
+    if(busy||updating)return;
     setError('');setDownloaded(null);setBusy(true);setProgress(type==='DOWNLOAD'?'Подготовка загрузки…':'Удаление…');
     if(!send(type,reply=>{
       if(reply.type==='progress'){setProgress('Сохранено '+reply.done+' / '+reply.total+' файлов');setDownloaded({done:reply.done??0,total:reply.total??1});return;}
@@ -158,10 +180,10 @@ export default function Root({children}:{children:ReactNode}){
       refresh();
     })){setBusy(false);setProgress('');}
   };
-  return <PwaContext.Provider value={{installed,online,installMethod,installOfferOpen:installOfferOpen&&!!installMethod,openInstallOffer:()=>{offerShown.current=true;setInstallOfferOpen(true);},dismissInstallOffer,canInstall:!!prompt,supported,status,busy,progress,downloaded,error,install,download:()=>action('DOWNLOAD'),remove:()=>action('REMOVE')}}>
+  return <PwaContext.Provider value={{installed,online,installMethod,installOfferOpen:installOfferOpen&&!!installMethod,openInstallOffer:()=>{offerShown.current=true;setInstallOfferOpen(true);},dismissInstallOffer,canInstall:!!prompt,supported,status,busy:busy||updating,progress,downloaded,error,install,download:()=>action('DOWNLOAD'),remove:()=>action('REMOVE')}}>
     {(!online||waiting)&&<aside className="academy-pwa-notice" aria-label="Состояние приложения">
       {!online&&<span role="status">Нет соединения. {status?.ready?'Сохранённая версия Академии доступна.':'Доступны только уже открытые материалы в этом окне.'}</span>}
-      {waiting&&<div><span>Доступна новая версия. После обновления офлайн-пакет нужно загрузить заново.</span> <button type="button" className="button button--primary button--sm" disabled={busy} onClick={()=>waiting.postMessage({type:'ACTIVATE_UPDATE'})}>Обновить приложение</button></div>}
+      {waiting&&<div><span>Доступна новая версия. После обновления офлайн-пакет нужно загрузить заново.</span> <button type="button" className="button button--primary button--sm" disabled={busy||updating||!online||!status} onClick={requestUpdate}>{updating?'Обновление…':'Обновить приложение'}</button>{updateError&&<p role="alert">{updateError}</p>}</div>}
     </aside>}
     {children}
     <InstallOffer/>

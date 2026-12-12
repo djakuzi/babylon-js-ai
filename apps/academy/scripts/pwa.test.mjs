@@ -130,3 +130,72 @@ test('activation and removal affect only the exact deployment cache namespace',a
  assert.equal(reply.type,'removed');
  assert.deepEqual(Array.from(storage).sort(),untouched.sort());
 });
+
+test('worker serializes cache mutation and explicit update requests across clients',async()=>{
+ const listeners=new Map(),scope='https://example.test/course/';
+ let deletionResolve,deletionReject,blockedDeletion=true,activationMessages=0;
+ const caches={
+  delete:()=>blockedDeletion?new Promise((resolve,reject)=>{deletionResolve=resolve;deletionReject=reject;}):Promise.resolve(true),
+  has:async()=>false,
+ };
+ const self={registration:{scope,waiting:{postMessage:message=>{assert.equal(message.type,'ACTIVATE_UPDATE');activationMessages++;}}},addEventListener:(type,fn)=>listeners.set(type,fn)};
+ const RELEASE={version:'test',entries:[],files:0,bytes:0};
+ runInNewContext(readFileSync(new URL('../plugins/academy-worker.js',import.meta.url),'utf8'),{RELEASE,self,caches,URL});
+ function send(type){
+  let pending;const replies=[];
+  listeners.get('message')({data:{type},ports:[{postMessage:value=>replies.push(value)}],waitUntil:promise=>{pending=promise;}});
+  return Promise.resolve(pending).then(()=>replies.at(-1));
+ }
+ const deletion=send('REMOVE');
+ assert.equal((await send('REQUEST_UPDATE')).type,'error');
+ assert.equal((await send('DOWNLOAD')).type,'error');
+ assert.equal((await send('REMOVE')).type,'error');
+ assert.equal(activationMessages,0);
+ deletionReject(Error('Storage denied'));
+ assert.equal((await deletion).message,'Storage denied');
+ const retry=send('REMOVE');deletionResolve(true);
+ assert.equal((await retry).type,'removed');
+ blockedDeletion=false;
+ assert.equal((await send('STATUS')).updateProtocol,2);
+ assert.equal((await send('REQUEST_UPDATE')).type,'updating');
+ assert.equal(activationMessages,1);
+ assert.equal((await send('DOWNLOAD')).type,'error');
+ assert.equal((await send('REMOVE')).type,'error');
+ assert.equal((await send('REQUEST_UPDATE')).type,'error');
+ assert.equal(activationMessages,1);
+});
+
+test('failed download discards partial snapshot and a subsequent download can succeed',async()=>{
+ const scope='https://example.test/course/',name='babylon-academy-offline-v1:/course/:test';
+ const bytes=Buffer.from('fixture'),digest=(await import('node:crypto')).createHash('sha256').update(bytes).digest('hex');
+ const {webcrypto}=await import('node:crypto');
+ const listeners=new Map(),storage=new Map();
+ let corrupt=true;
+ const caches={
+  has:async key=>storage.has(key),
+  delete:async key=>storage.delete(key),
+  open:async key=>{
+   if(!storage.has(key))storage.set(key,new Map());
+   const entries=storage.get(key);
+   return {match:async url=>entries.get(url),keys:async()=>Array.from(entries.keys()),put:async(url,response)=>entries.set(url,response)};
+  }
+ };
+ const self={registration:{scope},addEventListener:(type,fn)=>listeners.set(type,fn)};
+ const RELEASE={version:'test',entries:[{route:'',hash:digest},{route:'lesson/',hash:digest}],files:2,bytes:bytes.length*2};
+ runInNewContext(readFileSync(new URL('../plugins/academy-worker.js',import.meta.url),'utf8'),{RELEASE,self,caches,URL,Response,crypto:webcrypto,fetch:async url=>new Response(corrupt&&url.endsWith('lesson/')?'wrong':bytes)});
+ async function send(type){
+  let pending;const replies=[];
+  listeners.get('message')({data:{type},ports:[{postMessage:value=>replies.push(value)}],waitUntil:promise=>{pending=promise;}});
+  await pending;return replies;
+ }
+ const failed=await send('DOWNLOAD');
+ assert.equal(failed.at(-1).type,'error');
+ assert.equal(storage.has(name),false);
+ assert.equal((await send('STATUS')).at(-1).ready,false);
+ corrupt=false;
+ const success=await send('DOWNLOAD');
+ assert.equal(success.at(-1).type,'complete');
+ assert.equal(success.filter(reply=>reply.type==='progress').length,2);
+ assert.equal((await send('STATUS')).at(-1).ready,true);
+ assert.equal(storage.get(name).size,3);
+});

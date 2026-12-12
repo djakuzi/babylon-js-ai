@@ -272,6 +272,10 @@ Verify 04ef1f4, composed-browser job 150720239536: interaction-states-four-modes
 
 Verify 04ef1f4 routes job 150720122565: 314 direct route checks, 0 failures; four navigation scenarios stopped on outline:none for focused 44px card CTA. Shared controls use inset focus shadow, but card acceptance explicitly requires a 2px outline. Added scoped ring without geometry change, with forced-colors Highlight. Also updated obsolete 8-state evidence count to exact 11 required named captures after adding 3 platform screens; no existing capture removed and focus assertion remains unchanged. Await real CI; PF09 not closed.
 
+## PF10 — offline operation arbitration и update protocol
+
+Active worker теперь исключает одновременные DOWNLOAD/REMOVE/REQUEST_UPDATE; при REMOVE error возвращает terminal reply и снимает lock. STATUS сообщает updateProtocol:2, REQUEST_UPDATE проверяет отсутствие cache mutation во всех вкладках живого active worker и наличие waiting worker, пересылает explicit ACTIVATE_UPDATE и блокирует новые cache writes до смены worker. Root блокирует offline/double update, показывает ошибку и timeout 30s (не объявляет успех); для старого worker сохраняет прежний direct activation path, без гарантии cross-tab arbitration. Это in-memory coordination, не persistent lock после termination. VM tests: failed digest очищает partial cache, retry successful, denied deletion, busy update and retry; real two-version browser test ещё впереди. F10 478df8d run 49002086723 success, 04ef1f4 laboratories success, routes/composed-browser regressions исправлены в fe15684, новый Verify pending. PF09/PF10 acceptance открыты; publication blocked.
+
 ## Этапы
 
 | ID | Результат | Статус |

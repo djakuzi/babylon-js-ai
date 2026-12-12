@@ -7,7 +7,9 @@ const prefix='babylon-academy-offline-v1:'+scope.pathname+':';
 const cacheName=prefix+RELEASE.version;
 const marker=new URL('pwa/offline-complete',scope).href;
 const urls=new Map(RELEASE.entries.map(entry=>[new URL(entry.route,scope).href,entry]));
-let downloading=false;
+let downloading=false,removing=false,activating=false;
+const busy=()=>downloading||removing||activating;
+const busyMessage='Дождитесь окончания операции с офлайн-пакетом или обновления.';
 let completePromise;
 const complete=()=>completePromise??=(async()=>{
   if(!await caches.has(cacheName))return false;
@@ -21,7 +23,7 @@ self.addEventListener('activate',event=>event.waitUntil((async()=>{
   await self.clients.claim();
 })()));
 async function download(port){
-  if(downloading){port.postMessage({type:'error',message:'Загрузка уже запущена в другом окне.'});return;}
+  if(busy()){port.postMessage({type:'error',message:busyMessage});return;}
   downloading=true;
   try{
     if(await complete()){port.postMessage({type:'complete'});return;}
@@ -58,12 +60,35 @@ self.addEventListener('message',event=>{
   if(!port)return;
   // Revalidate on explicit status requests: Cache Storage may be evicted
   // while this worker remains alive. Do not scan on each resource fetch.
-  if(type==='STATUS'&&!downloading)completePromise=undefined;
-  if(type==='STATUS')event.waitUntil(complete().then(ready=>port.postMessage({type:'status',ready,files:RELEASE.files,bytes:RELEASE.bytes,version:RELEASE.version})));
+  if(type==='STATUS'&&!busy())completePromise=undefined;
+  if(type==='STATUS')event.waitUntil(complete().then(ready=>port.postMessage({type:'status',ready,files:RELEASE.files,bytes:RELEASE.bytes,version:RELEASE.version,updateProtocol:2})));
   if(type==='DOWNLOAD')event.waitUntil(download(port));
   if(type==='REMOVE')event.waitUntil((async()=>{
-    if(downloading){port.postMessage({type:'error',message:'Дождитесь окончания загрузки.'});return;}
-    await caches.delete(cacheName);completePromise=undefined;port.postMessage({type:'removed'});
+    if(busy()){port.postMessage({type:'error',message:busyMessage});return;}
+    removing=true;
+    try{
+      await caches.delete(cacheName);
+      completePromise=undefined;
+      port.postMessage({type:'removed'});
+    }catch(error){
+      completePromise=undefined;
+      port.postMessage({type:'error',message:error?.message||'Не удалось удалить офлайн-пакет.'});
+    }finally{removing=false;}
+  })());
+  // Ask the active worker first. It owns offline operations for all tabs.
+  // After handing over to the waiting worker, reject new cache mutations.
+  if(type==='REQUEST_UPDATE')event.waitUntil((async()=>{
+    if(busy()){port.postMessage({type:'error',message:busyMessage});return;}
+    const waiting=self.registration.waiting;
+    if(!waiting){port.postMessage({type:'error',message:'Новая версия пока недоступна.'});return;}
+    activating=true;
+    try{
+      waiting.postMessage({type:'ACTIVATE_UPDATE'});
+      port.postMessage({type:'updating'});
+    }catch(error){
+      activating=false;
+      port.postMessage({type:'error',message:error?.message||'Не удалось обновить приложение.'});
+    }
   })());
 });
 self.addEventListener('fetch',event=>{
