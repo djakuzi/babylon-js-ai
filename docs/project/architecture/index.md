@@ -41,6 +41,8 @@ Resume Learning использует `courseLearningResume(course, scopedProgres
 
 PF08: корневая страница Academy отображает компактный `course-directory.json` (projection из platform catalog) без импорта course runtime/illustrations. Каталог `/courses/` использует общий CourseDirectoryCards. Babylon overview `/courses/babylon/` получает course-specific `overviewComponent` из course registration; прежняя насыщенная landing, схемы, практические примеры и Beginner resume перенесены без изменения уроков и URL. Root не выбирает Babylon автоматически; PWA-панель остаётся доступной на обеих страницах. Маршрутный inventory не расширен.
 
+PF08: общий CourseDirectoryCards на root и /courses/ отображает персональную карточку через client-only CourseProgressSlot (dynamic import). Static directory не зависит от загруженного progress module; при ошибке chunk сохраняется overview link. CourseCardProgress получает context по явному courseId, использует общий useCourseProgress и courseLearningResume, не выбирает scope текущего URL. Loading/empty/started/completed/unavailable-storage состояния не меняют curriculum и milestones. F10 измеряет home после загрузки progress card.
+
 ## Интерактивность
 MDX → LabContainer (React) → клиентский SceneCanvas → фабрика сцены на TypeScript. Контролы, метрики, код и состояние используют общий контракт. Не создавать общий универсальный движок лабораторий заранее: извлекать повторяемые механизмы после вертикального среза.
 Импорт Babylon.js и создание Engine только в клиентской части; корректные resize, остановка рендера вне области видимости, освобождение подписок и ресурсов, обработка ошибок и статический fallback. Код примера должен соответствовать наблюдаемой сцене.

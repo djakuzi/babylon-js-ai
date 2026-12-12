@@ -81,6 +81,7 @@ async function main(){
             assert.equal((await page.goto(entry.url,{waitUntil:'load',timeout:60000}))?.status(),200);
             await page.locator('h1').first().waitFor({state:'visible'});
           }
+          if(entry.id==='home')await page.locator('.academy-course-directory article[data-course-id="babylon"] .academy-course-progress[data-loaded=true]').waitFor();
           if(entry.id==='beginner')await page.getByText('Загрузка прогресса…',{exact:true}).waitFor({state:'hidden'});
           if(entry.id==='lesson')await page.waitForFunction(id=>{const el=document.getElementById('progress-'+id);return el&&!el.disabled;},first.id);
           const readyMs=Math.round(performance.now()-start);

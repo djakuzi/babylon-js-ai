@@ -1,4 +1,5 @@
 import Link from '@docusaurus/Link';
+import CourseProgressSlot from './CourseProgressSlot';
 
 export type CourseCard = {
  id:string; title:string; description:string; href:string;
@@ -13,7 +14,8 @@ export default function CourseDirectoryCards({courses}:{courses:readonly CourseC
    <h3>{course.title}</h3>
    <p>{course.description}</p>
    <p className="academy-note">{course.levelCount} уровней · {course.availableLessons} доступных уроков</p>
-   <Link className="button button--primary" to={course.href}>Открыть курс {course.title} →</Link>
+   <CourseProgressSlot courseId={course.id}/>
+   <Link className="button button--outline button--secondary academy-course-overview-link" to={course.href}>Открыть курс {course.title} →</Link>
   </article>)}
  </div>;
 }

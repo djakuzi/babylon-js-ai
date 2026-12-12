@@ -6,11 +6,16 @@ import { routeCourseId, type CourseContext } from './courseContextModel';
 // Composition is route-scoped and not installed in the global PWA Root.
 // Platform root and directory have no implicit selected course.
 const contexts=new Map<string,CourseContext>([[babylonCourse.id,babylonCourse]]);
+
+// Explicit lookup for platform cards; never falls back to the active route.
+export function getCourseContext(courseId:string):CourseContext|null {
+  return contexts.get(courseId)??null;
+}
 function useRouteCourseResolution(){
   const {pathname}=useLocation();
   const {siteConfig:{baseUrl}}=useDocusaurusContext();
   const id=routeCourseId(pathname,baseUrl);
-  return {pathname,baseUrl,id,context:id?contexts.get(id)??null:null};
+  return {pathname,baseUrl,id,context:id?getCourseContext(id):null};
 }
 
 export function useOptionalCourseContext(): CourseContext | null {
