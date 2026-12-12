@@ -84,20 +84,8 @@ jobs:
         env:
           RELEASE_GRAPH_DIR: ${{ runner.temp }}/academy-release-evidence
         run: npm run verify
-      - name: Build standalone first-scene example
-        run: |
-          npm --prefix ../../courses/babylon/examples/first-scene ci
-          npm --prefix ../../courses/babylon/examples/first-scene run build
-      - name: Build standalone Lunar Outpost example
-        run: |
-          npm --prefix ../../courses/babylon/examples/lunar-outpost ci
-          npm --prefix ../../courses/babylon/examples/lunar-outpost run build
-      - name: Stage standalone builds
-        run: |
-          mkdir -p "$RUNNER_TEMP/standalone-builds"
-          cp -R ../../courses/babylon/examples/first-scene/dist "$RUNNER_TEMP/standalone-builds/first-scene"
-          cp -R ../../courses/babylon/examples/lunar-outpost/dist "$RUNNER_TEMP/standalone-builds/lunar-outpost"
-          node -e 'require("node:fs").writeFileSync(process.env.RUNNER_TEMP+"/standalone-builds/release-info.json",JSON.stringify({sha:process.env.GITHUB_SHA}))'
+      - name: Build and stage every registered standalone example
+        run: node ../../scripts/release/build-standalone.cjs "$RUNNER_TEMP/standalone-builds"
       - name: Save standalone builds
         uses: actions/upload-artifact@v4
         with:
@@ -391,7 +379,7 @@ jobs:
         with:
           name: documentation-qa
           path: ${{ runner.temp }}/academy-security-qa
-      - name: Audit four canonical locks and actual Inspector QA lock
+      - name: Audit registered canonical locks and actual Inspector QA lock
         env:
           INSPECTOR_QA_DIR: ${{ runner.temp }}/academy-security-qa
           SECURITY_DIR: ${{ runner.temp }}/academy-security

@@ -288,6 +288,10 @@ Active worker теперь исключает одновременные DOWNLOA
 
 Инвентаризированы 12 существующих skills: 11 platform и один course-specific (babylonjs-development). Введён .ai-core/skill-ownership.json schemaVersion 1; корневой AGENTS маршрутизирует по registered courseId, новый courses/babylon/AGENTS описывает version policy и каноническое владение. Исправлен stale lifecycle path лабораторий и привязка curriculum-review к F05; curriculum-architect разрешает конкретный descriptor. Marketplace display/description 3D Academy, исторические plugin/marketplace IDs, commands, SKILL.md paths и settings сохранены. Выбрано логическое разделение внутри одного совместимого plugin без второго install и дубликатов skills. Tests inventory/owner/course AGENTS/manifest, документация setup updated. Реальная активация Codex/Claude Code не подтверждена, unit/CI нового SHA впереди. Verify 74df0e2 Academy, Technical Documentation, F10 и Compose Preview success; browser jobs ещё выполняются, dfbc51d pending. PF09/PF10/PF11 acceptance открыты; publication blocked.
 
+## PF13 — registry npm projects и единый build/security inventory
+
+Введён config/npm-projects.json (2 apps и 2 Babylon standalone, owner courseId). Node-only loader проверяет unique scope/path, registered owner, safe path, обязательные приложения, все обнаруженные manifest/lock pairs в apps/courses/packages, без node_modules/generated/build. Security canonicalScopes выводятся из registry, advisory review уже использует их; historical names и approval fingerprints не изменены, Inspector lock по прежнему обязателен. CI standalone builds/staging используют один builder, artifact release-info содержит SHA и project ownership; browser adapter fail closed для неизвестного примера. Добавлены tests registry coverage, missing lock, unregistered/duplicate/foreign/unsafe project, historical scope. Никаких новых dependencies или изменений publication flag. Это первый срез PF13; multi-course runtime/release policies ещё не обобщены, второй курс не включён. Verify 74df0e2 routes/labs/composed-browser/verify/F10/Documentation success, browser pending; новые UI/PWA fixes подтверждены этими jobs, two-version fixture и PF11/PF12 требуют текущего CI. Publication blocked.
+
 ## Этапы
 
 | ID | Результат | Статус |
@@ -304,7 +308,7 @@ Active worker теперь исключает одновременные DOWNLOA
 | PF10 | Platform PWA: install, cache scope, offline, update | В работе: единый manifest/branding, offline scope и isolation; update acceptance впереди |
 | PF11 | Documentation: platform/course knowledge, ссылки и актуализация | В работе: ownership sidebar, branding, scoped contracts, сохранение slug |
 | PF12 | AI Core: общие и course skills, AGENTS, manifests, tests | В работе: ownership registry, course AGENTS, compatibility manifests; runtime sign-off открыт |
-| PF13 | CI/CD: multi-course validation, compose, security, release gates | planned |
+| PF13 | CI/CD: multi-course validation, compose, security, release gates | В работе: единый inventory npm projects/build/security; course release scope впереди |
 | PF14 | Изолированный второй synthetic course + F10, без попадания fixture в deploy | planned |
 | PF15 | Регрессия 72 уроков, 25 labs, 2 examples, 4 visual modes, search, progress, PWA, docs | planned |
 | PF16 | Branding, финальная независимая приёмка, явное разрешение, v4.0.0 и public smoke | planned |

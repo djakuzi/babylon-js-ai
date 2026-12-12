@@ -4,9 +4,10 @@ const path=require('node:path');
 const os=require('node:os');
 const {spawnSync}=require('node:child_process');
 const {createHash}=require('node:crypto');
+const {loadProjects}=require('../../../scripts/platform/npm-projects.cjs');
 const severities=['info','low','moderate','high','critical'];
 // Retain the historical Academy scope name so lock-bound approvals cannot silently migrate.
-const canonicalScopes=Object.freeze([['documentation','apps/academy'],['technical-documentation','apps/documentation'],['first-scene','courses/babylon/examples/first-scene'],['lunar-outpost','courses/babylon/examples/lunar-outpost']].map(Object.freeze));
+const canonicalScopes=Object.freeze(loadProjects().map(project=>Object.freeze([project.scope,project.path])));
 function interpret(payload,status){
  if(!payload||payload.error||payload.auditReportVersion!==2||!payload.metadata||!payload.vulnerabilities||typeof payload.vulnerabilities!=='object'||Array.isArray(payload.vulnerabilities))throw Error('Missing or invalid npm audit v2 report');
  const counts=payload.metadata.vulnerabilities;

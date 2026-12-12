@@ -3,6 +3,7 @@ const fs=require('node:fs/promises');
 const http=require('node:http');
 const path=require('node:path');
 const {chromium}=require('playwright');
+const {loadProjects}=require('../../../scripts/platform/npm-projects.cjs');
 
 const root=path.resolve(process.env.STANDALONE_DIR||'.');
 const output=path.resolve(process.env.QA_DIR||'test-results/qa');
@@ -38,10 +39,15 @@ async function main(){
  await fs.mkdir(output,{recursive:true});
  const identity=JSON.parse(await fs.readFile(path.join(root,'release-info.json'),'utf8'));
  assert.match(identity.sha,/^[0-9a-f]{40}$/);if(process.env.GITHUB_SHA)assert.equal(identity.sha,process.env.GITHUB_SHA);
+ const projects=loadProjects().filter(project=>project.kind==='standalone').map(({scope,courseId})=>({scope,courseId}));
+ assert.deepEqual(identity.projects,projects,'Standalone artifact project identity mismatch');
+ // The browser scenarios below are course-specific. Fail closed if a new
+ // example has been registered without implementing its own acceptance.
+ assert.deepEqual(projects.map(p=>p.scope).sort(),['first-scene','lunar-outpost'],'Missing standalone browser adapter');
  const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  const report=[];
  try{
-  for(const id of ['first-scene','lunar-outpost']){
+  for(const {scope:id} of projects){
    const {server,address}=await serve(path.join(root,id));
    const page=await browser.newPage({viewport:{width:1000,height:800}});
    const errors=[],row={id,sha:identity.sha,address,files:[]};report.push(row);

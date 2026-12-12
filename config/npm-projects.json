@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "projects": [
+    {
+      "scope": "documentation",
+      "path": "apps/academy",
+      "kind": "academy"
+    },
+    {
+      "scope": "technical-documentation",
+      "path": "apps/documentation",
+      "kind": "documentation"
+    },
+    {
+      "scope": "first-scene",
+      "path": "courses/babylon/examples/first-scene",
+      "kind": "standalone",
+      "courseId": "babylon"
+    },
+    {
+      "scope": "lunar-outpost",
+      "path": "courses/babylon/examples/lunar-outpost",
+      "kind": "standalone",
+      "courseId": "babylon"
+    }
+  ]
+}
