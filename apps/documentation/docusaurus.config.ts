@@ -1,14 +1,15 @@
 import type { Config } from '@docusaurus/types';
 import type { Options, ThemeConfig } from '@docusaurus/preset-classic';
 import { themes } from 'prism-react-renderer';
+import { deployment } from '../../scripts/platform/deployment.cjs';
 
 const config: Config = {
   title: 'Babylon.js AI — Документация проекта',
   tagline: 'Архитектура, разработка и сопровождение',
-  url: 'https://djakuzi.github.io',
-  baseUrl: '/babylon-js-ai/docs/',
-  organizationName: 'djakuzi',
-  projectName: 'babylon-js-ai',
+  url: deployment.origin,
+  baseUrl: deployment.previewDocumentationBasePath,
+  organizationName: deployment.owner,
+  projectName: deployment.repository,
   trailingSlash: true,
   onBrokenLinks: 'throw',
   i18n: { defaultLocale: 'ru', locales: ['ru'] },
@@ -24,7 +25,7 @@ const config: Config = {
       sidebarPath: './sidebars.cjs',
       sidebarCollapsible: true,
       sidebarCollapsed: true,
-      editUrl: ({docPath}) => `https://github.com/djakuzi/babylon-js-ai/edit/main/docs/${docPath}`,
+      editUrl: ({docPath}) => `${deployment.repositoryUrl}/edit/main/docs/${docPath}`,
     },
     blog: false,
     theme: {customCss: './src/styles/custom.css'},
@@ -36,8 +37,8 @@ const config: Config = {
       items: [
         {to: '/', label: 'Обзор', position: 'left'},
         {to: '/search/', label: 'Поиск', position: 'left'},
-        {href: 'https://github.com/djakuzi/babylon-js-ai', label: 'GitHub', position: 'right'},
-        {href: 'https://djakuzi.github.io/babylon-js-ai/', label: 'Академия', position: 'right'},
+        {href: deployment.repositoryUrl, label: 'GitHub', position: 'right'},
+        {href: deployment.previewUrl, label: 'Академия', position: 'right'},
       ],
     },
     footer: {style: 'dark', copyright: 'Babylon.js AI · Техническая документация'},

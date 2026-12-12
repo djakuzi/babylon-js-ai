@@ -2,6 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const {chromium} = require('playwright');
+const {deployment}=require('../../../scripts/platform/deployment.cjs');
 
 async function auditPublicSmoke(browser,address,output,expectedSha,{combined=false}={}) {
   const base=new URL(address);
@@ -176,8 +177,8 @@ if(require.main===module){
   (async()=>{
     const sha=process.env.EXPECTED_SHA;
     assert.match(sha||'',/^[a-f0-9]{40}$/);
-    const url=process.env.PUBLIC_URL||'https://djakuzi.github.io/babylon-js-ai/';
-    assert.equal(new URL(url).href,'https://djakuzi.github.io/babylon-js-ai/','Public smoke must target the canonical Pages site');
+    const url=process.env.PUBLIC_URL||deployment.publicUrl;
+    assert.equal(new URL(url).href,deployment.publicUrl,'Public smoke must target the canonical Pages site');
     assert.ok(process.env.QA_DIR,'QA_DIR required');
     const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
     try{await auditPublicSmoke(browser,url,process.env.QA_DIR,sha,{combined:true});}

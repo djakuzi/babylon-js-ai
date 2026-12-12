@@ -6,7 +6,9 @@ import {pathToFileURL} from 'node:url';
 import {loadRouteManifest,availableSearchIds} from '../../apps/academy/scripts/route-manifest.mjs';
 import {listProjectDocs} from '../../apps/documentation/scripts/project-doc-routes.mjs';
 
-const canonical='https://djakuzi.github.io/babylon-js-ai/';
+import {deployment} from '../platform/deployment.mjs';
+
+const canonical=deployment.publicUrl;
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 const validSha=sha=>assert.match(sha??'',/^[a-f0-9]{40}$/);
 const parse=bytes=>JSON.parse(bytes.toString('utf8'));
@@ -68,7 +70,7 @@ export async function verifyPublic({base,sha,evidence,learnerRoutes,projectRoute
  for(let i=0;i<routes.length;i+=6)await Promise.all(routes.slice(i,i+6).map(async route=>{
   const html=(await bytes(route,route+'index.html')).toString('utf8');
   assert.match(html,/<h1(?:\s|>)/i,route+' missing heading');
-  assert.ok(html.includes('/babylon-js-ai/'),route+' missing project base path');
+  assert.ok(html.includes(base.pathname),route+' missing project base path');
  }));
  const retired=['project-search.json','project-sources/index.md','docs/search-index.json','docs/learn/','docs/docs/','docs/project/workflow/product-finalization/','project-sources/project/workflow/product-finalization.md','docs/project-sources/project/workflow/product-finalization.md',...projectRoutes.flatMap(r=>['project-sources/'+r.source,'docs/project-sources/'+r.source])];
  for(let i=0;i<retired.length;i+=6)await Promise.all(retired.slice(i,i+6).map(route=>get(route,404)));

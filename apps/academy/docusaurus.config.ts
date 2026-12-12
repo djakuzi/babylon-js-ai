@@ -1,15 +1,16 @@
 import type { Config } from '@docusaurus/types';
 import type { Options, ThemeConfig } from '@docusaurus/preset-classic';
 import { themes } from 'prism-react-renderer';
+import { deployment } from '../../scripts/platform/deployment.cjs';
 import versions from './release/learning-versions.json';
 
 const config: Config = {
   title: 'Babylon.js AI',
   tagline: 'Интерактивный курс Babylon.js для веб-разработчиков',
-  url: 'https://djakuzi.github.io',
-  baseUrl: '/babylon-js-ai/',
-  organizationName: 'djakuzi',
-  projectName: 'babylon-js-ai',
+  url: deployment.origin,
+  baseUrl: deployment.previewBasePath,
+  organizationName: deployment.owner,
+  projectName: deployment.repository,
   trailingSlash: true,
   onBrokenLinks: 'throw',
   i18n: { defaultLocale: 'ru', locales: ['ru'] },
@@ -36,7 +37,7 @@ const config: Config = {
           sidebarCollapsible: true,
           sidebarCollapsed: true,
           // Docs live outside the Docusaurus app; the edit link must be rooted at the repository.
-          editUrl: ({docPath}) => `https://github.com/djakuzi/babylon-js-ai/edit/main/curriculum/${docPath}`,
+          editUrl: ({docPath}) => `${deployment.repositoryUrl}/edit/main/curriculum/${docPath}`,
         },
         blog: false,
         theme: { customCss: './src/styles/custom.css' },
@@ -53,7 +54,7 @@ const config: Config = {
         { to: '/roadmap/', label: 'Дорожная карта', position: 'left' },
         { to: '/versions/', label: 'Babylon.js ' + versions.babylon, position: 'right', className: 'academy-navbar-version' },
         { type: 'custom-pwaInstall', position: 'right' },
-        { href: 'https://github.com/djakuzi/babylon-js-ai', label: 'GitHub', position: 'right' },
+        { href: deployment.repositoryUrl, label: 'GitHub', position: 'right' },
       ],
     },
     footer: { style: 'dark', copyright: 'Babylon.js AI · Независимый образовательный проект' },

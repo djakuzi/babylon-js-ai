@@ -4,6 +4,7 @@ import {createServer} from 'node:http';
 import {readFile,mkdir,stat,writeFile} from 'node:fs/promises';
 import {resolve,join,extname,sep} from 'node:path';
 import {createRequire} from 'node:module';
+import {deployment} from '../platform/deployment.mjs';
 import {listProjectDocs} from '../../apps/documentation/scripts/project-doc-routes.mjs';
 import {loadRouteManifest} from '../../apps/academy/scripts/route-manifest.mjs';
 import {verifyPublic} from './verify-composed-public.mjs';
@@ -19,7 +20,7 @@ const sha=publicMode?process.env.EXPECTED_SHA:process.env.GITHUB_SHA;
 assert.ok(process.env.QA_DIR&&process.env.COMPOSED_EVIDENCE);
 assert.ok(publicMode?!process.env.PREVIEW_DIR:process.env.PREVIEW_DIR,'Choose public or local preview');
 assert.match(sha??'',/^[a-f0-9]{40}$/);
-const basePath='/babylon-js-ai/';
+const basePath=deployment.previewBasePath;
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.woff2':'font/woff2','.woff':'font/woff','.ico':'image/x-icon','.webmanifest':'application/manifest+json','.ttf':'font/ttf','.wasm':'application/wasm'};
 const server=createServer(async(req,res)=>{
  try{
@@ -34,7 +35,7 @@ const server=createServer(async(req,res)=>{
 await mkdir(output,{recursive:true});
 if(!publicMode)await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const base=new URL(publicMode?process.env.PUBLIC_URL:'http://127.0.0.1:'+server.address().port+basePath);
-if(publicMode)assert.equal(base.href,'https://djakuzi.github.io/babylon-js-ai/');
+if(publicMode)assert.equal(base.href,deployment.publicUrl);
 const url=route=>new URL(route,base).href;
 const report={schemaVersion:1,sha,base:base.href,public:publicMode,checks:[],errors:[],success:false};
 let browser,page;
