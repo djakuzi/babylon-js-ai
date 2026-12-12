@@ -112,6 +112,32 @@ test('canonical Babylon scene factories depend only on course models, reference 
   assert.ok(compatibility.split('\n').filter(line=>line.trim()&&!line.startsWith('//')).length===1,old+' must be a thin export');
  }
 });
+test('course demonstration components have no application-owned imports or eager Babylon imports',()=>{
+ const course=resolve(root,'courses/babylon'),dir=resolve(course,'runtime/demonstrations'),runtime=resolve(course,'runtime');
+ const files=sources(dir);
+ assert.equal(files.length,24);
+ for(const file of files){
+  const source=readFileSync(file,'utf8'),edges=inspect(source,file).edges;
+  assert.ok(edges.includes('../../LabIdentity'),file);
+  for(const name of edges){
+   if(name==='react')continue;
+   assert.ok(name==='../../LabIdentity'||name==='../../SceneCanvas'||name.startsWith('../../scenes/')||name.startsWith('../../../laboratories/')||name.startsWith('../../../examples/lunar-outpost/src/'),file+' unexpected dependency '+name);
+   localTarget(file,name,course);
+  }
+  for(const match of source.matchAll(/from ['"]\.\.\/\.\.\/scenes\/[^'"]+['"]/g)){
+   const line=source.slice(source.lastIndexOf('\n',match.index)+1,match.index);
+   assert.ok(line.startsWith('import type '),file+' eager scene dependency');
+  }
+  const rel=relative(dir,file).split(sep).join('/'),old=resolve(root,'apps/academy/src/demonstrations',rel);
+  const compatibility=readFileSync(old,'utf8');
+  assert.deepEqual(inspect(compatibility,old).edges,['../../generated/babylon-runtime/demonstrations/'+rel.slice(0,-4)]);
+  assert.ok(compatibility.split('\n').filter(line=>line.trim()&&!line.startsWith('//')).length===1,old+' must be a thin export');
+ }
+ const identity=resolve(runtime,'LabIdentity.tsx');
+ assert.deepEqual(inspect(readFileSync(identity,'utf8'),identity).edges,['../learning-versions.json']);
+ assert.equal(localTarget(identity,'../learning-versions.json',course),resolve(course,'learning-versions.json'));
+ assert.equal(existsSync(resolve(root,'apps/academy/release/learning-versions.json')),false);
+});
 test('standalone examples do not depend on documentation or each other',()=>{
  for(const example of ['first-scene','lunar-outpost']){
   const dir=resolve(root,'courses/babylon/examples',example,'src');

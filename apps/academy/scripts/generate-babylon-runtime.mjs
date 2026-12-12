@@ -23,6 +23,32 @@ export const sceneFiles=Object.freeze([
   "transform/scene.ts",
   "transform/spaceScene.ts"
 ]);
+export const demonstrationFiles=Object.freeze([
+  "cameras/CameraSimulator.tsx",
+  "cameras/NavigationLab.tsx",
+  "debugging/BrokenScene.tsx",
+  "debugging/MetricsLab.tsx",
+  "engine-scene/FrameLoopLab.tsx",
+  "engine-scene/LifecycleLab.tsx",
+  "engine-scene/ResizeLab.tsx",
+  "final-project/OutpostLab.tsx",
+  "final-project/ProjectRubric.tsx",
+  "first-scene/FirstSceneLab.tsx",
+  "geometry/GeometryExplorer.tsx",
+  "geometry/IndexLab.tsx",
+  "introduction/FrameExplorer.tsx",
+  "introduction/RasterLab.tsx",
+  "lighting/LightStudio.tsx",
+  "materials/AlphaLab.tsx",
+  "materials/MaterialStudio.tsx",
+  "mathematics/AngleLab.tsx",
+  "mathematics/HandednessLab.tsx",
+  "mathematics/VectorLab.tsx",
+  "practice/RelayWorkshop.tsx",
+  "transform/CompositionLab.tsx",
+  "transform/SpacePivotLab.tsx",
+  "transform/TransformLab.tsx"
+]);
 const inside=(parent,child)=>{
  const r=relative(parent,child);
  return r===''||(!isAbsolute(r)&&r!=='..'&&!r.startsWith('..'+sep));
@@ -41,21 +67,39 @@ export function projectBabylonScene(source){
  return source.replaceAll("'../../../laboratories/","'../../../labs/")
   .replaceAll("'../../../examples/first-scene/src/world'","'../../../reference/first-scene/world'");
 }
+export function projectBabylonDemonstration(source){
+ const identity="'../../LabIdentity'";
+ if(source.split(identity).length!==2)throw Error('Expected one canonical lab identity import');
+ return source.replaceAll("'../../../laboratories/","'../../../labs/")
+  .replaceAll("'../../../examples/lunar-outpost/src/","'../../../reference/lunar-outpost/");
+}
+function assertInventory(dir,expected,label){
+ const actual=readdirSync(dir,{recursive:true,withFileTypes:true}).filter(entry=>entry.isFile()).map(entry=>relative(fileURLToPath(dir),resolve(entry.parentPath,entry.name)).split(sep).join('/')).sort();
+ if(JSON.stringify(actual)!==JSON.stringify([...expected].sort()))throw Error('Unexpected canonical '+label+' inventory');
+}
 export function generateBabylonRuntime({runtime=runtimeRoot,shared=sharedRoot,output=outputRoot}={}){
  const destination=resolve(fileURLToPath(output));
- for(const source of [runtime,shared]){
+ for(const source of [new URL('../',runtime),shared]){
   const dir=resolve(fileURLToPath(source));
   if(inside(dir,destination)||inside(destination,dir))throw Error('Generated runtime overlaps canonical sources');
  }
  const scenes=new URL('scenes/',runtime);
- const actual=readdirSync(scenes,{recursive:true,withFileTypes:true}).filter(entry=>entry.isFile()).map(entry=>relative(fileURLToPath(scenes),resolve(entry.parentPath,entry.name)).split(sep).join('/')).sort();
- if(JSON.stringify(actual)!==JSON.stringify([...sceneFiles].sort()))throw Error('Unexpected canonical scene inventory');
+ const demonstrations=new URL('demonstrations/',runtime);
+ assertInventory(scenes,sceneFiles,'scene');
+ assertInventory(demonstrations,demonstrationFiles,'demonstration');
+ const identity=readFileSync(new URL('LabIdentity.tsx',runtime),'utf8');
+ const versionImport="'../learning-versions.json'";
+ if(identity.split(versionImport).length!==2)throw Error('Expected canonical version policy import');
+ const versionPolicy=readFileSync(new URL('../learning-versions.json',runtime));
  // Read and validate all inputs before replacing old generated files.
  const files=[
   ['SceneCanvas.tsx',projectBabylonCanvas(readFileSync(new URL('SceneCanvas.tsx',runtime),'utf8'))],
   ['sceneContract.ts',readFileSync(new URL('sceneContract.ts',runtime))],
   ...imports.map(name=>['shared/'+name+'.ts',readFileSync(new URL(name+'.ts',shared))]),
   ...sceneFiles.map(name=>['scenes/'+name,projectBabylonScene(readFileSync(new URL(name,scenes),'utf8'))]),
+  ['LabIdentity.tsx',identity.replace(versionImport,"'./learning-versions.json'")],
+  ['learning-versions.json',versionPolicy],
+  ...demonstrationFiles.map(name=>['demonstrations/'+name,projectBabylonDemonstration(readFileSync(new URL(name,demonstrations),'utf8'))]),
  ];
  rmSync(output,{recursive:true,force:true});
  for(const [path,content] of files){

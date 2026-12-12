@@ -5,7 +5,7 @@ import {isWorkflowEvidence} from '../../../scripts/platform/deployment.mjs';
 
 const root = new URL('../../../', import.meta.url);
 const read = (path, base=root) => JSON.parse(readFileSync(new URL(path,base),'utf8'));
-export const learningVersions = read('apps/academy/release/learning-versions.json');
+export const learningVersions = read('courses/babylon/learning-versions.json');
 const exact = /^\d+\.\d+\.\d+$/;
 export const projectPaths = ['apps/academy','courses/babylon/examples/first-scene','courses/babylon/examples/lunar-outpost'];
 

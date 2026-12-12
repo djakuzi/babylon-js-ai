@@ -10,7 +10,7 @@
     "name": "Babylon.js",
     "language": "TypeScript",
     "versionPolicy": {
-      "path": "apps/academy/release/learning-versions.json",
+      "path": "courses/babylon/learning-versions.json",
       "key": "babylon"
     }
   },

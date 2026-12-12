@@ -2,7 +2,7 @@ import type { Config } from '@docusaurus/types';
 import type { Options, ThemeConfig } from '@docusaurus/preset-classic';
 import { themes } from 'prism-react-renderer';
 import { deployment } from '../../scripts/platform/deployment.cjs';
-import versions from './release/learning-versions.json';
+import versions from '../../courses/babylon/learning-versions.json';
 
 const config: Config = {
   title: 'Babylon.js AI',

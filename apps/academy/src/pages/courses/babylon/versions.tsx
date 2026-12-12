@@ -1,6 +1,6 @@
 import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
-import versions from '../../../../release/learning-versions.json';
+import versions from '../../../../../../courses/babylon/learning-versions.json';
 import LearningVersion from '../../../components/education/LearningVersion';
 
 export default function Versions() {

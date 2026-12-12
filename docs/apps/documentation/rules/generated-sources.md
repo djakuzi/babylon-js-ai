@@ -10,7 +10,7 @@ sidebar_position: 1
 | src/curriculum/generated/academy.json | courses/babylon/curriculum/levels.json и реестры | npm run generate:curriculum |
 | src/generated/reference/ | три исходника сцен и модели в courses/babylon/examples | npm run generate:references |
 | src/generated/labs/ | чистые модели courses/babylon/laboratories | npm run generate:labs |
-| src/generated/babylon-runtime/ | courses/babylon/runtime + packages/laboratory-core; viewport, contract, lifecycle helpers и 12 scene factories; только локальные пути импортов проецируются к generated shared/labs/reference | npm run generate:babylon-runtime |
+| src/generated/babylon-runtime/ | courses/babylon/runtime + courses/babylon/learning-versions.json + packages/laboratory-core; viewport, contract, lifecycle helpers, 12 scene factories, 24 demonstration components и LabIdentity; только локальные пути импортов проецируются к generated shared/labs/reference | npm run generate:babylon-runtime |
 | static/search-index.json | доступные учебные MDX | node scripts/search-index.mjs |
 
 Пути производных файлов указаны относительно apps/academy. Не редактировать и не добавлять производные артефакты в Git. Генераторы запускаются штатными npm lifecycle-скриптами перед соответствующими проверками и сборкой. Если канонический источник изменён во время dev, перезапустить dev-сервер.

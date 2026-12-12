@@ -1,5 +1,5 @@
 import Link from '@docusaurus/Link';
-import versions from '../../../release/learning-versions.json';
+import versions from '../../../../../courses/babylon/learning-versions.json';
 
 export default function LearningVersion({ levelId }: { levelId?: string }) {
   const evidence = versions.history.find(entry => entry.babylon === versions.babylon && (!levelId || entry.levels.includes(levelId)));

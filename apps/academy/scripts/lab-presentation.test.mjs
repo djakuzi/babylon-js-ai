@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
-const root=new URL('../src/demonstrations/',import.meta.url);
+const root=new URL('../../../courses/babylon/runtime/demonstrations/',import.meta.url);
 const read=file=>readFileSync(file,'utf8');
 test('all current demonstration components use one truthful lab identity',()=>{
  const sources=readdirSync(root,{recursive:true}).filter(file=>file.endsWith('.tsx')).map(file=>[file,read(new URL(file,root))]);
@@ -24,7 +24,7 @@ test('runtime state presentation does not advertise an uninitialized scene as re
  const source=read(new URL('../../../courses/babylon/runtime/SceneCanvas.tsx',import.meta.url));
  assert.match(source,/useState<[^>]+>\('loading'\)/);
  assert.match(source,/data-viewport-state=\{status\}/);
- const identity=read(new URL('../src/components/laboratory/LabIdentity.tsx',import.meta.url));
- assert.match(identity,/release\/learning-versions\.json/);
+ const identity=read(new URL('../../../courses/babylon/runtime/LabIdentity.tsx',import.meta.url));
+ assert.match(identity,/\.\.\/learning-versions\.json/);
  assert.match(identity,/kind === 'webgl' \? 'Babylon\.js ' \+ versions\.babylon : 'Без WebGL'/);
 });

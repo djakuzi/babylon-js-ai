@@ -5,7 +5,7 @@ sidebar_position: 4
 
 # Реализации лабораторий Beginner
 
-Техническое описание текущих демонстраций. Не является подтверждением педагогической или визуальной приёмки. Математические модели принадлежат courses/babylon/laboratories, эталонные сцены courses/babylon/examples; браузерные адаптеры принадлежат сайту.
+Техническое описание текущих демонстраций. Не является подтверждением педагогической или визуальной приёмки. Математические модели принадлежат courses/babylon/laboratories, эталонные сцены courses/babylon/examples; браузерные адаптеры принадлежат courses/babylon/runtime; Academy получает generated projection.
 
 ## Engine & Scene labs
 
