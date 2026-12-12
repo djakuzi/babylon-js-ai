@@ -1,5 +1,13 @@
-import { useEffect, useState, type ComponentType } from 'react';
+import { Component, useEffect, useState, type ComponentType, type ReactNode } from 'react';
+import CourseProgressStatus from './CourseProgressStatus';
 import type { CourseCardProgressProps } from './CourseCardProgress';
+
+// A rendering error in personal data must not remove the course overview link.
+class ProgressBoundary extends Component<{children:ReactNode},{failed:boolean}>{
+ state={failed:false};
+ static getDerivedStateFromError(){return {failed:true};}
+ render(){return this.state.failed?<CourseProgressStatus state="error"/>:this.props.children;}
+}
 
 // Keep the public directory available during SSR, hydration and chunk failure.
 // Load the curriculum and local progress only on the client.
@@ -12,9 +20,6 @@ export default function CourseProgressSlot(props:CourseCardProgressProps){
    .catch(()=>{if(active)setFailed(true);});
   return ()=>{active=false;};
  },[]);
- if(View)return <View {...props}/>;
- return <div className="academy-course-progress" data-loaded={false}>
-  <p className="academy-kicker">ВАШЕ ОБУЧЕНИЕ</p>
-  <p className="academy-note" role="status">{failed?'Не удалось загрузить прогресс. Откройте курс.':'Загрузка прогресса…'}</p>
- </div>;
+ if(View)return <ProgressBoundary key={props.courseId}><View {...props}/></ProgressBoundary>;
+ return <CourseProgressStatus state={failed?'error':'loading'}/>;
 }

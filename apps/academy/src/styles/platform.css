@@ -60,6 +60,20 @@
 .academy-course-progress .button { width:100%; margin-bottom:var(--academy-space-2); }
 .academy-course-overview-link { align-self:end; }
 .academy-course-directory > article:focus-within { border-color:var(--academy-accent); }
+.academy-course-progress[data-state="loading"] { min-height:12rem; }
+.academy-course-progress[data-state="error"],.academy-course-progress[data-state="unavailable"] {
+  border-inline-start:3px solid var(--academy-control-border);
+}
+.academy-course-switcher .dropdown__link:focus-visible {
+  outline:var(--academy-focus-width) solid var(--academy-focus-color);
+  outline-offset:calc(-1 * var(--academy-focus-width));
+}
+@media (hover:hover) {
+  .academy-course-directory > article:has(.button:hover) { border-color:var(--academy-accent); }
+}
+@media (forced-colors:active) {
+  .academy-course-directory > article:focus-within,.academy-course-switcher .dropdown__link:focus-visible { outline:2px solid Highlight; }
+}
 /* A single available course uses a balanced two-column feature, not a wide
    reading line. Multiple cards retain the same vertical order and controls. */
 @media (min-width:761px) {

@@ -47,6 +47,8 @@ PF08: navbar использует компактный `course-navigation.json`,
 
 PF09: отдельный `src/styles/platform.css` определяет layout platform landing и каталога, не изменяя course/lab design tokens. Одна карточка на desktop — двухколоночная feature, несколько — grid; mobile facts compact, обе CTA ≥44px, progress count/next title видимы без reliance on color. Общая карточка сохраняет aria-labelledby, polite count, native progress; browser QA сохраняет четыре режима и 320/390 touch evidence, selected text contrast/focus. Изменения не являются полной WCAG-приёмкой.
 
+PF09: progress card имеет общие loading/unavailable/error states и локальный React Error Boundary, чтобы ошибка render не скрывала static overview link. State markers разделяют загрузку/готовность, new/started/complete/empty и storage fallback. Отдельный platform browser audit проверяет 320/390/768/997/1024/1440 CSS viewport, native course switcher keyboard/touch navigation, отсутствие overflow, доступность ссылки при выключенном JS и session progress при заблокированном storage. Screenshots и JSON evidence требуют реального CI; полная доступность и физические устройства остаются отдельными проверками.
+
 ## Интерактивность
 MDX → LabContainer (React) → клиентский SceneCanvas → фабрика сцены на TypeScript. Контролы, метрики, код и состояние используют общий контракт. Не создавать общий универсальный движок лабораторий заранее: извлекать повторяемые механизмы после вертикального среза.
 Импорт Babylon.js и создание Engine только в клиентской части; корректные resize, остановка рендера вне области видимости, освобождение подписок и ресурсов, обработка ошибок и статический fallback. Код примера должен соответствовать наблюдаемой сцене.

@@ -256,6 +256,10 @@ F10 на 23f8560 run 48999052855 completed success: baseline и synthetic roadma
 
 Platform-only stylesheet выделен из custom.css, общие token/font/control contracts сохранены. Single-course desktop card получает двухколоночную feature, multiple courses grid, mobile facts compact; progress показывает count и next label, aria-labelledby/aria-live/44px targets, primary CTA anchor к каталогу. Browser navigation audit дополняется selected contrast, keyboard focus, 4-mode screenshots home/directory/resume/complete; mobile audit проверяет 320/390 touch targets и entry. Реальные кадры текущего SHA ещё не получены. F10 9c22869 run 48999845578 success; 23f8560 routes/labs/composed-browser success, full Verify ещё не завершён; 4d7edea navbar CI pending. Не утверждать полную WCAG или визуальную приёмку. PWA и публикация без изменений.
 
+## PF09 — отказоустойчивость карточек и navbar interaction audit
+
+F10 navbar 4d7edea run 49000447094 success; Verify этой ревизии cancelled, новый 24fd224 Verify pending на момент начала работы. CourseProgressStatus объединяет loading/unavailable/error; локальный ProgressBoundary изолирует runtime exception от static overview; data-state и data-storage-available описывают UI состояния. Native dropdown focus/forced-colors и card hover используют общие tokens. Добавлен ui-platform-audit в routes QA: viewport 320/390/768/997/1024/1440, light/dark, keyboard/touch switcher → directory, drawer close, overflow, no-JS route link и blocked-storage session. Новые screenshots/JSON ещё не получены; этот проход source review, не visual acceptance. Не ослаблять existing QA и F10 budgets. PF08/PF09 остаются открыты до CI и фактических кадров. Publication blocked.
+
 ## Этапы
 
 | ID | Результат | Статус |

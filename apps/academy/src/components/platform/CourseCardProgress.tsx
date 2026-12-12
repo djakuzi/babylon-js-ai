@@ -3,27 +3,28 @@ import { getCourseContext } from '../../curriculum/useCourseContext';
 import { useCourseProgress } from '../../curriculum/useProgress';
 import { courseLearningResume } from '../../curriculum/learningResume';
 import type { CourseContext } from '../../curriculum/courseContextModel';
+import CourseProgressStatus from './CourseProgressStatus';
 
 export type CourseCardProgressProps={courseId:string};
 
 function CourseProgress({course}:{course:CourseContext}){
  const snapshot=useCourseProgress(course);
  const resume=courseLearningResume(course,snapshot);
- return <div className="academy-course-progress" data-loaded={snapshot.loaded}>
+ if(!snapshot.loaded)return <CourseProgressStatus state="loading"/>;
+ const state=resume.total===0?'empty':resume.next?(resume.started?'started':'new'):'complete';
+ return <div className="academy-course-progress" data-loaded={true} data-state={state} data-storage-available={snapshot.storageAvailable}>
   <p className="academy-kicker">ВАШЕ ОБУЧЕНИЕ</p>
-  {!snapshot.loaded?<p className="academy-note" role="status">Загрузка прогресса…</p>:<>
    <p className="academy-course-count" aria-live="polite" aria-atomic="true"><strong>{resume.applied} из {resume.total}</strong><span> самостоятельных задач отмечено</span></p>
    {resume.total>0&&<progress className="academy-progress" max={resume.total} value={resume.applied} aria-label={'Практический прогресс '+course.title}/>}
    {resume.next&&resume.nextHref?<><p className="academy-course-next"><span className="academy-note">Следующий урок</span>{resume.next.title}</p>
     <Link className="button button--primary" to={resume.nextHref}>{resume.started?'Продолжить обучение':'Начать обучение'}</Link></>:
     <p>{resume.total>0?'Все самостоятельные задачи отмечены. Можно повторить программу.':'Проверенные задания появятся после приёмки.'}</p>}
    {!snapshot.storageAvailable&&<p className="academy-note" role="status">Локальное хранилище недоступно; прогресс может не сохраниться после перезагрузки.</p>}
-  </>}
  </div>;
 }
 
 export default function CourseCardProgress({courseId}:CourseCardProgressProps){
  const course=getCourseContext(courseId);
- if(!course)return <div className="academy-course-progress" data-loaded={false}><p className="academy-kicker">ВАШЕ ОБУЧЕНИЕ</p><p className="academy-note" role="status">Прогресс курса пока недоступен.</p></div>;
+ if(!course)return <CourseProgressStatus state="unavailable"/>;
  return <CourseProgress key={course.id} course={course}/>;
 }
