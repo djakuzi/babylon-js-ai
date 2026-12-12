@@ -4,8 +4,8 @@ import {evaluateBudgets,limits} from './scalability-budgets.mjs';
 function fixture(){
   const sha='a'.repeat(40);
   const build={schemaVersion:1,sha,mode:'isolated-cold-builds',success:true,publicationBlocked:true,
-    baseline:{lessons:72,levels:1,routeCount:113,buildMs:112500},
-    synthetic:{lessons:572,levels:6,routeCount:1123,buildMs:limits.buildMs,
+    baseline:{lessons:72,levels:1,routeCount:157,buildMs:112500},
+    synthetic:{lessons:572,levels:6,routeCount:662,buildMs:limits.buildMs,
       buildBytes:limits.buildBytes,learnerSearch:{bytes:limits.searchBytes,gzipBytes:limits.searchGzip},
       catalogSnapshot:{bytes:limits.catalogBytes}}};
   const browser=ids=>({schemaVersion:1,sha,chromium:'145.0',success:true,

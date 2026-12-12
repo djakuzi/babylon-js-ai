@@ -164,6 +164,10 @@ SceneCanvas.tsx и sceneContract.ts перенесены в courses/babylon/runt
 
 На b0de1d6 browser, routes и laboratories упали с MODULE_NOT_FOUND ../release/learning-versions.json (lab-audit.cjs); Inspector audit имеет тот же сбой, security не получил его обязательный artifact. Исправлены четыре CommonJS consumers: lab-audit, inspector-audit, public-smoke, ui-lesson-audit. Добавлен unit guard, проверяющий resolve и содержимое canonical policy для всех require learning-versions.json в tests/*.cjs. Security требования не изменены. F10 b0de1d6 снова failure desktop/lesson.growth, actual 336374 bytes, limit 262144. Предыдущий разброс размера baseline указывает на необходимость анализа prefetch, не доказывает конкретную причину. Новая ревизия требует повторного полного CI.
 
+## PF05 — исторические aliases отделены от новых маршрутов
+
+F10 на b0de1d6: desktop lesson gzip 537588 → 873962 bytes (+336374 при лимите 262144); baseline 34 JS-файла, synthetic 38. Причина роста каждого chunk ещё не установлена. Зафиксирован inventory 77 non-root legacy routes из стабильного SHA 92d2c808: 72 урока и 5 секций/каталогов. Новые canonical lesson/level routes остаются доступны, но не получают вымышленные старые адреса. Manifest, SSR stub plugins, generated catalog и F10 используют эту границу; отсутствие исторического адреса блокирует сборку. F10 сохраняет 572 урока, шесть уровней, проверки search/progress, те же численные performance budgets и 77 aliases в обеих сборках. Ожидаемый прирост маршрутов — 505 вместо 1010, поскольку 505 лишних redirects больше не генерируются. Это исправление архитектурной ошибки, а не подтверждённое устранение performance blocker. Новый CI необходим. Публикация заблокирована.
+
 ## Этапы
 
 | ID | Результат | Статус |

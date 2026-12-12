@@ -13,6 +13,7 @@ import {loadRegisteredCourse} from '../../../courses/load.mjs';
 import {createCatalog} from '../../../packages/learning-core/core.mjs';
 import {publicationErrors, releasePolicy} from './release-gate.mjs';
 import {evaluateBudgets} from './scalability-budgets.mjs';
+import {publishedLegacyPaths} from './published-legacy-routes.mjs';
 
 const repo = realpathSync(fileURLToPath(new URL('../../../', import.meta.url)));
 const app = join(repo,'apps/academy');
@@ -58,6 +59,7 @@ function buildAndMeasure(expectedLessons,expectedLevels) {
   assert.equal(catalog.readyIds.size,expectedLessons);
   assert.equal(manifest.levels.filter(l=>l.status==='available').length,expectedLevels);
   const routes=loadRouteManifest();
+  assert.deepEqual(routes.filter(r=>r.redirectTo).map(r=>r.url).sort(),[...publishedLegacyPaths].sort(),'Historical aliases must remain constant in both builds');
   assertNoProjectAssets(build);
   const checked=inspectBuildRoutes(build,routes);
   assert.deepEqual(checked,{missing:[],unexpected:[],count:routes.length});
@@ -112,8 +114,8 @@ try {
   assert.ok(approvedScope.some(e=>e.includes('Available level outside release scope')));
   assert.ok(!approvedScope.some(e=>e.includes('Publication not approved')));
   report.synthetic=buildAndMeasure(572,6);
-  // 500 new lessons + 500 legacy lesson redirects + five catalogs + five legacy catalog redirects.
-  assert.equal(report.synthetic.routeCount,report.baseline.routeCount+1010);
+  // 500 new canonical lessons + five catalogs; the 77 historical aliases do not grow.
+  assert.equal(report.synthetic.routeCount,report.baseline.routeCount+505);
   report.ratios={buildTime:report.synthetic.buildMs/report.baseline.buildMs,
     searchGzip:report.synthetic.learnerSearch.gzipBytes/report.baseline.learnerSearch.gzipBytes,
     totalBuild:report.synthetic.buildBytes/report.baseline.buildBytes};
