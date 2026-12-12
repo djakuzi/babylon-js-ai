@@ -2,7 +2,6 @@ import type { Config } from '@docusaurus/types';
 import type { Options, ThemeConfig } from '@docusaurus/preset-classic';
 import { themes } from 'prism-react-renderer';
 import { deployment } from '../../scripts/platform/deployment.cjs';
-import versions from '../../courses/babylon/learning-versions.json';
 import course from '../../courses/babylon/course.json';
 import { courseRegistrations, buildCourseDocsOptions } from './course-registration.mjs';
 
@@ -12,8 +11,8 @@ const {id:defaultDocsId,...defaultDocs}=buildCourseDocsOptions(course,registrati
 if(defaultDocsId!=='default')throw Error('Unexpected classic docs plugin identity');
 
 const config: Config = {
-  title: 'Babylon.js AI',
-  tagline: 'Интерактивный курс Babylon.js для веб-разработчиков',
+  title: '3D Academy',
+  tagline: 'Практическое обучение 3D-графике для веб-разработчиков',
   url: deployment.origin,
   baseUrl: deployment.previewBasePath,
   organizationName: deployment.owner,
@@ -47,17 +46,18 @@ const config: Config = {
   themeConfig: {
     colorMode: { defaultMode: 'dark', respectPrefersColorScheme: true },
     navbar: {
-      title: 'Babylon.js AI',
+      title: '3D Academy',
       items: [
-        { to: '/courses/babylon/beginner/', label: 'Beginner', position: 'left' },
-        { to: '/courses/babylon/learn/', label: 'Уроки', position: 'left' },
-        { to: '/courses/babylon/roadmap/', label: 'Дорожная карта', position: 'left' },
-        { to: '/courses/babylon/versions/', label: 'Babylon.js ' + versions.babylon, position: 'right', className: 'academy-navbar-version' },
+        { type: 'custom-courseSwitcher', position: 'left' },
+        { type: 'custom-courseSection', section: 'program', position: 'left' },
+        { type: 'custom-courseSection', section: 'learn', position: 'left' },
+        { type: 'custom-courseSection', section: 'roadmap', position: 'left' },
+        { type: 'custom-courseSection', section: 'version', position: 'right' },
         { type: 'custom-pwaInstall', position: 'right' },
         { href: deployment.repositoryUrl, label: 'GitHub', position: 'right' },
       ],
     },
-    footer: { style: 'dark', copyright: 'Babylon.js AI · Независимый образовательный проект' },
+    footer: { style: 'dark', copyright: '3D Academy · Независимый образовательный проект' },
     prism: { theme: themes.github, darkTheme: themes.dracula, additionalLanguages: ['bash'] },
   } satisfies ThemeConfig,
 };

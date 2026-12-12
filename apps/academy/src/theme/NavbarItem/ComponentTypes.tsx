@@ -1,6 +1,7 @@
 import React from 'react';
 import ComponentTypes from '@theme-original/NavbarItem/ComponentTypes';
 import {useAcademyPwa} from '../Root';
+import {CourseSwitcherNavbarItem,CourseSectionNavbarItem} from './CourseNavbarItems';
 
 function InstallNavbarItem({mobile=false}:{mobile?:boolean}){
   const pwa=useAcademyPwa();
@@ -11,4 +12,4 @@ function InstallNavbarItem({mobile=false}:{mobile?:boolean}){
   </button>;
   return mobile?<li className="menu__list-item">{button}</li>:button;
 }
-export default {...ComponentTypes,'custom-pwaInstall':InstallNavbarItem};
+export default {...ComponentTypes,'custom-pwaInstall':InstallNavbarItem,'custom-courseSwitcher':CourseSwitcherNavbarItem,'custom-courseSection':CourseSectionNavbarItem};

@@ -50,6 +50,8 @@ async function auditUiNavigation(browser,address,output){
   try{
    await go('');
    await page.getByRole('heading',{name:'Понимайте, как работает 3D.',level:1,exact:true}).waitFor();
+   assert.equal(await page.locator('.navbar .academy-course-section').count(),0,'Platform home must not expose course-specific navigation');
+   assert.ok(await page.locator('.navbar .academy-course-directory-nav').count()>0);
    const courseLink=page.locator('.academy-course-directory').getByRole('link',{name:'Открыть курс Babylon.js →',exact:true});
    assert.equal(await page.locator('.academy-hero-art,.academy-outpost-preview,.lab-canvas').count(),0);
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
@@ -83,6 +85,11 @@ async function auditUiNavigation(browser,address,output){
    await keyLink(courseLink);await page.waitForURL('**/courses/babylon/');
    await page.getByRole('link',{name:'Программа Beginner',exact:true}).waitFor();
    await page.locator('.academy-home-resume[data-loaded=true]').waitFor();
+   assert.ok(await page.locator('.navbar .academy-course-section--learn[href$="/courses/babylon/learn/"]').count()>0);
+   assert.ok(await page.locator('.navbar .academy-course-section--roadmap[href$="/courses/babylon/roadmap/"]').count()>0);
+   assert.ok(await page.locator('.navbar .academy-course-section--version[href$="/courses/babylon/versions/"]').count()>0);
+   assert.ok(await page.locator('.navbar .academy-course-switcher').count()>0);
+   row.courseNavigation={platformUnscoped:true,courseScoped:true,switcher:true};
    row.platformHome={directory:true,keyboardCourseEntry:true,noCourseDiagrams:true,personalProgress:true,crossTab:true,foreignProgressIsolated:true,completionAndReset:true};
    await go('courses/babylon/');
    await page.locator('.academy-home-resume[data-loaded=true]').waitFor();

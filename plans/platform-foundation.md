@@ -248,6 +248,10 @@ Downloaded e08e3d8 route audit artifact 16625128672: desktop-dark-legacy-roadmap
 
 F10 на 23f8560 run 48999052855 completed success: baseline и synthetic roadmap SSR/browser, 326/831 compiled JS scripts, 72/572 lessons, все budgets. Full Verify той ревизии ещё не завершён. CourseDirectoryCards получает client-only CourseProgressSlot: dynamic import, доступный static overview link при chunk failure; CourseCardProgress использует explicit getCourseContext(courseId), useCourseProgress, courseLearningResume. Отображаются completed tasks, следующий урок, start/resume, completed, empty и storage fallback. Root и /courses/ используют одну реализацию. Browser QA четырёх modes добавляет cross-tab, foreign scope, start/resume/completion/reset и directory navigation, сохраняет прежний набор visual captures. F10 home измеряется после progress hydration, budgets не менялись. Новый SHA требует CI. Второй курс не активирован, context switcher и navbar впереди; publication blocked.
 
+## PF08 — scoped navbar и переключатель курсов
+
+Введён generated course-navigation.json (малый projection из platform catalog; все target destinations проверяются), pure courseNavModel и выделенный courseRouteScope без curriculum imports. Native Docusaurus NavbarItem adapters на root/directory показывают «Курсы», на course URL — title dropdown (все доступные курсы + directory), first available level, learn, roadmap, scoped version; неизвестный course ID не получает fallback. PWA install и GitHub остаются глобальными. Site title/navbar/footer 3D Academy; manifest/icons/cache не изменены до PF10/PF16. Tests: два синтетических курса, unknown/planned isolation, missing target, exact canonical links, app/base-relative routes, UI modes проверяют отсутствие course links на root и scoped links после SPA transition. Второй курс не активирован; реальное переключение между двумя курсами и визуальная приёмка остаются PF14/PF09. F10 23f8560 (48999052855, 48999052927 isolated job) success; 9c22869 CI ещё выполняется. Новый SHA требует проверки; publication blocked.
+
 ## Этапы
 
 | ID | Результат | Статус |

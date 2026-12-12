@@ -1,7 +1,8 @@
 import { useLocation } from '@docusaurus/router';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import { babylonCourse } from './babylonCourse';
-import { routeCourseId, type CourseContext } from './courseContextModel';
+import { routeCourseId } from './courseRouteScope';
+import type { CourseContext } from './courseContextModel';
 
 // Composition is route-scoped and not installed in the global PWA Root.
 // Platform root and directory have no implicit selected course.

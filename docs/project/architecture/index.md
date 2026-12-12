@@ -43,6 +43,8 @@ PF08: корневая страница Academy отображает компа�
 
 PF08: общий CourseDirectoryCards на root и /courses/ отображает персональную карточку через client-only CourseProgressSlot (dynamic import). Static directory не зависит от загруженного progress module; при ошибке chunk сохраняется overview link. CourseCardProgress получает context по явному courseId, использует общий useCourseProgress и courseLearningResume, не выбирает scope текущего URL. Loading/empty/started/completed/unavailable-storage состояния не меняют curriculum и milestones. F10 измеряет home после загрузки progress card.
 
+PF08: navbar использует компактный `course-navigation.json`, построенный из доступных курсов и проверенных target routes (без lesson payload). Общий courseRouteScope нормализует URL для navbar, CourseContext и paginator. На platform pages виден каталог, в scope курса — native dropdown переключения, первая доступная программа, уроки, roadmap и версия. Неизвестный scope не получает Babylon links; planned courses не входят в switcher. Docusaurus native navbar items сохраняют mobile handling; PWA action не изменён. Branding оболочки 3D Academy, PWA manifest/cache branding отдельно PF10/PF16.
+
 ## Интерактивность
 MDX → LabContainer (React) → клиентский SceneCanvas → фабрика сцены на TypeScript. Контролы, метрики, код и состояние используют общий контракт. Не создавать общий универсальный движок лабораторий заранее: извлекать повторяемые механизмы после вертикального среза.
 Импорт Babylon.js и создание Engine только в клиентской части; корректные resize, остановка рендера вне области видимости, освобождение подписок и ресурсов, обработка ошибок и статический fallback. Код примера должен соответствовать наблюдаемой сцене.

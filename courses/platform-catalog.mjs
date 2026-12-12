@@ -73,6 +73,22 @@ export function courseDirectoryCards(platform){
   technology:course.technology,availableLessons:course.availableLessons,readyLessons:course.readyLessons,levelCount:course.levels.length}));
 }
 
+// The global navbar needs only available course destinations, never lesson data.
+export function courseNavigationEntries(platform){
+ const paths=new Set(platform.routes.map(route=>route.path));
+ const destination=path=>{if(!paths.has(path))throw Error('Missing course navigation destination: '+path);return path;};
+ return platform.courses.map(course=>{
+  const first=course.levels.find(level=>level.status==='available');
+  return {
+   id:course.id,title:course.title,href:destination(courseRoute(course.id)),
+   program:first?{label:first.title,to:destination(courseLevelRoute(course.id,first.id))}:null,
+   learn:{label:'Уроки',to:destination(courseSectionRoute(course.id,'learn'))},
+   roadmap:{label:'Дорожная карта',to:destination(courseSectionRoute(course.id,'roadmap'))},
+   version:{label:course.technology.name+' '+course.technology.version,to:destination(courseSectionRoute(course.id,'versions'))},
+  };
+ });
+}
+
 // Preserve legacy route paths within the new deployment base; no external redirects.
 export function createLegacyAliases(platform,courseId,legacyRoutes){
  const targets=new Set(platform.routes.map(route=>route.path));

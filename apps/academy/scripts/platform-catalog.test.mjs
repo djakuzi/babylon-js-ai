@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {join,sep} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {loadCourseDirectory,loadRegisteredCourse,loadPlatformCatalog} from '../../../courses/load.mjs';
-import {createPlatformCatalog,createLegacyAliases,courseLevelRoute,courseSectionRoute,courseLabRoute} from '../../../courses/platform-catalog.mjs';
+import {createPlatformCatalog,createLegacyAliases,courseLevelRoute,courseSectionRoute,courseLabRoute,courseNavigationEntries} from '../../../courses/platform-catalog.mjs';
 import {loadLegacyRouteManifest} from './route-manifest.mjs';
 import {generateCurriculum} from './generate-curriculum.mjs';
 
@@ -43,6 +43,13 @@ test('multi-course catalog scopes duplicate lesson IDs and excludes planned cour
  const courses=new Map([['babylon',original],['other',{...original,descriptor:second,version:'1.0.0'}]]);
  const result=createPlatformCatalog(directory,courses);
  assert.deepEqual(result.courses.map(c=>c.id),['babylon','other']);
+ const nav=courseNavigationEntries(result);
+ assert.deepEqual(nav.map(c=>c.id),['babylon','other']);
+ assert.equal(nav[0].program.to,'/courses/babylon/beginner/');
+ assert.equal(nav[1].program.to,'/courses/other/beginner/');
+ assert.equal(nav[1].version.label,'Babylon.js 1.0.0');
+ assert.equal(nav[1].version.to,'/courses/other/versions/');
+ assert.throws(()=>courseNavigationEntries({...result,routes:result.routes.filter(r=>r.path!==nav[1].version.to)}),/Missing course navigation destination/);
  assert.equal(result.byLesson.size,144);
  assert.equal(result.routes.filter(r=>r.kind==='lesson').length,144);
  assert.equal(new Set(result.routes.map(r=>r.id)).size,result.routes.length);

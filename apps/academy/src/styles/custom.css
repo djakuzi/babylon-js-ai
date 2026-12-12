@@ -91,6 +91,11 @@
 .academy-learning-version { display:flex; flex-wrap:wrap; align-items:center; gap:.4rem .8rem; margin:.6rem 0 1rem; font-size:.82rem; color:var(--academy-muted); }
 .academy-version-link { border:1px solid var(--academy-border); border-radius:var(--academy-radius-control); padding:.2rem .55rem; font-family:var(--ifm-font-family-monospace); font-weight:600; }
 .academy-navbar-version { font-size:.85rem; font-weight:600; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.academy-course-switcher { min-width:0; }
+@media (min-width:997px) and (max-width:1180px) {
+  .navbar__items .navbar__link { padding-inline:.45rem; }
+  .navbar__brand { margin-inline-end:.65rem; }
+}
 .academy-version-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr)); gap:1rem; margin:1.5rem 0 2rem; }
 .academy-version-grid > div,.academy-version-history > li { padding:1rem; border:1px solid var(--academy-border); border-radius:var(--academy-radius-panel); background:var(--academy-surface); min-width:0; }
 .academy-version-grid dd { margin:.4rem 0 0; font-size:1.5rem; font-weight:600; font-variant-numeric:tabular-nums; }
