@@ -10,7 +10,7 @@ const {manifest,registries} = loadCurriculum();
 const catalog = createCatalog(manifest,registries);
 const level = catalog.levels.get('beginner');
 const first = level.availableLessons[0];
-const href = lesson => deployment.previewBasePath+'learn/beginner/' + lesson.id + '/';
+const href = lesson => deployment.previewBasePath+'courses/babylon/learn/beginner/' + lesson.id + '/';
 const category = (depth,label,children='') => '<li class="theme-doc-sidebar-item-category-level-'+depth+(depth===1?' academy-sidebar-level':'')+'"><div class="menu__list-item-collapsible"><a>'+label+'</a></div>'+children+'</li>';
 function fixture({reverseModules=false,reverseLessons=false,badNext=false,badActive=false}={}) {
  const modules = level.modules.map((module,i)=>{

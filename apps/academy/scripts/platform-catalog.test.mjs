@@ -6,7 +6,7 @@ import {join,sep} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {loadCourseDirectory,loadRegisteredCourse,loadPlatformCatalog} from '../../../courses/load.mjs';
 import {createPlatformCatalog,createLegacyAliases,courseLevelRoute,courseSectionRoute,courseLabRoute} from '../../../courses/platform-catalog.mjs';
-import {loadRouteManifest} from './route-manifest.mjs';
+import {loadLegacyRouteManifest} from './route-manifest.mjs';
 import {generateCurriculum} from './generate-curriculum.mjs';
 
 test('target catalog preserves all 72 Babylon lessons and maps all non-root legacy routes',t=>{
@@ -28,7 +28,7 @@ test('target catalog preserves all 72 Babylon lessons and maps all non-root lega
  assert.deepEqual(result.aliases.find(r=>r.from==='/labs/transform/'),{from:'/labs/transform/',to:'/courses/babylon/labs/transform/'});
  assert.equal(result.routes.find(r=>r.kind==='lab').path,courseLabRoute('babylon','transform'));
  assert.throws(()=>courseLabRoute('babylon','../transform'));
- for(const old of loadRouteManifest().filter(r=>r.source?.endsWith('.mdx'))){
+ for(const old of loadLegacyRouteManifest().filter(r=>r.source?.endsWith('.mdx'))){
   const alias=result.aliases.find(r=>r.from==='/'+old.url);
   assert.equal(alias.to,'/courses/babylon/'+old.url);
  }

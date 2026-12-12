@@ -46,7 +46,9 @@ async function scriptSizes(page,origin) {
 }
 async function main(){
   const {loadCurriculum}=await import('../../../curriculum/load.mjs');
-  const {createCatalog,lessonRoute}=await import('../../../curriculum/core.mjs');
+  const {createCatalog}=await import('../../../curriculum/core.mjs');
+  const {courseLessonRoute}=await import('../../../courses/course-core.mjs');
+  const lessonRoute=lesson=>courseLessonRoute('babylon',lesson);
   const {manifest,registries}=loadCurriculum();
   const catalog=createCatalog(manifest,registries);
   const levels=[...catalog.levels.values()].filter(l=>l.status==='available');
@@ -87,7 +89,7 @@ async function main(){
     try{
       const page=await context.newPage();watch(page);
       await page.goto(address+'courses/babylon/roadmap/');
-      for(const level of levels)assert.equal(await page.locator('a[href="'+base+level.id+'/"]').count()>0,true);
+      for(const level of levels)assert.equal(await page.locator('a[href="'+base+'courses/babylon/'+level.id+'/"]').count()>0,true);
       // Start with a legacy-format saved Beginner milestone, then use actual UI controls.
       await page.evaluate(({key,id})=>localStorage.setItem(key,JSON.stringify({[id]:'applied'})),{key,id:first.id});
       await page.goto(lessonUrl(first));

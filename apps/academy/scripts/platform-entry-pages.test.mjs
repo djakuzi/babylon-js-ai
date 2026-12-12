@@ -16,13 +16,15 @@ test('entry pages register only implemented destinations, preserving all legacy 
  assert.equal(overview.page.levels.length,6);
  assert.deepEqual(overview.page.levels.filter(l=>l.href).map(l=>l.href),['/courses/babylon/beginner/']);
  assert.ok(overview.page.levels.filter(l=>l.status==='planned').every(l=>l.href===null));
- assert.deepEqual([overview.page.learningHref,overview.page.roadmapHref,overview.page.versionsHref],['/learn/','/courses/babylon/roadmap/','/courses/babylon/versions/']);
+ assert.deepEqual([overview.page.learningHref,overview.page.roadmapHref,overview.page.versionsHref],['/courses/babylon/learn/','/courses/babylon/roadmap/','/courses/babylon/versions/']);
  const manifest=loadRouteManifest();
- assert.deepEqual(manifest.slice(0,legacy.length),legacy.map(r=>(['transform-lab','roadmap','versions'].includes(r.id)||r.id.startsWith('catalog-'))?{...r,url:'courses/babylon/'+r.url}:r));
+ assert.deepEqual(manifest.slice(0,legacy.length),legacy.map(r=>r.url?{...r,url:'courses/babylon/'+r.url}:r));
  assert.deepEqual(manifest.find(r=>r.id==='legacy:transform-lab'),{id:'legacy:transform-lab',url:'labs/transform/',redirectTo:'courses/babylon/labs/transform/'});
  for(const id of ['roadmap','versions'])assert.deepEqual(manifest.find(r=>r.id==='legacy:'+id),{id:'legacy:'+id,url:id+'/',redirectTo:'courses/babylon/'+id+'/'});
  assert.deepEqual(manifest.find(r=>r.id==='legacy:catalog-beginner'),{id:'legacy:catalog-beginner',url:'beginner/',redirectTo:'courses/babylon/beginner/'});
- assert.equal(manifest.length,84);
+ assert.equal(manifest.length,157);
+ assert.equal(manifest.filter(r=>r.redirectTo).length,77);
+ for(const r of legacy.filter(r=>r.url))assert.deepEqual(manifest.find(a=>a.id==='legacy:'+r.id),{id:'legacy:'+r.id,url:r.url,redirectTo:'courses/babylon/'+r.url});
  assert.deepEqual(availableSearchIds(manifest),availableSearchIds(legacy));
  assert.throws(()=>buildPlatformEntryPages(legacy.filter(r=>r.id!=='catalog-beginner')),/Missing implemented route/);
 });

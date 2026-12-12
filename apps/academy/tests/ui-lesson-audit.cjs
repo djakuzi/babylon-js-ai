@@ -8,7 +8,7 @@ const lessons=registry.modules.flatMap(m=>m.lessons),available=lessons.filter(l=
 const levelTitle=require('../../../curriculum/levels.json').levels.find(l=>l.id===registry.level).title.toUpperCase();
 const byId=new Map(lessons.map(l=>[l.id,l]));
 const key='babylon-academy:progress:v1';
-const route=id=>'learn/beginner/'+id+'/';
+const route=id=>'courses/babylon/learn/beginner/'+id+'/';
 const first=available[0],second=available[1],last=available.at(-1);
 function lessonMarker(lesson){return levelTitle+' / '+(lessons.indexOf(lesson)+1)+' ИЗ '+lessons.length;}
 async function waitForLessonContent(page,id){

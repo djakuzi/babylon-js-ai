@@ -3,7 +3,7 @@ const registry=require('../../../curriculum/beginner/registry.json');
 const ready=registry.modules.flatMap(m=>m.lessons).filter(l=>l.status==='ready');
 async function auditProgress(browser,address){
  if(!ready.length){console.log('Progress UI: skipped (no ready lessons; release gate requires all ready).');return;}
- const id=ready[0].id, route=address+'learn/beginner/'+id+'/';
+ const id=ready[0].id, route=address+'courses/babylon/learn/beginner/'+id+'/';
  const context=await browser.newContext();
  try{
   const a=await context.newPage(),b=await context.newPage();
@@ -14,7 +14,7 @@ async function auditProgress(browser,address){
   await b.waitForFunction(()=>document.querySelector('[id^="progress-beginner-"]')?.value==='applied');
   await a.reload();
   await a.waitForFunction(()=>document.querySelector('[id^="progress-beginner-"]')?.value==='applied');
-  await b.goto(address+'beginner/');
+  await b.goto(address+'courses/babylon/beginner/');
   await b.locator('progress[aria-label="Практический прогресс Beginner"]').waitFor();
   await b.waitForFunction(()=>document.querySelector('progress[aria-label="Практический прогресс Beginner"]')?.value===1);
   await select(a).selectOption('');

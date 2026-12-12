@@ -58,7 +58,7 @@ async function auditPublicSmoke(browser,address,output,expectedSha,{combined=fal
       await page.getByRole('heading',{name:'Версии обучения',exact:true}).waitFor();
       await page.getByRole('heading',{name:'История проверенных версий',exact:true}).waitFor();
       assert.equal(await page.locator('.academy-learning-version').getAttribute('data-babylon-version'),versions.babylon);
-      await goto('learn/beginner/beginner-introduction-graphics/');
+      await goto('courses/babylon/learn/beginner/beginner-introduction-graphics/');
       assert.equal(await page.locator('.academy-learning-version').getAttribute('data-babylon-version'),versions.babylon);
       await goto('courses/babylon/beginner/');
     });
@@ -69,7 +69,7 @@ async function auditPublicSmoke(browser,address,output,expectedSha,{combined=fal
       const link=page.locator('.academy-lesson-heading a[href$="/beginner-transformations-pivot/"]').first();
       await link.waitFor({state:'visible'});
       await link.click();
-      await page.waitForURL(new URL('learn/beginner/beginner-transformations-pivot/',base).href);
+      await page.waitForURL(new URL('courses/babylon/learn/beginner/beginner-transformations-pivot/',base).href);
       await page.locator('h1').first().waitFor();
     });
     await check('lesson-progress-reload-reset',async()=>{
@@ -85,7 +85,7 @@ async function auditPublicSmoke(browser,address,output,expectedSha,{combined=fal
     await check('learning-sidebar-order',async()=>{
       const registry=require('../../../curriculum/beginner/registry.json');
       const modules=registry.modules.filter(module=>module.lessons.some(lesson=>lesson.status!=='planned'));
-      const route=lesson=>new URL('learn/beginner/'+lesson.id+'/',base).href;
+      const route=lesson=>new URL('courses/babylon/learn/beginner/'+lesson.id+'/',base).href;
       const labels=registry.modules.map((module,i)=>String(i+1).padStart(2,'0')+' / '+module.title+' · 0/'+module.lessons.filter(lesson=>lesson.status==='ready').length+' задач');
       const verify=async(index)=>{
         const lessons=modules[index].lessons.filter(lesson=>lesson.status!=='planned');
@@ -97,7 +97,7 @@ async function auditPublicSmoke(browser,address,output,expectedSha,{combined=fal
         assert.deepEqual(await links.evaluateAll(nodes=>nodes.map(a=>a.href)),lessons.map(route));
         return items;
       };
-      await goto('learn/beginner/'+modules[0].lessons[0].id+'/');
+      await goto('courses/babylon/learn/beginner/'+modules[0].lessons[0].id+'/');
       const items=await verify(0);
       await page.screenshot({path:path.join(output,'learning-sidebar.png')});
       const second=items.nth(1);
@@ -110,7 +110,7 @@ async function auditPublicSmoke(browser,address,output,expectedSha,{combined=fal
       await page.locator('.academy-lesson-nav').getByText(modules[1].lessons[1].title,{exact:true}).waitFor();
       await verify(1);
       const last=modules.at(-1).lessons.at(-1);
-      await goto('learn/beginner/'+last.id+'/');
+      await goto('courses/babylon/learn/beginner/'+last.id+'/');
       await verify(modules.length-1);
     });
     await check('project-docs-excluded',async()=>{
@@ -135,7 +135,7 @@ async function auditPublicSmoke(browser,address,output,expectedSha,{combined=fal
       }
     });
     await check('first-scene-webgl',async()=>{
-      await goto('learn/beginner/beginner-getting-started-first-scene/');
+      await goto('courses/babylon/learn/beginner/beginner-getting-started-first-scene/');
       await page.getByRole('heading',{name:'Разберите сцену на компоненты'}).waitFor();
       assert.equal(await page.locator('.lab-canvas').count(),0);
       await page.getByRole('button',{name:'Запустить 3D'}).click();

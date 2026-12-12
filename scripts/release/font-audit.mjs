@@ -110,7 +110,7 @@ export async function createFontAudit(page,base){
 
 export async function auditComposedTypography(browser,base,technicalRoutes){
  const report={rows:[],fontUrls:{},success:false};
- const academy=['','beginner/','learn/beginner/beginner-introduction-graphics/','labs/transform/'];
+ const academy=['','courses/babylon/beginner/','courses/babylon/learn/beginner/beginner-introduction-graphics/','courses/babylon/labs/transform/'];
  const documentation=[...new Set(['docs/','docs/search/',...technicalRoutes.map(r=>r.url)])];
  const modes=[['desktop-dark',1440,1000,'dark'],['desktop-light',1440,1000,'light'],['mobile-dark',390,844,'dark'],['mobile-light',390,844,'light']];
  try{
@@ -137,7 +137,7 @@ export async function auditComposedTypography(browser,base,technicalRoutes){
       await record(route,{cold:i===0});
       if(i===0&&mode==='desktop-dark'){
        // Real client navigation: do not confuse a hard reload with a duplicate request.
-       const target=kind==='academy'?'beginner/':'docs/search/';
+       const target=kind==='academy'?'courses/babylon/beginner/':'docs/search/';
        fonts.start();
        await page.locator('.navbar').getByRole('link',{name:kind==='academy'?'Beginner':'Поиск',exact:true}).click();
        await page.waitForURL(new URL(target,base).href);

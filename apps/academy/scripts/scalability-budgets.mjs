@@ -22,7 +22,7 @@ export function evaluateBudgets(build, baseline, synthetic) {
   eq('baseline.lessons',b?.lessons,72);eq('synthetic.lessons',s?.lessons,572);
   eq('baseline.levels',b?.levels,1);eq('synthetic.levels',s?.levels,6);
   check('baseline.routes',b?.routeCount,'positive integer',Number.isSafeInteger(b?.routeCount)&&b.routeCount>0);
-  eq('route.growth',Number.isSafeInteger(s?.routeCount)&&Number.isSafeInteger(b?.routeCount)?s.routeCount-b.routeCount:null,510);
+  eq('route.growth',Number.isSafeInteger(s?.routeCount)&&Number.isSafeInteger(b?.routeCount)?s.routeCount-b.routeCount:null,1010);
   positive('baseline.buildMs',b?.buildMs);
   positive('synthetic.buildMs.positive',s?.buildMs);
   max('synthetic.buildMs',s?.buildMs,limits.buildMs);

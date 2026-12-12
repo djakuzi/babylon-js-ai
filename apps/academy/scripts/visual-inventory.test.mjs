@@ -13,7 +13,7 @@ test('visual capture inventory has stable unique placement IDs and valid source 
  // The inventory is the source of placement kinds, but its assertions must also track MDX.
  const registry=JSON.parse(readFileSync(new URL('../../../curriculum/beginner/registry.json',import.meta.url),'utf8'));
  for(const module of registry.modules)for(const lesson of module.lessons){
-  const placements=entries.filter(x=>x.route==='learn/beginner/'+lesson.id+'/');
+  const placements=entries.filter(x=>x.route==='courses/babylon/learn/beginner/'+lesson.id+'/');
   const mdx=readFileSync(new URL('../../../curriculum/beginner/'+module.id+'/'+lesson.id+'.mdx',import.meta.url),'utf8');
   assert.equal(placements.filter(x=>x.kind==='mermaid').length,(mdx.match(/^```mermaid\s*$/gm)||[]).length,lesson.id+' Mermaid count');
   assert.equal(placements.filter(x=>x.kind==='inline').length,(mdx.match(/<svg\b[^>]*\brole="img"/g)||[]).length,lesson.id+' inline SVG count');

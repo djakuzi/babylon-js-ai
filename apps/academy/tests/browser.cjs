@@ -43,7 +43,7 @@ async function main() {
     page.on('pageerror', error => errors.push(error.message));
     // The learner smoke above explicitly verifies that project routes return 404.
     // Continue with the unchanged course, progress and WebGL checks.
-    await page.goto(address + 'beginner/');
+    await page.goto(address + 'courses/babylon/beginner/');
     await page.getByRole('heading', { name: 'Beginner', exact: true }).waitFor();
     await page.getByText('LEVEL 01 / FOUNDATION',{exact:true}).waitFor();
     await page.getByRole('searchbox').fill('Vector3');
@@ -61,7 +61,7 @@ async function main() {
     await page.getByRole('searchbox').fill('');
     await page.getByRole('checkbox',{name:'Искать в содержимом уроков и примерах кода'}).uncheck();
 
-    await page.goto(address + 'learn/beginner/beginner-introduction-graphics/');
+    await page.goto(address + 'courses/babylon/learn/beginner/beginner-introduction-graphics/');
     await page.getByRole('heading', { name: 'Одна форма, разные пиксели' }).waitFor();
     await page.getByRole('slider', { name: 'Разрешение сетки' }).press('End');
     await page.getByText(/из 1296 ячеек/).waitFor();
@@ -74,7 +74,7 @@ async function main() {
     await page.waitForURL('**/beginner-introduction-frame/');
     await courseNav.getByRole('link',{name:/Предыдущий урок/}).click();
     await page.waitForURL('**/beginner-introduction-graphics/');
-    await page.goto(address + 'learn/beginner/beginner-getting-started-first-scene/');
+    await page.goto(address + 'courses/babylon/learn/beginner/beginner-getting-started-first-scene/');
     await page.getByRole('heading', { name: 'Разберите сцену на компоненты' }).waitFor();
     await page.getByRole('button', { name: 'Запустить 3D' }).click();
     await page.locator('.lab-canvas').waitFor({ state: 'visible' });
@@ -83,7 +83,7 @@ async function main() {
     await page.getByRole('checkbox', { name: 'Mesh включён' }).uncheck();
     await page.getByText('mesh.setEnabled(false);', { exact: false }).waitFor();
     await page.getByRole('button', { name: 'Остановить 3D' }).click();
-    await page.goto(address + 'learn/beginner/beginner-engine-scene-render-loop/');
+    await page.goto(address + 'courses/babylon/learn/beginner/beginner-engine-scene-render-loop/');
     await page.getByRole('button', { name: 'Создать сцену' }).click();
     await page.locator('.lab-canvas').waitFor({ state: 'visible' });
     await page.getByText('Инициализация WebGL…').waitFor({ state: 'hidden', timeout: 60000 });
@@ -92,13 +92,13 @@ async function main() {
     await page.getByRole('button', { name: 'Следующий кадр' }).click();
     await page.getByText('Выполнено вызовов scene.render(): 1', { exact: true }).waitFor();
     await page.getByRole('button', { name: 'Освободить сцену' }).click();
-    await page.goto(address + 'learn/beginner/beginner-engine-scene-resize/');
+    await page.goto(address + 'courses/babylon/learn/beginner/beginner-engine-scene-resize/');
     await page.getByRole('slider', { name: 'DPR', exact: true }).press('End');
     await page.getByText('1920 × 1080', { exact: true }).waitFor();
-    await page.goto(address + 'learn/beginner/beginner-engine-scene-lifecycle/');
+    await page.goto(address + 'courses/babylon/learn/beginner/beginner-engine-scene-lifecycle/');
     for (const name of ['Создать Engine','Создать Scene и подписку','Запустить цикл','Остановить цикл','Удалить подписку и Scene','Освободить Engine']) await page.getByRole('button',{name,exact:true}).click();
     await page.getByText(/Полный цикл завершён/).waitFor();
-    await page.goto(address + 'learn/beginner/beginner-mathematics-vector-add/');
+    await page.goto(address + 'courses/babylon/learn/beginner/beginner-mathematics-vector-add/');
     await page.getByRole('button', { name: 'Запустить 3D' }).click();
     await page.locator('.lab-canvas').waitFor({ state: 'visible' });
     await page.getByText('Инициализация WebGL…').waitFor({ state: 'hidden', timeout: 60000 });
@@ -107,13 +107,13 @@ async function main() {
     await page.getByText('(5, 2, 0)', { exact: true }).waitFor();
     assert.ok((await page.locator('.lab-code pre').innerText()).includes('const end = a.add(b);'));
     await page.getByRole('button', { name: 'Остановить 3D' }).click();
-    await page.goto(address + 'learn/beginner/beginner-mathematics-angles/');
+    await page.goto(address + 'courses/babylon/learn/beginner/beginner-mathematics-angles/');
     await page.getByRole('button', { name: '180°', exact: true }).click();
     await page.getByText(/180° = 3.14159 рад/).waitFor();
-    await page.goto(address + 'learn/beginner/beginner-mathematics-handedness/');
+    await page.goto(address + 'courses/babylon/learn/beginner/beginner-mathematics-handedness/');
     await page.getByRole('button', { name: 'Right-handed', exact: true }).click();
     await page.getByRole('region',{name:'Handedness Explorer'}).getByRole('status').filter({hasText:/P = \(1, 1, -2\)/}).waitFor();
-    await page.goto(address + 'learn/beginner/beginner-geometry-meshbuilder/');
+    await page.goto(address + 'courses/babylon/learn/beginner/beginner-geometry-meshbuilder/');
     await page.getByRole('button', { name: 'Запустить 3D' }).click();
     await page.locator('.lab-canvas').waitFor({ state: 'visible' });
     await page.getByText('Инициализация WebGL…').waitFor({ state: 'hidden', timeout: 60000 });
@@ -129,17 +129,17 @@ async function main() {
     await page.getByRole('slider', { name: 'Детализация' }).press('End');
     await page.waitForFunction(()=>Number(document.querySelector('.academy-lab .academy-stat-grid strong')?.textContent)>24);
     await page.getByRole('button', { name: 'Остановить 3D' }).click();
-    await page.goto(address + 'learn/beginner/beginner-geometry-triangles/');
+    await page.goto(address + 'courses/babylon/learn/beginner/beginner-geometry-triangles/');
     await page.getByRole('checkbox', { name: 'Добавить второй треугольник' }).uncheck();
     await page.getByText(/4 позиции · 3 индексов · 1 треугольника/).waitFor();
     // Lesson-specific tabs and targets work even before the GPU is started.
-    await page.goto(address + 'learn/beginner/beginner-transformations-rotation/');
+    await page.goto(address + 'courses/babylon/learn/beginner/beginner-transformations-rotation/');
     await page.getByRole('slider',{name:'rotation Y',exact:true}).waitFor();
     for(let i=0;i<18;i++)await page.getByRole('slider',{name:'rotation Y',exact:true}).press('ArrowRight');
     await page.getByRole('status').filter({hasText:'Параметры совпали.'}).waitFor();
     await page.getByRole('button',{name:'Сброс',exact:true}).click();
     assert.equal(await page.getByRole('slider',{name:'rotation Y',exact:true}).inputValue(),'0');
-    await page.goto(address + 'learn/beginner/beginner-transformations-spaces/');
+    await page.goto(address + 'courses/babylon/learn/beginner/beginner-transformations-spaces/');
     await page.getByRole('button', { name: 'Запустить 3D' }).click();
     await page.locator('.lab-canvas').waitFor({ state: 'visible' });
     await page.getByText('Инициализация WebGL…').waitFor({ state: 'hidden', timeout: 60000 });
@@ -152,7 +152,7 @@ async function main() {
     await page.getByTestId('space-center').filter({hasText:'(0; 0; -2)'}).waitFor();
     assert.match(await page.locator('.lab-code pre').innerText(),/mesh.translate\(Axis.X, 2, Space.LOCAL\)/);
     await page.getByRole('button', { name: 'Остановить 3D' }).click();
-    await page.goto(address + 'learn/beginner/beginner-transformations-pivot/');
+    await page.goto(address + 'courses/babylon/learn/beginner/beginner-transformations-pivot/');
     await page.getByRole('button', { name: 'Запустить 3D' }).click();
     await page.locator('.lab-canvas').waitFor({ state: 'visible' });
     await page.getByText('Инициализация WebGL…').waitFor({ state: 'hidden', timeout: 60000 });
@@ -166,10 +166,10 @@ async function main() {
     await page.getByTestId('space-pivot').filter({hasText:'(-1; 0; 0)'}).waitFor();
     assert.match(await page.locator('.lab-code pre').innerText(),/new Vector3\(-1, 0, 0\)/);
     await page.getByRole('button', { name: 'Остановить 3D' }).click();
-    await page.goto(address + 'learn/beginner/beginner-transformations-composition/');
+    await page.goto(address + 'courses/babylon/learn/beginner/beginner-transformations-composition/');
     await page.getByRole('button',{name:'Rotate → Scale',exact:true}).click();
     await page.getByText(/Вершина \(1, 0,5\) → \(-1.00; 1.00\)/).waitFor();
-    await page.goto(address + 'learn/beginner/beginner-cameras-perspective/');
+    await page.goto(address + 'courses/babylon/learn/beginner/beginner-cameras-perspective/');
     await page.getByRole('button', { name: 'Запустить 3D' }).click();
     await page.locator('.lab-canvas').waitFor({ state: 'visible' });
     await page.getByText('Инициализация WebGL…').waitFor({ state: 'hidden', timeout: 60000 });
@@ -185,7 +185,7 @@ async function main() {
     await page.waitForTimeout(500);
     assert.notDeepEqual(perspectiveImage,await projectionCanvas.screenshot());
     await page.getByRole('button',{name:'Остановить 3D'}).click();
-    await page.goto(address + 'learn/beginner/beginner-cameras-clipping/');
+    await page.goto(address + 'courses/babylon/learn/beginner/beginner-cameras-clipping/');
     const clipping=page.getByRole('region',{name:'Camera Simulator'});
     await clipping.getByText('10.25…11.75',{exact:true}).waitFor();
     await clipping.getByRole('slider',{name:'Far',exact:true}).press('Home');
@@ -195,7 +195,7 @@ async function main() {
     await clipping.getByRole('slider',{name:'Far',exact:true}).press('End');
     await clipping.getByRole('slider',{name:'Near',exact:true}).press('End');
     await clipping.getByText('Мятный куб: Перед Near',{exact:true}).waitFor();
-    await page.goto(address + 'learn/beginner/beginner-cameras-camera-controls/');
+    await page.goto(address + 'courses/babylon/learn/beginner/beginner-cameras-camera-controls/');
     await page.getByRole('button',{name:'Запустить 3D'}).click();
     await page.locator('.lab-canvas').waitFor({state:'visible'});
     await page.getByText('Инициализация WebGL…').waitFor({state:'hidden',timeout:60000});
@@ -205,7 +205,7 @@ async function main() {
     assert.match(await page.locator('.lab-code pre').innerText(),/scene.activeCamera = free/);
     assert.doesNotMatch(await page.locator('.lab-code pre').innerText(),/attachControl\(/);
     await page.getByRole('button',{name:'Остановить 3D'}).click();
-    await page.goto(address + 'learn/beginner/beginner-lighting-light-combination/');
+    await page.goto(address + 'courses/babylon/learn/beginner/beginner-lighting-light-combination/');
     await page.getByRole('button',{name:'Запустить 3D'}).click();
     const lightCanvas=page.locator('.lab-canvas');
     await lightCanvas.waitFor({state:'visible'});
@@ -225,7 +225,7 @@ async function main() {
     await page.getByRole('slider',{name:'Полный угол конуса'}).press('End');
     assert.match(await page.locator('.lab-code pre').innerText(),/100 \* Math.PI \/ 180/);
     await page.getByRole('button',{name:'Остановить 3D'}).click();
-    await page.goto(address + 'learn/beginner/beginner-materials-alpha/');
+    await page.goto(address + 'courses/babylon/learn/beginner/beginner-materials-alpha/');
     const materialLab=page.getByRole('region',{name:'Material Studio'});
     await materialLab.getByRole('button',{name:'Запустить 3D'}).click();
     const materialCanvas=materialLab.locator('.lab-canvas');
@@ -253,7 +253,7 @@ async function main() {
     await alphaBlend.getByText('RGB двух слоёв: 138, 90, 90',{exact:true}).waitFor();
     await alphaBlend.getByRole('checkbox',{name:'Синий слой спереди'}).check();
     await alphaBlend.getByText('RGB двух слоёв: 88, 90, 128',{exact:true}).waitFor();
-    await page.goto(address + 'learn/beginner/beginner-debugging-invisible-scene/');
+    await page.goto(address + 'courses/babylon/learn/beginner/beginner-debugging-invisible-scene/');
     const brokenLab=page.getByRole('region',{name:'Broken Scene'});
     await brokenLab.getByRole('button',{name:'Запустить 3D'}).click();
     await brokenLab.locator('.lab-canvas').waitFor({state:'visible'});
@@ -284,7 +284,7 @@ async function main() {
       await brokenLab.getByTestId('depth-state').filter({hasText:'Внутри диапазона глубины'}).waitFor();
     }
     await brokenLab.getByRole('button',{name:'Остановить 3D'}).click();
-    await page.goto(address + 'learn/beginner/beginner-debugging-basic-metrics/');
+    await page.goto(address + 'courses/babylon/learn/beginner/beginner-debugging-basic-metrics/');
     const metricsLab=page.getByRole('region',{name:'Metrics Lab'});
     await metricsLab.getByRole('button',{name:'Запустить 3D'}).click();
     const metricsCanvas=metricsLab.locator('.lab-canvas');
@@ -316,7 +316,7 @@ async function main() {
     await metricsCanvas.scrollIntoViewIfNeeded();
     await meshCount.filter({hasText:/^3$/}).waitFor();
     await metricsLab.getByRole('button',{name:'Остановить 3D'}).click();
-    await page.goto(address + 'learn/beginner/beginner-practice-geometry-composition/');
+    await page.goto(address + 'courses/babylon/learn/beginner/beginner-practice-geometry-composition/');
     const workshop=page.getByRole('region',{name:'Relay Workshop'});
     await workshop.getByRole('button',{name:'Запустить 3D'}).click();
     await workshop.locator('.lab-canvas').waitFor({state:'visible'});
@@ -331,7 +331,7 @@ async function main() {
     await workshop.getByRole('button',{name:'Проверить композицию'}).click();
     await workshop.getByText(/Выполнено 4 из 4 требований/).waitFor();
     await workshop.getByRole('button',{name:'Остановить 3D'}).click();
-    await page.goto(address + 'learn/beginner/beginner-practice-reproduce/');
+    await page.goto(address + 'courses/babylon/learn/beginner/beginner-practice-reproduce/');
     const reproduction=page.getByRole('region',{name:'Relay Workshop'});
     await reproduction.getByRole('button',{name:'Запустить 3D'}).click();
     const practiceCanvas=reproduction.locator('.lab-canvas');
@@ -350,7 +350,7 @@ async function main() {
     await reproduction.getByRole('button',{name:'Моя сцена',exact:true}).click();
     assert.equal(await reproduction.getByRole('slider',{name:'Ширина платформы'}).inputValue(),'4');
     await reproduction.getByRole('button',{name:'Остановить 3D'}).click();
-    await page.goto(address + 'learn/beginner/beginner-final-project-brief/');
+    await page.goto(address + 'courses/babylon/learn/beginner/beginner-final-project-brief/');
     const outpost=page.getByRole('region',{name:'Lunar Outpost Reference'});
     await outpost.getByRole('button',{name:'Запустить 3D'}).click();
     const outpostCanvas=outpost.locator('.lab-canvas');
@@ -369,7 +369,7 @@ async function main() {
     await outpost.getByRole('button',{name:'Сверху',exact:true}).click();
     assert.match(await outpost.locator('.lab-code pre').innerText(),/camera.beta = 12/);
     await outpost.getByRole('button',{name:'Остановить 3D'}).click();
-    await page.goto(address + 'learn/beginner/beginner-final-project-review/');
+    await page.goto(address + 'courses/babylon/learn/beginner/beginner-final-project-review/');
     const rubricRegion=page.getByRole('region',{name:'Рубрика Lunar Outpost'});
     const ratings=rubricRegion.getByRole('combobox');
     assert.equal(await ratings.count(),7);
@@ -381,7 +381,7 @@ async function main() {
     assert.equal(await rubricRegion.getByRole('textbox').inputValue(),'Evidence: build and screenshots');
     await ratings.nth(1).selectOption('1');
     await rubricRegion.getByText(/92.5\/100. Требуется доработка/).waitFor();
-    await page.goto(address + 'labs/transform/');
+    await page.goto(address + 'courses/babylon/labs/transform/');
     const canvas = page.locator('.lab-canvas');
     assert.equal(await canvas.count(), 0, 'WebGL must be lazy');
     await page.getByRole('button', { name: 'Запустить 3D' }).click();
@@ -438,7 +438,7 @@ async function main() {
     await page.setViewportSize({ width: 390, height: 844 });
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth), false, 'Mobile overflow');
     // The full first lesson title must remain visible after activating ready progress.
-    await page.goto(address + 'beginner/');
+    await page.goto(address + 'courses/babylon/beginner/');
     const resumeCard=page.locator('.academy-catalog-resume');
     const resume=resumeCard.getByRole('link',{name:'Продолжить обучение',exact:true});
     await resume.waitFor({state:'visible'});

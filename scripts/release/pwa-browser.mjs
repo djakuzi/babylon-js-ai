@@ -119,8 +119,15 @@ export async function auditPwa(browser,base,output){
   },url('release-info.json'));
   assert.equal(networkUnavailable,true,'Worker network must actually be unavailable');
 
-  const lesson=await page.goto(url('learn/beginner/beginner-introduction-graphics/'),{waitUntil:'load'});
+  const lesson=await page.goto(url('courses/babylon/learn/beginner/beginner-introduction-graphics/'),{waitUntil:'load'});
   assert.equal(lesson.status(),200);assert.equal(lesson.fromServiceWorker(),true);
+  await page.locator('h1').first().waitFor();
+  // A previously bookmarked lesson also resolves from the verified offline cache.
+  const legacy=url('learn/beginner/beginner-introduction-graphics/');
+  const canonical=url('courses/babylon/learn/beginner/beginner-introduction-graphics/');
+  try{await page.goto(legacy+'#offline-bookmark',{waitUntil:'commit'});}
+  catch(error){if(!String(error).includes('ERR_ABORTED'))throw error;}
+  await page.waitForURL(canonical+'#offline-bookmark',{waitUntil:'load'});
   await page.locator('h1').first().waitFor();
   const result=page.getByLabel('Ваш результат',{exact:true});
   await result.selectOption('applied');
@@ -146,13 +153,13 @@ export async function auditPwa(browser,base,output){
   await page.getByRole('button',{name:'Скачать курс для офлайн-работы'}).waitFor();
   assert.equal(await page.getByRole('button',{name:'Скачать курс для офлайн-работы'}).isDisabled(),true,'Offline download must be disabled');
   assert.deepEqual(await page.evaluate(async()=> (await caches.keys()).filter(key=>key.startsWith('babylon-academy-offline-v1:'))),[],'Offline snapshot must actually be removed');
-  const fallback=await page.goto(url('learn/beginner/beginner-introduction-graphics/'),{waitUntil:'load'});
+  const fallback=await page.goto(url('courses/babylon/learn/beginner/beginner-introduction-graphics/'),{waitUntil:'load'});
   assert.equal(fallback.fromServiceWorker(),true,'Fallback must come from the actual worker');
   assert.equal(fallback.status(),503);
   await page.getByRole('heading',{name:'Нет подключения к интернету'}).waitFor();
   await context.unroute('**/*',denyNetwork);
   await context.setOffline(false);
-  await page.goto(url('learn/beginner/beginner-introduction-graphics/'),{waitUntil:'load'});
+  await page.goto(url('courses/babylon/learn/beginner/beginner-introduction-graphics/'),{waitUntil:'load'});
   await page.waitForFunction(()=>document.querySelector('[id^="progress-beginner-"]')?.value==='applied');
   return {installOffer:true,platformInstallSimulation:true,standaloneManifest:true,technicalBypass:true,offlineLesson:true,offlineSearch:true,offlineWebGL:true,removeOffline:true,offlineFallback:true,workerNetworkUnavailable:true,progressPreserved:true,noAutomaticDownload:true,packageBytes:metadata.bytes,packageFiles:metadata.files};
  }finally{await context.close();}

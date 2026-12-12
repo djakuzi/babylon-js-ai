@@ -53,7 +53,7 @@ async function auditUiLabs(browser,address,output){
    row.states.push({label,file,url:p.url(),viewport:p.viewportSize()});
   };
   const activate=async el=>{await el.focus();assert.equal(await el.evaluate(n=>n===document.activeElement),true);await el.press('Enter');};
-  const rubricRoute='learn/beginner/beginner-final-project-review/';
+  const rubricRoute='courses/babylon/learn/beginner/beginner-final-project-review/';
   const transformRoute='courses/babylon/labs/transform/';
   try{
    await context.addInitScript(theme=>localStorage.setItem('theme',theme),theme);
@@ -162,7 +162,7 @@ async function auditUiLabs(browser,address,output){
    await offline.getByRole('status').filter({hasText:'20/100.'}).waitFor();
    await capture(p,'rubric-memory',offline.getByRole('combobox').first());
    await p.reload();await offline.getByRole('status').filter({hasText:'0/100.'}).waitFor();
-   await go(p,'learn/beginner/beginner-getting-started-first-scene/');
+   await go(p,'courses/babylon/learn/beginner/beginner-getting-started-first-scene/');
    const scene=p.getByRole('region',{name:'Scene Builder',exact:true});
    const sceneStart=scene.getByRole('button',{name:'Запустить 3D',exact:true});
    await activate(sceneStart);

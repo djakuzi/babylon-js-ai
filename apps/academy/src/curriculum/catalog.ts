@@ -1,5 +1,6 @@
 import snapshot from './generated/academy.json';
-import { createCatalog, lessonRoute, type Lesson } from '../../../../curriculum/core.mjs';
+import { courseLessonRoute } from '../../../../courses/course-core.mjs';
+import { createCatalog, type Lesson } from '../../../../curriculum/core.mjs';
 
 export type { Lesson } from '../../../../curriculum/core.mjs';
 
@@ -13,7 +14,7 @@ export const { byId, readyIds } = academy;
 export function lessonUrl(id: string) {
   const lesson = byId.get(id);
   if (!lesson) throw Error('Unknown lesson ID: ' + id);
-  return lessonRoute(lesson);
+  return courseLessonRoute('babylon',lesson);
 }
 export function normalizeSearch(value: string) {
   return value.toLocaleLowerCase('ru').replace(/ё/g, 'е').trim();

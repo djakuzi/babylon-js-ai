@@ -185,7 +185,7 @@ async function auditLabs(browser,address,output){
     errors=[];errorStacks=[];
     const row={mode:mode.name,id,webgl};
     try{
-     const response=await page.goto(address+(route.startsWith('/')?route.slice(1):'learn/beginner/'+route+'/'),{waitUntil:'load',timeout:45000});
+     const response=await page.goto(address+(route.startsWith('/')?route.slice(1):'courses/babylon/learn/beginner/'+route+'/'),{waitUntil:'load',timeout:45000});
      assert.equal(response?.status(),200);
      const lab=label?page.getByRole('region',{name:label,exact:true}):page.locator(webgl?'.academy-lab':'.academy-experiment').first();
      await lab.waitFor({state:'visible'});

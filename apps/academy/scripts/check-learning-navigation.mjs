@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { load } from 'cheerio';
-import { createCatalog, lessonRoute } from '../../../curriculum/core.mjs';
+import { createCatalog } from '../../../curriculum/core.mjs';
 import { loadCompatibilityCourse } from './babylon-compatibility.mjs';
 import { learningVersions } from './learning-versions.mjs';
 
+import { courseLessonRoute } from '../../../courses/course-core.mjs';
 import { deployment } from '../../../scripts/platform/deployment.mjs';
 
 const base = deployment.previewBasePath.slice(0,-1);
@@ -13,7 +14,7 @@ const modulesOf = level => level.modules.map((module, index) => ({
   label: moduleLabel(module, index), lessons: module.lessons.filter(lesson => lesson.status !== 'planned'),
 })).filter(module => module.lessons.length);
 const levelsOf = catalog => Array.from(catalog.levels.values()).filter(level => level.status === 'available' && level.availableLessons.length);
-const href = lesson => base + lessonRoute(lesson);
+const href = lesson => base + courseLessonRoute('babylon',lesson);
 
 // Verify rendered HTML, not just the input data. Docusaurus omits collapsed
 // categories' children from SSR, so inspect the active module on every lesson.
@@ -58,7 +59,7 @@ export function checkLearningNavigation(build = new URL('../build/', import.meta
   const catalog = createCatalog(source.manifest, source.registries);
   let count = 0;
   for (const level of levelsOf(catalog)) for (const lesson of level.availableLessons) {
-    verifyLearningPage(readFileSync(new URL(lessonRoute(lesson).slice(1) + 'index.html', build), 'utf8'), catalog, lesson);
+    verifyLearningPage(readFileSync(new URL(courseLessonRoute('babylon',lesson).slice(1) + 'index.html', build), 'utf8'), catalog, lesson);
     count++;
   }
   return count;

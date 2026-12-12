@@ -82,7 +82,7 @@ export async function auditInteractionStates(browser,base,output){
    await open('');
    await focus(page,page.getByRole('link',{name:'Программа Beginner',exact:true}),'primary-link',true,rows);
    await focus(page,page.locator('.academy-version-link').first(),'version-link',true,rows);
-   await open('beginner/');
+   await open('courses/babylon/beginner/');
    const search=page.getByRole('searchbox',{name:'Поиск по программе'});
    await focus(page,search,'learner-search',true,rows);
    const checkbox=page.getByRole('checkbox',{name:'Только доступные уроки'});
@@ -133,7 +133,7 @@ export async function auditInteractionStates(browser,base,output){
    assert.equal(await disabled.isDisabled(),true);
    assert.equal((await style(disabled)).cursor,'not-allowed');
    await search.fill('');
-   await open('learn/beginner/beginner-introduction-graphics/');
+   await open('courses/babylon/learn/beginner/beginner-introduction-graphics/');
    const progress=page.locator('.academy-progress-control select');
    await progress.waitFor();await page.waitForFunction(()=>!document.querySelector('.academy-progress-control select').disabled);
    await focus(page,progress,'progress-select',true,rows);
@@ -167,7 +167,7 @@ export async function auditInteractionStates(browser,base,output){
    await page.waitForFunction(()=>document.activeElement?.matches('.academy-knowledge-check input[type=radio]')&&!document.activeElement.disabled);
    assert.equal(await result.count(),0);
    rows.push({id:'quiz-disabled-and-focus-restoration',success:true});
-   await open('labs/transform/');
+   await open('courses/babylon/labs/transform/');
    const selected=page.locator('.lab-tabs button[aria-pressed=true]');
    rows.push(await measureCenteredControl(selected,'lab-tab-alignment',{min:width<500?44:0}));
    await focus(page,selected,'selected-lab-tab',true,rows);
@@ -229,7 +229,7 @@ export async function auditInteractionStates(browser,base,output){
    // System high contrast suppresses author box shadows: a real outline must survive.
    await page.emulateMedia({forcedColors:'active'});
    await focusSystem(page,input,'technical-search-forced-colors',rows);
-   await open('beginner/');
+   await open('courses/babylon/beginner/');
    await focusSystem(page,page.getByRole('searchbox',{name:'Поиск по программе'}),'learner-search-forced-colors',rows);
    record.success=true;
   }catch(error){

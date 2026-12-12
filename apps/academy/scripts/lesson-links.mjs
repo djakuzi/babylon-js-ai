@@ -1,14 +1,15 @@
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { lessonRoute, lessonSource } from '../../../curriculum/core.mjs';
+import { courseLessonRoute } from '../../../courses/course-core.mjs';
 import { loadCompatibilityCourse } from './babylon-compatibility.mjs';
 
 export function inspectLinks(registries, sources) {
- const routes=new Set(registries.flatMap(r=>r.modules).flatMap(m=>m.lessons).filter(l=>l.status!=='planned').map(lessonRoute));
+ const routes=new Set(registries.flatMap(r=>r.modules).flatMap(m=>m.lessons) .filter(l=>l.status!=='planned').flatMap(l=>[lessonRoute(l),courseLessonRoute('babylon',l)]));
  const errors=[], external=new Map();
  for(const [id,source] of Object.entries(sources)){
   for(const [,url] of source.matchAll(/\]\(([^)\s]+)\)/g)){
-   if(/^\/learn\/[^/]+\//.test(url)){
+   if(/^(?:\/courses\/babylon)?\/learn\/[^/]+\//.test(url)){
     const target=url.split(/[?#]/)[0].replace(/\/?$/,'/');
     if(!routes.has(target))errors.push(id+' -> '+url);
    }else if(/^https?:\/\//.test(url)){

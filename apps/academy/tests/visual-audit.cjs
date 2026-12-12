@@ -19,7 +19,7 @@ function parseInventory(source){
   }
   const [,id,module,suffix,implementation]=match;
   const name=implementation.trim();
-  return [{id,route:'learn/beginner/beginner-'+module+'-'+suffix+'/',implementation:name,kind:name==='Mermaid'?'mermaid':name==='Inline SVG'?'inline':'component'}];
+  return [{id,route:'courses/babylon/learn/beginner/beginner-'+module+'-'+suffix+'/',implementation:name,kind:name==='Mermaid'?'mermaid':name==='Inline SVG'?'inline':'component'}];
  });
  assert.ok(items.length>=74,'Missing inventory placements');
  assert.equal(new Set(items.map(item=>item.id)).size,items.length,'Duplicate placement IDs');

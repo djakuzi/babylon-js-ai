@@ -5,7 +5,7 @@ const path=require('node:path');
 const registry=require('../../../curriculum/beginner/registry.json');
 const {measure}=require('./ui-lab-audit.cjs');
 const first=registry.modules[0].lessons[0],second=registry.modules[1].lessons[0];
-const route=id=>'learn/beginner/'+id+'/';
+const route=id=>'courses/babylon/learn/beginner/'+id+'/';
 
 async function auditUiSidebar(browser,address,output){
  const report={rows:[]};
