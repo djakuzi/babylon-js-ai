@@ -4,7 +4,9 @@ import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 type InstallPrompt = Event & {prompt(): Promise<void>; userChoice: Promise<{outcome:string}>};
 type OfflineStatus = {ready:boolean; bytes:number; files:number; version:string};
 type Reply = {type:string; ready?:boolean; bytes?:number; files?:number; version?:string; done?:number; total?:number; message?:string};
+type InstallMethod = 'native'|'ios'|'mac'|null;
 type PwaState = {
+  installMethod:InstallMethod;
   installed:boolean; canInstall:boolean; online:boolean; supported:boolean;
   status:OfflineStatus|null; busy:boolean; progress:string; downloaded:{done:number;total:number}|null; error:string;
   install:()=>Promise<void>; download:()=>void; remove:()=>void;
@@ -15,6 +17,7 @@ export const useAcademyPwa=()=>useContext(PwaContext);
 export default function Root({children}:{children:ReactNode}){
   const {siteConfig:{baseUrl}}=useDocusaurusContext();
   const [installed,setInstalled]=useState(false),[online,setOnline]=useState(true),[supported,setSupported]=useState(false);
+  const [manualMethod,setManualMethod]=useState<InstallMethod>(null);
   const [prompt,setPrompt]=useState<InstallPrompt|null>(null),[status,setStatus]=useState<OfflineStatus|null>(null);
   const [waiting,setWaiting]=useState<ServiceWorker|null>(null),[busy,setBusy]=useState(false);
   const [progress,setProgress]=useState(''),[error,setError]=useState('');
@@ -41,6 +44,10 @@ export default function Root({children}:{children:ReactNode}){
     const onPrompt=(event:Event)=>{event.preventDefault();setPrompt(event as InstallPrompt);};
     const onInstalled=()=>{setPrompt(null);setInstalled(true);};
     syncMode();syncOnline();
+    const ua=navigator.userAgent;
+    const ios=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+    const macSafari=/Macintosh/.test(ua)&&/Safari/.test(ua)&&!/Chrome|Chromium|Edg|OPR|Firefox/.test(ua);
+    if(window.isSecureContext)setManualMethod(ios?'ios':macSafari?'mac':null);
     mode.addEventListener('change',syncMode);
     window.addEventListener('online',syncOnline);window.addEventListener('offline',syncOnline);
     window.addEventListener('beforeinstallprompt',onPrompt);window.addEventListener('appinstalled',onInstalled);
@@ -102,7 +109,7 @@ export default function Root({children}:{children:ReactNode}){
       refresh();
     })){setBusy(false);setProgress('');}
   };
-  return <PwaContext.Provider value={{installed,online,canInstall:!!prompt,supported,status,busy,progress,downloaded,error,install,download:()=>action('DOWNLOAD'),remove:()=>action('REMOVE')}}>
+  return <PwaContext.Provider value={{installed,online,installMethod:installed?null:prompt?'native':manualMethod,canInstall:!!prompt,supported,status,busy,progress,downloaded,error,install,download:()=>action('DOWNLOAD'),remove:()=>action('REMOVE')}}>
     {(!online||waiting)&&<aside className="academy-pwa-notice" aria-label="Состояние приложения">
       {!online&&<span role="status">Нет соединения. {status?.ready?'Сохранённая версия курса доступна.':'Доступны только уже открытые материалы в этом окне.'}</span>}
       {waiting&&<div><span>Доступна новая версия. После обновления офлайн-курс нужно загрузить заново.</span> <button type="button" className="button button--primary button--sm" disabled={busy} onClick={()=>waiting.postMessage({type:'ACTIVATE_UPDATE'})}>Обновить приложение</button></div>}
