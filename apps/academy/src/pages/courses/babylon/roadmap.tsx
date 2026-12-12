@@ -1,14 +1,16 @@
 import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
-import { academy } from '../../../curriculum/catalog';
+import { useCourseContext } from '../../../curriculum/useCourseContext';
 import { useProgress } from '../../../curriculum/useProgress';
-import { learningResume } from '../../../curriculum/learningResume';
+import { courseLearningResume } from '../../../curriculum/learningResume';
 import profile from '../../../curriculum/roadmap-profile.json';
 
-const levels = Array.from(academy.levels.values());
-
 export default function Roadmap() {
- const { progress, loaded, storageAvailable } = useProgress();
+ const course=useCourseContext();
+ const levels=Array.from(course.catalog.levels.values());
+ const snapshot=useProgress(course.id);
+ const {loaded,storageAvailable}=snapshot;
+ const summary=courseLearningResume(course,snapshot);
  return (
   <Layout title="Дорожная карта Babylon.js" description="Программа Babylon.js: законченный базовый курс Beginner и направления развития от Junior до Boss">
    <main className="academy-shell academy-roadmap">
@@ -20,7 +22,8 @@ export default function Roadmap() {
      {levels.map((level,index)=>{
       const detail=profile[level.id as keyof typeof profile];
       if(!detail)throw Error('Missing roadmap profile: '+level.id);
-      const resume=learningResume(level.readyLessons,progress);
+      const resume=summary.levels.get(level.id);
+      if(!resume)throw Error('Missing level resume: '+level.id);
       const open=level.status==='available';
       const previous=levels[index-1];
       return <li key={level.id} data-level-id={level.id} data-level-status={level.status}>
@@ -33,7 +36,7 @@ export default function Roadmap() {
          <section><h3>Ключевые навыки</h3><div className="academy-roadmap-skills">{detail.skills.map(skill=><span key={skill}>{skill}</span>)}</div></section>
          <section className="academy-roadmap-project"><h3>{open?'Итоговый проект':'Планируемый проект'}</h3><strong>{detail.project}</strong><p>{detail.result}</p></section>
         </div>
-        {open ? <div className="academy-roadmap-progress"><p className="academy-note">{level.modules.length} модулей · {level.availableLessons.length} доступных уроков</p><p data-loaded={loaded}>{loaded?resume.applied:'—'}/{resume.total} самостоятельных задач отмечено</p><progress className="academy-progress" max={Math.max(1,resume.total)} value={resume.applied} aria-label={'Практический прогресс '+level.title}/><Link className="button button--primary" to={'/courses/babylon/'+level.id+'/'}>Открыть программу</Link></div> : null}
+        {open ? <div className="academy-roadmap-progress"><p className="academy-note">{level.modules.length} модулей · {level.availableLessons.length} доступных уроков</p><p data-loaded={loaded}>{loaded?resume.applied:'—'}/{resume.total} самостоятельных задач отмечено</p><progress className="academy-progress" max={Math.max(1,resume.total)} value={resume.applied} aria-label={'Практический прогресс '+level.title}/><Link className="button button--primary" to={course.routes.level(level.id)}>Открыть программу</Link></div> : null}
        </div>
       </li>;
      })}

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useCourseContext } from './useCourseContext';
+import type { CourseContext } from './courseContextModel';
 import { type Milestone } from './progress';
 import { createProgressStore,type ProgressSnapshot } from './progressStore';
 
@@ -11,6 +12,12 @@ type ProgressChange={courseId:string;snapshot:ProgressSnapshot};
 
 export function useProgress(expectedCourseId?:string){
   const course=useCourseContext(expectedCourseId);
+  return useCourseProgress(course);
+}
+
+// Explicit context also supports future platform-level course cards without
+// resolving a course from the current page URL.
+export function useCourseProgress(course: CourseContext){
   const courseId=course.id;
   const readyIds=course.catalog.readyIds;
   let store=stores.get(courseId);
@@ -41,5 +48,5 @@ export function useProgress(expectedCourseId?:string){
     setState({courseId,snapshot:next,loaded:true});
     window.dispatchEvent(new CustomEvent<ProgressChange>(CHANGE,{detail:{courseId,snapshot:next}}));
   }
-  return {...current.snapshot,loaded:current.loaded,update};
+  return {courseId,...current.snapshot,loaded:current.loaded,update};
 }

@@ -216,6 +216,10 @@ course-registration.mjs/.d.mts содержит список реализова�
 
 Ключ 3d-academy:progress:v2:<courseId>, envelope schemaVersion=2/courseId/lessons. Сохранены four milestones, ready-ID validation и fallback per course. Babylon только при отсутствии v2 мигрирует v1, оставляет исходные байты, reset пишет пустой v2 и не восстанавливает старые значения. Invalid/future/foreign envelope защищён от overwrite; ошибка migration сохраняет прочитанные milestones в памяти. useProgress использует CourseContext, per-course store и scoped events; во время смены scope не отображает прежний snapshot. Unit fixtures проверяют legacy migration/reset, quota, corrupt/future, два курса с одинаковым local ID, latest persisted merge, уровни и независимые ключи. Browser progress/F10/visual fixtures переключены на v2 и проверяют legacy bytes. Не реализована синхронизация изменений legacy клиента после миграции; прямой rollback на v1 видит старый снимок. Resume/инвентаризация прочих ключей и точная CI-приёмка остаются открытыми. Публикация заблокирована.
 
+## PF07 — scoped Resume Learning
+
+courseLearningResume(course, scopedProgress) проверяет courseId и строит totals/next/nextHref и per-level summaries только по available/ready curriculum в каноническом порядке. levelLearningResume используется каталогом; home сохраняет Beginner scope и текущие тексты/DOM; roadmap получает course context и routes. useProgress возвращает courseId и делегирует useCourseProgress(course), доступному для будущих platform cards. Tests: identical local IDs, mismatched progress, review/planned exclusion, переход Beginner → Junior, полный курс и canonical href. UI платформенного resume не добавлен до PF08. Legacy v1 и project rubric не изменены. CI текущего SHA не подтверждён.
+
 ## Этапы
 
 | ID | Результат | Статус |
@@ -226,7 +230,7 @@ course-registration.mjs/.d.mts содержит список реализова�
 | PF04 | Новый base и course-aware routes, legacy route mapping, navigation | В работе: целевой route contract и aliases; Docusaurus integration впереди |
 | PF05 | Миграция канонических Babylon curriculum/labs/examples/runtime/assets с сохранением ID | В работе: curriculum, pure labs, standalone projects перенесены; runtime/assets и удаление адаптеров впереди |
 | PF06 | Shared Core, нейтральные контракты UI/lab/search/content | В работе: shared core, UI contracts, course-scoped search/sidebar/snapshots реализованы; composition и приёмка впереди |
-| PF07 | Progress: миграция v1, milestones, scope, fallback, resume | В работе: scoped v2 и migration реализованы, CI/resume audit впереди |
+| PF07 | Progress: миграция v1, milestones, scope, fallback, resume | В работе: scoped v2, migration и resume реализованы, inventory и CI впереди |
 | PF08 | Landing, catalog, course overview, context switcher | planned |
 | PF09 | Design system, typography, mobile/desktop, themes, accessibility | planned |
 | PF10 | Platform PWA: install, cache scope, offline, update | planned |

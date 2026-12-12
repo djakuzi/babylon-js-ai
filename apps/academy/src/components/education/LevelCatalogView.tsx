@@ -7,7 +7,7 @@ import type { CatalogPresentation } from '../../curriculum/catalogPresentation';
 import { matchesLesson, readCourseSearchIndex } from '../../../../../packages/learning-core/search.mjs';
 import type { AcademyCatalog, LevelCatalog as LevelData } from '../../../../../packages/learning-core/core.mjs';
 import { labels, type Progress } from '../../curriculum/progress';
-import { learningResume } from '../../curriculum/learningResume';
+import { levelLearningResume } from '../../curriculum/learningResume';
 import { summarizeProgress } from '../../curriculum/sidebarProgress';
 import { matchesProgressFilter, moduleIsOpen } from '../../curriculum/catalogDisplay';
 
@@ -45,7 +45,7 @@ function LevelCatalog({ courseId, catalog, level, routes, presentation, version,
     }).catch(()=>{if(!controller.signal.aborted)setSearchError(true);});
     return ()=>controller.abort();
   },[fullText,index,indexUrl,courseId]);
-  const { applied, next } = learningResume(readyLessons, progress);
+  const { applied, next } = levelLearningResume(level, progress);
   const filtering = Boolean(query.trim()) || availableOnly || unfinishedOnly;
   const defaultModule = next?.module ?? modules[0]?.id;
   const overrides = filtering ? filteredExpanded : expanded;

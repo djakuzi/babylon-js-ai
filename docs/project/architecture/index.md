@@ -35,6 +35,8 @@ CourseContext объединяет validated catalog, courseId, route policy, se
 
 PF07: прогресс хранится в `3d-academy:progress:v2:<courseId>` как `{schemaVersion:2,courseId,lessons}`. Только Babylon при отсутствии v2 читает `babylon-academy:progress:v1`, фильтрует ready IDs и сохраняет v2, не меняя v1. Пустой v2 авторитетен после reset; чужой, повреждённый или более новый envelope не перезаписывается, используется fallback в памяти. Same-tab события и storage listener scoped по courseId/ключу. Изменения старым клиентом после миграции не синхронизируются обратно. Остальные ключи localStorage не затронуты.
 
+Resume Learning использует `courseLearningResume(course, scopedProgress)`: проверяет идентичность снимка, агрегирует available/ready lessons в порядке реестра, возвращает per-level totals, следующий незавершённый урок и canonical href. Только applied/mastered считаются решённой задачей; review/planned не учитываются. Home Babylon сохраняет Beginner-specific resume, roadmap использует единую сводку, каталог использует тот же level helper. `useCourseProgress(course)` позволяет будущим platform cards читать явный scope, не подменяя активный маршрут. Новая главная и переключатель относятся к PF08.
+
 ## Интерактивность
 MDX → LabContainer (React) → клиентский SceneCanvas → фабрика сцены на TypeScript. Контролы, метрики, код и состояние используют общий контракт. Не создавать общий универсальный движок лабораторий заранее: извлекать повторяемые механизмы после вертикального среза.
 Импорт Babylon.js и создание Engine только в клиентской части; корректные resize, остановка рендера вне области видимости, освобождение подписок и ресурсов, обработка ошибок и статический fallback. Код примера должен соответствовать наблюдаемой сцене.

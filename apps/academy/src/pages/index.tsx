@@ -1,16 +1,26 @@
 import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
-import { modules, availableLessons, readyLessons, lessonUrl } from '../curriculum/catalog';
+import { useCourseContext } from '../curriculum/useCourseContext';
 import { useProgress } from '../curriculum/useProgress';
-import { learningResume } from '../curriculum/learningResume';
+import { courseLearningResume } from '../curriculum/learningResume';
 import OutpostPreview from '../generated/babylon-runtime/illustrations/OutpostPreview';
 import WorldSpacePreview from '../generated/babylon-runtime/illustrations/WorldSpacePreview';
 import LearningVersion from '../components/education/LearningVersion';
 import InstallApplication from '../components/education/InstallApplication';
 
 export default function Home() {
-  const {progress,loaded,storageAvailable}=useProgress();
-  const resume=learningResume(readyLessons,progress);
+  const course=useCourseContext();
+  const snapshot=useProgress(course.id);
+  const {loaded,storageAvailable}=snapshot;
+  const beginner=course.catalog.levels.get('beginner');
+  const resume=courseLearningResume(course,snapshot).levels.get('beginner');
+  if(!beginner||!resume)throw Error('Missing Beginner context');
+  const {modules,availableLessons,readyLessons}=beginner;
+  const lessonUrl=(id:string)=>{
+    const lesson=course.catalog.byId.get(id);
+    if(!lesson)throw Error('Unknown lesson ID: '+id);
+    return course.routes.lesson(lesson);
+  };
   return (
     <Layout title="Интерактивный курс Babylon.js" description="Изучайте Babylon.js на TypeScript: 3D-сцены, геометрия, камеры, освещение, материалы, интерактивные лаборатории и самостоятельный проект Beginner.">
       <main className="academy-shell academy-home">
