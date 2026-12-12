@@ -8,6 +8,7 @@ const {auditUiSidebar}=require('./ui-sidebar-audit.cjs');
 const {auditUiMobile}=require('./ui-mobile-audit.cjs');
 async function auditRoutes(browser,address,output){
  const {loadRouteManifest}=await import('../scripts/route-manifest.mjs');
+ const {createFontAudit}=await import('../../../scripts/release/font-audit.mjs');
  const routes=loadRouteManifest();
  const report=[];
  const screenshots=new Set([
@@ -20,9 +21,10 @@ async function auditRoutes(browser,address,output){
  ]);
  await fs.mkdir(output,{recursive:true});
  for(const mode of [{name:'desktop-dark',theme:'dark',width:1440,height:1000},{name:'mobile-light',theme:'light',width:390,height:844}]){
-  const context=await browser.newContext({viewport:{width:mode.width,height:mode.height},colorScheme:mode.theme});
+  const context=await browser.newContext({viewport:{width:mode.width,height:mode.height},colorScheme:mode.theme,serviceWorkers:'block'});
   await context.addInitScript(theme=>localStorage.setItem('theme',theme),mode.theme);
   const page=await context.newPage();
+  const fonts=await createFontAudit(page,address);
   let errors=[];
   page.on('pageerror',error=>errors.push(error.message));
   try{
@@ -30,12 +32,14 @@ async function auditRoutes(browser,address,output){
     errors=[];
     const row={mode:mode.name,id:route.id};
     try{
+     fonts.start();
      const response=await page.goto(address+route.url,{waitUntil:'load',timeout:45000});
      row.http=response?.status();
      await page.locator('h1').first().waitFor({state:'visible',timeout:15000});
      await page.evaluate(()=>document.fonts.ready);
      await page.waitForFunction(theme=>document.documentElement.dataset.theme===theme,mode.theme);
      row.theme=await page.locator('html').getAttribute('data-theme');
+     row.typography=await fonts.check({cold:route.id==='home'});
      row.overflow=await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth+1);
      if(row.overflow)row.overflowElements=await page.evaluate(()=>Array.from(document.querySelectorAll('main *')).filter(el=>{const r=el.getBoundingClientRect();return r.width>0&&r.right>window.innerWidth+1;}).slice(0,12).map(el=>({tag:el.tagName,className:typeof el.className==='string'?el.className:'',right:Math.round(el.getBoundingClientRect().right)})));
      assert.equal(await page.locator('.navbar a[href*="/docs/"]').count(),0,'Project docs in learner navigation');
@@ -67,7 +71,7 @@ async function auditRoutes(browser,address,output){
       await page.screenshot({path:path.join(output,mode.name+'-'+route.id.replace(/[^a-zA-Z0-9_-]/g,'-')+'.png'),animations:'disabled'});
      }
      if(row.http!==200||row.overflow||row.canvasCount!==0||row.errors.length||row.editValid===false)row.failed=true;
-    }catch(error){row.failed=true;row.error=String(error);try{await page.screenshot({path:path.join(output,mode.name+'-'+route.id.replace(/[^a-zA-Z0-9_-]/g,'-')+'-error.png')});}catch{}}
+    }catch(error){row.failed=true;row.error=String(error);if(error.typography)row.typography=error.typography;try{await page.screenshot({path:path.join(output,mode.name+'-'+route.id.replace(/[^a-zA-Z0-9_-]/g,'-')+'-error.png')});}catch{}}
     report.push(row);
    }
   }finally{await context.close();await fs.writeFile(path.join(output,'routes.json'),JSON.stringify(report,null,2));}

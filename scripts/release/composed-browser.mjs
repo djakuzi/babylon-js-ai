@@ -10,6 +10,7 @@ import {verifyPublic} from './verify-composed-public.mjs';
 import {auditInteractionStates} from './interaction-states.mjs';
 import {auditControlAlignment} from './control-alignment.mjs';
 import {auditPwa} from './pwa-browser.mjs';
+import {auditComposedTypography} from './font-audit.mjs';
 const {chromium}=createRequire(import.meta.url)('playwright');
 const root=resolve(process.env.PREVIEW_DIR||'');
 const output=resolve(process.env.QA_DIR||'');
@@ -204,6 +205,10 @@ try{
   await page.waitForURL(url('docs/search/'));
   await page.getByText('Введите запрос.',{exact:true}).waitFor();
   await page.screenshot({path:join(output,'documentation-mobile-search.png')});
+ });
+ await check('typography-and-font-requests',async()=>{
+  try{report.typography=await auditComposedTypography(browser,base,listProjectDocs());}
+  catch(error){report.typography=error.fontReport;throw error;}
  });
  await check('academy-pwa-offline',async()=>{report.pwa=await auditPwa(browser,base,output);});
  await check('no-browser-errors',async()=>assert.deepEqual(report.errors,[]));
