@@ -16,7 +16,7 @@
   --ifm-color-primary-light: #257862;
   --ifm-color-primary-lighter: #278066;
   --ifm-color-primary-lightest: #2e9579;
-  --ifm-font-family-base: Manrope, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --ifm-font-family-base: Manrope, system-ui, sans-serif;
   --ifm-heading-font-family: var(--ifm-font-family-base);
   --ifm-code-font-size: 92%;
 }
