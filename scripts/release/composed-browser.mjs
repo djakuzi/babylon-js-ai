@@ -11,6 +11,7 @@ import {verifyPublic} from './verify-composed-public.mjs';
 import {auditInteractionStates} from './interaction-states.mjs';
 import {auditControlAlignment} from './control-alignment.mjs';
 import {auditPwa} from './pwa-browser.mjs';
+import {auditPwaUpdate} from './pwa-update-browser.mjs';
 import {auditComposedTypography} from './font-audit.mjs';
 const {chromium}=createRequire(import.meta.url)('playwright');
 const root=resolve(process.env.PREVIEW_DIR||'');
@@ -214,6 +215,12 @@ try{
   catch(error){report.typography=error.fontReport;throw error;}
  });
  await check('academy-pwa-offline',async()=>{report.pwa=await auditPwa(browser,base,output);});
+ // The two-version fixture owns its own temporary origin and never changes
+ // public files or the verified preview artifact. Public smoke remains real.
+ if(!publicMode)await check('academy-pwa-update-lifecycle',async()=>{
+  try{report.pwaUpdate=await auditPwaUpdate(browser,{root,basePath,output,sha});}
+  catch(error){report.pwaUpdate=error.pwaUpdateReport;throw error;}
+ });
  await check('no-browser-errors',async()=>assert.deepEqual(report.errors,[]));
  report.success=true;
  console.log('Combined site: '+report.checks.length+' browser checks passed.');
