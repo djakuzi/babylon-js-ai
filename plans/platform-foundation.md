@@ -20,6 +20,25 @@
 
 Инвентаризировать активные URL, baseUrl, repo guards, CI env, тестовые fixtures, исходники ссылок, поиск, examples и PWA; не заменять исторические ссылки, прежние ключи или fixtures миграции без основания. Вывести текущие параметры из единого источника, где возможно; сохранить строгую проверку владельца, exact SHA и явный release intent. Сначала подготовить проверяемый build для нового base, отдельно согласовать публикацию. Старые пути внутри нового base получают статические redirects с query/hash; совместимость прежнего /babylon-js-ai/ зависит от отдельно доступного hosting и не может быть обещана только средствами новой сборки. localStorage одного HTTPS origin доступен независимо от path; migration сохранить все milestone values, idempotency, fallback и исходные данные. Старые PWA scope/id — отдельный риск, не гарантировать автоматический перенос установок; проверить upgrade/rollback, не чистить чужие caches. 
 
+
+## PF01 — карта зависимостей (продолжение)
+
+Проверено содержимое ключевых файлов на SHA 48a0cd5db255a8e445a1ba3503fe6e0988af218d. На этом SHA дерево содержит 399 blobs; индексированный поиск старого имени не вернул совпадений, хотя прямое чтение подтверждает их наличие. Поэтому поиск по GitHub не является доказательством полного покрытия.
+
+| Граница | Фактические потребители | Целевая ответственность |
+|---|---|---|
+| Deployment identity | оба docusaurus.config.ts, documentation-verify.yml (PUBLIC_URL), release-publication.mjs, verify-composed-public.mjs, composed-browser.mjs, repository-docs.test.mjs | Общий deployment config, строгая привязка к owner/repo и base; historical evidence отдельно |
+| Course identity | curriculum/core.mjs, load.mjs, curriculum-routes.cjs, sidebars.ts, route-manifest.mjs, search-index.mjs, src/curriculum/catalog.ts | Course-aware registry, pure core и adapters; текущий catalog экспортирует данные Beginner без courseId |
+| Content/navigation | src/pages/index.tsx, roadmap.tsx, versions.tsx, education components и theme wrappers | Общие shell/catalog/navigation, отдельный обзор Babylon; URL builder вместо ручных путей |
+| Progress | progress.ts, progressStore.ts, useProgress.ts, learningResume.ts | Сохранить milestone semantics и storage fallback; migration из babylon-academy:progress:v1 |
+| Capstone | examples/lunar-outpost/src/outpostModel.ts, ProjectRubric.tsx | Курс Babylon; ключ babylon-academy:capstone:v1 не терять |
+| PWA | academy-pwa.cjs, academy-worker.js, theme/Root/index.tsx, InstallApplication.tsx, pwa-browser.mjs | Платформенный install/offline; academy:pwa:offer-dismissed и scope-specific babylon-academy-offline-v1 сохранять/мигрировать сознательно |
+| Lab lifecycle | SceneCanvas.tsx, runtime/sceneContract.ts, cleanupScope.ts, renderGate.ts | SceneCanvas и SceneFactory пока Babylon-specific; нейтральное управление lifecycle отделить после анализа; не переносить Engine/Scene в shared API |
+| Release evidence | learning-versions.mjs, release/learning-versions.json, исторические URL, release-history.md | Валидатор сейчас принимает только старое имя GitHub; поддержать неизменные старые evidence links и текущие ссылки без ослабления проверки owner/run ID |
+| Tests | browser/route/visual/scalability fixtures, repository-docs.test.mjs, scripts/release | Согласованно мигрировать expectations, сохранить legacy fixtures; не менять тесты только ради зелёного CI |
+
+Добавлен read-only сканер `scripts/platform/migration-inventory.mjs`: перечисляет все tracked files через git ls-files, учитывает скрытые файлы, фиксирует пропущенные binary/non-UTF8/non-regular, SHA, номера строк по семи категориям и область ручного review. Не классифицирует исторические и тестовые совпадения как автоматически разрешённые. Тесты сканера и JSON inventory запускаются перед установкой зависимостей в verify; отдельный CI artifact не входит в Pages. После фактического CI изучить inventory, закрыть оставшиеся ownership и rename cases, только затем закрывать PF01. Это диагностический отчёт, не миграция и не release gate.
+
 ## Целевые решения (согласованы как направление; реализацию уточнять ADR)
 
 - Одна Academy, один Documentation, одна PWA. Docusaurus + React + MDX, без backend, accounts, microfrontends или смены стека.
@@ -33,7 +52,7 @@
 
 | ID | Результат | Статус |
 |---|---|---|
-| PF01 | Baseline, полный аудит зависимостей и URL, карта shared/course ownership | В работе: дерево и ключевые контракты проверены; полная инвентаризация впереди |
+| PF01 | Baseline, полный аудит зависимостей и URL, карта shared/course ownership | В работе: карта границ и сканер добавлены; требуется фактический inventory и review |
 | PF02 | ADR: границы, модель course identity, migration и compatibility | planned |
 | PF03 | Course Registry, manifest и валидаторы; один источник metadata | planned |
 | PF04 | Новый base и course-aware routes, legacy route mapping, navigation | planned |
