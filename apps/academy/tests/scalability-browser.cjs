@@ -89,8 +89,26 @@ async function main(){
     const context=await browser.newContext({viewport:{width:1440,height:1000}});
     try{
       const page=await context.newPage();watch(page);
-      await page.goto(address+'courses/babylon/roadmap/');
-      for(const level of levels)assert.equal(await page.locator('a[href="'+base+'courses/babylon/'+level.id+'/"]').count()>0,true);
+      const roadmap=address+'courses/babylon/roadmap/';
+      // Preserve the full contract, not just route reachability: every available
+      // level must have a canonical roadmap link in SSR and after hydration.
+      const response=await page.goto(roadmap,{waitUntil:'load',timeout:60000});
+      assert.equal(response?.status(),200);
+      const html=await response.text();
+      const expectedLinks=levels.map(level=>base+'courses/babylon/'+level.id+'/');
+      report.roadmap={expectedLinks,missingInHtml:expectedLinks.filter(href=>!html.includes('href="'+href+'"'))};
+      assert.deepEqual(report.roadmap.missingInHtml,[],'Missing canonical roadmap links in server-rendered HTML');
+      await page.getByRole('heading',{name:'Дорожная карта Babylon.js',level:1,exact:true}).waitFor();
+      try{
+        await page.waitForFunction(ids=>ids.every(id=>document.querySelector('[data-level-id="'+id+'"][data-level-status="available"] [data-loaded="true"]')),levels.map(l=>l.id),{timeout:15000});
+        for(const [i,level] of levels.entries()){
+          const link=page.locator('[data-level-id="'+level.id+'"]').locator('a[href="'+expectedLinks[i]+'"]');
+          await link.waitFor({state:'visible',timeout:10000});
+          assert.equal(await link.count(),1,'Expected one canonical link for '+level.id);
+        }
+      }finally{
+        report.roadmap.rendered=await page.locator('.academy-roadmap-track > li').evaluateAll(nodes=>nodes.map(el=>({id:el.dataset.levelId,status:el.dataset.levelStatus,links:[...el.querySelectorAll('a')].map(a=>a.getAttribute('href'))})));
+      }
       // Start with a legacy-format saved Beginner milestone, then use actual UI controls.
       await page.evaluate(({key,id})=>localStorage.setItem(key,JSON.stringify({[id]:'applied'})),{key:legacyKey,id:first.id});
       await page.goto(lessonUrl(first));

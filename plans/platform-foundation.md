@@ -228,6 +228,10 @@ courseLearningResume(course, scopedProgress) проверяет courseId и ст
 
 Root теперь нейтральная landing 3D Academy: доступные курсы, общие факты, методика, PWA. Compact course-directory.json генерируется из той же проекции, что /courses/; нет импорта course runtime/illustrations в root. BabylonCourseHome переносит прежнюю богатую landing в существующий canonical /courses/babylon/ через overviewComponent registration, сохраняет resume, diagrams, laboratories, capstone и добавляет links к learn/versions. Generic directory/overview fallback сохраняется. CourseContext root больше не выбирает Babylon. 157 routes / 77 redirects без изменения; existing PWA UI на root сохраняется, branding PWA/navbar пока прежний. QA consumer routes обновлены, UI navigation проверяет platform root → course keyboard entry; F10 home sample теперь platform root, прежняя course overview проверяется browser/visual. PF06/PF07 остаются без окончательной приёмки. Новая ревизия не проверена CI. Следом course-scoped progress cards и context switcher.
 
+## Регрессия после PF07/PF08 — диагностика F10 и Documentation
+
+На 59f2b5e Verify core (job 150693810885) success; Documentation job 150693682589 failed из-за проверки прежнего литерала path в docusaurus.config.ts после введения buildCourseDocsOptions. Обновлён source contract: проверяется descriptor, import и фактическая wiring builder, разрешённый course root и прежние независимые module/lock boundaries. F10 runs 48993402534 и 48993402579 (isolated jobs) успешно собрали 662 routes/77 redirects и 572 lesson navigations, затем упали на scalability-browser.cjs:93:40: count() canonical roadmap link вернул false. Причина отсутствия ссылки ещё не доказана. Browser audit теперь дополнительно проверяет SSR HTML на все canonical links, ждёт hydration через data-loaded и проверяет точный link внутри каждого level, записывает actual level statuses/hrefs в evidence. Критерий не ослаблен; повторный F10 требуется. Новый PF08 landing находится в main, окончательная регрессия не подтверждена; публикация заблокирована.
+
 ## Этапы
 
 | ID | Результат | Статус |

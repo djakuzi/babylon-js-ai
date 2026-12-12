@@ -84,7 +84,20 @@ test('applications own their manifests, lockfiles, configs and static module gra
   const config=readFileSync(resolve(dir,'docusaurus.config.ts'),'utf8');
   assert.match(config,kind==='academy'?/baseUrl:\s*deployment\.previewBasePath\s*,/:/baseUrl:\s*deployment\.previewDocumentationBasePath\s*,/);
   assert.match(config,/import \{ deployment \} from '\.\.\/\.\.\/scripts\/platform\/deployment\.cjs';/);
-  assert.match(config,kind==='academy'?/path:\s*['"]\.\.\/\.\.\/courses\/babylon\/curriculum['"]/:/path:\s*['"]\.\.\/\.\.\/docs['"]/);
+  if(kind==='academy'){
+   // Academy now derives docs options from the canonical course descriptor.
+   // Assert the wiring and ownership without importing Academy into Documentation.
+   const descriptor=json(resolve(root,'courses/babylon/course.json'));
+   assert.equal(descriptor.id,'babylon');
+   assert.equal(descriptor.curriculumRoot,'courses/babylon/curriculum');
+   assert.match(config,/import course from '\.\.\/\.\.\/courses\/babylon\/course\.json';/);
+   assert.match(config,/import \{ courseRegistrations, buildCourseDocsOptions \} from '\.\/course-registration\.mjs';/);
+   assert.match(config,/buildCourseDocsOptions\(course,registration,deployment\.repositoryUrl\)/);
+   assert.match(config,/docs:\s*defaultDocs\s*,/);
+   const registration=readFileSync(resolve(dir,'course-registration.mjs'),'utf8');
+   assert.match(registration,/path:\s*'\.\.\/\.\.\/'\s*\+\s*course\.curriculumRoot/);
+   assert.match(registration,/course\.curriculumRoot\.startsWith\('courses\/'\+course\.id\+'\/'\)/);
+  }else assert.match(config,/path:\s*['"]\.\.\/\.\.\/docs['"]/);
   assert.doesNotMatch(config,kind==='academy'?/path:\s*['"]\.\.\/\.\.\/docs['"]/:/path:\s*['"]\.\.\/\.\.\/(?:curriculum|courses\/[^/'"]+\/curriculum)['"]/);
   const files=sources(dir);
   assert.ok(files.some(f=>within(resolve(dir,'src'),f)),kind+' has no source files');
