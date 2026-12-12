@@ -236,6 +236,10 @@ Root теперь нейтральная landing 3D Academy: доступные 
 
 Точный e08e3d8: Documentation verify 150696961479, Academy verify 150696994903, laboratories, compose-preview и security success. F10 48994402599 прошёл проверку всех canonical links в SSR HTML, но не дождался roadmap h1 на baseline; routes 150698591194 (146/314 failures, в том числе native paginator), browser 150698591179 (нет link Beginner после перехода), composed-browser 150698711226 (нет world-space SVG) failed. Наблюдения совместимы с ошибкой route context после hydration; точный client pathname не был зафиксирован в старых логах. normalizeCourseRoute теперь принимает deployment-prefixed и app-relative course routes, единый helper для context и paginator; root/unknown routes не выбирают курс. Unit matrix покрывает /, /fixture/, /3d-academy/, прежний base, trailing slash и foreign paths. Error message содержит pathname/baseUrl/resolved scope; F10 пишет browser errors и actual heading/route даже при timeout h1. UI navigation ждёт course progress hydration после SPA перехода и прямой загрузки. Нужен новый CI для доказательства исправления; не объявлять root cause подтверждённым до evidence. Новые progress cards отложены до стабилизации runtime, публикация заблокирована.
 
+## Проверка нормализации маршрутов — TypeScript
+
+Verify d280030, job 150707351715: TS2322 в courseContextModel.ts:54:29 (`string | undefined` → `string | null` при noUncheckedIndexedAccess). Исправлено явным `?? null` для извлечённого сегмента course ID, без non-null assertion и без изменения политики route scope. Предыдущий runtime fix ещё не подтверждён браузерной приёмкой. Новый Verify/F10 обязателен; публикация остаётся заблокированной.
+
 ## Этапы
 
 | ID | Результат | Статус |

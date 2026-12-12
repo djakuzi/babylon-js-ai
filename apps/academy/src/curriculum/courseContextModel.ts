@@ -51,5 +51,5 @@ export function normalizeCourseRoute(pathname: string, baseUrl: string): string 
 // Platform pages never implicitly select a course.
 export function routeCourseId(pathname: string, baseUrl: string): string | null {
   const route=normalizeCourseRoute(pathname,baseUrl);
-  return route&&route!=='/'?route.split('/')[2]:null;
+  return route&&route!=='/'?(route.split('/')[2]??null):null;
 }
