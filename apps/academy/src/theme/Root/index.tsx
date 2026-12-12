@@ -15,6 +15,34 @@ type PwaState = {
 const PwaContext=createContext<PwaState|null>(null);
 export const useAcademyPwa=()=>useContext(PwaContext);
 
+
+function InstallOffer(){
+  const pwa=useAcademyPwa();
+  const dialog=useRef<HTMLDialogElement>(null);
+  const open=Boolean(pwa?.installOfferOpen);
+  useEffect(()=>{
+    const node=dialog.current;
+    if(!node)return;
+    if(open&&!node.open)node.showModal();
+    else if(!open&&node.open)node.close();
+    return ()=>{if(node.open)node.close();};
+  },[open]);
+  if(!pwa)return null;
+  return <dialog ref={dialog} className="academy-install-dialog" aria-labelledby="academy-install-title"
+    onCancel={event=>{event.preventDefault();pwa.dismissInstallOffer();}}
+    onClick={event=>{if(event.target===event.currentTarget)pwa.dismissInstallOffer();}}>
+    <div className="academy-install-panel">
+      <button type="button" className="academy-install-close" aria-label="Закрыть" onClick={pwa.dismissInstallOffer}>×</button>
+      <h2 id="academy-install-title">Установить Babylon.js Academy</h2>
+      <p>Открывайте курс как отдельное приложение прямо с рабочего экрана.</p>
+      {pwa.installMethod==='ios'&&<p>В Safari нажмите «Поделиться», затем «На экран Домой» и «Добавить».</p>}
+      {pwa.installMethod==='mac'&&<p>В Safari откройте меню «Файл» → «Добавить в Dock».</p>}
+      {pwa.installMethod==='native'&&<button type="button" className="button button--primary button--block" onClick={()=>void pwa.install()}>Установить приложение</button>}
+      <button type="button" className="button button--secondary button--block" onClick={pwa.dismissInstallOffer}>{pwa.installMethod==='native'?'Не сейчас':'Закрыть'}</button>
+    </div>
+  </dialog>;
+}
+
 export default function Root({children}:{children:ReactNode}){
   const {siteConfig:{baseUrl}}=useDocusaurusContext();
   const [installed,setInstalled]=useState(false),[online,setOnline]=useState(true),[supported,setSupported]=useState(false);
@@ -134,5 +162,6 @@ export default function Root({children}:{children:ReactNode}){
       {waiting&&<div><span>Доступна новая версия. После обновления офлайн-курс нужно загрузить заново.</span> <button type="button" className="button button--primary button--sm" disabled={busy} onClick={()=>waiting.postMessage({type:'ACTIVATE_UPDATE'})}>Обновить приложение</button></div>}
     </aside>}
     {children}
+    <InstallOffer/>
   </PwaContext.Provider>;
 }
