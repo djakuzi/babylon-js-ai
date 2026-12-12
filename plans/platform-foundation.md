@@ -284,6 +284,10 @@ Active worker теперь исключает одновременные DOWNLOA
 
 Инвентаризированы постоянные docs и технический sidebar. Существующие физические Markdown paths, explicit slugs и headings сохраняются; sidebar разделён на platform knowledge и Babylon-specific roadmap/runtime/labs/examples, остальные группы сохраняют назначение. Новый unit test проверяет точное единственное членство всех permanent docs по route inventory. Обновлены root index, branding Documentation из deployment.name, AGENTS preview base, правила документации, curriculum snapshot и course identity, navigation/progress v2 и generated projections, устаревшие architecture statements. Не создавались новые страницы, не переносились учебные материалы и исторические отчёты. PF10 two-worker test ещё не принят: 74df0e2 Verify выполняется, bf0547b pending; новый SHA требует Documentation/Academy regression. PF09/PF10 остаются открыты до доказательств, publication blocked.
 
+## PF12 — ownership и совместимость AI Core
+
+Инвентаризированы 12 существующих skills: 11 platform и один course-specific (babylonjs-development). Введён .ai-core/skill-ownership.json schemaVersion 1; корневой AGENTS маршрутизирует по registered courseId, новый courses/babylon/AGENTS описывает version policy и каноническое владение. Исправлен stale lifecycle path лабораторий и привязка curriculum-review к F05; curriculum-architect разрешает конкретный descriptor. Marketplace display/description 3D Academy, исторические plugin/marketplace IDs, commands, SKILL.md paths и settings сохранены. Выбрано логическое разделение внутри одного совместимого plugin без второго install и дубликатов skills. Tests inventory/owner/course AGENTS/manifest, документация setup updated. Реальная активация Codex/Claude Code не подтверждена, unit/CI нового SHA впереди. Verify 74df0e2 Academy, Technical Documentation, F10 и Compose Preview success; browser jobs ещё выполняются, dfbc51d pending. PF09/PF10/PF11 acceptance открыты; publication blocked.
+
 ## Этапы
 
 | ID | Результат | Статус |
@@ -299,7 +303,7 @@ Active worker теперь исключает одновременные DOWNLOA
 | PF09 | Design system, typography, mobile/desktop, themes, accessibility | В работе: platform layout, contrast/focus/touch checks; визуальная приёмка впереди |
 | PF10 | Platform PWA: install, cache scope, offline, update | В работе: единый manifest/branding, offline scope и isolation; update acceptance впереди |
 | PF11 | Documentation: platform/course knowledge, ссылки и актуализация | В работе: ownership sidebar, branding, scoped contracts, сохранение slug |
-| PF12 | AI Core: общие и course skills, AGENTS, manifests, tests | planned |
+| PF12 | AI Core: общие и course skills, AGENTS, manifests, tests | В работе: ownership registry, course AGENTS, compatibility manifests; runtime sign-off открыт |
 | PF13 | CI/CD: multi-course validation, compose, security, release gates | planned |
 | PF14 | Изолированный второй synthetic course + F10, без попадания fixture в deploy | planned |
 | PF15 | Регрессия 72 уроков, 25 labs, 2 examples, 4 visual modes, search, progress, PWA, docs | planned |

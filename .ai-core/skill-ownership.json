@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "skills": {
+    "assessment-design": {
+      "scope": "platform"
+    },
+    "babylonjs-development": {
+      "scope": "course",
+      "courseId": "babylon"
+    },
+    "computer-graphics": {
+      "scope": "platform"
+    },
+    "curriculum-architect": {
+      "scope": "platform"
+    },
+    "curriculum-review": {
+      "scope": "platform"
+    },
+    "documentation-development": {
+      "scope": "platform"
+    },
+    "educational-visualization": {
+      "scope": "platform"
+    },
+    "github-pages-deployment": {
+      "scope": "platform"
+    },
+    "interactive-demo": {
+      "scope": "platform"
+    },
+    "lesson-author": {
+      "scope": "platform"
+    },
+    "technical-review": {
+      "scope": "platform"
+    },
+    "ui-ux-design": {
+      "scope": "platform"
+    }
+  }
+}

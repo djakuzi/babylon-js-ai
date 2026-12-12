@@ -1,11 +1,11 @@
 ---
 name: babylonjs-development
-description: Реализует и проверяет сцены Babylon.js и работу API.
+description: Реализует и проверяет сцены и API только курса Babylon.js (courseId=babylon).
 ---
 
 # babylonjs-development
 
-Применяй при задаче, соответствующей description. Перед работой прочитай AGENTS.md и канонический документ `docs/project/architecture/index.md` от корня репозитория.
+Применяй только при задаче курса Babylon.js; для общих контрактов платформы этот skill не является владельцем. Перед работой прочитай AGENTS.md, `courses/babylon/AGENTS.md`, course.json и его versionPolicy, затем канонический документ `docs/project/architecture/index.md` от корня репозитория.
 
 ## Порядок
 Проверь закреплённую версию и официальный API; реализуй минимальную сцену на TS; проверь создание, render loop, resize и dispose.

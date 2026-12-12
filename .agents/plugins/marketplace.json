@@ -1,7 +1,7 @@
 {
   "name": "babylon-academy-local",
   "interface": {
-    "displayName": "Babylon.js AI"
+    "displayName": "3D Academy"
   },
   "plugins": [
     {

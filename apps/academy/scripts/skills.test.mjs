@@ -5,7 +5,37 @@ import {resolve,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 const root=fileURLToPath(new URL('../../../',import.meta.url));
 const json=p=>JSON.parse(readFileSync(resolve(root,p),'utf8'));
-const expected=['assessment-design','babylonjs-development','computer-graphics','curriculum-architect','curriculum-review','documentation-development','educational-visualization','github-pages-deployment','interactive-demo','lesson-author','technical-review','ui-ux-design'];
+const expected=["assessment-design","babylonjs-development","computer-graphics","curriculum-architect","curriculum-review","documentation-development","educational-visualization","github-pages-deployment","interactive-demo","lesson-author","technical-review","ui-ux-design"];
+const ownership=json('.ai-core/skill-ownership.json');
+
+test('every canonical skill has exactly one valid platform or registered course owner',()=>{
+ assert.equal(ownership.schemaVersion,1);
+ assert.deepEqual(Object.keys(ownership.skills).sort(),expected);
+ const courses=json('courses/registry.json').courses;
+ assert.equal(new Set(courses).size,courses.length);
+ const scoped=[];
+ for(const [name,owner] of Object.entries(ownership.skills)){
+  assert.ok(owner&&typeof owner==='object'&&!Array.isArray(owner),name+' invalid owner');
+  if(owner.scope==='platform'){
+   assert.deepEqual(Object.keys(owner),['scope'],name+' platform owner must not select a course');
+  }else{
+   assert.equal(owner.scope,'course',name+' unsupported scope');
+   assert.deepEqual(Object.keys(owner).sort(),['courseId','scope']);
+   assert.ok(courses.includes(owner.courseId),name+' unknown course');
+   assert.equal(json('courses/'+owner.courseId+'/course.json').id,owner.courseId);
+   const instructions='courses/'+owner.courseId+'/AGENTS.md';
+   assert.ok(existsSync(resolve(root,instructions)),name+' missing course instructions');
+   const skill=readFileSync(resolve(root,'.ai-core/academy/skills',name,'SKILL.md'),'utf8');
+   assert.ok(skill.includes(instructions),name+' must read its course instructions');
+   scoped.push(name);
+  }
+ }
+ assert.deepEqual(scoped,['babylonjs-development']);
+ for(const id of courses)assert.ok(existsSync(resolve(root,'courses',id,'AGENTS.md')),id+' missing root instructions');
+ const instructions=readFileSync(resolve(root,'AGENTS.md'),'utf8');
+ assert.ok(instructions.includes('.ai-core/skill-ownership.json'));
+ assert.ok(instructions.includes('courses/<courseId>/AGENTS.md'));
+});
 test('all canonical skills have unique matching names and existing documentation references',()=>{
  const dir=resolve(root,'.ai-core/academy/skills');
  assert.deepEqual(readdirSync(dir,{withFileTypes:true}).filter(x=>x.isDirectory()).map(x=>x.name).sort(),expected);
