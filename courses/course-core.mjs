@@ -19,6 +19,9 @@ export function createCourseDirectory(registry,descriptors){
   requireThat(path(item.curriculumRoot)&&!roots.has(item.curriculumRoot),'Invalid or duplicate curriculum root: '+item.id);
   const tech=item.technology;
   requireThat(text(tech?.name)&&text(tech?.language)&&path(tech?.versionPolicy?.path)&&tech.versionPolicy.path.endsWith('.json')&&key(tech.versionPolicy.key),'Invalid technology version source: '+item.id);
+  if(item.standaloneLabs!==undefined){
+   requireThat(Array.isArray(item.standaloneLabs)&&item.standaloneLabs.every(key)&&new Set(item.standaloneLabs).size===item.standaloneLabs.length,'Invalid standalone labs: '+item.id);
+  }
   roots.add(item.curriculumRoot);
   byId.set(item.id,item);
  }

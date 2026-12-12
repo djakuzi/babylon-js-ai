@@ -12,6 +12,10 @@ export function courseSectionRoute(courseId,section){
  if(!courseSections.includes(section))throw Error('Unknown course section: '+section);
  return courseRoute(courseId)+section+'/';
 }
+export function courseLabRoute(courseId,labId){
+ if(typeof labId!=='string'||!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(labId)||/[\r\n]/.test(labId))throw Error('Invalid lab ID: '+labId);
+ return courseSectionRoute(courseId,'labs')+labId+'/';
+}
 // Routes are application-relative, not deployment-relative. A source route is a target contract,
 // not proof that a Docusaurus page has already been registered or built.
 export function createPlatformCatalog(directory,loadedCourses){
@@ -37,6 +41,8 @@ export function createPlatformCatalog(directory,loadedCourses){
   add({id:prefix+'overview',path:courseRoute(id),kind:'course',courseId:id});
   for(const section of ['learn','roadmap','versions'])
    add({id:prefix+section,path:courseSectionRoute(id,section),kind:section,courseId:id});
+  for(const labId of descriptor.standaloneLabs??[])
+   add({id:prefix+'lab:'+labId,path:courseLabRoute(id,labId),kind:'lab',courseId:id,labId});
   const levels=[];
   for(const level of catalog.levels.values()){
    const levelPath=courseLevelRoute(id,level.id);
@@ -74,8 +80,9 @@ export function createLegacyAliases(platform,courseId,legacyRoutes){
    :old.id==='learning'?courseSectionRoute(courseId,'learn')
    :old.id==='roadmap'||old.id==='versions'?courseSectionRoute(courseId,old.id)
    :old.id.startsWith('catalog-')?courseLevelRoute(courseId,old.id.slice(8))
+   :/^labs\/[a-z0-9]+(?:-[a-z0-9]+)*\/$/.test(old.url)?courseLabRoute(courseId,old.url.split('/')[1])
    :null;
-  // Course-specific pages (e.g. transform lab) need an explicit migration decision.
+  // Unrecognized legacy pages must be resolved before enabling redirects.
   if(!target)continue;
   if(!targets.has(target)||targets.has(from)||seen.has(from)||from===target)
    throw Error('Invalid legacy alias: '+from+' -> '+target);

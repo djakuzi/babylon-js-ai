@@ -13,5 +13,8 @@
       "path": "apps/academy/release/learning-versions.json",
       "key": "babylon"
     }
-  }
+  },
+  "standaloneLabs": [
+    "transform"
+  ]
 }

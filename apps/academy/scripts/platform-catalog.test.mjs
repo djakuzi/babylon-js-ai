@@ -5,11 +5,11 @@ import {tmpdir} from 'node:os';
 import {join,sep} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {loadCourseDirectory,loadRegisteredCourse,loadPlatformCatalog} from '../../../courses/load.mjs';
-import {createPlatformCatalog,createLegacyAliases,courseLevelRoute,courseSectionRoute} from '../../../courses/platform-catalog.mjs';
+import {createPlatformCatalog,createLegacyAliases,courseLevelRoute,courseSectionRoute,courseLabRoute} from '../../../courses/platform-catalog.mjs';
 import {loadRouteManifest} from './route-manifest.mjs';
 import {generateCurriculum} from './generate-curriculum.mjs';
 
-test('target catalog preserves all 72 Babylon lessons and reports unmapped course-specific routes',t=>{
+test('target catalog preserves all 72 Babylon lessons and maps all non-root legacy routes',t=>{
  const dir=mkdtempSync(join(tmpdir(),'platform-catalog-'));
  t.after(()=>rmSync(dir,{recursive:true,force:true}));
  const output=pathToFileURL(dir+sep);
@@ -23,8 +23,11 @@ test('target catalog preserves all 72 Babylon lessons and reports unmapped cours
  assert.equal(result.routes.filter(r=>r.kind==='lesson').length,72);
  assert.equal(result.routes.filter(r=>r.kind==='level').length,1);
  assert.equal(new Set(result.routes.map(r=>r.path)).size,result.routes.length);
- assert.equal(result.aliases.length,76);
- assert.deepEqual(result.unresolvedLegacy,[{id:'transform-lab',path:'/labs/transform/'}]);
+ assert.equal(result.aliases.length,77);
+ assert.deepEqual(result.unresolvedLegacy,[]);
+ assert.deepEqual(result.aliases.find(r=>r.from==='/labs/transform/'),{from:'/labs/transform/',to:'/courses/babylon/labs/transform/'});
+ assert.equal(result.routes.find(r=>r.kind==='lab').path,courseLabRoute('babylon','transform'));
+ assert.throws(()=>courseLabRoute('babylon','../transform'));
  for(const old of loadRouteManifest().filter(r=>r.source?.endsWith('.mdx'))){
   const alias=result.aliases.find(r=>r.from==='/'+old.url);
   assert.equal(alias.to,'/courses/babylon/'+old.url);
