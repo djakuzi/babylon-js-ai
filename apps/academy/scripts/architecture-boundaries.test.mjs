@@ -89,9 +89,7 @@ test('shared laboratory lifecycle is pure and course runtime has explicit depend
   '@babylonjs/core/Engines/engine',
  ]);
  assert.deepEqual(inspect(readFileSync(contract,'utf8'),contract).edges,['@babylonjs/core']);
- const compatibility=resolve(root,'apps/academy/src/components/laboratory/SceneCanvas.tsx');
- assert.deepEqual(inspect(readFileSync(compatibility,'utf8'),compatibility).edges,['../../generated/babylon-runtime/SceneCanvas']);
- assert.ok(!readFileSync(compatibility,'utf8').includes('new Engine'));
+ assert.equal(existsSync(resolve(root,'apps/academy/src/components/laboratory')),false);
 });
 test('canonical Babylon scene factories depend only on course models, reference and contract',()=>{
  const course=resolve(root,'courses/babylon'),dir=resolve(course,'runtime/scenes');
@@ -105,11 +103,7 @@ test('canonical Babylon scene factories depend only on course models, reference 
    assert.ok(name==='../../sceneContract'||name.startsWith('../../../laboratories/')||name==='../../../examples/first-scene/src/world',file+' unexpected dependency '+name);
    localTarget(file,name,course);
   }
-  const rel=relative(dir,file).split(sep).join('/');
-  const old=resolve(root,'apps/academy/src/demonstrations',rel);
-  const compatibility=readFileSync(old,'utf8');
-  assert.deepEqual(inspect(compatibility,old).edges,['../../generated/babylon-runtime/scenes/'+rel.slice(0,-3)]);
-  assert.ok(compatibility.split('\n').filter(line=>line.trim()&&!line.startsWith('//')).length===1,old+' must be a thin export');
+
  }
 });
 test('course demonstration components have no application-owned imports or eager Babylon imports',()=>{
@@ -128,10 +122,7 @@ test('course demonstration components have no application-owned imports or eager
    const line=source.slice(source.lastIndexOf('\n',match.index)+1,match.index);
    assert.ok(line.startsWith('import type '),file+' eager scene dependency');
   }
-  const rel=relative(dir,file).split(sep).join('/'),old=resolve(root,'apps/academy/src/demonstrations',rel);
-  const compatibility=readFileSync(old,'utf8');
-  assert.deepEqual(inspect(compatibility,old).edges,['../../generated/babylon-runtime/demonstrations/'+rel.slice(0,-4)]);
-  assert.ok(compatibility.split('\n').filter(line=>line.trim()&&!line.startsWith('//')).length===1,old+' must be a thin export');
+
  }
  const identity=resolve(runtime,'LabIdentity.tsx');
  assert.deepEqual(inspect(readFileSync(identity,'utf8'),identity).edges,['../learning-versions.json']);
@@ -143,11 +134,11 @@ test('course-owned SVG illustrations are isolated from applications and WebGL',(
  assert.equal(files.length,4);
  graphCheck(files,dir);
  graphCheck([resolve(dir,'isometricModel.ts')],dir,{pure:true});
- for(const file of files){
-  const name=relative(dir,file).split(sep).join('/');
-  const old=resolve(root,'apps/academy/src/components/education',name);
-  assert.deepEqual(inspect(readFileSync(old,'utf8'),old).edges,['../../generated/babylon-runtime/illustrations/'+name.replace(/\.tsx?$/,'')]);
- }
+
+});
+test('retired application and root compatibility modules are absent',()=>{
+ const paths=['curriculum','apps/academy/src/demonstrations','apps/academy/src/runtime','apps/academy/src/components/laboratory',...['IsometricPrimitives.tsx','isometricModel.ts','OutpostPreview.tsx','WorldSpacePreview.tsx'].map(name=>'apps/academy/src/components/education/'+name)];
+ for(const name of paths)assert.equal(existsSync(resolve(root,name)),false,name);
 });
 test('standalone examples do not depend on documentation or each other',()=>{
  for(const example of ['first-scene','lunar-outpost']){

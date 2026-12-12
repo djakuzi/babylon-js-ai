@@ -1,6 +1,6 @@
 import {readFile,mkdir,writeFile} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
-import { lessonSource } from '../../../curriculum/core.mjs';
+import { lessonSource } from '../../../packages/learning-core/core.mjs';
 import { loadCompatibilityCourse } from './babylon-compatibility.mjs';
 
 // Index lesson prose and code, not MDX imports, quiz answers embedded in JSX, or source URLs.

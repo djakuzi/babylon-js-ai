@@ -45,11 +45,11 @@ async function scriptSizes(page,origin) {
   return {files:names,bytes,gzipBytes};
 }
 async function main(){
-  const {loadCurriculum}=await import('../../../curriculum/load.mjs');
-  const {createCatalog}=await import('../../../curriculum/core.mjs');
+  const {loadRegisteredCourse}=await import('../../../courses/load.mjs');
+  const {createCatalog}=await import('../../../packages/learning-core/core.mjs');
   const {courseLessonRoute}=await import('../../../courses/course-core.mjs');
   const lessonRoute=lesson=>courseLessonRoute('babylon',lesson);
-  const {manifest,registries}=loadCurriculum();
+  const {manifest,registries}=loadRegisteredCourse('babylon').curriculum;
   const catalog=createCatalog(manifest,registries);
   const levels=[...catalog.levels.values()].filter(l=>l.status==='available');
   assert.equal(catalog.readyIds.size,Number(process.env.F10_EXPECTED_LESSONS));

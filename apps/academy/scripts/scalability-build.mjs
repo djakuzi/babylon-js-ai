@@ -9,8 +9,8 @@ import {performance} from 'node:perf_hooks';
 import {createScalabilityFixture} from './scalability-fixture.mjs';
 import {loadRouteManifest, availableSearchIds} from './route-manifest.mjs';
 import {inspectBuildRoutes,assertNoProjectAssets} from './check-build-routes.mjs';
-import {loadCurriculum} from '../../../curriculum/load.mjs';
-import {createCatalog} from '../../../curriculum/core.mjs';
+import {loadRegisteredCourse} from '../../../courses/load.mjs';
+import {createCatalog} from '../../../packages/learning-core/core.mjs';
 import {publicationErrors, releasePolicy} from './release-gate.mjs';
 import {evaluateBudgets} from './scalability-budgets.mjs';
 
@@ -53,7 +53,7 @@ function buildAndMeasure(expectedLessons,expectedLevels) {
   const validationMs=run('npm',['run','validate:curriculum']);
   run('node',['scripts/lesson-links.mjs']);
   const buildMs=run('npm',['run','build']);
-  const {manifest,registries}=loadCurriculum();
+  const {manifest,registries}=loadRegisteredCourse('babylon').curriculum;
   const catalog=createCatalog(manifest,registries);
   assert.equal(catalog.readyIds.size,expectedLessons);
   assert.equal(manifest.levels.filter(l=>l.status==='available').length,expectedLevels);
@@ -104,7 +104,7 @@ try {
   renameSync(join(repo,'courses/babylon/curriculum'),backup);
   cpSync(fixture.root,join(repo,'courses/babylon/curriculum'),{recursive:true,errorOnExist:true,force:false});
   // Ensure the same real release policy rejects the synthetic six-level curriculum.
-  const scaled=loadCurriculum();
+  const scaled=loadRegisteredCourse('babylon').curriculum;
   const blocked=publicationErrors(scaled.manifest,scaled.registries,isolatedPolicy);
   assert.ok(blocked.some(e=>e.includes('Available level outside release scope')));
   assert.ok(blocked.some(e=>e.includes('Publication not approved')));

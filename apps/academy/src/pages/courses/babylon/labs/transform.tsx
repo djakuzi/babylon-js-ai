@@ -1,6 +1,6 @@
 import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
-import TransformLab from '../../../../demonstrations/transform/TransformLab';
+import TransformLab from '../../../../generated/babylon-runtime/demonstrations/transform/TransformLab';
 
 export default function TransformLabPage() {
   return (

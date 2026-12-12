@@ -3,7 +3,7 @@ import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import { academy, byId, lessonUrl, matchesLesson } from '../../curriculum/catalog';
-import type { LevelCatalog as LevelData } from '../../../../../curriculum/core.mjs';
+import type { LevelCatalog as LevelData } from '../../../../../packages/learning-core/core.mjs';
 import { labels } from '../../curriculum/progress';
 import { learningResume } from '../../curriculum/learningResume';
 import { useProgress } from '../../curriculum/useProgress';

@@ -3,8 +3,8 @@ import Link from '@docusaurus/Link';
 import { modules, availableLessons, readyLessons, lessonUrl } from '../curriculum/catalog';
 import { useProgress } from '../curriculum/useProgress';
 import { learningResume } from '../curriculum/learningResume';
-import OutpostPreview from '../components/education/OutpostPreview';
-import WorldSpacePreview from '../components/education/WorldSpacePreview';
+import OutpostPreview from '../generated/babylon-runtime/illustrations/OutpostPreview';
+import WorldSpacePreview from '../generated/babylon-runtime/illustrations/WorldSpacePreview';
 import LearningVersion from '../components/education/LearningVersion';
 import InstallApplication from '../components/education/InstallApplication';
 

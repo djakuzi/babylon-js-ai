@@ -4,14 +4,15 @@ import {existsSync, readFileSync, rmSync} from 'node:fs';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {createScalabilityFixture} from './scalability-fixture.mjs';
-import {createCatalog, lessonSlug, lessonSource, validateAcademy} from '../../../curriculum/core.mjs';
-import {curriculumRoot, loadCurriculum} from '../../../curriculum/load.mjs';
+import {createCatalog, lessonSlug, lessonSource, validateAcademy} from '../../../packages/learning-core/core.mjs';
+import {loadCurriculum} from '../../../packages/learning-core/load.mjs';
+import {loadRegisteredCourse} from '../../../courses/load.mjs';
 import {availableSearchIds, buildRouteManifest} from './route-manifest.mjs';
 import {extractLessonText} from './search-index.mjs';
 import {publicationErrors, releaseErrors, releasePolicy} from './release-gate.mjs';
 
 test('F10 isolated 572-topic fixture preserves Beginner and blocks publication', t => {
-  const original = loadCurriculum();
+  const {curriculumRoot,curriculum:original}=loadRegisteredCourse('babylon');
   const originalManifest = readFileSync(new URL('levels.json', curriculumRoot));
   const fixture = createScalabilityFixture();
   t.after(() => rmSync(fixture.workspace, {recursive:true, force:true}));
@@ -23,7 +24,7 @@ test('F10 isolated 572-topic fixture preserves Beginner and blocks publication',
   assert.deepEqual([...catalog.levels.values()].map(l => l.lessons.length), [72,100,100,100,100,100]);
   assert.deepEqual(loaded.registries[0], original.registries[0]);
   assert.deepEqual(readFileSync(new URL('levels.json', curriculumRoot)), originalManifest);
-  assert.deepEqual(loadCurriculum(), original);
+  assert.deepEqual(loadRegisteredCourse('babylon').curriculum, original);
   const originalIds = new Set(createCatalog(original.manifest,original.registries).readyIds);
   const routes = buildRouteManifest(loaded.manifest, loaded.registries);
   assert.equal(routes.length, 583); // 5 fixed learner routes + 6 catalogs + 572 lessons.

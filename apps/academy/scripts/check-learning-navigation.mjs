@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { load } from 'cheerio';
-import { createCatalog } from '../../../curriculum/core.mjs';
+import { createCatalog } from '../../../packages/learning-core/core.mjs';
 import { loadCompatibilityCourse } from './babylon-compatibility.mjs';
 import { learningVersions } from './learning-versions.mjs';
 

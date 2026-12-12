@@ -3,8 +3,9 @@ import {cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeF
 import {tmpdir} from 'node:os';
 import {dirname, join} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
-import {createCatalog, lessonRoute, lessonSlug, lessonSource} from '../../../curriculum/core.mjs';
-import {curriculumRoot, loadCurriculum} from '../../../curriculum/load.mjs';
+import {createCatalog, lessonRoute, lessonSlug, lessonSource} from '../../../packages/learning-core/core.mjs';
+import {loadCurriculum} from '../../../packages/learning-core/load.mjs';
+import {loadRegisteredCourse} from '../../../courses/load.mjs';
 
 export const MODULES_PER_LEVEL = 10;
 export const LESSONS_PER_MODULE = 10;
@@ -40,7 +41,7 @@ function fixtureText(lesson, ordinal) {
 // Always create a fresh OS temporary directory; never write into the source curriculum.
 // The caller owns cleanup. No option to overwrite an existing destination.
 export function createScalabilityFixture() {
-  const {manifest, registries} = loadCurriculum();
+  const {curriculumRoot,curriculum:{manifest,registries}}=loadRegisteredCourse('babylon');
   assert.equal(manifest.levels.length, 6);
   assert.deepEqual(manifest.levels.filter(l => l.status === 'available').map(l => l.id), ['beginner']);
   assert.equal(registries.length, 1);

@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createCatalog } from '../../../curriculum/core.mjs';
-import { loadCurriculum } from '../../../curriculum/load.mjs';
+import { createCatalog } from '../../../packages/learning-core/core.mjs';
+import {loadRegisteredCourse} from '../../../courses/load.mjs';
 import { verifyLearningPage } from './check-learning-navigation.mjs';
 import { learningVersions } from './learning-versions.mjs';
 import { deployment } from '../../../scripts/platform/deployment.mjs';
 
-const {manifest,registries} = loadCurriculum();
+const {manifest,registries} = loadRegisteredCourse('babylon').curriculum;
 const catalog = createCatalog(manifest,registries);
 const level = catalog.levels.get('beginner');
 const first = level.availableLessons[0];

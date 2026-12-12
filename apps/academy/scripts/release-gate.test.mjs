@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {loadCurriculum} from '../../../curriculum/load.mjs';
+import {loadRegisteredCourse} from '../../../courses/load.mjs';
 import {releaseErrors,publicationErrors,releasePolicy} from './release-gate.mjs';
-const {manifest,registries}=loadCurriculum();
+const {manifest,registries}=loadRegisteredCourse('babylon').curriculum;
 const fixture=()=>structuredClone({manifest,registries,policy:releasePolicy});
 test('complete current registry satisfies content gate',()=>assert.deepEqual(releaseErrors(manifest,registries),[]));
 test('review material blocks content gate',()=>{const f=fixture();f.registries[0].modules.at(-1).lessons.at(-1).status='review';assert.match(releaseErrors(f.manifest,f.registries,f.policy).join('\n'),/Not ready:/);});

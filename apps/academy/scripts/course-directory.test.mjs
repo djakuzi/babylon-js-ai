@@ -6,8 +6,8 @@ import {join,dirname,sep} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {createCourseDirectory,courseRoute,courseLessonKey,courseLessonRoute} from '../../../courses/course-core.mjs';
 import {loadCourseDirectory,loadRegisteredCourse} from '../../../courses/load.mjs';
-import {createCatalog,lessonRoute} from '../../../curriculum/core.mjs';
-import {loadCurriculum} from '../../../curriculum/load.mjs';
+import {createCatalog,lessonRoute} from '../../../packages/learning-core/core.mjs';
+import {loadCurriculum} from '../../../packages/learning-core/load.mjs';
 import {learningVersions} from './learning-versions.mjs';
 
 test('registered Babylon course reuses original curriculum and version policy',()=>{
@@ -15,7 +15,7 @@ test('registered Babylon course reuses original curriculum and version policy',(
  assert.deepEqual([...directory.keys()],['babylon']);
  const course=loadRegisteredCourse('babylon');
  assert.equal(course.version,learningVersions.babylon);
- assert.deepEqual(course.curriculum,loadCurriculum());
+ assert.deepEqual(course.curriculum,loadCurriculum(course.curriculumRoot));
  const c=createCatalog(course.curriculum.manifest,course.curriculum.registries);
  assert.equal(c.levels.size,6);
  assert.equal(c.readyIds.size,72);

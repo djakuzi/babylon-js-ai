@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { generateCurriculum } from './generate-curriculum.mjs';
-import { createCatalog } from '../../../curriculum/core.mjs';
+import { createCatalog } from '../../../packages/learning-core/core.mjs';
 import curriculumRoutes from '../plugins/curriculum-routes.cjs';
 
 function fixture(t) {

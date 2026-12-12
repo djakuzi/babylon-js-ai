@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createProgressStore} from '../src/curriculum/progressStore.ts';
-import {createCatalog} from '../../../curriculum/core.mjs';
-import {loadCurriculum} from '../../../curriculum/load.mjs';
+import {createCatalog} from '../../../packages/learning-core/core.mjs';
+import {loadRegisteredCourse} from '../../../courses/load.mjs';
 import {STORAGE_KEY} from '../src/curriculum/progress.ts';
 const ids=new Set(['a','b']);
 function storage(initial=null){let raw=initial;return {getItem:()=>raw,setItem:(_,v)=>{raw=v;}};}
@@ -12,7 +12,7 @@ test('blocked storage retains in-memory deletions',()=>{const p=createProgressSt
 test('unknown lesson cannot be written',()=>{const p=createProgressStore(ids,()=>storage());assert.deepEqual(p.update('x','mastered').progress,{});});
 
 test('legacy Beginner progress survives edits and resets in another level',()=>{
- const {manifest,registries}=loadCurriculum();manifest.levels[1].status='available';
+ const {manifest,registries}=loadRegisteredCourse('babylon').curriculum;manifest.levels[1].status='available';
  const old=registries[0].modules[0].lessons[0].id;
  const junior='junior-fixture-a';
  registries.push({schemaVersion:1,level:'junior',modules:[{id:'fixture',title:'Fixture',lessons:[{id:junior,level:'junior',module:'fixture',title:'Fixture',status:'ready',outcomes:['Test'],prerequisites:[old]}]}]});

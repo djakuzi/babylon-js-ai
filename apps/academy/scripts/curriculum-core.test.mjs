@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createCatalog, validateAcademy, lessonSlug, lessonRoute, lessonSource } from '../../../curriculum/core.mjs';
-import { loadCurriculum } from '../../../curriculum/load.mjs';
+import { createCatalog, validateAcademy, lessonSlug, lessonRoute, lessonSource } from '../../../packages/learning-core/core.mjs';
+import {loadRegisteredCourse} from '../../../courses/load.mjs';
 
 const read = path => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
 const manifest = () => read('../../../courses/babylon/curriculum/levels.json');
@@ -15,7 +15,7 @@ function fixture() {
   return {m,b,j,l};
 }
 test('real academy loads all original topics and six descriptors',()=>{
-  const {manifest:m,registries}=loadCurriculum();
+  const {manifest:m,registries}=loadRegisteredCourse('babylon').curriculum;
   const c=createCatalog(m,registries);
   assert.equal(c.levels.size,6);
   assert.equal(c.lessons.length,72);

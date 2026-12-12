@@ -6,7 +6,7 @@
 Platform Foundation v4.0.0: [рабочий план и baseline](plans/platform-foundation.md). До завершения миграции ниже описана текущая структура, не целевая. Не переносить Learn Engine и не публиковать промежуточные изменения. Сохранять стабильный v3.1.1 и исторические доказательства.
 
 ## Карта проекта
-- `courses/babylon/curriculum/` — канонические учебные материалы Babylon.js; локальные инструкции в AGENTS.md. `packages/learning-core/` — общая модель; корневой `curriculum/` содержит только временные адаптеры.
+- `courses/babylon/curriculum/` — канонические учебные материалы Babylon.js; локальные инструкции в AGENTS.md. `packages/learning-core/` — общая модель и загрузчик с явным источником.
 - `docs/` — [проектные знания](docs/index.md): архитектура, программа, стандарты и процесс.
 - `courses/babylon/laboratories/` — канонические чистые модели лабораторий.
 - `courses/babylon/examples/` — самостоятельные проекты и эталонные сцены.
@@ -37,4 +37,4 @@ Academy и Documentation — независимые приложения без 
 
 Самостоятельные примеры находятся в `courses/babylon/examples/`; их исходники — канонические. Сайт использует только генерируемые копии трёх файлов сцен; не редактировать generated и не переносить React в примеры.
 
-Чистые математические модели лабораторий находятся в `courses/babylon/laboratories/`. Тесты импортируют их напрямую, сайт использует генерируемые копии. Babylon SceneCanvas и sceneContract принадлежат `courses/babylon/runtime/`; чистые lifecycle helpers — `packages/laboratory-core/`. Scene factories принадлежат `courses/babylon/runtime/scenes/`; React-компоненты принадлежат `courses/babylon/runtime/demonstrations/`; версия обучения — `courses/babylon/learning-versions.json`. Academy хранит только переходные exports и generated copies, не самостоятельные реализации.
+Чистые математические модели лабораторий находятся в `courses/babylon/laboratories/`. Тесты импортируют их напрямую, сайт использует генерируемые копии. Babylon SceneCanvas и sceneContract принадлежат `courses/babylon/runtime/`; чистые lifecycle helpers — `packages/laboratory-core/`. Scene factories принадлежат `courses/babylon/runtime/scenes/`; React-компоненты принадлежат `courses/babylon/runtime/demonstrations/`; версия обучения — `courses/babylon/learning-versions.json`. Academy получает generated copies, не самостоятельные реализации. Корневой curriculum и прежние app runtime/demonstrations modules удалены; не восстанавливать их.
