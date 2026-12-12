@@ -112,7 +112,8 @@ try {
   assert.ok(approvedScope.some(e=>e.includes('Available level outside release scope')));
   assert.ok(!approvedScope.some(e=>e.includes('Publication not approved')));
   report.synthetic=buildAndMeasure(572,6);
-  assert.equal(report.synthetic.routeCount,report.baseline.routeCount+505);
+  // 500 new lessons, five new level catalogs and five legacy catalog redirects.
+  assert.equal(report.synthetic.routeCount,report.baseline.routeCount+510);
   report.ratios={buildTime:report.synthetic.buildMs/report.baseline.buildMs,
     searchGzip:report.synthetic.learnerSearch.gzipBytes/report.baseline.learnerSearch.gzipBytes,
     totalBuild:report.synthetic.buildBytes/report.baseline.buildBytes};

@@ -65,7 +65,7 @@ async function main(){
     browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
     report.chromium=browser.version();
     for(const mode of [{name:'desktop',width:1440,height:1000},{name:'mobile',width:390,height:844}]){
-      for(const entry of [{id:'home',url:address,heading:null},{id:'beginner',url:address+'beginner/',heading:'Beginner'},{id:'lesson',url:lessonUrl(first),heading:null}]){
+      for(const entry of [{id:'home',url:address,heading:null},{id:'beginner',url:address+'courses/babylon/beginner/',heading:'Beginner'},{id:'lesson',url:lessonUrl(first),heading:null}]){
         const context=await browser.newContext({viewport:{width:mode.width,height:mode.height}});
         try {
           const page=await context.newPage();watch(page);
@@ -98,7 +98,7 @@ async function main(){
       for(const level of levels){
         const target=level.id==='beginner'?catalog.byId.get('beginner-transformations-pivot'):level.readyLessons[0];
         const query=level.id==='beginner'?'getAbsolutePivotPoint':'f10marker'+target.id.replaceAll('-','');
-        await ready(page,address+level.id+'/',level.title);
+        await ready(page,address+'courses/babylon/'+level.id+'/',level.title);
         await page.getByText('Загрузка прогресса…',{exact:true}).waitFor({state:'hidden'});
         const input=page.getByRole('searchbox',{name:'Поиск по программе'});
         const full=page.getByRole('checkbox',{name:'Искать в содержимом уроков и примерах кода'});

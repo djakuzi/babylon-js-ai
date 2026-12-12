@@ -128,7 +128,7 @@ export async function auditPwa(browser,base,output){
   await page.waitForFunction(()=>document.querySelector('[id^="progress-beginner-"]')?.value==='applied');
   await page.getByText('Нет соединения.',{exact:false}).first().waitFor();
   // The actual cached search index must remain available, with the worker enabled.
-  await page.goto(url('beginner/'),{waitUntil:'load'});
+  await page.goto(url('courses/babylon/beginner/'),{waitUntil:'load'});
   const query=page.getByRole('searchbox',{name:'Поиск по программе'});
   await query.fill('getAbsolutePivotPoint');
   const indexResponse=page.waitForResponse(response=>response.url()===url('search-index.json'));

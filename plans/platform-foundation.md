@@ -96,6 +96,10 @@ Transform Studio перенесён в /courses/babylon/labs/transform/. Ста�
 
 Страницы дорожной карты и версий перенесены в /courses/babylon/roadmap/ и /courses/babylon/versions/. Старые file-based routes — LegacyRedirect, материализуются вместе с Transform Studio. Обновлены navbar, home, lesson navigation, LearningVersion, course overview и проверки SSR/browser/F10. Исторический CI evidence не изменён, ссылки на release tags используют актуальное имя репозитория. Route manifest: 80 canonical + 3 legacy = 83. Каталоги уровней и lesson routes пока не перенесены; F10 growth пока прежний. На a5f8bd0 все обязательные обычные verify jobs, включая browser/labs/security/composed, завершились успешно (публикация/visuals не запускались). Новый SHA не подтверждён.
 
+## PF04 — миграция каталогов уровней
+
+Curriculum routes plugin регистрирует canonical /courses/{courseId}/{levelId}/ и lightweight legacy stub только для available уровней. Course ID берётся из зарегистрированного курса; временный isMigratedRoute объединяет политику активации aliases и canonical links entry pages. Navbar, home, roadmap, versions, Transform Studio, lesson navigation и SSR/browser/F10/PWA tests используют новые каталоги. Planned уровни не получают страниц; все прежние ссылки остаются совместимыми в новом base. 80 canonical + 4 redirects = 84 build pages. В F10 ожидаемый прирост 510 вместо 505: 500 уроков, 5 каталогов, 5 redirects; критерии согласованы с fixture, не изменены performance budgets. На d645831 verify/technical-documentation/compose-preview успешны; прочие checks выполнялись. Новая ревизия не подтверждена CI. Учебные MDX и ключи прогресса не изменены.
+
 ## Этапы
 
 | ID | Результат | Статус |

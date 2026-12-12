@@ -50,7 +50,7 @@ export function verifyLearningPage(html, catalog, lesson) {
   const ordinal = level.availableLessons.findIndex(item => item.id === lesson.id);
   const previous = level.availableLessons[ordinal - 1], next = level.availableLessons[ordinal + 1];
   assert.deepEqual($('.academy-lesson-nav-grid > a').toArray().map(a => $(a).attr('href')),
-    [previous ? href(previous) : base + '/' + level.id + '/', next ? href(next) : base + '/courses/babylon/roadmap/'],
+    [previous ? href(previous) : base + '/courses/babylon/' + level.id + '/', next ? href(next) : base + '/courses/babylon/roadmap/'],
     'Previous/next order: ' + lesson.id);
 }
 

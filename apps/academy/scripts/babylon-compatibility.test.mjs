@@ -21,7 +21,7 @@ test('production compatibility consumers agree on the registered Babylon lesson 
  assert.deepEqual(JSON.parse(readFileSync(new URL('academy.json',output),'utf8')),course.curriculum);
  const routes=loadRouteManifest();
  const index=await buildSearchIndex({output});
- assert.equal(routes.length,83);
+ assert.equal(routes.length,84);
  assert.equal(availableSearchIds(routes).length,72);
  assert.deepEqual(Object.keys(index.lessons).sort(),availableSearchIds(routes));
  assert.ok(Object.values(index.lessons).every(text=>typeof text==='string'&&text.trim()));

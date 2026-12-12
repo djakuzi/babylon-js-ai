@@ -3,18 +3,18 @@ import {loadPlatformCatalog} from '../../../courses/load.mjs';
 import {courseRoute} from '../../../courses/course-core.mjs';
 import {courseLevelRoute,courseSectionRoute,createLegacyAliases} from '../../../courses/platform-catalog.mjs';
 import {compatibilityCourseId} from './babylon-compatibility.mjs';
+import {isMigratedRoute} from './route-migration.mjs';
 
 // The caller provides the current learning routes, not future course routes.
 export function buildPlatformEntryPages(legacyRoutes,platform=loadPlatformCatalog()){
  const targets=new Set(platform.routes.map(route=>route.path));
  const aliases=createLegacyAliases(platform,compatibilityCourseId,legacyRoutes);
  const legacyByTarget=new Map(aliases.map(alias=>[alias.to,alias.from]));
- const existing=new Set(legacyRoutes.map(route=>'/'+route.url));
+ const existing=new Map(legacyRoutes.map(route=>['/'+route.url,route]));
  function existingLink(target){
   const href=legacyByTarget.get(target);
   if(!href||!existing.has(href))throw Error('Missing implemented route: '+target);
-  // These two sections have already moved to their course-scoped canonical URLs.
-  return [courseSectionRoute(compatibilityCourseId,'roadmap'),courseSectionRoute(compatibilityCourseId,'versions')].includes(target)?target:href;
+  return isMigratedRoute(existing.get(href))?target:href;
  }
  const cards=platform.courses.map(course=>{
   // A second available course is intentionally blocked until its lesson routes exist.

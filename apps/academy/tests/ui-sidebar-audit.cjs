@@ -68,7 +68,7 @@ async function auditUiSidebar(browser,address,output){
    await page.locator('.academy-sidebar-lesson > .menu__link[aria-current="page"][href$="/'+second.id+'/"]').waitFor({state:'visible'});
    row.navigation=true;
    assert.equal((await page.request.get(address+'docs/project/architecture/')).status(),404,'Retired project route must not be served');
-   assert.equal((await page.goto(address+'beginner/',{waitUntil:'load',timeout:45000})).status(),200);
+   assert.equal((await page.goto(address+'courses/babylon/beginner/',{waitUntil:'load',timeout:45000})).status(),200);
    await page.getByRole('heading',{name:'Beginner',exact:true}).waitFor();
    assert.equal(await page.locator('.academy-sidebar-level,.academy-sidebar-module,.academy-sidebar-lesson').count(),0);
    assert.deepEqual(errors,[]);row.success=true;

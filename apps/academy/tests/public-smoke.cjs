@@ -46,7 +46,7 @@ async function auditPublicSmoke(browser,address,output,expectedSha,{combined=fal
     await check('home-to-catalog',async()=>{
       await goto('');
       await page.getByRole('link',{name:'Программа Beginner',exact:true}).click();
-      await page.waitForURL(new URL('beginner/',base).href);
+      await page.waitForURL(new URL('courses/babylon/beginner/',base).href);
       await page.getByRole('heading',{name:'Beginner',exact:true}).waitFor();
     });
     await check('learning-version',async()=>{
@@ -60,7 +60,7 @@ async function auditPublicSmoke(browser,address,output,expectedSha,{combined=fal
       assert.equal(await page.locator('.academy-learning-version').getAttribute('data-babylon-version'),versions.babylon);
       await goto('learn/beginner/beginner-introduction-graphics/');
       assert.equal(await page.locator('.academy-learning-version').getAttribute('data-babylon-version'),versions.babylon);
-      await goto('beginner/');
+      await goto('courses/babylon/beginner/');
     });
     await check('learner-full-text-search',async()=>{
       await page.getByRole('checkbox',{name:'Искать в содержимом уроков и примерах кода'}).check();
@@ -150,7 +150,7 @@ async function auditPublicSmoke(browser,address,output,expectedSha,{combined=fal
     });
     await check('mobile-catalog-and-transform-route',async()=>{
       await page.setViewportSize({width:390,height:844});
-      await goto('beginner/');
+      await goto('courses/babylon/beginner/');
       await page.evaluate(()=>document.fonts.ready);
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth+1),false);
       await page.screenshot({path:path.join(output,'mobile-catalog.png')});

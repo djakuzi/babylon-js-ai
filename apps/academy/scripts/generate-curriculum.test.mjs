@@ -50,18 +50,25 @@ test('missing available registry blocks generation',t=>{
   assert.throws(()=>generateCurriculum({root,output}),/Missing registry: junior/);
 });
 
-test('route plugin uses baseUrl and creates only available catalog routes',async()=>{
-  const plugin=curriculumRoutes({siteDir:'unused',baseUrl:'/babylon-js-ai/'});
+test('route plugin registers canonical catalogs and legacy stubs for available levels only',async()=>{
+  const plugin=curriculumRoutes({siteDir:'unused',baseUrl:'/fixture/'});
   const manifest=JSON.parse(readFileSync(new URL('../../../curriculum/levels.json',import.meta.url),'utf8'));
   const routes=[], data=new Map();
   const actions={createData:async(name,value)=>{data.set(name,JSON.parse(value));return name;},addRoute:route=>routes.push(route)};
-  await plugin.contentLoaded({content:{manifest},actions});
-  assert.deepEqual(routes.map(r=>r.path),['/babylon-js-ai/beginner/']);
+  const content={manifest,courseId:'babylon'};
+  await plugin.contentLoaded({content,actions});
+  assert.deepEqual(routes.map(r=>r.path),['/fixture/courses/babylon/beginner/','/fixture/beginner/']);
   assert.equal(data.get(routes[0].modules.levelId),'beginner');
+  assert.equal(data.get(routes[1].modules.to),'/courses/babylon/beginner/');
   manifest.levels[1].status='available';
   routes.length=0;data.clear();
-  await plugin.contentLoaded({content:{manifest},actions});
-  assert.deepEqual(routes.map(r=>r.path),['/babylon-js-ai/beginner/','/babylon-js-ai/junior/']);
-  assert.ok(routes.every(r=>r.exact&&r.component==='@site/src/components/education/LevelCatalogPage.tsx'));
-  assert.equal(data.get(routes[1].modules.levelId),'junior');
+  await plugin.contentLoaded({content,actions});
+  assert.deepEqual(routes.map(r=>r.path),['/fixture/courses/babylon/beginner/','/fixture/beginner/','/fixture/courses/babylon/junior/','/fixture/junior/']);
+  assert.ok(routes.every(r=>r.exact));
+  for(let i=0;i<routes.length;i+=2){
+    assert.equal(routes[i].component,'@site/src/components/education/LevelCatalogPage.tsx');
+    assert.equal(routes[i+1].component,'@site/src/components/platform/LegacyRedirect.tsx');
+  }
+  assert.equal(data.get(routes[2].modules.levelId),'junior');
+  assert.equal(data.get(routes[3].modules.to),'/courses/babylon/junior/');
 });

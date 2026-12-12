@@ -21,7 +21,7 @@ export default function Home() {
             <p className="academy-intro">Практический курс для веб-разработчиков: создавайте 3D-сцены на TypeScript, исследуйте принципы графики и разработайте собственное приложение Babylon.js.</p>
             <LearningVersion levelId="beginner" />
             <div className="academy-actions">
-              <Link className="button button--primary button--lg" to="/beginner/">Программа Beginner</Link>
+              <Link className="button button--primary button--lg" to="/courses/babylon/beginner/">Программа Beginner</Link>
               <Link className="button button--outline button--secondary button--lg" to="/courses/babylon/roadmap/">Все уровни</Link>
             </div>
             <p><Link to="/courses/">Все курсы 3D Academy →</Link></p>
@@ -41,7 +41,7 @@ export default function Home() {
             <p>{!loaded?'Локальный прогресс загружается в браузере.':resume.next?resume.next.title:resume.total?'Повторите темы или проверьте итоговый проект по рубрике.':'Проверенные задания появятся после приёмки.'}</p>
             <p className="academy-note" aria-live="polite">{loaded?resume.applied:'—'}/{resume.total} самостоятельных задач отмечено</p>
             <progress className="academy-progress" max={Math.max(1,resume.total)} value={resume.applied} aria-label="Практический прогресс Beginner"/>
-            <Link className="button button--primary" to={loaded&&resume.next?lessonUrl(resume.next.id):'/beginner/'}>{loaded&&resume.next?(resume.started?'Продолжить обучение':'Начать обучение'):'Открыть программу'}</Link>
+            <Link className="button button--primary" to={loaded&&resume.next?lessonUrl(resume.next.id):'/courses/babylon/beginner/'}>{loaded&&resume.next?(resume.started?'Продолжить обучение':'Начать обучение'):'Открыть программу'}</Link>
             {!storageAvailable&&<p role="status">Локальное хранилище недоступно; прогресс может не сохраниться после перезагрузки.</p>}
           </div>
         </section>

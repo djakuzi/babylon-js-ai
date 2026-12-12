@@ -143,7 +143,7 @@ async function auditUiNavigation(browser,address,output){
    assert.equal(await page.locator('.academy-module-toggle[aria-expanded="true"]').count(),1,'Clearing filters restores ordinary expansion');
    const firstId=require('../../../curriculum/beginner/registry.json').modules[0].lessons[0].id;
    await page.evaluate(id=>localStorage.setItem('babylon-academy:progress:v1',JSON.stringify({[id]:'applied'})),firstId);
-   await go('beginner/');
+   await go('courses/babylon/beginner/');
    await page.waitForFunction(()=>document.querySelector('.academy-module')?.dataset.applied==='1');
    const unfinished=page.getByRole('checkbox',{name:'Только незавершённые самостоятельные задачи'});
    await unfinished.check();await count(71);

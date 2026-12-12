@@ -50,7 +50,7 @@ const config: Config = {
     navbar: {
       title: 'Babylon.js AI',
       items: [
-        { to: '/beginner/', label: 'Beginner', position: 'left' },
+        { to: '/courses/babylon/beginner/', label: 'Beginner', position: 'left' },
         { to: '/learn/', label: 'Уроки', position: 'left' },
         { to: '/courses/babylon/roadmap/', label: 'Дорожная карта', position: 'left' },
         { to: '/courses/babylon/versions/', label: 'Babylon.js ' + versions.babylon, position: 'right', className: 'academy-navbar-version' },

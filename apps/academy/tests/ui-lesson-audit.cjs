@@ -27,7 +27,7 @@ async function auditLessonLinks(page,id,address){
  const nav=page.getByRole('navigation',{name:'Последовательность курса',exact:true});
  const prereq=page.getByRole('region',{name:'Результаты и зависимости',exact:true});
  const hrefs=async locator=>locator.evaluateAll(nodes=>nodes.map(a=>a.href));
- const prev=i?route(available[i-1].id):'beginner/';
+ const prev=i?route(available[i-1].id):'courses/babylon/beginner/';
  const next=i+1<available.length?route(available[i+1].id):'courses/babylon/roadmap/';
  assert.deepEqual(await hrefs(nav.getByRole('link')),[address+prev,address+next]);
  assert.equal(await nav.count(),1,'One canonical lesson navigation');
@@ -167,7 +167,7 @@ async function auditUiLessons(browser,address,output){
    assert.match(await page.locator('.academy-milestone-track li[aria-current=step]').innerText(),/Изучена теория/);
    await capture(page,'progress-studied',select(page));
    const other=await context.newPage();other.on('pageerror',e=>errors.push(e.message));
-   await other.goto(address+'beginner/');await progress(other).waitFor();await applied(other,0);
+   await other.goto(address+'courses/babylon/beginner/');await progress(other).waitFor();await applied(other,0);
    await select(page).selectOption('applied');await applied(other,1);
    await select(page).selectOption('mastered');await applied(other,1);
    await page.reload();await value(page,'mastered');await capture(page,'progress-restored',select(page));

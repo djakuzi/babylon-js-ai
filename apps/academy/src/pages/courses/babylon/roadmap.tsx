@@ -33,7 +33,7 @@ export default function Roadmap() {
          <section><h3>Ключевые навыки</h3><div className="academy-roadmap-skills">{detail.skills.map(skill=><span key={skill}>{skill}</span>)}</div></section>
          <section className="academy-roadmap-project"><h3>{open?'Итоговый проект':'Планируемый проект'}</h3><strong>{detail.project}</strong><p>{detail.result}</p></section>
         </div>
-        {open ? <div className="academy-roadmap-progress"><p className="academy-note">{level.modules.length} модулей · {level.availableLessons.length} доступных уроков</p><p data-loaded={loaded}>{loaded?resume.applied:'—'}/{resume.total} самостоятельных задач отмечено</p><progress className="academy-progress" max={Math.max(1,resume.total)} value={resume.applied} aria-label={'Практический прогресс '+level.title}/><Link className="button button--primary" to={'/'+level.id+'/'}>Открыть программу</Link></div> : null}
+        {open ? <div className="academy-roadmap-progress"><p className="academy-note">{level.modules.length} модулей · {level.availableLessons.length} доступных уроков</p><p data-loaded={loaded}>{loaded?resume.applied:'—'}/{resume.total} самостоятельных задач отмечено</p><progress className="academy-progress" max={Math.max(1,resume.total)} value={resume.applied} aria-label={'Практический прогресс '+level.title}/><Link className="button button--primary" to={'/courses/babylon/'+level.id+'/'}>Открыть программу</Link></div> : null}
        </div>
       </li>;
      })}

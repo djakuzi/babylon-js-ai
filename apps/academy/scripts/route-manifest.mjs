@@ -4,6 +4,7 @@ import {buildPlatformEntryPages} from './platform-entry-pages.mjs';
 import {loadPlatformCatalog} from '../../../courses/load.mjs';
 import {createLegacyAliases} from '../../../courses/platform-catalog.mjs';
 import {compatibilityCourseId} from './babylon-compatibility.mjs';
+import {isMigratedRoute} from './route-migration.mjs';
 
 // URLs are relative to the project base URL, not to the domain root.
 export function buildRouteManifest(manifest,registries){
@@ -31,7 +32,7 @@ export function loadRouteManifest(){
  const legacy=loadLegacyRouteManifest();
  const entries=buildPlatformEntryPages(legacy).map(({id,path})=>({id,url:path.slice(1)}));
  // Activate only migrations whose canonical Docusaurus page and legacy stub exist.
- const active=new Set(['transform-lab','roadmap','versions']);
+ const active=new Set(legacy.filter(isMigratedRoute).map(route=>route.id));
  const aliases=new Map(createLegacyAliases(loadPlatformCatalog(),compatibilityCourseId,legacy).map(a=>[a.from,a.to]));
  const redirects=[];
  const canonical=legacy.map(route=>{

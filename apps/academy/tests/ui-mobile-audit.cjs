@@ -40,7 +40,7 @@ async function auditUiMobile(browser,address,output){
    }finally{await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});}
   };
   try{
-   await go('beginner/');
+   await go('courses/babylon/beginner/');
    assert.equal(await page.evaluate(()=>navigator.maxTouchPoints>0),true);
    const disclosure=page.locator('.academy-module-toggle').nth(1);
    row.moduleTarget=await target(disclosure,'module');
@@ -129,7 +129,7 @@ async function auditUiMobile(browser,address,output){
    await target(stop,'stop');await stop.tap();assert.equal(await canvas.count(),0);
    row.release=await resource.released(page,runtime.id);
    await page.setViewportSize({width:844,height:390});
-   await go('beginner/');row.landscape=await capture('landscape');
+   await go('courses/babylon/beginner/');row.landscape=await capture('landscape');
    assert.deepEqual(errors,[]);row.success=true;
   }catch(error){row.error=String(error.stack||error);console.error(mode.name+' mobile audit: '+row.error);try{await capture('error');}catch{}}
   finally{await cdp?.detach().catch(()=>{});await context.close();await fs.writeFile(path.join(output,'ui-mobile.json'),JSON.stringify(report,null,2));}

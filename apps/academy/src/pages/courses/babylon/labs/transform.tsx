@@ -10,7 +10,7 @@ export default function TransformLabPage() {
         <h1>Transform Studio</h1>
         <p className="academy-intro">Исследуйте Position, Rotation и Scaling на настоящей сцене Babylon.js. Для отдельных компетенций используйте уроки Position, Rotation, Scaling и неравномерного масштаба. Здесь доступна общая задача на комбинирование параметров.</p>
         <TransformLab />
-        <p><Link to="/beginner/">Вернуться к программе Beginner</Link></p>
+        <p><Link to="/courses/babylon/beginner/">Вернуться к программе Beginner</Link></p>
       </main>
     </Layout>
   );

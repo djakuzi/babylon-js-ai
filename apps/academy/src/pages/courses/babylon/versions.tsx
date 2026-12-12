@@ -34,7 +34,7 @@ export default function Versions() {
           </ol>
           <p>История фиксирует проверенные базовые версии. SHA базы относится к указанному CI; точный SHA опубликованного релиза указан в GitHub Release. Новая версия попадает в историю только после отдельной приёмки.</p>
         </section>
-        <Link className="button button--primary" to="/beginner/">К программе Beginner</Link>
+        <Link className="button button--primary" to="/courses/babylon/beginner/">К программе Beginner</Link>
       </main>
     </Layout>
   );
