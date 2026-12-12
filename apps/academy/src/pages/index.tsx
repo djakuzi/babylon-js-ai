@@ -24,6 +24,7 @@ export default function Home() {
               <Link className="button button--primary button--lg" to="/beginner/">Программа Beginner</Link>
               <Link className="button button--outline button--secondary button--lg" to="/roadmap/">Все уровни</Link>
             </div>
+            <p><Link to="/courses/">Все курсы 3D Academy →</Link></p>
             <p className="academy-note">Перед началом: знание JavaScript и TypeScript. Опыт работы с 3D и Babylon.js не требуется.</p>
           </div>
           <WorldSpacePreview />

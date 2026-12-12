@@ -22,6 +22,7 @@ const config: Config = {
   themes: ['@docusaurus/theme-mermaid'],
   plugins: [
     './plugins/curriculum-routes.cjs',
+    './plugins/platform-entry-routes.cjs',
     './plugins/academy-pwa.cjs',
     ...(process.env.RELEASE_GRAPH_DIR ? ['./scripts/selector-dependency-triage.cjs'] : []),
   ],

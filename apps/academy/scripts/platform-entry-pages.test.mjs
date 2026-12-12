@@ -1,0 +1,39 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {fileURLToPath} from 'node:url';
+import {buildPlatformEntryPages} from './platform-entry-pages.mjs';
+import {loadLegacyRouteManifest,loadRouteManifest,availableSearchIds} from './route-manifest.mjs';
+import platformEntryRoutes from '../plugins/platform-entry-routes.cjs';
+
+test('entry pages register only implemented destinations, preserving all legacy learning routes',()=>{
+ const legacy=loadLegacyRouteManifest(),pages=buildPlatformEntryPages(legacy);
+ assert.equal(legacy.length,78);
+ assert.deepEqual(pages.map(p=>p.path),['/courses/','/courses/babylon/']);
+ const [directory,overview]=pages;
+ assert.deepEqual(directory.page.courses.map(c=>c.id),['babylon']);
+ assert.equal(overview.page.course.availableLessons,72);
+ assert.equal(overview.page.course.readyLessons,72);
+ assert.equal(overview.page.levels.length,6);
+ assert.deepEqual(overview.page.levels.filter(l=>l.href).map(l=>l.href),['/beginner/']);
+ assert.ok(overview.page.levels.filter(l=>l.status==='planned').every(l=>l.href===null));
+ assert.deepEqual([overview.page.learningHref,overview.page.roadmapHref,overview.page.versionsHref],['/learn/','/roadmap/','/versions/']);
+ const manifest=loadRouteManifest();
+ assert.deepEqual(manifest.slice(0,legacy.length),legacy);
+ assert.equal(manifest.length,80);
+ assert.deepEqual(availableSearchIds(manifest),availableSearchIds(legacy));
+ assert.throws(()=>buildPlatformEntryPages(legacy.filter(r=>r.id!=='catalog-beginner')),/Missing implemented route/);
+});
+test('Docusaurus plugin and route manifest register the same entry routes under a nondefault base',async()=>{
+ const siteDir=fileURLToPath(new URL('../',import.meta.url));
+ const plugin=platformEntryRoutes({siteDir,baseUrl:'/fixture/'});
+ const content=await plugin.loadContent();
+ const routes=[],data=new Map();
+ await plugin.contentLoaded({content,actions:{
+  createData:async(name,value)=>{data.set(name,JSON.parse(value));return name;},
+  addRoute:route=>routes.push(route),
+ }});
+ assert.deepEqual(routes.map(r=>r.path),['/fixture/courses/','/fixture/courses/babylon/']);
+ assert.ok(routes.every(r=>r.exact&&r.component==='@site/src/components/platform/PlatformEntryPage.tsx'));
+ assert.deepEqual(routes.map(r=>data.get(r.modules.page)),content.map(p=>p.page));
+ assert.deepEqual(routes.map(r=>r.path.slice('/fixture/'.length)),loadRouteManifest().slice(-2).map(r=>r.url));
+});

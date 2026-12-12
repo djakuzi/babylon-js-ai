@@ -1,5 +1,6 @@
 import {createCatalog,lessonRoute,lessonSource} from '../../../curriculum/core.mjs';
 import {loadCompatibilityCourse} from './babylon-compatibility.mjs';
+import {buildPlatformEntryPages} from './platform-entry-pages.mjs';
 
 // URLs are relative to the project base URL, not to the domain root.
 export function buildRouteManifest(manifest,registries){
@@ -19,9 +20,14 @@ export function buildRouteManifest(manifest,registries){
  if(new Set(routes.map(r=>r.url)).size!==routes.length||new Set(routes.map(r=>r.id)).size!==routes.length)throw Error('Duplicate public route or route ID');
  return routes;
 }
-export function loadRouteManifest(){
+export function loadLegacyRouteManifest(){
  const {curriculum:{manifest,registries}}=loadCompatibilityCourse();
  return buildRouteManifest(manifest,registries);
+}
+export function loadRouteManifest(){
+ const legacy=loadLegacyRouteManifest();
+ const entries=buildPlatformEntryPages(legacy).map(({id,path})=>({id,url:path.slice(1)}));
+ return [...legacy,...entries];
 }
 export function availableSearchIds(routes){
  return routes.filter(r=>r.scope!=='project'&&r.source?.endsWith('.mdx')).map(r=>r.id).sort();
