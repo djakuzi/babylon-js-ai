@@ -296,6 +296,10 @@ Active worker теперь исключает одновременные DOWNLOA
 
 Release manifest schemaVersion 2: target Platform Foundation, publicationApproved=false unchanged, requiredCourses [{courseId:babylon,requiredLevels:[beginner 12 modules/72 lessons]}]. releaseErrors accepts full available course list, rejects missing/duplicate/extra/planned course, checks exact level coverage and ready counts independently; publicationErrors adds independent strict boolean approval. Production loadReleaseCourses checks implemented scope, existing Babylon version verification and rejects unknown adapter. Ordinary Verify now executes --content-only before npm ci; deploy/intent/release retain default full gate, no new authorization. Tests migrate F10 to full scoped course list and prove second synthetic course with repeated local ID and different required counts, invalid identity and missing scope. Synthetic six-level still rejected even with approval; F10 budgets unchanged. No second course activated; CI pending. Publication blocked.
 
+## PF14 — isolated second-course shared contract fixture
+
+Added multi-course-fixture.mjs creates fresh temporary repository with copied canonical Babylon curriculum, 2 synthetic ready lessons in engine-fixture (same local IDs and source-relative paths, different titles, version, search marker), and planned future-fixture without source. multi-course-isolation.test.mjs drives real loaders, target catalog and legacy aliases (77 only Babylon), generated snapshots/directory/navigation, scoped docs options/sidebar/catalog route plugin, search v2 and legacy index, context/version/prerequisites/next, same-origin progress and migration/reset isolation, release manifest rejection and production implemented-scope fail closed. Fixture lives outside source, cleaned via t.after; no production registration, no engine dependencies, no Learn Engine content. F10 executes integrated test before browser install and 72/572 build; standard npm test also includes it. This is cross-layer data/route registration evidence, not actual two-course Docusaurus build or browser switcher acceptance. Next: remove alias-based coupling of entry page model and create explicit isolated renderer adapters; preserve production scope and release block. Current c5a115f Verify pending, F10 running; new tests not executed yet. Publication blocked.
+
 ## Этапы
 
 | ID | Результат | Статус |
@@ -313,7 +317,7 @@ Release manifest schemaVersion 2: target Platform Foundation, publicationApprove
 | PF11 | Documentation: platform/course knowledge, ссылки и актуализация | В работе: ownership sidebar, branding, scoped contracts, сохранение slug |
 | PF12 | AI Core: общие и course skills, AGENTS, manifests, tests | В работе: ownership registry, course AGENTS, compatibility manifests; runtime sign-off открыт |
 | PF13 | CI/CD: multi-course validation, compose, security, release gates | В работе: единый inventory npm projects/build/security; course release scope впереди |
-| PF14 | Изолированный второй synthetic course + F10, без попадания fixture в deploy | planned |
+| PF14 | Изолированный второй synthetic course + F10, без попадания fixture в deploy | В работе: integrated shared-contract fixture; actual two-course build/browser впереди |
 | PF15 | Регрессия 72 уроков, 25 labs, 2 examples, 4 visual modes, search, progress, PWA, docs | planned |
 | PF16 | Branding, финальная независимая приёмка, явное разрешение, v4.0.0 и public smoke | planned |
 
