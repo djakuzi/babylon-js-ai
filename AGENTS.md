@@ -36,4 +36,4 @@ Academy и Documentation — независимые приложения без 
 
 Самостоятельные примеры находятся в `courses/babylon/examples/`; их исходники — канонические. Сайт использует только генерируемые копии трёх файлов сцен; не редактировать generated и не переносить React в примеры.
 
-Чистые математические модели лабораторий находятся в `courses/babylon/laboratories/`. Тесты импортируют их напрямую, сайт использует генерируемые копии. Babylon SceneCanvas и sceneContract принадлежат `courses/babylon/runtime/`; чистые lifecycle helpers — `packages/laboratory-core/`. Scene factories и компоненты отдельных демонстраций пока принадлежат сайту.
+Чистые математические модели лабораторий находятся в `courses/babylon/laboratories/`. Тесты импортируют их напрямую, сайт использует генерируемые копии. Babylon SceneCanvas и sceneContract принадлежат `courses/babylon/runtime/`; чистые lifecycle helpers — `packages/laboratory-core/`. Scene factories принадлежат `courses/babylon/runtime/scenes/`; React-компоненты отдельных демонстраций пока принадлежат сайту.

@@ -93,6 +93,25 @@ test('shared laboratory lifecycle is pure and course runtime has explicit depend
  assert.deepEqual(inspect(readFileSync(compatibility,'utf8'),compatibility).edges,['../../generated/babylon-runtime/SceneCanvas']);
  assert.ok(!readFileSync(compatibility,'utf8').includes('new Engine'));
 });
+test('canonical Babylon scene factories depend only on course models, reference and contract',()=>{
+ const course=resolve(root,'courses/babylon'),dir=resolve(course,'runtime/scenes');
+ const files=sources(dir);
+ assert.equal(files.length,12);
+ for(const file of files){
+  const edges=inspect(readFileSync(file,'utf8'),file).edges;
+  assert.ok(edges.includes('../../sceneContract'),file);
+  for(const name of edges){
+   if(name==='@babylonjs/core'||name.startsWith('@babylonjs/core/'))continue;
+   assert.ok(name==='../../sceneContract'||name.startsWith('../../../laboratories/')||name==='../../../examples/first-scene/src/world',file+' unexpected dependency '+name);
+   localTarget(file,name,course);
+  }
+  const rel=relative(dir,file).split(sep).join('/');
+  const old=resolve(root,'apps/academy/src/demonstrations',rel);
+  const compatibility=readFileSync(old,'utf8');
+  assert.deepEqual(inspect(compatibility,old).edges,['../../generated/babylon-runtime/scenes/'+rel.slice(0,-3)]);
+  assert.ok(compatibility.split('\n').filter(line=>line.trim()&&!line.startsWith('//')).length===1,old+' must be a thin export');
+ }
+});
 test('standalone examples do not depend on documentation or each other',()=>{
  for(const example of ['first-scene','lunar-outpost']){
   const dir=resolve(root,'courses/babylon/examples',example,'src');

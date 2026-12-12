@@ -140,6 +140,10 @@ SceneCanvas.tsx и sceneContract.ts перенесены в courses/babylon/runt
 
 На 10170a0 (run 48980291006) verify, independent Documentation, routes, laboratories, composed-browser и security успешны, включая offline legacy scenario. Browser job 150657676763 упал на старом absolute path examples/first-scene/node_modules/typescript/bin/tsc в getting-started-audit.cjs; исправлен source path. F10 run 48980126870 повторно упал synthetic.desktop/lesson.growth. Уточнение предыдущей записи: это рост gzip bytes начального JavaScript (limit 256 KiB), не readyMs; причина и конкретная величина из прежнего job log не установлены. Добавлен лог initial samples/files и failed checks actual/expected, performance limits и sampling не изменены. Новый SHA требует приёмки. Публикация заблокирована.
 
+## PF05 — перенос фабрик Babylon.js
+
+Все 12 локальных Babylon scene factories перенесены в courses/babylon/runtime/scenes/{area}/. Изменены только пути импортов sceneContract, laboratory models и First Scene reference. Legacy modules в Academy — однострочные re-exports, существующие lazy import call sites и DOM не изменены. Runtime generator теперь проецирует 16 файлов (12 factories + 4 прежних runtime/helper files), проверяет полный inventory фабрик, сохраняет canonical dependency paths в исходниках и направляет generated imports на уже существующие generated labs/reference. Architecture guard проверяет allowed edges и разрешимость course-local imports; generation test проверяет точную обратимость import rewrite для каждой фабрики. React-компоненты демонстраций и course assets ещё предстоит выделить. На a15ecce independent Documentation successful, Academy verify и F10 на момент проверки выполнялись. Performance budgets не изменены; актуальная приёмка необходима. Публикация заблокирована.
+
 ## Этапы
 
 | ID | Результат | Статус |
