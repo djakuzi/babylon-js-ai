@@ -1,12 +1,17 @@
 {
-  "schemaVersion": 1,
-  "target": "Beginner Foundation",
+  "schemaVersion": 2,
+  "target": "Platform Foundation",
   "publicationApproved": false,
-  "requiredLevels": [
+  "requiredCourses": [
     {
-      "id": "beginner",
-      "modules": 12,
-      "lessons": 72
+      "courseId": "babylon",
+      "requiredLevels": [
+        {
+          "id": "beginner",
+          "modules": 12,
+          "lessons": 72
+        }
+      ]
     }
   ]
 }

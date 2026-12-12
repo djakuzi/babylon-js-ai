@@ -76,8 +76,11 @@ jobs:
           name: platform-migration-inventory
           path: ${{ runner.temp }}/platform-migration-inventory.json
           if-no-files-found: error
-      - name: Validate curriculum without dependencies
-        run: npm run validate:curriculum && node scripts/lesson-links.mjs
+      - name: Validate curriculum and release content scope without dependencies
+        run: |
+          npm run validate:curriculum
+          node scripts/lesson-links.mjs
+          node scripts/release-gate.mjs --content-only
       - name: Install locked dependencies
         run: npm ci
       - name: Verify

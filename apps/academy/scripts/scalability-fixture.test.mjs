@@ -42,13 +42,14 @@ test('F10 isolated 572-topic fixture preserves Beginner and blocks publication',
   assert.equal(validateAcademy(loaded.manifest, loaded.registries).length, 0);
   assert.equal(loaded.registries[2].modules[0].lessons[0].prerequisites[0],
     loaded.registries[1].modules.at(-1).lessons.at(-1).id);
-  assert.match(releaseErrors(loaded.manifest,loaded.registries).join('\n'), /Available level outside release scope/);
-  const denied = publicationErrors(loaded.manifest,loaded.registries,{...releasePolicy,publicationApproved:false});
+  const scoped=[{...loadRegisteredCourse('babylon'),curriculum:loaded}];
+  assert.match(releaseErrors(scoped).join('\n'), /Available level outside release scope/);
+  const denied = publicationErrors(scoped,{...releasePolicy,publicationApproved:false});
   assert.match(denied.join('\n'), /Publication not approved/);
-  const approved = publicationErrors(loaded.manifest,loaded.registries,{...releasePolicy,publicationApproved:true});
+  const approved = publicationErrors(scoped,{...releasePolicy,publicationApproved:true});
   assert.match(approved.join('\n'), /Available level outside release scope/);
   assert.ok(!approved.some(e=>e.includes('Publication not approved')));
-  assert.match(publicationErrors(loaded.manifest,loaded.registries).join('\n'), /Available level outside release scope/);
+  assert.match(publicationErrors(scoped).join('\n'), /Available level outside release scope/);
   const invalid = structuredClone(loaded.registries);
   invalid[0].modules[0].lessons[0].prerequisites = [invalid.at(-1).modules.at(-1).lessons.at(-1).id];
   assert.match(validateAcademy(loaded.manifest,invalid).join('\n'), /forward|cyclic/);

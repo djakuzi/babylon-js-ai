@@ -108,11 +108,11 @@ try {
   renameSync(join(repo,'courses/babylon/curriculum'),backup);
   cpSync(fixture.root,join(repo,'courses/babylon/curriculum'),{recursive:true,errorOnExist:true,force:false});
   // Ensure the same real release policy rejects the synthetic six-level curriculum.
-  const scaled=loadRegisteredCourse('babylon').curriculum;
-  const blocked=publicationErrors(scaled.manifest,scaled.registries,isolatedPolicy);
+  const scaled=[loadRegisteredCourse('babylon')];
+  const blocked=publicationErrors(scaled,isolatedPolicy);
   assert.ok(blocked.some(e=>e.includes('Available level outside release scope')));
   assert.ok(blocked.some(e=>e.includes('Publication not approved')));
-  const approvedScope=publicationErrors(scaled.manifest,scaled.registries,{...releasePolicy,publicationApproved:true});
+  const approvedScope=publicationErrors(scaled,{...releasePolicy,publicationApproved:true});
   assert.ok(approvedScope.some(e=>e.includes('Available level outside release scope')));
   assert.ok(!approvedScope.some(e=>e.includes('Publication not approved')));
   report.synthetic=buildAndMeasure(572,6);

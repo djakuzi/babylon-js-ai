@@ -6,15 +6,16 @@ import {assertImplementedCourseScope} from './implemented-course-scope.mjs';
 import {checkLearningVersions} from './learning-versions.mjs';
 
 export const releasePolicy=JSON.parse(readFileSync(new URL('../release/manifest.json',import.meta.url),'utf8'));
+const slug=value=>typeof value==='string'&&/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value)&&!/[\r\n]/.test(value);
+const positive=value=>Number.isSafeInteger(value)&&value>0;
 
-// Content readiness and publication authorization are independent gates.
-export function releaseErrors(manifest,registries,policy=releasePolicy){
+export function courseReleaseErrors(manifest,registries,requirements){
  const errors=validateAcademy(manifest,registries);
  if(errors.length)return errors;
- if(policy?.schemaVersion!==1||!Array.isArray(policy.requiredLevels)||!policy.requiredLevels.length)return ['Invalid release policy'];
+ if(!Array.isArray(requirements)||!requirements.length)return ['Missing required levels'];
  const required=new Set();
- for(const requirement of policy.requiredLevels){
-  if(typeof requirement?.id!=='string'||required.has(requirement.id)||!Number.isSafeInteger(requirement.modules)||requirement.modules<1||!Number.isSafeInteger(requirement.lessons)||requirement.lessons<1){
+ for(const requirement of requirements){
+  if(!slug(requirement?.id)||required.has(requirement.id)||!positive(requirement.modules)||!positive(requirement.lessons)){
    errors.push('Invalid release requirement: '+requirement?.id);continue;
   }
   required.add(requirement.id);
@@ -29,18 +30,59 @@ export function releaseErrors(manifest,registries,policy=releasePolicy){
  for(const level of manifest.levels)if(level.status==='available'&&!required.has(level.id))errors.push('Available level outside release scope: '+level.id);
  return errors;
 }
-export function publicationErrors(manifest,registries,policy=releasePolicy){
- const errors=releaseErrors(manifest,registries,policy);
+
+// Compare the complete available course set, never a selected course or
+// a concatenated lesson count. Content readiness does not grant publication.
+export function releaseErrors(courses,policy=releasePolicy){
+ if(policy?.schemaVersion!==2||typeof policy.target!=='string'||!policy.target.trim()||!Array.isArray(policy.requiredCourses)||!policy.requiredCourses.length)return ['Invalid release policy'];
+ if(!Array.isArray(courses)||!courses.length)return ['Missing available course set'];
+ const errors=[],available=new Map(),required=new Set();
+ for(const course of courses){
+  const id=course?.descriptor?.id;
+  if(!slug(id)||course.descriptor.status!=='available'||available.has(id)||!course.curriculum){
+   errors.push('Invalid or duplicate available course: '+id);continue;
+  }
+  available.set(id,course.curriculum);
+ }
+ for(const requirement of policy.requiredCourses){
+  const id=requirement?.courseId;
+  if(!slug(id)||required.has(id)){
+   errors.push('Invalid or duplicate release course: '+id);continue;
+  }
+  required.add(id);
+  const curriculum=available.get(id);
+  if(!curriculum){errors.push('Required course not available: '+id);continue;}
+  errors.push(...courseReleaseErrors(curriculum.manifest,curriculum.registries,requirement.requiredLevels).map(error=>id+': '+error));
+ }
+ for(const id of available.keys())if(!required.has(id))errors.push('Available course outside release scope: '+id);
+ return errors;
+}
+export function publicationErrors(courses,policy=releasePolicy){
+ const errors=releaseErrors(courses,policy);
  if(policy?.publicationApproved!==true)errors.push('Publication not approved: '+(policy?.target??'unknown'));
  return errors;
 }
+
+// Actual production composition is fail-closed until every renderer/version
+// adapter is implemented. Pure release validation supports isolated fixtures.
+export function loadReleaseCourses(){
+ const ids=assertImplementedCourseScope();
+ const versions=checkLearningVersions();
+ const courses=ids.map(id=>loadRegisteredCourse(id));
+ for(const course of courses){
+  if(course.descriptor.id!=='babylon')throw Error('Missing release version verification adapter: '+course.descriptor.id);
+  if(course.version!==versions.babylon)throw Error('Registered course version does not match learning policy: '+course.descriptor.id);
+ }
+ return courses;
+}
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
  try{
-  assertImplementedCourseScope();
-  checkLearningVersions();
-  const {curriculum:{manifest,registries}}=loadRegisteredCourse('babylon');
-  const errors=publicationErrors(manifest,registries);
+  const args=process.argv.slice(2);
+  if(args.length>1||(args.length===1&&args[0]!=='--content-only'))throw Error('Expected no arguments (publication gate) or --content-only');
+  const courses=loadReleaseCourses();
+  const contentOnly=args[0]==='--content-only';
+  const errors=contentOnly?releaseErrors(courses):publicationErrors(courses);
   if(errors.length)throw Error(errors.join('\n'));
-  console.log('Release gate: '+releasePolicy.target+' approved.');
+  console.log('Release '+(contentOnly?'content':'publication')+' gate: '+releasePolicy.target+'; '+courses.map(course=>course.descriptor.id).join(', ')+(contentOnly?' (no publication authorization).':' approved.'));
  }catch(error){console.error(error.message);process.exitCode=1;}
 }
