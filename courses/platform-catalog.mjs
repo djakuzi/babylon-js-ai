@@ -1,5 +1,5 @@
 // Pure multi-course catalog and target routes. No browser, filesystem or renderer imports.
-import {createCatalog,lessonSource} from '../curriculum/core.mjs';
+import {createCatalog,lessonSource} from '../packages/learning-core/core.mjs';
 import {courseRoute,courseLessonKey,courseLessonRoute} from './course-core.mjs';
 
 export const courseSections=Object.freeze(['learn','roadmap','versions','labs','projects']);

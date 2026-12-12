@@ -108,6 +108,12 @@ Docusaurus docs routeBasePath теперь courses/babylon/learn. MDX source pat
 
 Прочитаны все 72 MDX. В 16 файлах заменены 27 ссылок/команд: внутренние learning/lab URLs используют canonical course namespace, GitHub source URLs и clone/cd используют 3d-academy. Slugs и lesson IDs не изменены. README остаётся learner-facing, ссылки на программу и версии canonical. Обновлены постоянные navigation/setup/architecture docs и curriculum/AGENTS. Lesson-links validator запрещает старые внутренние маршруты и retired repository URLs в Markdown links, включает learning index; тесты проверяют отказ и доступность целей. README guard исключает redirect routes. Исторические evidence и migration fixtures не изменены. На aa5d755 CI/F10 ещё не завершены; предшествующий d645831 verify/routes/labs/compose-preview/composed-browser успешны, browser выполнялся. PF04 остаётся до приёмки текущей сборки. Физический перенос curriculum ещё не начинался.
 
+## PF05 — выделение общего learning core
+
+Каноническая модель и типы curriculum/core перенесены в packages/learning-core без изменения логики. Node loader вынесен отдельно и требует явный file URL учебной программы; course registry и production generators используют общий loader. Корневые curriculum/core.* и curriculum/load.mjs временно оставлены тонкими compatibility exports для оставшихся потребителей (без копирования логики). Architecture boundary test проверяет новый pure package, compatibility test — идентичность функций и данных, отказ неявного/нефайлового source. Реальные учебные файлы остаются в curriculum/ до согласованного переноса MDX/registry с Docusaurus edit links, source tests, F10 isolated mutation, docs/skills и CI path filters.
+
+На aa5d755 F10 успешно завершился, но обычный verify (run 48977411737, job 150643230300) упал на visual-inventory regex старого URL. Security job 150643490527 не получил documentation-qa/inspector.json вследствие сбоя verify; это не подтверждение новой уязвимости и не прохождение security. Исправлен visual inventory guard: сверяет все placements с каноническими MDX routes manifest, а не дублирует regex. Проверки не ослаблены. CI нового SHA ещё не подтверждён. PF04 остаётся на приёмке, PF05 начат.
+
 ## Этапы
 
 | ID | Результат | Статус |

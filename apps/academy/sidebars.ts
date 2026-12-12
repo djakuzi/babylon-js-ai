@@ -1,6 +1,6 @@
 import type { SidebarsConfig } from '@docusaurus/plugin-content-docs';
 import snapshot from './src/curriculum/generated/academy.json';
-import { createCatalog, lessonSource } from '../../curriculum/core.mjs';
+import { createCatalog, lessonSource } from '../../packages/learning-core/core.mjs';
 
 // The same validated curriculum snapshot drives the catalog and lesson navigation.
 // Explicit doc IDs preserve the public slugs; folder names never determine teaching order.

@@ -1,8 +1,8 @@
 import snapshot from './generated/academy.json';
 import { courseLessonRoute } from '../../../../courses/course-core.mjs';
-import { createCatalog, type Lesson } from '../../../../curriculum/core.mjs';
+import { createCatalog, type Lesson } from '../../../../packages/learning-core/core.mjs';
 
-export type { Lesson } from '../../../../curriculum/core.mjs';
+export type { Lesson } from '../../../../packages/learning-core/core.mjs';
 
 // Generated snapshot is rebuilt from the canonical manifest and registries.
 export const academy = createCatalog(snapshot.manifest, snapshot.registries);

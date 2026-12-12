@@ -1,6 +1,6 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { loadCurriculum } from '../../../curriculum/load.mjs';
+import { loadCurriculum } from '../../../packages/learning-core/load.mjs';
 import { loadCompatibilityCourse } from './babylon-compatibility.mjs';
 import { generatePlatformCatalog } from './generate-platform-catalog.mjs';
 

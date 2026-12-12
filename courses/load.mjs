@@ -3,7 +3,7 @@ import {readFileSync,realpathSync,statSync} from 'node:fs';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {relative,isAbsolute,sep,resolve} from 'node:path';
 import {createCourseDirectory} from './course-core.mjs';
-import {loadCurriculum} from '../curriculum/load.mjs';
+import {loadCurriculum} from '../packages/learning-core/load.mjs';
 import {createPlatformCatalog} from './platform-catalog.mjs';
 
 export const repositoryRoot=new URL('../',import.meta.url);

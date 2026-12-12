@@ -1,4 +1,4 @@
-import {createCatalog,lessonRoute,lessonSource} from '../../../curriculum/core.mjs';
+import {createCatalog,lessonRoute,lessonSource} from '../../../packages/learning-core/core.mjs';
 import {loadCompatibilityCourse} from './babylon-compatibility.mjs';
 import {buildPlatformEntryPages} from './platform-entry-pages.mjs';
 import {loadPlatformCatalog} from '../../../courses/load.mjs';

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { lessonSource } from '../../../curriculum/core.mjs';
+import { lessonSource } from '../../../packages/learning-core/core.mjs';
 import { courseLessonRoute } from '../../../courses/course-core.mjs';
 import { loadCompatibilityCourse } from './babylon-compatibility.mjs';
 
