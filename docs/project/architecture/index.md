@@ -39,6 +39,8 @@ Resume Learning использует `courseLearningResume(course, scopedProgres
 
 Рубрика Lunar Outpost сохраняет исторический Babylon-specific ключ, независимый от progress v2; чтение не записывает черновик до явного изменения. Тема Docusaurus и PWA dismissal остаются платформенными, offline cache scoped по deployment path и release version (PF10). [Владение браузерным хранилищем](../../apps/documentation/sections/progress.md#владение-браузерным-хранилищем) фиксирует compatibility policy; storage-boundaries проверяет прямых потребителей canonical source.
 
+PF08: корневая страница Academy отображает компактный `course-directory.json` (projection из platform catalog) без импорта course runtime/illustrations. Каталог `/courses/` использует общий CourseDirectoryCards. Babylon overview `/courses/babylon/` получает course-specific `overviewComponent` из course registration; прежняя насыщенная landing, схемы, практические примеры и Beginner resume перенесены без изменения уроков и URL. Root не выбирает Babylon автоматически; PWA-панель остаётся доступной на обеих страницах. Маршрутный inventory не расширен.
+
 ## Интерактивность
 MDX → LabContainer (React) → клиентский SceneCanvas → фабрика сцены на TypeScript. Контролы, метрики, код и состояние используют общий контракт. Не создавать общий универсальный движок лабораторий заранее: извлекать повторяемые механизмы после вертикального среза.
 Импорт Babylon.js и создание Engine только в клиентской части; корректные resize, остановка рендера вне области видимости, освобождение подписок и ресурсов, обработка ошибок и статический fallback. Код примера должен соответствовать наблюдаемой сцене.

@@ -45,6 +45,8 @@ async function auditPublicSmoke(browser,address,output,expectedSha,{combined=fal
     await check('identity-before',marker);
     await check('home-to-catalog',async()=>{
       await goto('');
+      await page.locator('.academy-course-directory').getByRole('link',{name:'Открыть курс Babylon.js →',exact:true}).click();
+      await page.waitForURL(new URL('courses/babylon/',base).href);
       await page.getByRole('link',{name:'Программа Beginner',exact:true}).click();
       await page.waitForURL(new URL('courses/babylon/beginner/',base).href);
       await page.getByRole('heading',{name:'Beginner',exact:true}).waitFor();

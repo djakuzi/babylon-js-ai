@@ -1,4 +1,4 @@
-export type CourseRegistration = Readonly<{courseId:string;docsPluginId:string;sidebarPath:string}>;
+export type CourseRegistration = Readonly<{courseId:string;docsPluginId:string;sidebarPath:string;overviewComponent?:string}>;
 export const courseRegistrations: readonly CourseRegistration[];
 export function buildCourseDocsOptions(course: {id:string;status:string;curriculumRoot:string},registration: CourseRegistration,repositoryUrl:string): {
  id:string; path:string; routeBasePath:string; exclude:string[]; sidebarPath:string;

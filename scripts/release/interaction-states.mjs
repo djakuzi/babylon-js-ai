@@ -79,7 +79,7 @@ export async function auditInteractionStates(browser,base,output){
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),mode+' '+route+' overflow');
   };
   try{
-   await open('');
+   await open('courses/babylon/');
    await focus(page,page.getByRole('link',{name:'Программа Beginner',exact:true}),'primary-link',true,rows);
    await focus(page,page.locator('.academy-version-link').first(),'version-link',true,rows);
    await open('courses/babylon/beginner/');

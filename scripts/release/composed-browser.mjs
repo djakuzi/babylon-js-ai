@@ -89,7 +89,7 @@ try{
  });
  await check('home-isometric-diagrams',async()=>{
   for(const width of [320,390,768,1440]){
-   await page.setViewportSize({width,height:900});await goto('');
+   await page.setViewportSize({width,height:900});await goto('courses/babylon/');
    await page.evaluate(()=>document.fonts.ready);
    for(const name of ['world-space','lunar-outpost']){
     const svg=page.locator('svg[data-diagram="'+name+'"]');

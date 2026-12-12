@@ -410,6 +410,10 @@
 @media(max-width:760px){.academy-pwa-panel{grid-template-columns:1fr;}.academy-pwa-download{border-inline-start:0;padding-inline-start:0;border-top:1px solid var(--academy-border);padding-top:var(--academy-space-4);}}
 
 /* Home illustrations keep their intrinsic projection and fit their grid cells. */
+.academy-platform-intro { padding-bottom:var(--academy-space-8); border-bottom:1px solid var(--academy-border); }
+.academy-platform-intro h1 { max-width:19ch; }
+.academy-platform-section { margin:clamp(2rem,5vw,4rem) 0; }
+.academy-course-directory article .button { justify-content:center; white-space:normal; text-align:center; }
 .academy-hero-art,.academy-outpost-preview { min-width:0; width:100%; max-width:100%; }
 .academy-hero-art svg,.academy-outpost-preview svg { max-width:100%; height:auto; font-family:var(--ifm-font-family-base); }
 @media(max-width:760px){.academy-hero-art,.academy-outpost-preview{max-width:34rem; justify-self:center;}}

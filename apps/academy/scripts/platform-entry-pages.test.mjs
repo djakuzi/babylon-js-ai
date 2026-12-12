@@ -38,7 +38,8 @@ test('Docusaurus plugin and route manifest register the same entry routes under 
   addRoute:route=>routes.push(route),
  }});
  assert.deepEqual(routes.map(r=>r.path),['/fixture/courses/','/fixture/courses/babylon/']);
- assert.ok(routes.every(r=>r.exact&&r.component==='@site/src/components/platform/PlatformEntryPage.tsx'));
+ assert.ok(routes.every(r=>r.exact));
+ assert.deepEqual(routes.map(r=>r.component),['@site/src/components/platform/PlatformEntryPage.tsx','@site/src/components/courses/BabylonCourseHome.tsx']);
  assert.deepEqual(routes.map(r=>data.get(r.modules.page)),content.map(p=>p.page));
  assert.deepEqual(routes.map(r=>r.path.slice('/fixture/'.length)),loadRouteManifest().slice(-2).map(r=>r.url));
 });

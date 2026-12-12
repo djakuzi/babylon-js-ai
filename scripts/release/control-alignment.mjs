@@ -94,7 +94,7 @@ export async function auditControlAlignment(browser,base,output){
    assert.equal(await toggle.getAttribute('aria-expanded'),'false');
   };
   try{
-   await open('');
+   await open('courses/babylon/');
    const actions=page.locator('.academy-home-capstone .academy-actions');
    const min=width<=480?44:0;
    rows.push(await measureCenteredControl(actions.getByRole('link',{name:'Посмотреть итоговый проект',exact:true}),'capstone-primary',{min}));

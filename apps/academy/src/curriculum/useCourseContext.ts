@@ -4,12 +4,12 @@ import { babylonCourse } from './babylonCourse';
 import { routeCourseId, type CourseContext } from './courseContextModel';
 
 // Composition is route-scoped and not installed in the global PWA Root.
-// Babylon owns the existing landing until the platform home migration.
+// Platform root and directory have no implicit selected course.
 const contexts=new Map<string,CourseContext>([[babylonCourse.id,babylonCourse]]);
 export function useOptionalCourseContext(): CourseContext | null {
   const {pathname}=useLocation();
   const {siteConfig:{baseUrl}}=useDocusaurusContext();
-  const id=routeCourseId(pathname,baseUrl,babylonCourse.id);
+  const id=routeCourseId(pathname,baseUrl);
   return id?contexts.get(id)??null:null;
 }
 

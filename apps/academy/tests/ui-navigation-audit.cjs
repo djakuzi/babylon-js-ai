@@ -49,6 +49,14 @@ async function auditUiNavigation(browser,address,output){
   const failIndex=route=>{failedIndexRequests++;return route.fulfill({status:503,contentType:'text/plain',body:'QA simulated unavailable index'});};
   try{
    await go('');
+   await page.getByRole('heading',{name:'Понимайте, как работает 3D.',level:1,exact:true}).waitFor();
+   const courseLink=page.locator('.academy-course-directory').getByRole('link',{name:'Открыть курс Babylon.js →',exact:true});
+   assert.equal(await page.locator('.academy-hero-art,.academy-outpost-preview,.lab-canvas').count(),0);
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
+   await keyLink(courseLink);await page.waitForURL('**/courses/babylon/');
+   await page.getByRole('link',{name:'Программа Beginner',exact:true}).waitFor();
+   row.platformHome={directory:true,keyboardCourseEntry:true,noCourseDiagrams:true};
+   await go('courses/babylon/');
    const primary=page.getByRole('link',{name:'Программа Beginner',exact:true});
    const all=page.getByRole('link',{name:'Все уровни',exact:true});
    assert.ok((await primary.getAttribute('href')).endsWith('/beginner/'));
@@ -64,13 +72,13 @@ async function auditUiNavigation(browser,address,output){
    assert.equal(await page.locator('.navbar a[href*="/docs/"]').count(),0);
    await capture('home');
    await page.evaluate(id=>localStorage.setItem('3d-academy:progress:v2:babylon',JSON.stringify({schemaVersion:2,courseId:'babylon',lessons:{[id]:'applied'}})),ready[0].id);
-   await go('');
+   await go('courses/babylon/');
    await resume.locator('a').filter({hasText:'Продолжить обучение'}).waitFor();
    assert.ok((await resume.locator('a').getAttribute('href')).endsWith('/'+ready[1].id+'/'));
    assert.equal(await resume.locator('progress').getAttribute('value'),'1');
    await keyLink(resume.locator('a'));await page.waitForURL('**/'+ready[1].id+'/');
    await page.evaluate(()=>localStorage.setItem('3d-academy:progress:v2:babylon',JSON.stringify({schemaVersion:2,courseId:'babylon',lessons:{}})));
-   await go('');
+   await go('courses/babylon/');
    await resume.locator('a').filter({hasText:'Начать обучение'}).waitFor();
    assert.equal(await page.locator('.lab-canvas').count(),0);
    row.homeResume={fresh:true,resume:true,reset:true};

@@ -224,6 +224,10 @@ courseLearningResume(course, scopedProgress) проверяет courseId и ст
 
 Зафиксированы владельцы v1/v2 milestones, historical Lunar Outpost draft, Docusaurus theme, Academy PWA dismissal и deployment/release Cache Storage. Ruby draft оставлен на прежнем ключе babylon-academy:capstone:v1: уже course/project-owned, не требует миграции и не подтверждает milestones. ProjectRubric теперь записывает только после явного изменения формы, чтение не переписывает валидные или повреждённые bytes. Storage-boundaries тест проверяет distinct keys и прямые storage consumers canonical TS/JS, browser progress проверяет неизменность draft/other-course/theme/PWA ключей, visual rubric проверяет legacy draft и read-only load. Политика cross-origin migration и cache update не изменена, PF10 отдельно. F10 на 257cbfd (run 48992730237) success; полный CI текущего SHA не подтверждён. PF07 реализация готова к приёмке, не закрывать до регрессии.
 
+## PF08 — разделение platform home и course overview
+
+Root теперь нейтральная landing 3D Academy: доступные курсы, общие факты, методика, PWA. Compact course-directory.json генерируется из той же проекции, что /courses/; нет импорта course runtime/illustrations в root. BabylonCourseHome переносит прежнюю богатую landing в существующий canonical /courses/babylon/ через overviewComponent registration, сохраняет resume, diagrams, laboratories, capstone и добавляет links к learn/versions. Generic directory/overview fallback сохраняется. CourseContext root больше не выбирает Babylon. 157 routes / 77 redirects без изменения; existing PWA UI на root сохраняется, branding PWA/navbar пока прежний. QA consumer routes обновлены, UI navigation проверяет platform root → course keyboard entry; F10 home sample теперь platform root, прежняя course overview проверяется browser/visual. PF06/PF07 остаются без окончательной приёмки. Новая ревизия не проверена CI. Следом course-scoped progress cards и context switcher.
+
 ## Этапы
 
 | ID | Результат | Статус |
@@ -235,7 +239,7 @@ courseLearningResume(course, scopedProgress) проверяет courseId и ст
 | PF05 | Миграция канонических Babylon curriculum/labs/examples/runtime/assets с сохранением ID | В работе: curriculum, pure labs, standalone projects перенесены; runtime/assets и удаление адаптеров впереди |
 | PF06 | Shared Core, нейтральные контракты UI/lab/search/content | В работе: shared core, UI contracts, course-scoped search/sidebar/snapshots реализованы; composition и приёмка впереди |
 | PF07 | Progress: миграция v1, milestones, scope, fallback, resume | В работе: scoped v2, migration, resume и storage inventory реализованы; требуется регрессионная приёмка |
-| PF08 | Landing, catalog, course overview, context switcher | planned |
+| PF08 | Landing, catalog, course overview, context switcher | В работе: разделены platform home и course overview; progress cards и switcher впереди |
 | PF09 | Design system, typography, mobile/desktop, themes, accessibility | planned |
 | PF10 | Platform PWA: install, cache scope, offline, update | planned |
 | PF11 | Documentation: platform/course knowledge, ссылки и актуализация | planned |

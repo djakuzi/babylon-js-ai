@@ -66,6 +66,13 @@ export function createPlatformCatalog(directory,loadedCourses){
  return {courses:summaries,routes,byLesson};
 }
 
+// Compact directory projection shared by the root and generated entry pages.
+// No lessons, route inventory or source content in this payload.
+export function courseDirectoryCards(platform){
+ return platform.courses.map(course=>({id:course.id,title:course.title,description:course.description,href:courseRoute(course.id),
+  technology:course.technology,availableLessons:course.availableLessons,readyLessons:course.readyLessons,levelCount:course.levels.length}));
+}
+
 // Preserve legacy route paths within the new deployment base; no external redirects.
 export function createLegacyAliases(platform,courseId,legacyRoutes){
  const targets=new Set(platform.routes.map(route=>route.path));

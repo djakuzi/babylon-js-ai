@@ -19,6 +19,11 @@ test('production course consumers agree on the registered Babylon lesson set',as
  const snapshot=generateCurriculum({output}).get('babylon');
  assert.deepEqual(snapshot,{schemaVersion:1,courseId:'babylon',...course.curriculum});
  assert.deepEqual(JSON.parse(readFileSync(new URL('courses/babylon.json',output),'utf8')),snapshot);
+ const directory=JSON.parse(readFileSync(new URL('course-directory.json',output),'utf8'));
+ assert.equal(directory.schemaVersion,1);assert.equal(directory.courses.length,1);
+ assert.equal(directory.courses[0].href,'/courses/babylon/');
+ assert.equal(directory.courses[0].readyLessons,72);
+ assert.deepEqual(Object.keys(directory.courses[0]).sort(),['id','title','description','href','technology','availableLessons','readyLessons','levelCount'].sort());
  const routes=loadRouteManifest();
  const index=(await buildSearchIndexes({output})).get('babylon');
  assert.equal(routes.length,157);

@@ -1,7 +1,6 @@
 // Transitional entry pages: only routes backed by real Docusaurus components.
 import {loadPlatformCatalog} from '../../../courses/load.mjs';
-import {courseRoute} from '../../../courses/course-core.mjs';
-import {courseLevelRoute,courseSectionRoute,createLegacyAliases} from '../../../courses/platform-catalog.mjs';
+import {courseDirectoryCards,courseLevelRoute,courseSectionRoute,createLegacyAliases} from '../../../courses/platform-catalog.mjs';
 import {implementedCourseIds} from './implemented-course-scope.mjs';
 import {isMigratedRoute} from './route-migration.mjs';
 
@@ -16,14 +15,11 @@ export function buildPlatformEntryPages(legacyRoutes,platform=loadPlatformCatalo
   if(!href||!existing.has(href))throw Error('Missing implemented route: '+target);
   return isMigratedRoute(existing.get(href))?target:href;
  }
- const cards=platform.courses.map(course=>{
-  // A second available course is intentionally blocked until its lesson routes exist.
-  if(!implementedCourseIds.includes(course.id))throw Error('Course entry requires implemented learning routes: '+course.id);
-  const href=courseRoute(course.id);
-  if(!targets.has(href))throw Error('Missing course overview: '+course.id);
-  return {id:course.id,title:course.title,description:course.description,href,technology:course.technology,
-   availableLessons:course.availableLessons,readyLessons:course.readyLessons,levelCount:course.levels.length};
- });
+ const cards=courseDirectoryCards(platform);
+ for(const card of cards){
+  if(!implementedCourseIds.includes(card.id))throw Error('Course entry requires implemented learning routes: '+card.id);
+  if(!targets.has(card.href))throw Error('Missing course overview: '+card.id);
+ }
  const pages=[{id:'platform:courses',path:'/courses/',page:{kind:'directory',courses:cards}}];
  for(const course of platform.courses){
   const card=cards.find(item=>item.id===course.id);

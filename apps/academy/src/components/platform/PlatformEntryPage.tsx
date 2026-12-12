@@ -1,16 +1,7 @@
 import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
 
-type CourseCard = {
-  id: string;
-  title: string;
-  description: string;
-  href: string;
-  technology: { name: string; language: string; version: string };
-  availableLessons: number;
-  readyLessons: number;
-  levelCount: number;
-};
+import CourseDirectoryCards, { type CourseCard } from './CourseDirectoryCards';
 
 type LevelCard = {
   id: string;
@@ -35,17 +26,10 @@ export default function PlatformEntryPage({ page }: { page: EntryPage }) {
           <p className="academy-kicker">3D ACADEMY / COURSES</p>
           <h1>Курсы</h1>
           <p className="academy-intro">Выберите направление обучения. У каждого курса собственная программа, уровни и практические задания.</p>
-          <div className="academy-home-lab-grid">
-            {page.courses.map(course => (
-              <article key={course.id} data-course-id={course.id}>
-                <p className="academy-kicker">{course.technology.name} {course.technology.version} / {course.technology.language}</p>
-                <h2>{course.title}</h2>
-                <p>{course.description}</p>
-                <p className="academy-note">{course.levelCount} уровней · {course.availableLessons} доступных уроков</p>
-                <Link to={course.href}>Открыть курс {course.title} →</Link>
-              </article>
-            ))}
-          </div>
+          <section aria-labelledby="directory-heading">
+            <h2 id="directory-heading">Доступные направления</h2>
+            <CourseDirectoryCards courses={page.courses}/>
+          </section>
           <Link to="/">На главную</Link>
         </main>
       </Layout>
