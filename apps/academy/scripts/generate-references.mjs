@@ -1,7 +1,7 @@
 import {mkdirSync,copyFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 
-const examplesRoot = new URL('../../../examples/', import.meta.url);
+const examplesRoot = new URL('../../../courses/babylon/examples/', import.meta.url);
 const outputRoot = new URL('../src/generated/reference/', import.meta.url);
 export const referenceFiles = [
   ['first-scene/src/world.ts', 'first-scene/world.ts'],

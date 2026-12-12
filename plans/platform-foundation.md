@@ -124,6 +124,12 @@ Docusaurus docs routeBasePath теперь courses/babylon/learn. MDX source pat
 
 На 5692742 Academy/Documentation Verify, routes, compose и F10 успешны. Composed-browser (run 48978322168, job 150646369665) прошёл 53 font checks, но offline bookmark redirect с hash не достиг canonical URL. Исправлена нормализация cache key (fragment исключён, query bypass сохранён), добавлен VM test cached legacy/canonical navigation с hash и диагностика браузерного сценария. Это исправление предполагаемой причины, не доказательство полного устранения: реальный offline browser test остаётся обязательным. Новый SHA не подтверждён CI. Публикация заблокирована.
 
+## PF05 — перенос standalone projects
+
+First Scene и Lunar Outpost перенесены из examples/ в courses/babylon/examples/. Исходники сцен, main.ts, CSS, manifests, locks, TS configs сохранены byte-for-byte; изменён только README Lunar Outpost для команды запуска. Генератор reference copies, standalone-entry, Inspector/lesson fixtures, architecture tests, learning version policy и security scopes указывают на новые пути. Scope names и критерии security не изменены. CI устанавливает и собирает те же независимые проекты, без workspace. Все 72 MDX просмотрены на examples/ ссылки, обновлены три урока (setup, minimal-app, final-project-build), docs и CONTRIBUTING. Добавлен guard против старых GitHub source URLs. Физический перенос runtime/assets и удаление адаптеров впереди.
+
+На 97e9e13 F10 run 48979039700 / job 150647180594 завершился failure synthetic.desktop/lesson.growth. Порог не изменён; требуется повторная измерительная проверка и анализ метрик. На 5575e5d F10 ещё выполнялся, обычный verify не стартовал. Offline legacy navigation fix также ожидает реального browser evidence. Текущий перенос не считается принятым до полного CI. Публикация заблокирована.
+
 ## Этапы
 
 | ID | Результат | Статус |
@@ -132,7 +138,7 @@ Docusaurus docs routeBasePath теперь courses/babylon/learn. MDX source pat
 | PF02 | ADR: границы, модель course identity, migration и compatibility | В работе: course identity зафиксирован; остальные контракты впереди |
 | PF03 | Course Registry, manifest и валидаторы; один источник metadata | В работе: registry и Node adapter, generation/validation интегрированы; CI и остальные потребители впереди |
 | PF04 | Новый base и course-aware routes, legacy route mapping, navigation | В работе: целевой route contract и aliases; Docusaurus integration впереди |
-| PF05 | Миграция канонических Babylon curriculum/labs/examples/runtime/assets с сохранением ID | planned |
+| PF05 | Миграция канонических Babylon curriculum/labs/examples/runtime/assets с сохранением ID | В работе: curriculum, pure labs, standalone projects перенесены; runtime/assets и удаление адаптеров впереди |
 | PF06 | Shared Core, нейтральные контракты UI/lab/search/content | planned |
 | PF07 | Progress: миграция v1, milestones, scope, fallback, resume | planned |
 | PF08 | Landing, catalog, course overview, context switcher | planned |

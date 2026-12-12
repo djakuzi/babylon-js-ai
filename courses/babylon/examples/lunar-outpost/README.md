@@ -3,7 +3,7 @@
 Запускайте из корня репозитория:
 
 ```bash
-cd examples/lunar-outpost
+cd courses/babylon/examples/lunar-outpost
 npm ci
 npm run dev
 npm run build

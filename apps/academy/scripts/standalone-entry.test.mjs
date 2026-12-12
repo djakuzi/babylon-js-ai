@@ -6,7 +6,7 @@ import {stripTypeScriptTypes} from 'node:module';
 // Execute the canonical entry-point body with explicit test doubles.
 // Imports and Vite HMR are the only replacements; no GPU or DOM is implied.
 const programs=['first-scene','lunar-outpost'].map(id=>{
- const raw=readFileSync(new URL('../../../examples/'+id+'/src/main.ts',import.meta.url),'utf8');
+ const raw=readFileSync(new URL('../../../courses/babylon/examples/'+id+'/src/main.ts',import.meta.url),'utf8');
  const imports=raw.match(/^import .*$/gm);
  assert.equal(imports.length,id==='first-scene'?3:4);
  const body=stripTypeScriptTypes(raw.replace(/^import .*$/gm,'').replaceAll('import.meta.hot','hot'));

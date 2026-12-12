@@ -86,17 +86,17 @@ jobs:
         run: npm run verify
       - name: Build standalone first-scene example
         run: |
-          npm --prefix ../../examples/first-scene ci
-          npm --prefix ../../examples/first-scene run build
+          npm --prefix ../../courses/babylon/examples/first-scene ci
+          npm --prefix ../../courses/babylon/examples/first-scene run build
       - name: Build standalone Lunar Outpost example
         run: |
-          npm --prefix ../../examples/lunar-outpost ci
-          npm --prefix ../../examples/lunar-outpost run build
+          npm --prefix ../../courses/babylon/examples/lunar-outpost ci
+          npm --prefix ../../courses/babylon/examples/lunar-outpost run build
       - name: Stage standalone builds
         run: |
           mkdir -p "$RUNNER_TEMP/standalone-builds"
-          cp -R ../../examples/first-scene/dist "$RUNNER_TEMP/standalone-builds/first-scene"
-          cp -R ../../examples/lunar-outpost/dist "$RUNNER_TEMP/standalone-builds/lunar-outpost"
+          cp -R ../../courses/babylon/examples/first-scene/dist "$RUNNER_TEMP/standalone-builds/first-scene"
+          cp -R ../../courses/babylon/examples/lunar-outpost/dist "$RUNNER_TEMP/standalone-builds/lunar-outpost"
           node -e 'require("node:fs").writeFileSync(process.env.RUNNER_TEMP+"/standalone-builds/release-info.json",JSON.stringify({sha:process.env.GITHUB_SHA}))'
       - name: Save standalone builds
         uses: actions/upload-artifact@v4
@@ -257,7 +257,7 @@ jobs:
           QA_DIR: ${{ runner.temp }}/academy-qa
         run: NODE_PATH="$RUNNER_TEMP/academy-browser/node_modules" node apps/academy/tests/standalone-audit.cjs
       - name: Install standalone lesson dependencies
-        run: npm --prefix examples/first-scene ci
+        run: npm --prefix courses/babylon/examples/first-scene ci
       - name: Getting Started independent exercise verification
         env:
           STANDALONE_DIR: ${{ runner.temp }}/standalone-preview

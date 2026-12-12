@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs/promises');
 const path=require('node:path');
-const source=path.resolve(__dirname,'../../../examples/first-scene');
+const source=path.resolve(__dirname,'../../../courses/babylon/examples/first-scene');
 const curriculum=path.resolve(__dirname,'../../../courses/babylon/curriculum/beginner/getting-started');
 function substitute(text,from,to){
  assert.equal(text.split(from).length,2,'Expected a unique source fragment: '+from);

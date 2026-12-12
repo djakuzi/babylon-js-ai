@@ -40,8 +40,8 @@ test('all four canonical projects have distinct locked audit scopes',()=>{
  assert.deepEqual(canonicalScopes,[
   ['documentation','apps/academy'],
   ['technical-documentation','apps/documentation'],
-  ['first-scene','examples/first-scene'],
-  ['lunar-outpost','examples/lunar-outpost'],
+  ['first-scene','courses/babylon/examples/first-scene'],
+  ['lunar-outpost','courses/babylon/examples/lunar-outpost'],
  ]);
  assert.equal(new Set(canonicalScopes.map(([name])=>name)).size,4);
  assert.equal(new Set(canonicalScopes.map(([,dir])=>dir)).size,4);

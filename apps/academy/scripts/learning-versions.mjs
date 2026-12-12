@@ -7,7 +7,7 @@ const root = new URL('../../../', import.meta.url);
 const read = (path, base=root) => JSON.parse(readFileSync(new URL(path,base),'utf8'));
 export const learningVersions = read('apps/academy/release/learning-versions.json');
 const exact = /^\d+\.\d+\.\d+$/;
-export const projectPaths = ['apps/academy','examples/first-scene','examples/lunar-outpost'];
+export const projectPaths = ['apps/academy','courses/babylon/examples/first-scene','courses/babylon/examples/lunar-outpost'];
 
 export function validateLearningVersions(policy, readJson) {
   assert.equal(policy.schemaVersion,1);
@@ -31,7 +31,7 @@ export function validateLearningVersions(policy, readJson) {
     for(const [name,version,group] of [
       ['@babylonjs/core',policy.babylon,'dependencies'],
       ['typescript',policy.typescript,'devDependencies'],
-      ...(path.startsWith('examples/')?[['vite',policy.vite,'devDependencies']]:[]),
+      ...(path.startsWith('courses/babylon/examples/')?[['vite',policy.vite,'devDependencies']]:[]),
     ]){
       assert.equal(manifest[group]?.[name],version,path+' '+name+' manifest');
       assert.equal(lock.packages?.['']?.[group]?.[name],version,path+' '+name+' lock root');

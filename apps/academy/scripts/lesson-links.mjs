@@ -16,6 +16,8 @@ export function inspectLinks(registries, sources) {
     if(!routes.has(target))errors.push(id+' -> '+url);
    }else if(/^https:\/\/(?:github\.com\/djakuzi\/babylon-js-ai(?:[/.#?]|$)|djakuzi\.github\.io\/babylon-js-ai(?:[/?#]|$))/.test(url)){
     errors.push(id+' -> legacy repository: '+url);
+   }else if(/^https:\/\/github\.com\/djakuzi\/3d-academy\/(?:tree|blob)\/main\/examples(?:\/|[?#]|$)/.test(url)){
+    errors.push(id+' -> legacy example source: '+url);
    }else if(/^https?:\/\//.test(url)){
     const lessons=external.get(url)||new Set();lessons.add(id);external.set(url,lessons);
    }

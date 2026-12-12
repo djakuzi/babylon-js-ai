@@ -17,3 +17,11 @@ test('retired repository URLs in current learning content are rejected',()=>{
  const urls=['https://github.com/djakuzi/babylon-js-ai/tree/main/examples/first-scene','https://djakuzi.github.io/babylon-js-ai/'];
  assert.deepEqual(inspectLinks(registries,{a:urls.map(url=>'[old]('+url+')').join(' ')}).errors,urls.map(url=>'a -> legacy repository: '+url));
 });
+
+test('retired root example source paths are rejected',()=>{
+ const old='https://github.com/djakuzi/3d-academy/tree/main/examples/first-scene';
+ const next='https://github.com/djakuzi/3d-academy/tree/main/courses/babylon/examples/first-scene';
+ const report=inspectLinks(registries,{a:'[old]('+old+') [current]('+next+')'});
+ assert.deepEqual(report.errors,['a -> legacy example source: '+old]);
+ assert.deepEqual(report.external,[{url:next,lessons:['a']}]);
+});

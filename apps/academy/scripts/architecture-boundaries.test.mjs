@@ -80,7 +80,7 @@ test('curriculum pure core and node loader remain separate',()=>{
 });
 test('standalone examples do not depend on documentation or each other',()=>{
  for(const example of ['first-scene','lunar-outpost']){
-  const dir=resolve(root,'examples',example,'src');
+  const dir=resolve(root,'courses/babylon/examples',example,'src');
   graphCheck(sources(dir),dir,{external:['@babylonjs/core']});
  }
 });
