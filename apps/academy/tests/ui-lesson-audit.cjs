@@ -7,7 +7,8 @@ const registry=require('../../../courses/babylon/curriculum/beginner/registry.js
 const lessons=registry.modules.flatMap(m=>m.lessons),available=lessons.filter(l=>l.status!=='planned');
 const levelTitle=require('../../../courses/babylon/curriculum/levels.json').levels.find(l=>l.id===registry.level).title.toUpperCase();
 const byId=new Map(lessons.map(l=>[l.id,l]));
-const key='babylon-academy:progress:v1';
+const key='3d-academy:progress:v2:babylon';
+const legacyKey='babylon-academy:progress:v1';
 const route=id=>'courses/babylon/learn/beginner/'+id+'/';
 const first=available[0],second=available[1],last=available.at(-1);
 function lessonMarker(lesson){return levelTitle+' / '+(lessons.indexOf(lesson)+1)+' ИЗ '+lessons.length;}
@@ -111,7 +112,7 @@ async function auditUiLessons(browser,address,output){
   const progress=p=>p.getByRole('progressbar',{name:'Практический прогресс Beginner'});
   const value=async(p,v)=>p.waitForFunction(v=>document.querySelector('.academy-progress-control select')?.value===v,v);
   const applied=async(p,n)=>p.waitForFunction(n=>document.querySelector('progress[aria-label="Практический прогресс Beginner"]')?.value===n,n);
-  const read=p=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)||'{}'),key);
+  const read=p=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)||'{}').lessons??{},key);
   try{
    await context.addInitScript(t=>localStorage.setItem('theme',t),theme);
    const identity=await page.request.get(address+'release-info.json');assert.equal(identity.status(),200);
@@ -160,8 +161,8 @@ async function auditUiLessons(browser,address,output){
    assert.deepEqual(await read(page),{},'Quiz must not grant progress');
    await page.reload();await quiz.waitFor();assert.equal(await quiz.locator('input:checked').count(),0);assert.equal(await result.count(),0);
    // Corrupt stored JSON and an invalid milestone are ignored, never awarded.
-   await page.evaluate(k=>localStorage.setItem(k,'{bad-json'),key);await page.reload();await select(page).waitFor();await value(page,'');
-   await page.evaluate(({k,id})=>localStorage.setItem(k,JSON.stringify({[id]:'unknown','unknown-lesson':'applied'})),{k:key,id:first.id});
+   await page.evaluate(k=>localStorage.setItem(k,'{bad-json'),legacyKey);await page.reload();await select(page).waitFor();await value(page,'');
+   await page.evaluate(({k,id})=>localStorage.setItem(k,JSON.stringify({schemaVersion:2,courseId:'babylon',lessons:{[id]:'unknown','unknown-lesson':'applied'}})),{k:key,id:first.id});
    await page.reload();await value(page,'');
    await select(page).selectOption('studied');assert.deepEqual(await read(page),{[first.id]:'studied'});
    assert.match(await page.locator('.academy-milestone-track li[aria-current=step]').innerText(),/Изучена теория/);

@@ -63,13 +63,13 @@ async function auditUiNavigation(browser,address,output){
    assert.equal(await page.locator('.navbar').getByText('Документация проекта',{exact:true}).count(),0);
    assert.equal(await page.locator('.navbar a[href*="/docs/"]').count(),0);
    await capture('home');
-   await page.evaluate(id=>localStorage.setItem('babylon-academy:progress:v1',JSON.stringify({[id]:'applied'})),ready[0].id);
+   await page.evaluate(id=>localStorage.setItem('3d-academy:progress:v2:babylon',JSON.stringify({schemaVersion:2,courseId:'babylon',lessons:{[id]:'applied'}})),ready[0].id);
    await go('');
    await resume.locator('a').filter({hasText:'Продолжить обучение'}).waitFor();
    assert.ok((await resume.locator('a').getAttribute('href')).endsWith('/'+ready[1].id+'/'));
    assert.equal(await resume.locator('progress').getAttribute('value'),'1');
    await keyLink(resume.locator('a'));await page.waitForURL('**/'+ready[1].id+'/');
-   await page.evaluate(()=>localStorage.removeItem('babylon-academy:progress:v1'));
+   await page.evaluate(()=>localStorage.setItem('3d-academy:progress:v2:babylon',JSON.stringify({schemaVersion:2,courseId:'babylon',lessons:{}})));
    await go('');
    await resume.locator('a').filter({hasText:'Начать обучение'}).waitFor();
    assert.equal(await page.locator('.lab-canvas').count(),0);
@@ -85,10 +85,10 @@ async function auditUiNavigation(browser,address,output){
    const beginner=page.locator('[data-level-id=beginner]');
    await beginner.locator('[data-loaded=true]').waitFor();
    assert.equal(await beginner.locator('progress').getAttribute('value'),'0');
-   await page.evaluate(id=>localStorage.setItem('babylon-academy:progress:v1',JSON.stringify({[id]:'applied'})),ready[0].id);
+   await page.evaluate(id=>localStorage.setItem('3d-academy:progress:v2:babylon',JSON.stringify({schemaVersion:2,courseId:'babylon',lessons:{[id]:'applied'}})),ready[0].id);
    await go('courses/babylon/roadmap/');await beginner.locator('[data-loaded=true]').waitFor();
    assert.equal(await beginner.locator('progress').getAttribute('value'),'1');
-   await page.evaluate(()=>localStorage.removeItem('babylon-academy:progress:v1'));
+   await page.evaluate(()=>localStorage.setItem('3d-academy:progress:v2:babylon',JSON.stringify({schemaVersion:2,courseId:'babylon',lessons:{}})));
    await go('courses/babylon/roadmap/');await beginner.locator('[data-loaded=true]').waitFor();
    assert.equal(await beginner.locator('progress').getAttribute('value'),'0');
    row.roadmap={canonicalOrder:true,plannedNotLinked:true,progress:true};
@@ -142,7 +142,7 @@ async function auditUiNavigation(browser,address,output){
    await available.uncheck();
    assert.equal(await page.locator('.academy-module-toggle[aria-expanded="true"]').count(),1,'Clearing filters restores ordinary expansion');
    const firstId=require('../../../courses/babylon/curriculum/beginner/registry.json').modules[0].lessons[0].id;
-   await page.evaluate(id=>localStorage.setItem('babylon-academy:progress:v1',JSON.stringify({[id]:'applied'})),firstId);
+   await page.evaluate(id=>localStorage.setItem('3d-academy:progress:v2:babylon',JSON.stringify({schemaVersion:2,courseId:'babylon',lessons:{[id]:'applied'}})),firstId);
    await go('courses/babylon/beginner/');
    await page.waitForFunction(()=>document.querySelector('.academy-module')?.dataset.applied==='1');
    const unfinished=page.getByRole('checkbox',{name:'Только незавершённые самостоятельные задачи'});

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { decodeProgress, changeProgress, isApplied } from '../src/curriculum/progress.ts';
+import { decodeProgress, changeProgress, isApplied, progressStorageKey, encodeCourseProgress, decodeCourseProgress } from '../src/curriculum/progress.ts';
 
 const ids = new Set(['a', 'b']);
 test('invalid or corrupted local storage is ignored', () => {
@@ -25,4 +25,13 @@ test('reading and practice are not equivalent to applied', () => {
   assert.equal(isApplied('practiced'), false);
   assert.equal(isApplied('applied'), true);
   assert.equal(isApplied('mastered'), true);
+});
+
+test('v2 progress validates course identity, schema and individual milestones',()=>{
+ assert.equal(progressStorageKey('babylon'),'3d-academy:progress:v2:babylon');
+ assert.throws(()=>progressStorageKey('../other'),/Invalid progress course ID/);
+ const raw=encodeCourseProgress('babylon',{a:'studied',b:'invalid',future:'mastered'});
+ assert.deepEqual(decodeCourseProgress(raw,'babylon',ids),{a:'studied'});
+ assert.throws(()=>decodeCourseProgress(raw,'other',ids),/Invalid progress envelope/);
+ for(const bad of ['{','null','[]','{"schemaVersion":3,"courseId":"babylon","lessons":{}}'])assert.throws(()=>decodeCourseProgress(bad,'babylon',ids));
 });

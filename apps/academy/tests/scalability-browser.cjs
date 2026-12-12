@@ -10,7 +10,8 @@ const root = path.resolve(process.env.F10_BUILD_DIR);
 const output = process.env.F10_BROWSER_REPORT;
 const {deployment}=require('../../../scripts/platform/deployment.cjs');
 const base = deployment.previewBasePath;
-const key = 'babylon-academy:progress:v1';
+const legacyKey = 'babylon-academy:progress:v1';
+const key = '3d-academy:progress:v2:babylon';
 const mime = {'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.woff2':'font/woff2'};
 const server = http.createServer(async (req,res)=>{
   try {
@@ -91,7 +92,7 @@ async function main(){
       await page.goto(address+'courses/babylon/roadmap/');
       for(const level of levels)assert.equal(await page.locator('a[href="'+base+'courses/babylon/'+level.id+'/"]').count()>0,true);
       // Start with a legacy-format saved Beginner milestone, then use actual UI controls.
-      await page.evaluate(({key,id})=>localStorage.setItem(key,JSON.stringify({[id]:'applied'})),{key,id:first.id});
+      await page.evaluate(({key,id})=>localStorage.setItem(key,JSON.stringify({[id]:'applied'})),{key:legacyKey,id:first.id});
       await page.goto(lessonUrl(first));
       const legacy=page.locator('#progress-'+first.id);
       await legacy.waitFor();
@@ -126,14 +127,14 @@ async function main(){
         const select=page.locator('#progress-'+target.id);
         await page.waitForFunction(id=>{const el=document.getElementById('progress-'+id);return el&&!el.disabled;},target.id);
         await select.selectOption('mastered');
-        await page.waitForFunction(({key,id})=>JSON.parse(localStorage.getItem(key)||'{}')[id]==='mastered',{key,id:target.id});
+        await page.waitForFunction(({key,id})=>JSON.parse(localStorage.getItem(key)||'{}').lessons?.[id]==='mastered',{key,id:target.id});
         expected[target.id]='mastered';
         if(level.id!=='beginner'){
           const prereq=page.getByRole('region',{name:'Результаты и зависимости'});
           assert.ok(await prereq.locator('a[href="'+base+lessonRoute(lastBeginner).slice(1)+'"]').count()>0);
         }
       }
-      const persisted=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)||'{}'),key);
+      const persisted=async()=>{const value=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)||'{}'),key);assert.equal(value.schemaVersion,2);assert.equal(value.courseId,'babylon');return value.lessons;};
       assert.deepEqual(await persisted(),expected);
       await page.reload();
       assert.deepEqual(await persisted(),expected);
@@ -141,8 +142,9 @@ async function main(){
       await page.waitForFunction(id=>{const el=document.getElementById('progress-'+id);return el&&!el.disabled&&el.value==='applied';},first.id);
       await page.locator('#progress-'+first.id).selectOption('');
       delete expected[first.id];
-      await page.waitForFunction(({key,id})=>!(id in JSON.parse(localStorage.getItem(key)||'{}')),{key,id:first.id});
+      await page.waitForFunction(({key,id})=>!(id in (JSON.parse(localStorage.getItem(key)||'{}').lessons??{})),{key,id:first.id});
       assert.deepEqual(await persisted(),expected);
+      assert.deepEqual(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),legacyKey),{[first.id]:'applied'});
       report.progress={legacyPreserved:true,allLevelsUpdated:true,reloadPreserved:true,resetPreservedOtherLevels:true,remainingEntries:Object.keys(expected).length};
     }finally{await context.close();}
     assert.deepEqual(report.errors,[]);
