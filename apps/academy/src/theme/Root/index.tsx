@@ -7,6 +7,7 @@ type Reply = {type:string; ready?:boolean; bytes?:number; files?:number; version
 type InstallMethod = 'native'|'ios'|'mac'|null;
 type PwaState = {
   installMethod:InstallMethod;
+  installOfferOpen:boolean; openInstallOffer:()=>void; dismissInstallOffer:()=>void;
   installed:boolean; canInstall:boolean; online:boolean; supported:boolean;
   status:OfflineStatus|null; busy:boolean; progress:string; downloaded:{done:number;total:number}|null; error:string;
   install:()=>Promise<void>; download:()=>void; remove:()=>void;
@@ -17,6 +18,8 @@ export const useAcademyPwa=()=>useContext(PwaContext);
 export default function Root({children}:{children:ReactNode}){
   const {siteConfig:{baseUrl}}=useDocusaurusContext();
   const [installed,setInstalled]=useState(false),[online,setOnline]=useState(true),[supported,setSupported]=useState(false);
+  const [installOfferOpen,setInstallOfferOpen]=useState(false);
+  const offerShown=useRef(false);
   const [manualMethod,setManualMethod]=useState<InstallMethod>(null);
   const [prompt,setPrompt]=useState<InstallPrompt|null>(null),[status,setStatus]=useState<OfflineStatus|null>(null);
   const [waiting,setWaiting]=useState<ServiceWorker|null>(null),[busy,setBusy]=useState(false);
@@ -94,9 +97,25 @@ export default function Root({children}:{children:ReactNode}){
     };
   // baseUrl is fixed for the lifetime of this application.
   },[baseUrl]);
+  const installMethod:InstallMethod=installed?null:prompt?'native':manualMethod;
+  const dismissInstallOffer=()=>{
+    setInstallOfferOpen(false);
+    offerShown.current=true;
+    try{localStorage.setItem('academy:pwa:offer-dismissed',String(Date.now()));}catch{/* Storage may be disabled. */}
+  };
+  useEffect(()=>{
+    if(!installMethod||!online||offerShown.current||process.env.NODE_ENV!=='production')return;
+    try{const dismissed=Number(localStorage.getItem('academy:pwa:offer-dismissed')||0);if(dismissed>0&&Date.now()-dismissed<30*24*60*60*1000)return;}catch{/* Storage may be disabled. */}
+    const timer=window.setTimeout(()=>{
+      if(document.visibilityState!=='visible'||document.querySelector('dialog[open], [aria-modal="true"]'))return;
+      offerShown.current=true;setInstallOfferOpen(true);
+    },3000);
+    return ()=>window.clearTimeout(timer);
+  },[installMethod,online]);
+  useEffect(()=>{if(installed)setInstallOfferOpen(false);},[installed]);
   const install=async()=>{
     if(!prompt)return;
-    try{await prompt.prompt();const choice=await prompt.userChoice;if(choice.outcome==='accepted')setInstalled(true);}
+    try{await prompt.prompt();const choice=await prompt.userChoice;if(choice.outcome==='accepted'){setInstalled(true);setInstallOfferOpen(false);}else dismissInstallOffer();}
     catch{setError('Откройте меню браузера, чтобы установить приложение.');}
     finally{setPrompt(null);}
   };
@@ -109,7 +128,7 @@ export default function Root({children}:{children:ReactNode}){
       refresh();
     })){setBusy(false);setProgress('');}
   };
-  return <PwaContext.Provider value={{installed,online,installMethod:installed?null:prompt?'native':manualMethod,canInstall:!!prompt,supported,status,busy,progress,downloaded,error,install,download:()=>action('DOWNLOAD'),remove:()=>action('REMOVE')}}>
+  return <PwaContext.Provider value={{installed,online,installMethod,installOfferOpen:installOfferOpen&&!!installMethod,openInstallOffer:()=>{offerShown.current=true;setInstallOfferOpen(true);},dismissInstallOffer,canInstall:!!prompt,supported,status,busy,progress,downloaded,error,install,download:()=>action('DOWNLOAD'),remove:()=>action('REMOVE')}}>
     {(!online||waiting)&&<aside className="academy-pwa-notice" aria-label="Состояние приложения">
       {!online&&<span role="status">Нет соединения. {status?.ready?'Сохранённая версия курса доступна.':'Доступны только уже открытые материалы в этом окне.'}</span>}
       {waiting&&<div><span>Доступна новая версия. После обновления офлайн-курс нужно загрузить заново.</span> <button type="button" className="button button--primary button--sm" disabled={busy} onClick={()=>waiting.postMessage({type:'ACTIVATE_UPDATE'})}>Обновить приложение</button></div>}
