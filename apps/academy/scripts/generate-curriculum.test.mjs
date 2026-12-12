@@ -58,14 +58,14 @@ test('route plugin registers canonical catalogs and only historically published 
   const routes=[], data=new Map();
   const actions={createData:async(name,value)=>{data.set(name,JSON.parse(value));return name;},addRoute:route=>routes.push(route)};
   const content={manifest,courseId:'babylon'};
-  await plugin.contentLoaded({content,actions});
+  await plugin.contentLoaded({content:[content],actions});
   assert.deepEqual(routes.map(r=>r.path),['/fixture/courses/babylon/beginner/','/fixture/beginner/']);
   assert.equal(data.get(routes[0].modules.levelId),'beginner');
   assert.equal(data.get(routes[0].modules.courseId),'babylon');
   assert.equal(data.get(routes[1].modules.to),'/courses/babylon/beginner/');
   manifest.levels[1].status='available';
   routes.length=0;data.clear();
-  await plugin.contentLoaded({content,actions});
+  await plugin.contentLoaded({content:[content],actions});
   assert.deepEqual(routes.map(r=>r.path),['/fixture/courses/babylon/beginner/','/fixture/beginner/','/fixture/courses/babylon/junior/']);
   assert.ok(routes.every(r=>r.exact));
   assert.deepEqual(routes.map(r=>r.component),[
@@ -76,7 +76,7 @@ test('route plugin registers canonical catalogs and only historically published 
   assert.equal(data.get(routes[2].modules.levelId),'junior');
   assert.equal(data.has('babylon-junior-redirect.json'),false);
   routes.length=0;data.clear();
-  await plugin.contentLoaded({content:{manifest,courseId:'fixture'},actions});
+  await plugin.contentLoaded({content:[{manifest,courseId:'fixture'}],actions});
   assert.deepEqual(routes.map(r=>r.path),['/fixture/courses/fixture/beginner/','/fixture/courses/fixture/junior/']);
   assert.ok(routes.every(r=>data.get(r.modules.courseId)==='fixture'));
   assert.equal(data.has('fixture-beginner-redirect.json'),false);
@@ -106,4 +106,19 @@ test('per-course snapshots isolate identical local IDs and remove stale generate
  writeCourseSnapshots([original],output);
  assert.throws(()=>read('fixture'),/ENOENT/);
  assert.deepEqual(read('babylon'),a);
+});
+
+test('catalog plugin scopes route data and legacy aliases across a combined two-course fixture',async()=>{
+ const plugin=curriculumRoutes({siteDir:'unused',baseUrl:'/fixture/'});
+ const content=await plugin.loadContent();
+ assert.deepEqual(content.map(c=>c.courseId),['babylon']);
+ const routes=[],data=new Map();
+ await plugin.contentLoaded({content:[...content,{...content[0],courseId:'other'}],actions:{
+  createData:async(name,value)=>{assert.ok(!data.has(name),'Duplicate data: '+name);data.set(name,JSON.parse(value));return name;},
+  addRoute:route=>routes.push(route),
+ }});
+ assert.deepEqual(routes.map(r=>r.path),['/fixture/courses/babylon/beginner/','/fixture/beginner/','/fixture/courses/other/beginner/']);
+ assert.equal(data.get(routes[0].modules.courseId),'babylon');
+ assert.equal(data.get(routes[2].modules.courseId),'other');
+ assert.equal(data.get(routes[2].modules.levelId),'beginner');
 });

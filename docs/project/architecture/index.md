@@ -31,6 +31,8 @@ Sidebar создаётся через `createCourseSidebar(courseId, catalog)`; 
 
 CourseContext объединяет validated catalog, courseId, route policy, searchPath, presentation и version evidence. `courseContextModel.ts` не импортирует выбранный курс; `babylonCourse.ts` — текущий composition adapter. `useCourseContext` разрешает курс из pathname и deployment base, сверяет route data; только существующая Babylon landing явно получает его на root. Учебные компоненты и sidebar используют этот контракт. Общий PWA Root не получает eager course imports. До PF07 progress store намеренно отвергает иной courseId; legacy Babylon pages сохраняют compatibility exports. Регистрация второго Docusaurus docs runtime ещё не реализована.
 
+`apps/academy/course-registration.mjs` задаёт реализованные docs adapters и строит Docusaurus options из course descriptor, включая source/edit paths и route base. Babylon сохраняет default docs plugin ID; config пока отклоняет дополнительные registrations до подключения их runtime. Генератор catalog routes перечисляет implemented courses, legacy redirects только Babylon; штатный paginator проверяет lessonPaths активного CourseContext, а не глобальный Babylon catalog.
+
 ## Интерактивность
 MDX → LabContainer (React) → клиентский SceneCanvas → фабрика сцены на TypeScript. Контролы, метрики, код и состояние используют общий контракт. Не создавать общий универсальный движок лабораторий заранее: извлекать повторяемые механизмы после вертикального среза.
 Импорт Babylon.js и создание Engine только в клиентской части; корректные resize, остановка рендера вне области видимости, освобождение подписок и ресурсов, обработка ошибок и статический fallback. Код примера должен соответствовать наблюдаемой сцене.

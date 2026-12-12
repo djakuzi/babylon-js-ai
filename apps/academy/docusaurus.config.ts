@@ -3,6 +3,13 @@ import type { Options, ThemeConfig } from '@docusaurus/preset-classic';
 import { themes } from 'prism-react-renderer';
 import { deployment } from '../../scripts/platform/deployment.cjs';
 import versions from '../../courses/babylon/learning-versions.json';
+import course from '../../courses/babylon/course.json';
+import { courseRegistrations, buildCourseDocsOptions } from './course-registration.mjs';
+
+const registration=courseRegistrations.find(item=>item.courseId===course.id);
+if(courseRegistrations.length!==1||!registration||registration.docsPluginId!=='default')throw Error('Missing or unsupported docs plugin registration');
+const {id:defaultDocsId,...defaultDocs}=buildCourseDocsOptions(course,registration,deployment.repositoryUrl);
+if(defaultDocsId!=='default')throw Error('Unexpected classic docs plugin identity');
 
 const config: Config = {
   title: 'Babylon.js AI',
@@ -31,16 +38,7 @@ const config: Config = {
     [
       'classic',
       {
-        docs: {
-          path: '../../courses/babylon/curriculum',
-          routeBasePath: 'courses/babylon/learn',
-          exclude: ['**/AGENTS.md'],
-          sidebarPath: './sidebars.ts',
-          sidebarCollapsible: true,
-          sidebarCollapsed: true,
-          // Docs live outside the Docusaurus app; the edit link must be rooted at the repository.
-          editUrl: ({docPath}) => `${deployment.repositoryUrl}/edit/main/courses/babylon/curriculum/${docPath}`,
-        },
+        docs: defaultDocs,
         blog: false,
         theme: { customCss: './src/styles/custom.css' },
       } satisfies Options,

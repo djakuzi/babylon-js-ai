@@ -208,6 +208,10 @@ Learning-core/snapshot.mjs задаёт schemaVersion=1 и явный courseId; 
 
 Введён CourseContext (catalog, routes, searchPath, presentation, version evidence), pure context builder валидирует snapshot identity. Babylon-specific imports централизованы в babylonCourse.ts; useCourseContext разрешает scope по pathname/baseUrl без fallback для неизвестного курса, root legacy landing получает Babylon явно. LessonNavigation, LessonPrerequisites, LessonProgress, LearningVersion, LevelCatalogPage и sidebar используют context вместо глобального каталога. Route data проверяется; compatibility useProgress отклоняет иной scope до PF07, хранение v1 не изменено. PWA Root не импортирует course data. Тесты проверяют route isolation, baseUrl, одинаковые lesson IDs, version evidence и foreign snapshot; AST guard запрещает прямые course imports в общих adapters. Legacy exports для Babylon-specific pages и implemented-course-scope guard сохраняются. Второй docs plugin и scoped progress не реализованы; точный CI нового SHA не подтверждён.
 
+## PF06 — явная регистрация Docusaurus adapters
+
+course-registration.mjs/.d.mts содержит список реализованных adapters и builder docs options; implementedCourseIds выводится из него. Classic docs сохраняет default ID Babylon и canonical edit URLs; дополнительные registrations пока fail closed в config, а не считаются готовыми. Curriculum routes plugin перечисляет implemented course scopes и создаёт course data один раз на scope; combined fixture проверяет две программы с одинаковыми level IDs и единственный legacy redirect. DocItem/Paginator использует lessonPaths активного CourseContext. На c260ac6 полный Verify run 48990111875 завершился success (включая security; visual и publication jobs skipped), F10 на 599d6e2 success. Новый SHA требует собственного CI. Полностью multi-course production build и progress isolation остаются открытыми.
+
 ## Этапы
 
 | ID | Результат | Статус |

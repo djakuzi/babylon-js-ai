@@ -15,6 +15,7 @@ type CourseMetadata = {id: string; title: string; technology: {name: string; lan
 type VersionPolicy = {version: string; languageVersion: string; verifiedLevels: readonly string[]; hasEvidence: boolean; legacyAttributes?: Record<`data-${string}`, string>};
 export type CourseContext = {
   id: string; title: string; catalog: AcademyCatalog; routes: LessonRoutes; searchPath: string;
+  lessonPaths: ReadonlySet<string>;
   presentation: (level: LevelDescriptor) => ReturnType<typeof catalogPresentation>;
   version: (levelId?: string) => LearningVersionData;
 };
@@ -23,8 +24,10 @@ export function createCourseContext(course: CourseMetadata, snapshot: unknown, c
   const root=courseRoute(course.id);
   const catalog=readCourseSnapshot(snapshot,course.id);
   const verifiedLevels=new Set(policy.verifiedLevels);
+  const routes=createCourseRoutes(course.id);
+  const lessonPaths=new Set([...catalog.levels.values()].filter(level=>level.status==='available').flatMap(level=>level.availableLessons.map(routes.lesson)));
   return {
-    id:course.id,title:course.title,catalog,routes:createCourseRoutes(course.id),searchPath:courseSearchPath(course.id),
+    id:course.id,title:course.title,catalog,routes,lessonPaths,searchPath:courseSearchPath(course.id),
     presentation:level=>catalogPresentation(course.title,level,copy),
     version:levelId=>({
       technology:course.technology.name,version:policy.version,language:course.technology.language,

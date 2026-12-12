@@ -25,6 +25,10 @@ test('course context isolates catalog, routes, presentation and evidence for ide
  const b=createCourseContext(second,createCourseSnapshot('other',curriculum),copy,{...policy,verifiedLevels:[],hasEvidence:false});
  assert.notEqual(a.catalog.byId.get(local.id).title,b.catalog.byId.get(local.id).title);
  assert.notEqual(a.routes.lesson(local),b.routes.lesson(local));
+ assert.ok(a.lessonPaths.has(a.routes.lesson(local)));
+ assert.ok(!a.lessonPaths.has(b.routes.lesson(local)));
+ assert.ok(b.lessonPaths.has(b.routes.lesson(local)));
+ assert.equal(b.lessonPaths.size,72);
  assert.equal(b.searchPath,'/search/courses/other/search-index.json');
  assert.equal(b.presentation(b.catalog.levels.get('beginner')).title,'Other renderer — Beginner');
  assert.equal(a.version('beginner').verified,true);
