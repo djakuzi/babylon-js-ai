@@ -8,7 +8,7 @@ import {createCatalog, lessonSlug, lessonSource, validateAcademy} from '../../..
 import {loadCurriculum} from '../../../packages/learning-core/load.mjs';
 import {loadRegisteredCourse} from '../../../courses/load.mjs';
 import {availableSearchIds, buildRouteManifest} from './route-manifest.mjs';
-import {extractLessonText} from './search-index.mjs';
+import {extractLessonText} from '../../../packages/learning-core/search.mjs';
 import {publicationErrors, releaseErrors, releasePolicy} from './release-gate.mjs';
 
 test('F10 isolated 572-topic fixture preserves Beginner and blocks publication', t => {

@@ -182,6 +182,8 @@ F10 на b0de1d6: desktop lesson gzip 537588 → 873962 bytes (+336374 при л
 
 В learning-core/navigation.mjs выделены pure lessonContext и lessonNavigation: каталог, local lessonId и URL policy передаются явно. LessonPrerequisitesView и LessonNavigationView получают каталог и routes через props; версия передаётся слотом. Текущие default MDX entry points остаются адаптерами Babylon composition root; lesson IDs, порядок, CSS, aria и SSR data attributes сохранены. courseRoutes.ts централизует URL текущего курса без строк Babylon в навигационном представлении. Тесты сверяют все доступные уроки и два synthetic course scopes с одинаковыми local lesson IDs; AST guard расширен. Это первый срез UI, не полный multi-course runtime: каталог уровня, LearningVersion, progress и sidebar остаются на существующей composition модели. Текущий CI не подтверждён; публикация заблокирована.
 
+На a9eca9b Verify run 48989819280 / job 150681685066 выявил оставшийся import extractLessonText из прежнего search-index.mjs в scalability-fixture.test.mjs. Тест переключён на канонический shared search module без изменения проверок 572 уроков. F10 d948613 завершился success (run 48989483677); это не подтверждает полный CI нового SHA.
+
 ## Этапы
 
 | ID | Результат | Статус |
