@@ -280,6 +280,10 @@ Active worker теперь исключает одновременные DOWNLOA
 
 Добавлен scripts/release/pwa-update-browser.mjs, обязательный в local composed-browser (не в public smoke). Отдельный localhost origin читает фактический preview artifact без изменений; единственный вариант ответа — generated worker с новым release version и тем же inventory/hash ресурсов. Реальный Chromium: запись milestone через lesson control; две controlled tabs; waiting version не активируется до approval; offline update disabled; server gate задерживает реальный download request, update из другой вкладки должен получить busy error; после успешного старого snapshot explicit approval reload обеих вкладок; progress v2, rubric draft, foreign course bytes и protected caches сохранены; старый scope snapshot очищен, новый не загружен автоматически, явная загрузка новой версии verified. JSON/screenshot evidence tied to SHA; это synthetic two-worker-version fixture, не две реальные опубликованные сборки. Test ещё не выполнен, PF10 acceptance открыта. На 74df0e2 Verify pending; F10 478df8d success. Publication blocked.
 
+## PF11 — техническая навигация по владельцу знаний
+
+Инвентаризированы постоянные docs и технический sidebar. Существующие физические Markdown paths, explicit slugs и headings сохраняются; sidebar разделён на platform knowledge и Babylon-specific roadmap/runtime/labs/examples, остальные группы сохраняют назначение. Новый unit test проверяет точное единственное членство всех permanent docs по route inventory. Обновлены root index, branding Documentation из deployment.name, AGENTS preview base, правила документации, curriculum snapshot и course identity, navigation/progress v2 и generated projections, устаревшие architecture statements. Не создавались новые страницы, не переносились учебные материалы и исторические отчёты. PF10 two-worker test ещё не принят: 74df0e2 Verify выполняется, bf0547b pending; новый SHA требует Documentation/Academy regression. PF09/PF10 остаются открыты до доказательств, publication blocked.
+
 ## Этапы
 
 | ID | Результат | Статус |
@@ -294,7 +298,7 @@ Active worker теперь исключает одновременные DOWNLOA
 | PF08 | Landing, catalog, course overview, context switcher | Реализация готова; CI/visual и multi-course acceptance открыты |
 | PF09 | Design system, typography, mobile/desktop, themes, accessibility | В работе: platform layout, contrast/focus/touch checks; визуальная приёмка впереди |
 | PF10 | Platform PWA: install, cache scope, offline, update | В работе: единый manifest/branding, offline scope и isolation; update acceptance впереди |
-| PF11 | Documentation: platform/course knowledge, ссылки и актуализация | planned |
+| PF11 | Documentation: platform/course knowledge, ссылки и актуализация | В работе: ownership sidebar, branding, scoped contracts, сохранение slug |
 | PF12 | AI Core: общие и course skills, AGENTS, manifests, tests | planned |
 | PF13 | CI/CD: multi-course validation, compose, security, release gates | planned |
 | PF14 | Изолированный второй synthetic course + F10, без попадания fixture в deploy | planned |

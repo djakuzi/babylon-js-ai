@@ -9,12 +9,11 @@ sidebar_position: 1
 
 | Компонент | Закреплённая версия |
 | --- | --- |
-| Babylon.js Core | 9.39.0 |
 | Docusaurus | 3.10.2 |
 | React | 19.2.0 |
 | TypeScript | 5.9.3 |
 
-Версии курса и статус их проверки описаны на [странице версий Academy](https://djakuzi.github.io/3d-academy/courses/babylon/versions/). Стабильный релиз v3.1.1 использует Babylon.js 9.39.0; текущая миграция Platform Foundation ещё не опубликована.
+Babylon.js Core 9.39.0 — версия текущего курса, а не универсальная зависимость будущих курсов. Версии курса и статус их проверки описаны на [странице версий Academy](https://djakuzi.github.io/3d-academy/courses/babylon/versions/). Стабильный релиз v3.1.1 использует Babylon.js 9.39.0; текущая миграция Platform Foundation ещё не опубликована.
 
 ## Локальная разработка
 
@@ -41,4 +40,4 @@ First Scene и Lunar Outpost устанавливаются и собирают�
 
 ## Публикация
 
-Локальный build не является разрешением на публикацию. Проверки CI, критерии допуска и явный запрос релиза описаны в [правилах Git и выпуска](../../../project/workflow/rules/git-and-release.md). Во время Product Finalization деплой заблокирован.
+Локальный build не является разрешением на публикацию. Проверки CI, критерии допуска и явный запрос релиза описаны в [правилах Git и выпуска](../../../project/workflow/rules/git-and-release.md). Во время Platform Foundation деплой заблокирован без отдельного разрешения.
