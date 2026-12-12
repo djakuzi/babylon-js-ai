@@ -14,7 +14,7 @@ sidebar_position: 1
 | React | 19.2.0 |
 | TypeScript | 5.9.3 |
 
-Версии курса и статус их проверки описаны на [странице версий Academy](https://djakuzi.github.io/3d-academy/versions/). Стабильный релиз v3.1.1 использует Babylon.js 9.39.0; текущая миграция Platform Foundation ещё не опубликована.
+Версии курса и статус их проверки описаны на [странице версий Academy](https://djakuzi.github.io/3d-academy/courses/babylon/versions/). Стабильный релиз v3.1.1 использует Babylon.js 9.39.0; текущая миграция Platform Foundation ещё не опубликована.
 
 ## Локальная разработка
 

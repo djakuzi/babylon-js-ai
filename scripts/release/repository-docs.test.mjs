@@ -14,8 +14,8 @@ const read=name=>readFileSync(new URL(name,root),'utf8');
 const links=text=>[...text.matchAll(/(?<!!)\[[^\]\n]+\]\(([^)\s]+)\)/g)].map(m=>m[1]);
 test('README is a learner-facing course introduction with valid learning links',()=>{
  const source=read('README.md'),targets=links(source);
- const learnerRoutes=new Set(loadRouteManifest().map(r=>new URL(r.url,base).href));
- for(const url of ['', 'beginner/', 'versions/'])assert.ok(targets.includes(new URL(url,base).href),'README missing learning link: '+url);
+ const learnerRoutes=new Set(loadRouteManifest().filter(r=>!r.redirectTo).map(r=>new URL(r.url,base).href));
+ for(const url of ['', 'courses/babylon/beginner/', 'courses/babylon/versions/'])assert.ok(targets.includes(new URL(url,base).href),'README missing learning link: '+url);
  for(const target of targets)assert.ok(learnerRoutes.has(target),'README links outside Academy: '+target);
  assert.doesNotMatch(source,/^#{1,6}\s+(?:Технологии|Репозиторий|Разработка)\s*$/m);
  assert.doesNotMatch(source,/npm (?:ci|run |install)|product-finalization\.md/);

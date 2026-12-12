@@ -13,4 +13,4 @@
 - 25 интерактивных лабораторий.
 - 2 практических проекта: First Scene и Lunar Outpost.
 
-[Программа курса](https://djakuzi.github.io/3d-academy/beginner/) · [Babylon.js 9.39.0](https://djakuzi.github.io/3d-academy/versions/)
+[Программа курса](https://djakuzi.github.io/3d-academy/courses/babylon/beginner/) · [Babylon.js 9.39.0](https://djakuzi.github.io/3d-academy/courses/babylon/versions/)
