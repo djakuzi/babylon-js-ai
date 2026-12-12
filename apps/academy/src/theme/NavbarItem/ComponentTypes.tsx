@@ -1,6 +1,6 @@
 import React from 'react';
 import ComponentTypes from '@theme-original/NavbarItem/ComponentTypes';
-import {useAcademyPwa} from '@theme/Root';
+import {useAcademyPwa} from '../Root';
 
 function InstallNavbarItem({mobile=false}:{mobile?:boolean}){
   const pwa=useAcademyPwa();
