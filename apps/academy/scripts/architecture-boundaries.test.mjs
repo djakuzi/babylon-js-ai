@@ -155,7 +155,7 @@ test('standalone examples do not depend on documentation or each other',()=>{
  }
 });
 test('known generated outputs are never tracked',()=>{
- const paths=['apps/academy/src/generated/','apps/academy/src/curriculum/generated/','apps/academy/static/project-sources/','apps/academy/static/search-index.json','apps/academy/static/project-search.json','apps/documentation/src/generated/','apps/documentation/static/project-sources/','apps/documentation/static/project-search.json'];
+ const paths=['apps/academy/src/generated/','apps/academy/src/curriculum/generated/','apps/academy/static/project-sources/','apps/academy/static/search-index.json','apps/academy/static/search/courses/','apps/academy/static/project-search.json','apps/documentation/src/generated/','apps/documentation/static/project-sources/','apps/documentation/static/project-search.json'];
  assert.equal(execFileSync('git',['ls-files','-z','--',...paths],{cwd:root,encoding:'utf8'}),'');
 });
 test('module scanner detects multiline, type-only, re-export, dynamic and require edges',()=>{

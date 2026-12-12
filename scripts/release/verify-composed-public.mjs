@@ -53,8 +53,9 @@ export async function verifyPublic({base,sha,evidence,learnerRoutes,projectRoute
   catch(error){last=error;if(i+1<attempts)await pause();}
  }
  if(last)throw last;
- const learner=parse(await bytes('search-index.json'));
- assert.equal(learner.version,1);
+ const learner=parse(await bytes('search/courses/babylon/search-index.json'));
+ assert.equal(learner.version,2);assert.equal(learner.courseId,'babylon');
+ assert.deepEqual(parse(await bytes('search-index.json')),{version:1,lessons:learner.lessons});
  assert.deepEqual(Object.keys(learner.lessons).sort(),availableSearchIds(learnerRoutes));
  assert.ok(Object.values(learner.lessons).every(x=>typeof x==='string'));
  const docs=parse(await bytes('docs/project-search.json'));

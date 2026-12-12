@@ -24,3 +24,15 @@ export function readSearchIndex(data){
  if(!data||typeof data!=='object'||!('version' in data)||data.version!==1||!('lessons' in data)||!data.lessons||typeof data.lessons!=='object'||Array.isArray(data.lessons)||Object.values(data.lessons).some(v=>typeof v!=='string'))throw Error('Invalid search index');
  return data.lessons;
 }
+
+// A version 2 index is scoped to exactly one course. Never fall back to a
+// different course or to the unscoped legacy payload when identity is expected.
+export function courseSearchPath(courseId){
+ if(typeof courseId!=='string'||!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(courseId)||/[\r\n]/.test(courseId))throw Error('Invalid search course ID');
+ return '/search/courses/'+courseId+'/search-index.json';
+}
+export function readCourseSearchIndex(data,courseId){
+ courseSearchPath(courseId);
+ if(!data||typeof data!=='object'||data.version!==2||data.courseId!==courseId)throw Error('Invalid course search index identity');
+ return readSearchIndex({version:1,lessons:data.lessons});
+}

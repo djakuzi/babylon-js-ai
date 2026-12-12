@@ -188,6 +188,10 @@ F10 на b0de1d6: desktop lesson gzip 537588 → 873962 bytes (+336374 при л
 
 LevelCatalogView выделен в отдельный файл; получает courseId, catalog, level, routes, presentation, version slot, searchPath и progress snapshot явно. Course/level/search key сбрасывает локальные фильтры и индекс при смене контекста. LearningVersionView получает technology/language versions, href, verified и optional legacy attributes; Babylon adapter сохраняет data-babylon-version, текущую evidence policy и ссылки. Специфичные тексты каталога перенесены в courses/babylon/presentation.json, title берётся из course.json, общий builder применяет level overrides. Тесты проверяют прежние тексты, fallback и независимый course scope, AST guard запрещает imports course data/single-course state в представлениях. UI DOM, storage key, index v1, MDX и URL не изменены. Это параметризованные представления, не второй production course. CI нового SHA не подтверждён; публикация заблокирована.
 
+## PF06 — course-scoped учебный поиск
+
+Генератор buildSearchIndexes читает все available course descriptors (или явно переданные fixtures), собирает и валидирует v2 payload {version,courseId,lessons}, заменяет owned generated subtree static/search/courses/, удаляет stale индексы. UI получает courseSearchPath и reader отклоняет чужой courseId/legacy payload. Корневой search-index.json сохранён только как производный Babylon v1 compatibility artifact; F10 измеряет canonical v2 и проверяет равенство legacy; composed/public/PWA проверки используют v2. PWA inventory уже включает JSON, отдельная политика кэша не изменена. Fixtures проверяют одинаковые локальные ID, разные тексты, отказ чужого индекса, stale cleanup и legacy ownership. No new dependencies. Действующий runtime пока single-course; второй production course не добавлен, полный CI нового SHA не подтверждён.
+
 ## Этапы
 
 | ID | Результат | Статус |

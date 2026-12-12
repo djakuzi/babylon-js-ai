@@ -4,7 +4,7 @@ import Link from '@docusaurus/Link';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import type { LessonRoutes } from '../../../../../packages/learning-core/navigation.mjs';
 import type { CatalogPresentation } from '../../curriculum/catalogPresentation';
-import { matchesLesson, readSearchIndex } from '../../../../../packages/learning-core/search.mjs';
+import { matchesLesson, readCourseSearchIndex } from '../../../../../packages/learning-core/search.mjs';
 import type { AcademyCatalog, LevelCatalog as LevelData } from '../../../../../packages/learning-core/core.mjs';
 import { labels, type Progress } from '../../curriculum/progress';
 import { learningResume } from '../../curriculum/learningResume';
@@ -21,7 +21,7 @@ export function LevelCatalogView(props: CatalogViewProps) {
   return <LevelCatalog key={props.courseId+':'+props.level.id+':'+props.searchPath} {...props} />;
 }
 
-function LevelCatalog({ catalog, level, routes, presentation, version, searchPath, progress, loaded, storageAvailable }: CatalogViewProps) {
+function LevelCatalog({ courseId, catalog, level, routes, presentation, version, searchPath, progress, loaded, storageAvailable }: CatalogViewProps) {
   const { modules, lessons, availableLessons, readyLessons } = level;
   const order = Array.from(catalog.levels.keys()).indexOf(level.id) + 1;
   const [query, setQuery] = useState('');
@@ -40,11 +40,11 @@ function LevelCatalog({ catalog, level, routes, presentation, version, searchPat
       if(!response.ok)throw Error('Search index unavailable');
       return response.json();
     }).then((data:unknown)=>{
-      const lessons=readSearchIndex(data);
+      const lessons=readCourseSearchIndex(data,courseId);
       if(!controller.signal.aborted){setIndex(lessons);setSearchError(false);}
     }).catch(()=>{if(!controller.signal.aborted)setSearchError(true);});
     return ()=>controller.abort();
-  },[fullText,index,indexUrl]);
+  },[fullText,index,indexUrl,courseId]);
   const { applied, next } = learningResume(readyLessons, progress);
   const filtering = Boolean(query.trim()) || availableOnly || unfinishedOnly;
   const defaultModule = next?.module ?? modules[0]?.id;

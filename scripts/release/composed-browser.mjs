@@ -69,7 +69,9 @@ try{
   assert.equal(index.mode,'build');
   const expected=listProjectDocs().map(r=>r.url).sort();
   assert.deepEqual([...new Set(index.entries.map(e=>e.url))].sort(),expected);
-  const learner=await(await get('search-index.json')).json();
+  const learner=await(await get('search/courses/babylon/search-index.json')).json();
+  assert.equal(learner.version,2);assert.equal(learner.courseId,'babylon');
+  assert.deepEqual(await(await get('search-index.json')).json(),{version:1,lessons:learner.lessons});
   assert.ok(Object.keys(learner.lessons).length>0);
   for(const path of ['project-search.json','project-sources/index.md','docs/search-index.json','docs/learn/','docs/docs/']){
    assert.equal((await context.request.get(url(path))).status(),404,path);

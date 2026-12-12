@@ -151,7 +151,7 @@ export async function auditPwa(browser,base,output){
   await page.goto(url('courses/babylon/beginner/'),{waitUntil:'load'});
   const query=page.getByRole('searchbox',{name:'Поиск по программе'});
   await query.fill('getAbsolutePivotPoint');
-  const indexResponse=page.waitForResponse(response=>response.url()===url('search-index.json'));
+  const indexResponse=page.waitForResponse(response=>response.url()===url('search/courses/babylon/search-index.json'));
   await page.getByRole('checkbox',{name:'Искать в содержимом уроков и примерах кода'}).check();
   const cachedIndex=await indexResponse;
   assert.equal(cachedIndex.status(),200);assert.equal(cachedIndex.fromServiceWorker(),true);
