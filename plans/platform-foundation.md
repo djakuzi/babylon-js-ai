@@ -200,6 +200,10 @@ LevelCatalogView выделен в отдельный файл; получает
 
 Sidebar factory createCourseSidebar(courseId,catalog) выделен из sidebars.ts, сохраняет doc IDs, порядок, label и metadata; добавляет courseId для level/module/lesson. Sidebar wrapper не читает Babylon progress для чужого scope до PF07. Docusaurus catalog route data передаёт courseId и levelId, текущий LevelCatalogPage adapter fail-closed для неподдерживаемого курса. Исторический alias уровня генерируется только для Babylon, не для fixture с одинаковым level ID. Тесты сверяют все 72 doc IDs в двух scopes и route data/alias isolation. Existing academy.json, docs plugin, runtime и progress остаются Babylon-specific; второй курс не активирован. CI текущего SHA не подтверждён.
 
+## PF06 — раздельные curriculum snapshots
+
+Learning-core/snapshot.mjs задаёт schemaVersion=1 и явный courseId; create/read валидируют данные через createCatalog. writeCourseSnapshots генерирует отдельные courses/<courseId>.json, валидирует все входы до замены owned subtree и удаляет прежний academy.json. Babylon catalog и sidebars читают только собственный snapshot; F10 измеряет новый canonical файл. Тесты проверяют прежние 72 урока, идентичные local IDs с разными данными, чужой scope, invalid schema, duplicate/planned inputs и stale cleanup. Production generateCurriculum сохраняет implemented-course-scope guard, второй курс не активирован. Остались course-specific composition adapters и PF07 progress storage. CI нового SHA не подтверждён.
+
 ## Этапы
 
 | ID | Результат | Статус |
@@ -209,7 +213,7 @@ Sidebar factory createCourseSidebar(courseId,catalog) выделен из sideba
 | PF03 | Course Registry, manifest и валидаторы; один источник metadata | В работе: registry и Node adapter, generation/validation интегрированы; CI и остальные потребители впереди |
 | PF04 | Новый base и course-aware routes, legacy route mapping, navigation | В работе: целевой route contract и aliases; Docusaurus integration впереди |
 | PF05 | Миграция канонических Babylon curriculum/labs/examples/runtime/assets с сохранением ID | В работе: curriculum, pure labs, standalone projects перенесены; runtime/assets и удаление адаптеров впереди |
-| PF06 | Shared Core, нейтральные контракты UI/lab/search/content | В работе: чистое ядро поиска и самопроверки выделено; UI/lab и multi-course index впереди |
+| PF06 | Shared Core, нейтральные контракты UI/lab/search/content | В работе: shared core, UI contracts, course-scoped search/sidebar/snapshots реализованы; composition и приёмка впереди |
 | PF07 | Progress: миграция v1, milestones, scope, fallback, resume | planned |
 | PF08 | Landing, catalog, course overview, context switcher | planned |
 | PF09 | Design system, typography, mobile/desktop, themes, accessibility | planned |

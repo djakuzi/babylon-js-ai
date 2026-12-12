@@ -4,8 +4,9 @@ import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { generateCurriculum } from './generate-curriculum.mjs';
-import { createCatalog } from '../../../packages/learning-core/core.mjs';
+import { generateCurriculum, writeCourseSnapshots } from './generate-curriculum.mjs';
+import { readCourseSnapshot,courseSnapshotFile } from '../../../packages/learning-core/snapshot.mjs';
+import { loadRegisteredCourse } from '../../../courses/load.mjs';
 import curriculumRoutes from '../plugins/curriculum-routes.cjs';
 
 function fixture(t) {
@@ -26,28 +27,29 @@ function fixture(t) {
 
 test('snapshot discovers an added registry and removes stale generated entries',t=>{
   const {root,output,manifest,junior,write}=fixture(t);
-  const first=generateCurriculum({root,output});
+  const first=generateCurriculum({root,output,courseId:'fixture'}).get('fixture');
   assert.equal(first.registries.length,1);
   manifest.levels[1].status='available';
   mkdirSync(new URL('junior/',root));
   write('levels.json',manifest);write('junior/registry.json',junior);
-  const second=generateCurriculum({root,output});
+  const second=generateCurriculum({root,output,courseId:'fixture'}).get('fixture');
   assert.equal(second.registries.length,2);
-  const persisted=JSON.parse(readFileSync(new URL('academy.json',output),'utf8'));
+  const persisted=JSON.parse(readFileSync(new URL(courseSnapshotFile('fixture'),output),'utf8'));
   assert.deepEqual(persisted,second);
-  const catalog=createCatalog(persisted.manifest,persisted.registries);
+  const catalog=readCourseSnapshot(persisted,'fixture');
   assert.equal(catalog.levels.get('beginner').lessons.length,72);
   assert.equal(catalog.levels.get('junior').lessons.length,1);
   rmSync(new URL('junior/',root),{recursive:true});
   manifest.levels[1].status='planned';write('levels.json',manifest);
-  generateCurriculum({root,output});
-  assert.equal(JSON.parse(readFileSync(new URL('academy.json',output),'utf8')).registries.length,1);
+  generateCurriculum({root,output,courseId:'fixture'});
+  assert.equal(JSON.parse(readFileSync(new URL(courseSnapshotFile('fixture'),output),'utf8')).registries.length,1);
 });
 
 test('missing available registry blocks generation',t=>{
   const {root,output,manifest,write}=fixture(t);
   manifest.levels[1].status='available';write('levels.json',manifest);
-  assert.throws(()=>generateCurriculum({root,output}),/Missing registry: junior/);
+  assert.throws(()=>generateCurriculum({root,output}),/requires course ID/);
+  assert.throws(()=>generateCurriculum({root,output,courseId:'fixture'}),/Missing registry: junior/);
 });
 
 test('route plugin registers canonical catalogs and only historically published legacy stubs',async()=>{
@@ -78,4 +80,30 @@ test('route plugin registers canonical catalogs and only historically published 
   assert.deepEqual(routes.map(r=>r.path),['/fixture/courses/fixture/beginner/','/fixture/courses/fixture/junior/']);
   assert.ok(routes.every(r=>data.get(r.modules.courseId)==='fixture'));
   assert.equal(data.has('fixture-beginner-redirect.json'),false);
+});
+
+test('per-course snapshots isolate identical local IDs and remove stale generated files',t=>{
+ const {output}=fixture(t);
+ const original=loadRegisteredCourse('babylon');
+ const other={descriptor:{id:'fixture',status:'available'},curriculum:structuredClone(original.curriculum)};
+ const lesson=other.curriculum.registries[0].modules[0].lessons[0];
+ lesson.title='Independent course lesson';
+ mkdirSync(output,{recursive:true});
+ writeFileSync(new URL('academy.json',output),'stale');
+ const snapshots=writeCourseSnapshots([original,other],output);
+ const read=id=>JSON.parse(readFileSync(new URL(courseSnapshotFile(id),output),'utf8'));
+ assert.deepEqual([...snapshots.keys()],['babylon','fixture']);
+ const a=read('babylon'),b=read('fixture');
+ assert.notEqual(readCourseSnapshot(a,'babylon').byId.get(lesson.id).title,lesson.title);
+ assert.equal(readCourseSnapshot(b,'fixture').byId.get(lesson.id).title,lesson.title);
+ assert.throws(()=>readCourseSnapshot(b,'babylon'),/snapshot identity/);
+ assert.throws(()=>readCourseSnapshot({...a,schemaVersion:2},'babylon'),/snapshot identity/);
+ assert.throws(()=>courseSnapshotFile('../invalid'),/Invalid snapshot course ID/);
+ assert.throws(()=>writeCourseSnapshots([original,original],output),/duplicate snapshot course/);
+ assert.throws(()=>writeCourseSnapshots([original,{...other,descriptor:{...other.descriptor,status:'planned'}}],output),/Invalid or duplicate/);
+ assert.deepEqual(read('fixture'),b,'validation failure preserves prior output');
+ assert.throws(()=>readFileSync(new URL('academy.json',output)),/ENOENT/);
+ writeCourseSnapshots([original],output);
+ assert.throws(()=>read('fixture'),/ENOENT/);
+ assert.deepEqual(read('babylon'),a);
 });

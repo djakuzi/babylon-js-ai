@@ -21,11 +21,13 @@ slug: /project/architecture
 
 Контекст урока и предыдущий/следующий урок вычисляются в `packages/learning-core/navigation.mjs` из явно переданных каталога и политики URL. Academy сохраняет совместимые MDX entry points, а представления принимают каталог, routes и версию как параметры. Текущий composition root всё ещё выбирает Babylon; переход на multi-course storage и routes остаётся отдельной задачей.
 
-Каталог уровня и отображение версии разделены на `LevelCatalogView` / `LearningVersionView` и текущие course adapters. Представления получают каталог, маршруты, описание, версию, путь индекса и snapshot прогресса извне; курс Babylon хранит собственные тексты каталога в `courses/babylon/presentation.json` и использует существующую version policy. Старый DOM marker версии сохраняется только адаптером. Персистентность и межкурсовый индекс пока не мигрированы.
+Каталог уровня и отображение версии разделены на `LevelCatalogView` / `LearningVersionView` и текущие course adapters. Представления получают каталог, маршруты, описание, версию, путь индекса и snapshot прогресса извне; курс Babylon хранит собственные тексты каталога в `courses/babylon/presentation.json` и использует существующую version policy. Старый DOM marker версии сохраняется только адаптером. Персистентность прогресса пока не мигрирована; учебные индексы уже разделены по courseId.
 
 Course-specific consumers загружают данные через loadRegisteredCourse(id). Прежний babylon-compatibility loader удалён; отдельный implemented-course-scope guard блокирует сборку и release при расхождении доступных курсов с реально реализованными Docusaurus routes. Guard не ограничивает независимые loaders, поисковые индексы и pure catalog. Текущий implemented scope — Babylon; новый production курс требует регистрации полноценного route/render/progress контекста.
 
 Sidebar создаётся через `createCourseSidebar(courseId, catalog)`; customProps всех level/module/lesson items содержат courseId. Адаптер текущего docs plugin передаёт Babylon явно, sidebar progress игнорирует чужой scope до PF07. Route data каталога включает courseId и levelId; действующий page adapter отвергает неподдерживаемый курс. Legacy catalog redirects принадлежат только Babylon.
+
+Учебные снимки генерируются раздельно в `src/curriculum/generated/courses/<courseId>.json`; общий `snapshot.mjs` проверяет schemaVersion и ожидаемый courseId перед построением каталога. Прежний `academy.json` не используется. Babylon sidebar и runtime adapter импортируют только собственный снимок; platform-catalog.json остаётся отдельной сводкой маршрутов. Генерация данных не означает готовность Docusaurus route/render integration второго курса.
 
 ## Интерактивность
 MDX → LabContainer (React) → клиентский SceneCanvas → фабрика сцены на TypeScript. Контролы, метрики, код и состояние используют общий контракт. Не создавать общий универсальный движок лабораторий заранее: извлекать повторяемые механизмы после вертикального среза.

@@ -1,7 +1,7 @@
 # Образовательная платформа Academy
 Перед задачей прочитать ../../AGENTS.md и ../../docs/project/architecture/index.md. Команды выполнять в apps/academy. Текст уроков Babylon.js хранится только в courses/babylon/curriculum; проектные материалы — в docs/project. Использовать клиентскую границу для Babylon.js, не инициализировать GPU в SSR. TypeScript strict, доступный UI, CSS Modules для локальных компонентов. Проверять npm run verify и браузерные сценарии. Не считать каркас сайта готовым релизом.
 
-Снимок `src/curriculum/generated/academy.json` генерируется командой `npm run generate:curriculum`, автоматически перед dev/build/typecheck; не редактировать и не коммитить. При изменении реестров во время dev перезапускать npm run dev. Каталоги доступных уровней регистрирует `plugins/curriculum-routes.cjs`.
+Раздельные снимки `src/curriculum/generated/courses/<courseId>.json` с явным courseId генерируются командой `npm run generate:curriculum`, автоматически перед dev/build/typecheck; не редактировать и не коммитить. При изменении реестров во время dev перезапускать npm run dev. Прежний `academy.json` удаляется генератором; каждый адаптер читает только свой снимок. Каталоги доступных уровней регистрирует `plugins/curriculum-routes.cjs`.
 
 `src/generated/reference/` генерируется из courses/babylon/examples командой `npm run generate:references` перед dev/build/test/typecheck. Не редактировать или коммитить копии. При изменении канонической сцены перезапустить dev.
 

@@ -10,4 +10,6 @@
 
 - `navigation.mjs` / `navigation.d.mts` — контекст урока, позиции в программе, prerequisites и соседние доступные уроки. Каталог и политика URL передаются явно; нет выбранного по умолчанию курса.
 
+- `snapshot.mjs` / `snapshot.d.mts` — создание и чтение course-scoped curriculum snapshot; проверка schemaVersion и courseId до построения каталога. Генератор и IO принадлежат Academy.
+
 Модель не содержит React, Babylon.js, browser storage или выбранного по умолчанию курса. Публичные course-scoped routes формирует course registry layer; `lessonRoute` сохранён как legacy contract. Корневые compatibility modules удалены. Общие потребители передают file URL в loadCurriculum; course-aware потребители используют loadRegisteredCourse(id).

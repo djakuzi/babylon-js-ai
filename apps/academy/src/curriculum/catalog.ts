@@ -1,12 +1,12 @@
-import snapshot from './generated/academy.json';
+import snapshot from './generated/courses/babylon.json';
 import course from '../../../../courses/babylon/course.json';
 import { createCourseRoutes } from './courseRoutes';
-import { createCatalog } from '../../../../packages/learning-core/core.mjs';
+import { readCourseSnapshot } from '../../../../packages/learning-core/snapshot.mjs';
 
 export type { Lesson } from '../../../../packages/learning-core/core.mjs';
 
 // Generated snapshot is rebuilt from the canonical manifest and registries.
-export const academy = createCatalog(snapshot.manifest, snapshot.registries);
+export const academy = readCourseSnapshot(snapshot, course.id);
 const beginnerCatalog = academy.levels.get('beginner');
 if (!beginnerCatalog) throw Error('Missing Beginner catalog');
 export const { modules, lessons, availableLessons, readyLessons } = beginnerCatalog;
