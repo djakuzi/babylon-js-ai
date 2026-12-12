@@ -7,7 +7,7 @@ const {substitute}=require('./getting-started-fixtures.cjs');
 async function independentOutpostVariant(data){
  const base=data.cases.find(c=>c.id==='dev-baseline');assert.ok(base);
  const plan=JSON.parse(await fs.readFile(path.join(__dirname,'fixtures/independent-outpost-plan.json'),'utf8'));
- const lesson=await fs.readFile(path.resolve(__dirname,'../../../curriculum/beginner/final-project/beginner-final-project-build.mdx'),'utf8');
+ const lesson=await fs.readFile(path.resolve(__dirname,'../../../courses/babylon/curriculum/beginner/final-project/beginner-final-project-build.mdx'),'utf8');
  const examples=[...lesson.matchAll(/\x60\x60\x60ts\n([\s\S]*?)\n\x60\x60\x60/g)].map(m=>m[1]);assert.equal(examples.length,2);
  const config='export const plan = '+JSON.stringify(plan,null,2)+' as const;\n';
  const geometry=[

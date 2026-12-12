@@ -83,7 +83,7 @@ async function auditPublicSmoke(browser,address,output,expectedSha,{combined=fal
       await page.waitForFunction(()=>{const el=document.querySelector('#progress-beginner-transformations-pivot');return el&&!el.disabled&&el.value==='';});
     });
     await check('learning-sidebar-order',async()=>{
-      const registry=require('../../../curriculum/beginner/registry.json');
+      const registry=require('../../../courses/babylon/curriculum/beginner/registry.json');
       const modules=registry.modules.filter(module=>module.lessons.some(lesson=>lesson.status!=='planned'));
       const route=lesson=>new URL('courses/babylon/learn/beginner/'+lesson.id+'/',base).href;
       const labels=registry.modules.map((module,i)=>String(i+1).padStart(2,'0')+' / '+module.title+' · 0/'+module.lessons.filter(lesson=>lesson.status==='ready').length+' задач');

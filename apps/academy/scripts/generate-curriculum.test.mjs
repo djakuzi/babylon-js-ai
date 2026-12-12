@@ -13,8 +13,8 @@ function fixture(t) {
   t.after(()=>rmSync(temp,{recursive:true,force:true}));
   const root=pathToFileURL(temp+'/');
   const output=new URL('generated/',root);
-  const manifest=JSON.parse(readFileSync(new URL('../../../curriculum/levels.json',import.meta.url),'utf8'));
-  const beginner=JSON.parse(readFileSync(new URL('../../../curriculum/beginner/registry.json',import.meta.url),'utf8'));
+  const manifest=JSON.parse(readFileSync(new URL('../../../courses/babylon/curriculum/levels.json',import.meta.url),'utf8'));
+  const beginner=JSON.parse(readFileSync(new URL('../../../courses/babylon/curriculum/beginner/registry.json',import.meta.url),'utf8'));
   const junior={schemaVersion:1,level:'junior',modules:[{id:'fixture',title:'Fixture',lessons:[{
     id:'junior-fixture-a',module:'fixture',level:'junior',title:'Fixture',status:'ready',outcomes:['Fixture'],prerequisites:[beginner.modules[0].lessons[0].id]
   }]}]};
@@ -52,7 +52,7 @@ test('missing available registry blocks generation',t=>{
 
 test('route plugin registers canonical catalogs and legacy stubs for available levels only',async()=>{
   const plugin=curriculumRoutes({siteDir:'unused',baseUrl:'/fixture/'});
-  const manifest=JSON.parse(readFileSync(new URL('../../../curriculum/levels.json',import.meta.url),'utf8'));
+  const manifest=JSON.parse(readFileSync(new URL('../../../courses/babylon/curriculum/levels.json',import.meta.url),'utf8'));
   const routes=[], data=new Map();
   const actions={createData:async(name,value)=>{data.set(name,JSON.parse(value));return name;},addRoute:route=>routes.push(route)};
   const content={manifest,courseId:'babylon'};

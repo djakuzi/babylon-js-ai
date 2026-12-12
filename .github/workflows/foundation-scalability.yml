@@ -12,7 +12,10 @@ on:
       - 'apps/academy/sidebars.ts'
       - 'curriculum/core.mjs'
       - 'curriculum/load.mjs'
-      - 'curriculum/levels.json'
+      - 'courses/**'
+      - 'packages/learning-core/**'
+      - 'apps/academy/docusaurus.config.ts'
+      - 'apps/academy/plugins/lesson-legacy-routes.cjs'
   workflow_dispatch:
   workflow_call:
 permissions:

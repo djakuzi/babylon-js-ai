@@ -101,8 +101,8 @@ try {
   save();
   fixture=createScalabilityFixture();
   const backup=join(repo,'curriculum-baseline-f10');
-  renameSync(join(repo,'curriculum'),backup);
-  cpSync(fixture.root,join(repo,'curriculum'),{recursive:true,errorOnExist:true,force:false});
+  renameSync(join(repo,'courses/babylon/curriculum'),backup);
+  cpSync(fixture.root,join(repo,'courses/babylon/curriculum'),{recursive:true,errorOnExist:true,force:false});
   // Ensure the same real release policy rejects the synthetic six-level curriculum.
   const scaled=loadCurriculum();
   const blocked=publicationErrors(scaled.manifest,scaled.registries,isolatedPolicy);

@@ -7,7 +7,7 @@ sidebar_position: 1
 
 | Производный файл или каталог | Канонический источник | Команда |
 | --- | --- | --- |
-| src/curriculum/generated/academy.json | curriculum/levels.json и реестры | npm run generate:curriculum |
+| src/curriculum/generated/academy.json | courses/babylon/curriculum/levels.json и реестры | npm run generate:curriculum |
 | src/generated/reference/ | три исходника сцен и модели в examples | npm run generate:references |
 | src/generated/labs/ | чистые модели labs | npm run generate:labs |
 | static/search-index.json | доступные учебные MDX | node scripts/search-index.mjs |

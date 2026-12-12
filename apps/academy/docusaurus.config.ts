@@ -32,14 +32,14 @@ const config: Config = {
       'classic',
       {
         docs: {
-          path: '../../curriculum',
+          path: '../../courses/babylon/curriculum',
           routeBasePath: 'courses/babylon/learn',
           exclude: ['**/AGENTS.md'],
           sidebarPath: './sidebars.ts',
           sidebarCollapsible: true,
           sidebarCollapsed: true,
           // Docs live outside the Docusaurus app; the edit link must be rooted at the repository.
-          editUrl: ({docPath}) => `${deployment.repositoryUrl}/edit/main/curriculum/${docPath}`,
+          editUrl: ({docPath}) => `${deployment.repositoryUrl}/edit/main/courses/babylon/curriculum/${docPath}`,
         },
         blog: false,
         theme: { customCss: './src/styles/custom.css' },

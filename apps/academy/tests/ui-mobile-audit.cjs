@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs/promises');
 const path=require('node:path');
 const resource=require('./lab-resource-audit.cjs');
-const registry=require('../../../curriculum/beginner/registry.json');
+const registry=require('../../../courses/babylon/curriculum/beginner/registry.json');
 const first=registry.modules[0].lessons[0],second=registry.modules[1].lessons[0];
 const route=id=>'courses/babylon/learn/beginner/'+id+'/';
 

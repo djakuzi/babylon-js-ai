@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const readJson = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
-const manifest = readJson('../../../curriculum/levels.json');
-const registry = readJson('../../../curriculum/beginner/registry.json');
+const manifest = readJson('../../../courses/babylon/curriculum/levels.json');
+const registry = readJson('../../../courses/babylon/curriculum/beginner/registry.json');
 
 test('academy declares exactly six levels in competency order', () => {
   assert.equal(manifest.schemaVersion, 1);

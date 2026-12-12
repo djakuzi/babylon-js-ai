@@ -57,7 +57,7 @@ async function auditUiNavigation(browser,address,output){
    await page.getByRole('img',{name:'Изометрическая схема лунной станции: жилой модуль, лаборатория, соединение, шлюз, солнечная панель, антенна и транспорт'}).waitFor();
    const resume=page.locator('.academy-home-resume');
    await resume.locator('a').filter({hasText:'Начать обучение'}).waitFor();
-   const ready=require('../../../curriculum/beginner/registry.json').modules.flatMap(m=>m.lessons).filter(l=>l.status==='ready');
+   const ready=require('../../../courses/babylon/curriculum/beginner/registry.json').modules.flatMap(m=>m.lessons).filter(l=>l.status==='ready');
    assert.ok((await resume.locator('a').getAttribute('href')).endsWith('/'+ready[0].id+'/'));
    assert.equal(await page.locator('.academy-home-lab-grid article').count(),3);
    assert.equal(await page.locator('.navbar').getByText('Документация проекта',{exact:true}).count(),0);
@@ -141,7 +141,7 @@ async function auditUiNavigation(browser,address,output){
    await full.uncheck();await query.fill('');await count(72);
    await available.uncheck();
    assert.equal(await page.locator('.academy-module-toggle[aria-expanded="true"]').count(),1,'Clearing filters restores ordinary expansion');
-   const firstId=require('../../../curriculum/beginner/registry.json').modules[0].lessons[0].id;
+   const firstId=require('../../../courses/babylon/curriculum/beginner/registry.json').modules[0].lessons[0].id;
    await page.evaluate(id=>localStorage.setItem('babylon-academy:progress:v1',JSON.stringify({[id]:'applied'})),firstId);
    await go('courses/babylon/beginner/');
    await page.waitForFunction(()=>document.querySelector('.academy-module')?.dataset.applied==='1');

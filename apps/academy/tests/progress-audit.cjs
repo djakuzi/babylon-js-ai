@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict');
-const registry=require('../../../curriculum/beginner/registry.json');
+const registry=require('../../../courses/babylon/curriculum/beginner/registry.json');
 const ready=registry.modules.flatMap(m=>m.lessons).filter(l=>l.status==='ready');
 async function auditProgress(browser,address){
  if(!ready.length){console.log('Progress UI: skipped (no ready lessons; release gate requires all ready).');return;}

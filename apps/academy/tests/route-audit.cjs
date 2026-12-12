@@ -56,7 +56,7 @@ async function auditRoutes(browser,address,output){
       await page.waitForURL(target,{waitUntil:'load',timeout:45000});
       const headings={'legacy:transform-lab':'Transform Studio','legacy:roadmap':'Дорожная карта Babylon.js','legacy:versions':'Версии обучения'};
       const levelId=route.id.startsWith('legacy:catalog-')?route.id.slice('legacy:catalog-'.length):null;
-      const level=levelId?require('../../../curriculum/levels.json').levels.find(l=>l.id===levelId):null;
+      const level=levelId?require('../../../courses/babylon/curriculum/levels.json').levels.find(l=>l.id===levelId):null;
       const heading=level?.title??headings[route.id];
       if(legacyLesson||route.id==='legacy:learning'){
        await page.locator('h1').first().waitFor({state:'visible'});
@@ -99,7 +99,7 @@ async function auditRoutes(browser,address,output){
      if(route.source){
       const edit=page.locator('a.theme-edit-this-page');
       row.editHref=await edit.getAttribute('href',{timeout:10000});
-      row.editValid=row.editHref===deployment.repositoryUrl+'/edit/main/curriculum/'+route.source;
+      row.editValid=row.editHref===deployment.repositoryUrl+'/edit/main/courses/babylon/curriculum/'+route.source;
      }
      if(route.id.startsWith('beginner-')&&route.source?.endsWith('.mdx'))row.lessonNavigation=await auditLessonLinks(page,route.id,address);
      row.errors=[...errors];

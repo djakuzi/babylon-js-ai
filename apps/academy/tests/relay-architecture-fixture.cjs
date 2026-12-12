@@ -6,7 +6,7 @@ const {substitute}=require('./getting-started-fixtures.cjs');
 
 async function relayArchitectureVariant(data){
  const base=data.cases.find(c=>c.id==='dev-baseline');assert.ok(base);
- const lesson=await fs.readFile(path.resolve(__dirname,'../../../curriculum/beginner/practice/beginner-practice-architecture-scene.mdx'),'utf8');
+ const lesson=await fs.readFile(path.resolve(__dirname,'../../../courses/babylon/curriculum/beginner/practice/beginner-practice-architecture-scene.mdx'),'utf8');
  const example=lesson.match(/\x60\x60\x60ts\n([\s\S]*?)\n\x60\x60\x60/);assert.ok(example);
  const relay=[
   "import { MeshBuilder, type Scene } from '@babylonjs/core';",

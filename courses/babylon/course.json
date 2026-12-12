@@ -5,7 +5,7 @@
   "description": "Разработка интерактивных 3D-приложений на Babylon.js",
   "locale": "ru",
   "status": "available",
-  "curriculumRoot": "curriculum",
+  "curriculumRoot": "courses/babylon/curriculum",
   "technology": {
     "name": "Babylon.js",
     "language": "TypeScript",

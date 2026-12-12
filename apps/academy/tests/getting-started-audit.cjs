@@ -68,7 +68,7 @@ async function drag(page,canvas){
  // from MDX; the only adaptation is to return its table so it can be preserved.
 async function metricsVariant(data){
  const base=data.cases.find(c=>c.id==='dev-baseline');assert.ok(base);
- const lesson=await fs.readFile(path.resolve(__dirname,'../../../curriculum/beginner/debugging/beginner-debugging-basic-metrics.mdx'),'utf8');
+ const lesson=await fs.readFile(path.resolve(__dirname,'../../../courses/babylon/curriculum/beginner/debugging/beginner-debugging-basic-metrics.mdx'),'utf8');
  const example=lesson.match(/\x60\x60\x60ts\n([\s\S]*?)\n\x60\x60\x60/);assert.ok(example);
  const calculation=substitute(example[1],'console.table({','return ({');
  let main=substitute(base.main,"import { Engine }","import { Engine, MeshBuilder, Vector3, StandardMaterial, Color3, type Mesh }");
@@ -101,7 +101,7 @@ async function metricsVariant(data){
  // Practice: independent geometry factory plus the exact one-element MDX example.
 async function relayGeometryVariant(data){
  const base=data.cases.find(c=>c.id==='dev-baseline');assert.ok(base);
- const lesson=await fs.readFile(path.resolve(__dirname,'../../../curriculum/beginner/practice/beginner-practice-geometry-composition.mdx'),'utf8');
+ const lesson=await fs.readFile(path.resolve(__dirname,'../../../courses/babylon/curriculum/beginner/practice/beginner-practice-geometry-composition.mdx'),'utf8');
  const example=lesson.match(/\x60\x60\x60ts\n([\s\S]*?)\n\x60\x60\x60/);assert.ok(example);
  const factory=[
   'const dimensions={deckWidth:6,deckHeight:.4,deckDepth:4,bodyWidth:2.4,bodyHeight:2,bodyDepth:2.4,mastHeight:2.5,mastDiameter:.6,beaconDiameter:.4,mastX:-2.25};',

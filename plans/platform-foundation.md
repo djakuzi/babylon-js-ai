@@ -114,6 +114,10 @@ Docusaurus docs routeBasePath теперь courses/babylon/learn. MDX source pat
 
 На aa5d755 F10 успешно завершился, но обычный verify (run 48977411737, job 150643230300) упал на visual-inventory regex старого URL. Security job 150643490527 не получил documentation-qa/inspector.json вследствие сбоя verify; это не подтверждение новой уязвимости и не прохождение security. Исправлен visual inventory guard: сверяет все placements с каноническими MDX routes manifest, а не дублирует regex. Проверки не ослаблены. CI нового SHA ещё не подтверждён. PF04 остаётся на приёмке, PF05 начат.
 
+## PF05 — перенос учебной программы Babylon.js
+
+Канонические 72 MDX, beginner/registry.json, levels.json и index.md перемещены из curriculum/ в courses/babylon/curriculum/. Проверено Git tree: все 75 учебных blobs имеют те же SHA, старые пути отсутствуют. Локальный AGENTS перемещён с исправлением относительных ссылок. Course manifest указывает новый curriculumRoot; Docusaurus docs path и editUrl, тесты исходников и браузерные проверки согласованы. F10 меняет только новый каталог в изолированном экспорте, path filters включают courses/** и packages/learning-core/**. Старый curriculum/ содержит ровно три временных адаптера core.mjs, core.d.mts, load.mjs, не дубликаты учебных материалов. Legacy loader указывает на новый источник. Канонические публичные URL, slug, ID и storage keys не изменены. Guard проверяет единственный физический источник и полный набор 72 готовых уроков. Постоянные docs и AGENTS обновлены. Лаборатории, examples, runtime/assets и окончательное удаление адаптеров впереди. CI на предыдущем SHA выполнялся; новый SHA требует полного verify/F10. Публикация заблокирована.
+
 ## Этапы
 
 | ID | Результат | Статус |

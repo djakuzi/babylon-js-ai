@@ -5,8 +5,8 @@ import { createCatalog, validateAcademy, lessonSlug, lessonRoute, lessonSource }
 import { loadCurriculum } from '../../../curriculum/load.mjs';
 
 const read = path => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
-const manifest = () => read('../../../curriculum/levels.json');
-const beginner = () => read('../../../curriculum/beginner/registry.json');
+const manifest = () => read('../../../courses/babylon/curriculum/levels.json');
+const beginner = () => read('../../../courses/babylon/curriculum/beginner/registry.json');
 function fixture() {
   const m = manifest(), b = beginner();
   m.levels[1].status = 'available';
